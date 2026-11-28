@@ -19,9 +19,9 @@
   function iconSvg(key){const p=iconPaths[key]||'M5 5h14v14H5z';return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>'}
   function navHtml(active, profile){
     const icons={dashboard:'⌂',clients:'♙',projects:'▦','project-file':'▧',calculator:'⌗',quotations:'▤',chat:'✉',tasks:'☑',timesheet:'◷',employees:'♧',documents:'▧',contracts:'▣',materials:'▥',finance:'₾',warranties:'◇',interventions:'⚒',reports:'▥',notifications:'♢',cms:'⚙',settings:'⚙',audit:'≋'};
+    const dashboardModule=(w.VALMEX_MODULES||[]).find(m=>m.id==='dashboard');
     const dashboard='<div class="vm-navgroup"><div class="vm-navtitle">General</div><a class="'+(active==='dashboard'?'active':'')+'" href="'+(dashboardModule?dashboardModule.href:'dashboard.html')+'"><span class="vm-ico">'+iconSvg("dashboard")+'</span>'+(dashboardModule?dashboardModule.title:'Dashboard')+'</a></div>';
     const groups=['General','Comercial','Operațiuni','Comunicare','Service','Management','Administrare'];
-    const dashboardModule=(w.VALMEX_MODULES||[]).find(m=>m.id==='dashboard');
     return dashboard+groups.map(group=>{const items=(w.VALMEX_MODULES||[]).filter(m=>m.id!=='dashboard'&&m.group===group&&w.VALMEX_PERMISSIONS.canSeeModule(m.id==='employees'?'employees':m.id,profile));if(!items.length)return '';return `<div class="vm-navgroup"><div class="vm-navtitle">${group}</div>${items.map(m=>`<a class="${m.id===active?'active':''}" href="${m.href}"><span class="vm-ico">${iconSvg(m.id)}</span>${m.title}</a>`).join('')}</div>`}).join('');
   }
   async function mount(config){
