@@ -237,3 +237,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Salvarea unei oferte în arhiva locală folosește direct `localStorage.setItem` înainte de salvarea Cloud; această cale nu are feedback UI separat pentru eroare localStorage. Îmbunătățirea necesită refactorizare prudentă a fluxului de salvare și confirmare.
 - Modulul Documente (`Crm/documente.html`) este wrapper App Shell, iar configurarea din `module-config.js` descrie biblioteca/atașamente/versiuni. Nu este confirmată o bibliotecă operațională în acest wrapper; implementarea trebuie construită în continuare după verificarea structurii tabelelor și a permisiunilor.
 - Aceste constatări sunt statice; nu au fost testate browserul, cloud-ul sau sesiuni diferite.
+
+
+## Remediere — confirmare salvare arhivă Calculator LIVE (28.11.2026)
+- `saveCurrentOffer()` afișează starea de salvare și verifică succesul scrierii în localStorage înainte să confirme oferta sau să navigheze în arhivă.
+- Dacă scrierea locală eșuează (de ex. storage indisponibil/plin), funcția reactivă butonul, afișează avertizare și oprește fluxul; nu pretinde că oferta a fost salvată. Oferta nu este confirmată Cloud-only în acest flux.
+- Sincronizarea Cloud rămâne secundară după salvarea locală reușită; eșecul Cloud nu elimină copia locală.
+- Commit: `1c1aa81`.
+- Verificare statică; test de browser/storage plin neefectuat.
