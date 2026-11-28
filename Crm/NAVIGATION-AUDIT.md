@@ -185,3 +185,12 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Implementată funcția de paginare `fetchAllPages` cu intervale de 500 de înregistrări pentru ofertele, pozițiile, clienții și proiectele afișate în registru. Eroarea la orice pagină oprește încărcarea și este afișată în UI, nu ascunde erorile în mod silențios.
 - Commit: `676d164`.
 - Verificare statică: patch aplicat. Nu au fost testate interogări live în browser, volume mari sau sesiuni cu permisiuni distincte. Paginarea tuturor tabelelor poate crește timpul de încărcare în cazul bazei de date foarte mari; ulterior se poate optimiza prin filtrare după ID-urile ofertelor și paginare server-side asociată.
+
+
+## Continuare — verificare RLS registru Oferte (28.11.2026)
+- Policy-urile consultate confirmă că SELECT pentru `quotations` și `quotation_items` se bazează pe `has_crm_permission('quotes.create')`; astfel, permisiunea de creare ofertă este folosită și ca permisiune de vizualizare a registrului complet.
+- INSERT la quotations este restricționat la administrator/vânzări, UID-ul creatorului și `quotes.create`. UPDATE este administrator sau creator vânzări, cu permisiunea. DELETE administrator.
+- INSERT/UPDATE pentru quotation_items sunt condiționate de administrator sau creator vânzări al devizului; DELETE administrator.
+- În UI-ul registrului, interogările de clienți/proiecte ignoră erorile acestora, construind map-uri incomplete, ceea ce poate afișa date lipsă fără mesaj explicit. Totuși, nu am schimbat acest comportament până la verificarea designului paginii și a efectului asupra filtrării.
+- Nu s-a efectuat test de acces cu conturi distincte. Observația privind permisiunea `quotes.create` folosită și pentru vizualizare este de design/privilegii, nu o vulnerabilitate confirmată; revizuirea rolurilor rămâne necesară.
+- Încercarea de a continua citirea definițiilor SQL a fost respinsă de interfața instrumentului din cauza identificatorului proiectului; nu s-au făcut modificări SQL.
