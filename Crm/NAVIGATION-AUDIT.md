@@ -379,3 +379,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Edge Function `valmex-lead-intake`: după înregistrarea lead-ului, creează notificări feed către administratorii activi, deduplicate per lead; descrierea feed-ului evită duplicarea telefonului.
 - Ambele fluxuri verifică preferința de categorie dacă tabelul este disponibil; inserarea feed-ului este fail-open și nu blochează mesajul/lead-ul principal. Push OneSignal existent este păstrat în această etapă; preferința push globală nu este încă aplicată la push.
 - Commit-uri: integrarea Chat și Lead Intake. Verificare statică; Supabase migration nu a fost aplicată live, feed, RLS și runtime nu au fost testate.
+
+
+## Preferințe push OneSignal Chat/Lead (28.11.2026)
+- Push-urile OneSignal existente din Chat și Lead Intake consultă acum preferințele per utilizator: categoria Chat/Lead și toggle global push_enabled.
+- Dacă preferințele nu sunt disponibile (migrația neaplicată ori eroare), fluxul păstrează comportamentul existent pentru a nu pierde alerte. După aplicarea migrației, preferințele sunt active.
+- Feed-ul persistent și push-ul rămân separate; deduplicarea feed-ului nu deduplicatează push-ul. Testarea live rămâne necesară.
