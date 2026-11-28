@@ -259,3 +259,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Încărcarea acum citește pagini de 500, în ordine descrescătoare, până la pagina incompletă; la erori afișează feedback și nu înlocuiește lista cu date parțiale.
 - Filtrarea/search rămâne locală după încărcarea completă.
 - Commit `d76d19a`; test static, fără test runtime.
+
+
+## Continuare — paginare Proiecte și selecția clienților
+- `Crm/proiecte.html`: încărcarea proiectelor și lista de clienți folosită în formular sunt acum paginate în blocuri de 500, evitând plafonul implicit al rezultatelor Supabase.
+- Determinarea codului PR-XXXX citește paginat codurile existente, pentru a nu calcula următorul cod pe baza unui set incomplet.
+- În cazul erorilor la citire, pagina afișează mesajul și nu prezintă date parțiale drept listă completă.
+- Commit reparare: `1bfb20c`.
+- Verificare statică; fără test runtime, concurența la alocarea codurilor rămâne dependentă de constrângerea UNIQUE și retry.
