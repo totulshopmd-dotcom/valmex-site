@@ -393,3 +393,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Dedupe se bazează pe tip + titlu/identificator disponibil + zi calendaristică. Verifică feed-ul existent înainte de insert pentru a evita upsert și permisiuni UPDATE nejustificate.
 - Commit dashboard: `688f7f7`, ajustarea insert-only: `1e6814e`.
 - Verificarea este statică; migration/RLS și comportamentul real al feed-ului trebuie testate în Supabase. În modulele shell Sarcini, ecranul este încă placeholder, iar dashboard-ul este sursa actuală a termenelor.
+
+
+## Continuare — panou de preferințe notificări
+- Modulul Feed notificări include acum setări per categorie: chat, lead, ofertă, revenire, sarcină și proiect, plus control general OneSignal.
+- Preferințele se salvează în `crm_notification_preferences` pentru utilizatorul autentificat, cu timestamp `updated_at`; RLS/politica own din migrare este baza accesului.
+- Commit componentă: `4b52320`.
+- Verificare statică doar; nu am confirmat migrarea aplicată, salvarea în runtime sau sincronizarea reală OneSignal.
