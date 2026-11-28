@@ -302,3 +302,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Erorile de încărcare sunt afișate explicit; nu mai renderizează un pipeline parțial ca și cum ar fi complet.
 - Commit `2fb910d`: paginare pipeline proiecte.
 - Verificare statică, fără test runtime/browser sau verificare RLS.
+
+
+## Continuare — paginare statistici Dashboard
+- Graficele de încasări și clienți folosesc acum helperul de paginare, în loc de interogări care puteau returna doar primul lot de date.
+- Dacă încărcarea datelor eșuează, graficele afișează starea de eroare, fără a prezenta rezultate parțiale drept totaluri.
+- Commit `f2a561c`: paginare pentru datele grafice Dashboard.
+- Verificare statică; test runtime/browser și validarea RLS nu au fost efectuate.
