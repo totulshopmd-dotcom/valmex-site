@@ -209,3 +209,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Întâi încarcă ofertele, apoi obține în loturi de maximum 200 ID-urile asociate pentru poziții, clienți și proiecte, cu paginare pentru fiecare lot. Reduce încărcarea inutilă a datelor și menține verificarea erorilor de query.
 - Commit: `4f2641e`.
 - Verificare statică; nu s-au efectuat teste în browser ori pe baza live.
+
+
+## Remediere — feedback vizibil pentru sincronizarea arhivei LIVE (28.11.2026)
+- `showArchive()` afișează acum în interfață avertizare și buton de reîncercare când sincronizarea Cloud eșuează, în loc să rămână doar mesajul consolei.
+- Avertizarea precizează că datele locale sunt păstrate și să nu fie șterse datele browserului până la confirmarea sincronizării.
+- Commit: `120cda9`.
+- Verificare statică; test browser/cloud neefectuat.
