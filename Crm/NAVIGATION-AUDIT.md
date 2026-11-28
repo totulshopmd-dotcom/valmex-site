@@ -63,3 +63,12 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Declararea referinței la modulul Dashboard a fost mutată înainte de generarea HTML-ului linkului.
 - Remedierea este punctuală; filtrarea permisiunilor și linkurile rămân neschimbate.
 - Nu s-a efectuat test browser, deci confirmarea runtime rămâne necesară.
+
+
+## Continuare — verificare statică a destinațiilor și fișierelor CRM
+- Verificarea directorului `Crm` prin GitHub Contents API confirmă existența fișierelor HTML pentru toate cele 22 de destinații din catalogul `module-registry.js` (inclusiv `admin.html`, `fisa-proiect.html`, `calculator-live.html` și paginile App Shell). Nu a fost identificată, în lista verificată, o destinație lipsă pentru href-urile catalogului.
+- Identificate fișiere cu conținut de numai 1 byte: `Crm/Vasile.html`, `Crm/components/Index.html` și `Crm/services/Index.html`. Acestea sunt anomalii/posibile fișiere placeholder; nu au fost șterse, deoarece nu este confirmat că sunt nefolosite.
+- Paginile wrapper App Shell pentru `contracte`, `documente`, `financiar`, `garantii`, `interventii`, `notificari`, `rapoarte`, `sarcini` și `setari` sunt foarte mici (aprox. 757–760 bytes), iar configurațiile sunt centralizate în `module-config.js`. Acest lucru nu confirmă implementarea funcțională a acestor module: unele pot fi ecrane placeholder.
+- Inspecția statică nu a identificat duplicate de href în catalog; verificarea runtime și compararea tuturor butoanelor locale cu meniurile rămân necesare.
+- Commit `f552ab8`: corectarea atributului HTML malformed din butonul navigării legacy.
+- Verificarea destinațiilor a fost statică, nu test de browser.
