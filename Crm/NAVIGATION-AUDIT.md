@@ -350,3 +350,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Corectată expresia de parsare/eliminare marker `[[VMXFU:...]]` din `quotations.notes`, care era escapata necorespunzător și putea să nu identifice datele JSON persistate.
 - Funcția de compunere a notei păstrează textul existent și adaugă markerul pe linie separată (newline real).
 - Commit: `b645cfd`. Verificare statică; browser, RLS și persistenta Supabase nevalidate.
+
+
+## Dashboard — remindere pentru revenire la ofertele VALMEX (28.11.2026)
+- Secțiunea „Astăzi și termene apropiate” include reminder-ele persistate în markerul `[[VMXFU:...]]` din notes quotation, cu data, acțiunea și etapa follow-up.
+- Reminderele acceptate/refuzate sunt excluse; elementele sunt marcate ca întârziate dacă data este în trecut și duc la registrul Oferte.
+- Citirea reminderelor ofertelor este izolată: dacă accesul quotations eșuează, sarcinile/proiectele Dashboard rămân afișate.
+- Commit dashboard: `2b5110c` și protecție la query separat `08817ca`. Verificare statică; browser, RLS și notificări push nevalidate.
