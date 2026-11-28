@@ -415,3 +415,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Codul folosește schema existentă tasks și proiecte/clienți/profiluri; nu adaugă câmpuri de schemă. Interfața aplică rol manager (administrator/responsabil_santier) pentru creare și editare alocare, iar utilizatorul atribuit poate edita câmpurile taskului în limitele RLS existente.
 - RLS tasks verificat: SELECT pentru assigned_to/created_by/manager; INSERT pentru administrator/responsabil_santier cu created_by UID; UPDATE pentru assigned_to/manager. Politică DELETE nu exista; a fost adăugată live pentru administrator/responsabil_santier.
 - Commit pagină: 8d3213c. Migrare policy DELETE aplicată live. Static review; nu s-a testat browserul sau cu conturi distincte.
+
+
+## Notificări — deep links și feed realtime (29.11.2026)
+- Trigger task notifications target_url actualizat la `/Crm/sarcini.html?task=<uuid>`.
+- Modul Sarcini citește query parameter task și, după încărcare, deschide modalul sarcinii exacte dacă utilizatorul are acces (manager, assigned_to sau created_by).
+- Notification Center subscribes la INSERT/UPDATE realtime pentru feed personal; tabelul crm_notifications a fost adăugat în publication supabase_realtime.
+- Realtime publication configurată live; test efectiv multi-user/browser încă pending.
+- Commit deep link task: c03c4009; realtime feed commit: 1f6927c1.
