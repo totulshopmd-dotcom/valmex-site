@@ -194,3 +194,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - În UI-ul registrului, interogările de clienți/proiecte ignoră erorile acestora, construind map-uri incomplete, ceea ce poate afișa date lipsă fără mesaj explicit. Totuși, nu am schimbat acest comportament până la verificarea designului paginii și a efectului asupra filtrării.
 - Nu s-a efectuat test de acces cu conturi distincte. Observația privind permisiunea `quotes.create` folosită și pentru vizualizare este de design/privilegii, nu o vulnerabilitate confirmată; revizuirea rolurilor rămâne necesară.
 - Încercarea de a continua citirea definițiilor SQL a fost respinsă de interfața instrumentului din cauza identificatorului proiectului; nu s-au făcut modificări SQL.
+
+
+## Remediere — prevenire duplicate în registrul documentelor PDF (28.11.2026)
+- La reîncercarea încărcării PDF pentru o ofertă LIVE, funcția verifică acum dacă există deja un rând în `documents` pentru aceeași cale Storage (`storage_path`) înainte de INSERT.
+- PDF-ul poate fi încărcat cu `upsert`, dar reîncercarea nu mai creează în mod normal o înregistrare duplicată în tabelul documents pentru aceeași cale.
+- Erorile la verificarea registrului sunt raportate explicit; nu sunt ignorate.
+- Commit: `dc50fc7`.
+- Verificare statică; nu s-a verificat în browser sau pe baza de date. Nu elimină complet riscul de duplicate în caz de reîncercări simultane; o constrângere unică DB ar fi soluția robustă, dar necesită verificare și intervenție SQL.
