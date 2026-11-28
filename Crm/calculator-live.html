@@ -577,6 +577,11 @@ async function initializeCrmAccess(){
   if(map.has('consumables'))settings.consumables=internal('consumables');
   if(map.has('wood_cost_per_m3'))settings.woodCostPerM3=internal('wood_cost_per_m3');
   if(map.has('beam_cost_per_m3'))settings.beamCostPerM3=internal('beam_cost_per_m3');
+  if(map.has('block_price')&&internal('block_price')>0)state.blockPrice=internal('block_price');
+  if(map.has('masonry_labor')&&internal('masonry_labor')>0)state.masonryLaborRate=internal('masonry_labor');
+  if(map.has('concrete_price')&&internal('concrete_price')>0)state.concretePrice=internal('concrete_price');
+  if(map.has('pump_cost')&&internal('pump_cost')>0)state.pumpCost=internal('pump_cost');
+  if(map.has('slab_extra_cost')&&internal('slab_extra_cost')>0)state.slabOtherCost=internal('slab_extra_cost');
   ['roof_tariff_1','roof_tariff_2','roof_tariff_3','roof_tariff_4'].forEach((key,i)=>{if(map.has(key)&&client(key)>0)settings.roofTariffs[i]=client(key)});
   try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){console.warn('Nu s-au putut salva tarifele centrale local',e);}
  }
