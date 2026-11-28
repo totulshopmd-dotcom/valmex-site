@@ -267,3 +267,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - În cazul erorilor la citire, pagina afișează mesajul și nu prezintă date parțiale drept listă completă.
 - Commit reparare: `1bfb20c`.
 - Verificare statică; fără test runtime, concurența la alocarea codurilor rămâne dependentă de constrângerea UNIQUE și retry.
+
+
+## Continuare — paginare în Fișa proiectului
+- `Crm/fisa-proiect.html`: helperul comun `getRows()` citește acum tabelele aferente proiectului în blocuri de 500, astfel încât istoricul măsurătorilor, materialelor, fotografiilor, documentelor, sarcinilor, contractelor/plăților și intervențiilor să nu fie limitat implicit la primul bloc.
+- La eroare, helperul semnalează tabelul afectat și nu tratează setul parțial ca succes.
+- Commit `9693d3c`.
+- Verificare statică; accesul RLS și încărcarea efectivă în browser rămân netestate.
