@@ -82,3 +82,28 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - `modules/module-config.js` configurează 11 pagini, dar `components/app-shell.js` le afișează în principal ca structură generică: carduri informative și mesaj de spațiu pregătit, fără implementarea operațională pentru funcțiile descrise.
 - Excepții confirmate din codul Shell: mount special pentru modulul Financiar dacă `VALMEX_FINANCE` este disponibil și pentru Materiale dacă `VALMEX_MATERIAL_CATALOG` este disponibil. Restul paginilor shell configurate nu au integrare specială în mount și, în această implementare, sunt ecrane placeholder.
 - Acest lucru este o problemă de funcționalitate, nu de navigare. Nu vom transforma aceste pagini în funcționalități noi fără verificarea datelor/tabelelor existente. Următoarea investigație trebuie să inventarieze modulele și conexiunile Supabase, apoi să prioritizăm implementarea și să audităm RLS.
+
+
+## Continuare — investigarea Calculator LIVE, Oferte și modulele de date
+
+### Calculator LIVE — constatări statice
+- Calculatorul LIVE interoghează `material_catalog` pentru chei de configurare și poate aplica valori centrale la parametri precum `tile_cost`, `accessories_percent`, `labor_cost`, `consumables`, `wood_cost_per_m3`, `beam_cost_per_m3` și alți parametri de beton/zidărie.
+- Dacă interogarea eșuează sau catalogul nu conține chei, calculatorul păstrează setările locale/default; astfel, centralizarea nu este garantată în toate scenariile. Comportamentul de fallback este important și trebuie testat.
+- În fragmentul inspectat, funcția `client(k)` citește `client_price`, dar nu este utilizată în acel bloc; tarifele de vânzare pentru acoperiș la cheie rămân în `roofTariffs`, iar setările calculatorului sunt stocate în `localStorage` per browser. Rezultă două surse de configurație (catalog central și browser), nu o centralizare completă.
+- Nu modificăm acum calculatorul sau prețurile. Urmează inventarierea exactă a cheilor calculatorului, a setărilor locale, a salvării ofertelor și a datelor istorice.
+
+### Oferte — constatări statice
+- Pagina Oferte verifică accesul UI prin `quotes.create` și citește registrul `quotations`, `quotation_items`, clienți și proiecte.
+- Citirea este limitată la 500 oferte în interogarea inspectată; trebuie verificat dacă aceasta afectează listele/istoricul și dacă pagination/filtering este necesar.
+- Nu s-a testat fluxul de salvare, revizie, ștergere, asociere proiect/client sau generare PDF în browser.
+
+### Dashboard — constatări statice
+- Dashboard folosește registry și filtrează modulele pe permission rows, iar secțiunile de analiză financiară sunt ascunse dacă lipsesc permisiunile relevante.
+- Linkul de Dashboard este introdus independent de filtrul modulelor; trebuie verificată intenția accesului de bază la Dashboard pentru fiecare rol, nu presupusă vulnerabilitate.
+
+### Priorități de testare
+1. Verificarea sursei de preț calculator: central catalog versus local storage/default.
+2. Testarea salvării ofertelor și a istoricului de versiuni, inclusiv limitele de încărcare/listare.
+3. Teste cu roluri autorizate și neautorizate pentru calculator, cost intern și profit intern.
+4. Confirmarea că exporturile client nu includ costuri sau marje interne.
+5. Testarea browserului pe telefon, tabletă și desktop înainte de refactorizare.
