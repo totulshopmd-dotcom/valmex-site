@@ -1,7 +1,7 @@
 /* VALMEX CRM — centralized persistent navigation (legacy-page adapter). */
 (function(w,d){
 'use strict';
-if(d.getElementById('vm-globalbar')||location.pathname.split('/').pop()==='dashboard.html')return;
+if(d.getElementById('vm-globalbar')||location.pathname.split('/').pop()==='dashboard.html'||d.getElementById('valmexApp'))return;
 const path='components/';
 function load(src){return new Promise((resolve,reject)=>{if(d.querySelector('script[src="'+src+'"]'))return resolve();const s=d.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Nu s-a încărcat '+src));d.head.appendChild(s);});}
 async function start(){
