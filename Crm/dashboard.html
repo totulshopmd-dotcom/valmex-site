@@ -221,20 +221,22 @@ async function loadProjectPipeline(){
  host.innerHTML=stages.map(s=>'<a class="pipeline-stage '+s.class+'" href="proiecte.html?status='+s.key+'" style="text-decoration:none;color:inherit"><div class="pipeline-stage-head"><span>'+s.name+'</span><span>›</span></div><div class="pipeline-count">'+counts[s.key]+'</div><div class="pipeline-track"><div class="pipeline-fill" style="width:'+Math.round(counts[s.key]/max*100)+'%"></div></div><small>'+ (total?Math.round(counts[s.key]/total*100):0)+'% din total</small></a>').join("");
 }
 
+async function dashboardFetchAll(makeQuery,pageSize=500){const rows=[];for(let offset=0;;offset+=pageSize){const {data,error}=await makeQuery().range(offset,offset+pageSize-1);if(error)throw error;const batch=data||[];rows.push(...batch);if(batch.length<pageSize)break;}return rows;}
 async function loadTodayItems(){
  const host=$("todayItems");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),limit=new Date(today);limit.setDate(limit.getDate()+7);
- const [tasksRes,projectsRes]=await Promise.all([
-  db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id").order("due_at",{ascending:true}).limit(100),
-  db.from("projects").select("id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null).limit(100)
+ try{
+ const [tasks,projects]=await Promise.all([
+  dashboardFetchAll(()=>db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id").order("due_at",{ascending:true})),
+  dashboardFetchAll(()=>db.from("projects").select("id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null))
  ]);
- if(tasksRes.error&&projectsRes.error){host.innerHTML='<div class="recent-empty">Termenele nu sunt disponibile pentru acest cont.</div>';return;}
  const rows=[];
- (tasksRes.data||[]).forEach(t=>{if(!t.due_at||["finalizat","completed","done","anulat","cancelled"].includes(String(t.status||"").toLowerCase()))return;const d=new Date(t.due_at);if(d<limit)rows.push({kind:"task",title:t.title||"Sarcină",date:d,status:t.status,priority:t.priority,href:"sarcini.html",overdue:d<now});});
- (projectsRes.data||[]).forEach(p=>{const d=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;if(d&&d>=today&&d<limit&&p.status!=="finalizat"&&p.status!=="anulat")rows.push({kind:"project",title:p.title||p.project_code,date:d,status:p.status,href:"proiecte.html",overdue:false});});
+ tasks.forEach(t=>{if(!t.due_at||["finalizat","completed","done","anulat","cancelled"].includes(String(t.status||"").toLowerCase()))return;const d=new Date(t.due_at);if(!isNaN(d)&&d<limit)rows.push({kind:"task",title:t.title||"Sarcină",date:d,status:t.status,priority:t.priority,href:"sarcini.html",overdue:d<now});});
+ projects.forEach(p=>{const d=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;if(d&& !isNaN(d)&&d>=today&&d<limit&&p.status!=="finalizat"&&p.status!=="anulat")rows.push({kind:"project",title:p.title||p.project_code,date:d,status:p.status,href:"proiecte.html",overdue:false});});
  rows.sort((a,b)=>a.date-b.date);const items=rows.slice(0,10);
  if(!items.length){host.innerHTML='<div class="recent-empty">Nu sunt sarcini scadente sau proiecte programate în următoarele 7 zile.</div>';return;}
  host.innerHTML=items.map(x=>'<a class="recent-row '+(x.kind==="task"?"client":"project")+'" href="'+x.href+'"><span class="recent-icon">'+(x.kind==="task"?"✓":"▦")+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.kind==="task"?"Sarcină · "+(x.priority||"prioritate nespecificată"):"Proiect · "+(x.status||""))+'</small></span><span class="recent-tag" style="'+(x.overdue?'background:#fff0f0;color:#b42318':'')+'">'+(x.overdue?"Întârziată":x.kind==="task"?"Sarcină":"Proiect")+'</span><span class="recent-date">'+x.date.toLocaleDateString("ro-RO")+'</span></a>').join("");
+ }catch(err){host.innerHTML='<div class="recent-empty">Termenele nu au putut fi încărcate complet: '+escapeTrash(err.message||err)+'</div>';}
 }
 $("refreshToday")?.addEventListener("click",loadTodayItems);
 function chartSVG(data,type){const W=600,H=240,pL=38,pR=12,pT=14,pB=36,innerW=W-pL-pR,innerH=H-pT-pB,max=Math.max(1,...data.map(x=>x.value));let svg='<svg viewBox="0 0 '+W+' '+H+'">';for(let i=0;i<4;i++){const y=pT+innerH*i/3;svg+='<line x1="'+pL+'" x2="'+(W-pR)+'" y1="'+y+'" y2="'+y+'" stroke="#e8edf2"/><text x="'+(pL-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#8591a0">'+Math.round(max*(1-i/3))+'</text>';}const bw=innerW/data.length*.52;data.forEach((d,i)=>{const x=pL+innerW*(i+.5)/data.length,h=innerH*d.value/max,y=pT+innerH-h;if(type==="line"){if(i)svg+='<line x1="'+(pL+innerW*(i-.5)/data.length)+'" y1="'+(pT+innerH-innerH*data[i-1].value/max)+'" x2="'+x+'" y2="'+y+'" stroke="#e30613" stroke-width="3"/>';svg+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#e30613"/>';}else svg+='<rect x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="6" fill="#e30613"/>';svg+='<text x="'+x+'" y="'+(H-12)+'" text-anchor="middle" font-size="10" fill="#8591a0">'+d.label+'</text>';});return svg+'</svg>';}
