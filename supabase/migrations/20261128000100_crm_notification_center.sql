@@ -40,3 +40,8 @@ revoke all on public.crm_notification_preferences from anon;
 grant select, insert, update on public.crm_notification_preferences to authenticated;
 drop policy if exists crm_notification_preferences_own on public.crm_notification_preferences;
 create policy crm_notification_preferences_own on public.crm_notification_preferences for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Own-feed inserts for authenticated reminder events.
+grant insert on public.crm_notifications to authenticated;
+drop policy if exists crm_notifications_insert_own on public.crm_notifications;
+create policy crm_notifications_insert_own on public.crm_notifications for insert to authenticated with check (recipient_id = auth.uid());
