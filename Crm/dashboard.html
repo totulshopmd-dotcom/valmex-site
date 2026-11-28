@@ -15,6 +15,21 @@
 @media(max-width:1200px){.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.side{width:278px;transform:translateX(-105%);transition:transform .22s}.side.open{transform:translateX(0);box-shadow:15px 0 40px #0005}.main{margin-left:0}.menu{display:block}.top{padding:0 13px;height:62px}.top-brand{font-size:23px}.top-back{padding:0 10px;font-size:11px}.top-actions{gap:7px}.content{padding:22px 15px 36px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:24px}.modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.module{min-height:105px;padding:12px;gap:10px}.module-ico{width:36px;height:36px;font-size:17px}.identity{font-size:10px}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:25px}}
 @media(max-width:390px){.modules{grid-template-columns:1fr}.module{min-height:80px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Dashboard redesign phase 1: presentation only */
+.quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 22px}
+.quick-action{display:flex;align-items:center;gap:13px;padding:15px 17px;background:#fff;border:1px solid var(--line);border-radius:15px;text-decoration:none;color:#202631;box-shadow:var(--shadow);transition:.18s}
+.quick-action:hover{border-color:#e3061366;transform:translateY(-2px)}
+.quick-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fff0f0;color:var(--red);font-size:20px;font-weight:800;flex:none}
+.quick-action b{display:block;font-size:13px}.quick-action small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.stats .stat{border-radius:14px;padding:20px 21px;border-top:3px solid #e30613}
+.stat:after{background:#fff0f0}
+.section{margin-top:28px}.section-head{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.modules{gap:11px}.module{border-radius:13px;min-height:100px;padding:14px;box-shadow:0 3px 14px rgba(20,28,40,.035)}
+.module-ico{border-radius:11px}
+.content{padding-top:25px}
+@media(max-width:1200px){.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.quick-actions{gap:9px;margin-bottom:17px}.quick-action{padding:12px;gap:9px}.quick-icon{width:36px;height:36px}.quick-action b{font-size:12px}.quick-action small{font-size:10px}.content{padding-top:20px}}
+@media(max-width:390px){.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style id="valmex-dashboard-modern-v2">
 :root{--red:#e30613;--ink:#111827;--muted:#697586;--line:#e3e8ef;--bg:#eef1f5;--shadow:0 12px 32px rgba(15,23,42,.075)}
@@ -45,6 +60,12 @@ body{background:radial-gradient(ellipse at 82% 0%,#e4e9f2 0,transparent 34%),#ee
 <div id="profileAvatar" class="profile-avatar" aria-label="Fotografie profil">V</div>
 <div class="profile-copy"><b id="profileName">Profilul meu</b><small id="profileRole">Fotografie de profil opțională · JPG, PNG sau WebP · maximum 3 MB</small>
 <div class="profile-actions"><button class="upload" id="chooseAvatar" type="button">Încarcă fotografia</button><button id="removeAvatar" type="button" hidden>Elimină fotografia</button><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div id="profileMessage" role="status"></div></div>
+</section>
+<section class="quick-actions" aria-label="Acțiuni rapide">
+<a class="quick-action" href="clienti.html"><span class="quick-icon">＋</span><span><b>Client nou</b><small>Înregistrare client</small></span></a>
+<a class="quick-action" href="oferte.html"><span class="quick-icon">▤</span><span><b>Ofertă nouă</b><small>Pregătire ofertă</small></span></a>
+<a class="quick-action" href="proiecte.html"><span class="quick-icon">▦</span><span><b>Proiect</b><small>Gestionare lucrări</small></span></a>
+<a class="quick-action" href="sarcini.html"><span class="quick-icon">☑</span><span><b>Sarcină</b><small>Planificare activitate</small></span></a>
 </section>
 <div class="stats">
 <div class="stat"><small>Clienți</small><strong id="clientsCount">—</strong><em>Total înregistrări accesibile</em></div>
