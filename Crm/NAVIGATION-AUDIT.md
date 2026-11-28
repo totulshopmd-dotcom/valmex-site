@@ -170,3 +170,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - RLS pentru `valmex_live_archives`: operațiile sunt limitate la `user_id=auth.uid()`. Protecția ownership este prezentă.
 - **Problemă confirmată în calculator-live, sincronizare arhivă:** `deleteArchived()` elimină recordul din localStorage înainte de a încerca ștergerea cloud. Dacă ștergerea cloud eșuează, afișează avertizare, dar nu restaurează recordul local. Recordul cloud poate reveni la următoarea sincronizare deoarece merge-ul cloud/local include recordurile cloud care lipsesc local. Nu am modificat comportamentul încă; remedierile trebuie să păstreze arhiva și să evite eliminarea locală confirmată în cazul unei erori cloud.
 - Acest audit este static; nu s-au testat sesiuni/roluri distincte sau scenarii offline/rețea în browser.
+
+
+## Remediere — ștergerea arhivei Calculator LIVE (28.11.2026)
+- `deleteArchiveCloudRecord` acum cere UID autentificat, șterge numai recordul asociat UID-ului și verifică returnarea ID-ului prin `select('id')`; dacă nu există confirmare, aruncă eroare.
+- `deleteArchived()` elimină recordul local și mementourile numai după confirmarea ștergerii Cloud. În caz de eșec, oferta rămâne locală și UI afișează avertizare.
+- Astfel se previne ștergerea locală înaintea confirmării Cloud și reapariția normală a recordului cloud în sincronizare.
+- Commit `6325353`.
+- Verificare statică după editare; nu a fost testat în browser, offline sau cu roluri distincte. Ștergerea arhivei necesită acum conexiune/auth Cloud confirmată.
