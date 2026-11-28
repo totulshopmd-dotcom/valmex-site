@@ -160,3 +160,13 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Nu au fost expuse nume sau UUID-uri de profil în raport și nu s-au schimbat permisiuni, SQL sau RLS.
 - Wrapperul `valmex_live_save_offer` este SECURITY DEFINER, executabil authenticated; verifică sesiunea, tipul/numărul și dimensiunea pozițiilor, fingerprint-ul, blocarea advisory și cache idempotent de 5 minute înainte de delegarea către funcția legacy. Funcția legacy nu este executabilă direct de authenticated conform ACL inspectat.
 - **Următorul test:** matrice de acces pentru profil employee (mai ales finance.costs/revenue și profit/costuri interne), apoi verificarea funcțiilor helper suplimentare și a sincronizării arhivei.
+
+
+## Continuare — audit activități, acces clienți și arhivă Calculator LIVE
+- RLS pentru `clients`: SELECT se bazează pe `clients.view`; INSERT/UPDATE sunt restricționate la administrator/vânzări și permisiunea clients.view; DELETE administrator. Acest lucru limitează modificările, dar lectura este la nivelul tuturor clienților pentru utilizatorii care au permisiunea, nu pe ownership.
+- RLS pentru `projects`: SELECT prin `projects.view`; INSERT/UPDATE restricționate pe roluri permise și această permisiune; DELETE administrator.
+- RLS pentru `activities`: INSERT necesită UID creator și clients.view sau projects.view; SELECT permite creatorul, asignatul sau rolurile administrator/vânzări/responsabil șantier; UPDATE condiționează ownership/admin și permisiunea. Observație: accesul SELECT al rolurilor privilegiate din policy este formulat pe rol, fără condiție suplimentară de permisiune în această policy; trebuie comparat cu UI și alte policy-uri înainte de concluzie.
+- RLS pentru `employee_permissions`: angajații pot citi propriile permisiuni, administratorii toate; operațiile de scriere sunt limitate la administrator.
+- RLS pentru `valmex_live_archives`: operațiile sunt limitate la `user_id=auth.uid()`. Protecția ownership este prezentă.
+- **Problemă confirmată în calculator-live, sincronizare arhivă:** `deleteArchived()` elimină recordul din localStorage înainte de a încerca ștergerea cloud. Dacă ștergerea cloud eșuează, afișează avertizare, dar nu restaurează recordul local. Recordul cloud poate reveni la următoarea sincronizare deoarece merge-ul cloud/local include recordurile cloud care lipsesc local. Nu am modificat comportamentul încă; remedierile trebuie să păstreze arhiva și să evite eliminarea locală confirmată în cazul unei erori cloud.
+- Acest audit este static; nu s-au testat sesiuni/roluri distincte sau scenarii offline/rețea în browser.
