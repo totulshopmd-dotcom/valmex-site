@@ -385,3 +385,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Push-urile OneSignal existente din Chat și Lead Intake consultă acum preferințele per utilizator: categoria Chat/Lead și toggle global push_enabled.
 - Dacă preferințele nu sunt disponibile (migrația neaplicată ori eroare), fluxul păstrează comportamentul existent pentru a nu pierde alerte. După aplicarea migrației, preferințele sunt active.
 - Feed-ul persistent și push-ul rămân separate; deduplicarea feed-ului nu deduplicatează push-ul. Testarea live rămâne necesară.
+
+
+## Continuare — notificări automate pentru termene CRM
+- Dashboard-ul `loadTodayItems()` creează acum feed entries pentru sarcini, proiecte programate și reveniri la oferte aflate în fereastra de 7 zile, incluzând și termene întârziate care rămân în fereastră.
+- Notificările sunt pentru utilizatorul autentificat și respectă preferințele feed `task`, `project`, `followup` (dezactivate explicit = omit); nu declanșează push OneSignal.
+- Dedupe se bazează pe tip + titlu/identificator disponibil + zi calendaristică. Verifică feed-ul existent înainte de insert pentru a evita upsert și permisiuni UPDATE nejustificate.
+- Commit dashboard: `688f7f7`, ajustarea insert-only: `1e6814e`.
+- Verificarea este statică; migration/RLS și comportamentul real al feed-ului trebuie testate în Supabase. În modulele shell Sarcini, ecranul este încă placeholder, iar dashboard-ul este sursa actuală a termenelor.
