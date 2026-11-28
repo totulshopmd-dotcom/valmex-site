@@ -430,3 +430,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Navigarea persistentă pentru paginile CRM legacy: contor necitite și subscription realtime, dacă clientul DB este disponibil.
 - Commit dashboard: fce12975; commit navigare: c8b7cfd6.
 - Verificarea în browser și test cu utilizatori diferiți rămân necesare.
+
+
+## Remediere — sincronizare contor necitite cu filtrare per destinatar (29.11.2026)
+- Contoarele Dashboard și navigare persistentă interoghează explicit recipient_id pentru utilizatorul autentificat și se abonează realtime doar la notificările acelui utilizator.
+- Evită evenimentele globale și query-urile fără filtru explicit; RLS rămâne protecția principală.
+- La marcarea notificării citite, realtime UPDATE refresh-uiește feed-ul și contoarele; feed-ul reîncarcă și lista.
+- Verificare statică; browser și test multi-user neefectuate.
