@@ -114,3 +114,25 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Remediat în `Crm/calculator-live.html`: rândul diferenței este inclus în PDF numai dacă `crmAccess.internalProfit` este true. Costurile interne rămân protejate prin verificarea `quotes.internal_costs`.
 - Commit `d5f61f3`.
 - Verificare: confirmare statică a codului modificat; nu s-a testat PDF-ul în browser sau cu conturi reale. Recomand test cu rol având `quotes.internal_costs` fără `quotes.internal_profit`.
+
+
+## Continuare — fluxul Calculator LIVE către CRM
+
+### Salvare în dosarul CRM
+- Butonul „Adaugă la clienți în CRM” folosește RPC-ul Supabase `valmex_live_save_offer`, în loc să creeze separat client/proiect/ofertă din browser. Codul verifică sesiunea și profilul activ înainte de apel.
+- Salvarea confirmă în UI client, proiect, măsurătoare și ofertă numai dacă RPC-ul returnează identificatorii necesari.
+- După RPC, PDF-ul clientului este generat, încărcat în Storage și înregistrat în tabela `documents`.
+- În sesiunea curentă de browser, rezultatul RPC este păstrat în `crmSaveResult`; retry-ul după eșecul încărcării PDF-ului reutilizează rezultatul, reducând riscul duplicării în aceeași sesiune. La refresh, variabila se pierde, deci protecția împotriva duplicării după o salvare parțială nu este confirmată.
+- PDF-ul este încărcat cu `upsert:true`, dar înregistrarea `documents` este creată prin `insert`; retry repetat după încărcare reușită și inserare eșuată poate produce fișier/înregistrări inconsististente. Necesită verificarea constrângerilor, RPC-ului și RLS.
+- Nu s-a inspectat încă definiția RPC sau politicile Supabase/storage. Atomicitatea, deduplicarea și securitatea server-side nu sunt confirmate.
+
+### Arhiva Calculator LIVE
+- Arhiva locală este păstrată în `localStorage`; sincronizarea cloud utilizează tabela `valmex_live_archives` și contul autentificat.
+- Sincronizarea îmbină arhiva locală cu cloud, însă propagarea ștergerilor locale în cloud nu este confirmată.
+- Registrul Oferte (`quotations`) este separat de arhiva LIVE; RPC-ul este integrarea pentru dosarul CRM.
+
+### Următorii pași
+1. Inspectarea definiției RPC `valmex_live_save_offer`, constrângerilor și idempotency.
+2. Inspectarea politicilor RLS pentru tabelele CRM relevante și bucket-ul `valmex-clienti`.
+3. Auditul ștergerii din arhiva locală/cloud și al documentelor/PDF-urilor.
+4. Teste cu roluri autorizate și neautorizate; browser testing nu a fost efectuat.
