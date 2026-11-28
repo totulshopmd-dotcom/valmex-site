@@ -245,3 +245,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Sincronizarea Cloud rămâne secundară după salvarea locală reușită; eșecul Cloud nu elimină copia locală.
 - Commit: `1c1aa81`.
 - Verificare statică; test de browser/storage plin neefectuat.
+
+
+## Remediere — Auto Lead Tracker și permisiunea `clients.view` (28.11.2026)
+- Pagina Lead Tracker anterior permitea doar roluri hardcodate administrator/vanzari, deși maparea centrală a modulului folosește `clients.view`. Angajații cu această permisiune explicită puteau fi respinși.
+- Verificarea paginii acceptă acum admin/administrator/vanzari sau permisiunea `clients.view` acordată în `employee_permissions`. Eșecul interogării permisiunilor restricționează accesul.
+- Modificare UI/client-side; RLS Supabase rămâne autoritatea. Nu a fost verificată politica RLS live pentru `lead_events`.
+- Commit `cd3556d`. Verificare statică; test runtime pe conturi/roluri neefectuat.
