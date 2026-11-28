@@ -317,7 +317,7 @@ function updateReminderBell(){
 }
 // Sincronizare mementouri VALMEX LIVE cu Supabase.
 // Nu folosim cheia secretă; aplicația folosește sesiunea utilizatorului autentificat și RLS.
-let reminderSyncBusy=false;
+let reminderSyncBusy=false,reminderSyncQueued=false;
 async function getReminderDb(){
  if(!crmDb)crmDb=crmClient();
  if(!crmDb)return null;
@@ -343,7 +343,7 @@ function reminderCloudRow(reminder,userId){
  };
 }
 async function syncRemindersToCloud(){
- if(reminderSyncBusy)return;
+ if(reminderSyncBusy){reminderSyncQueued=true;return;}
  const auth=await getReminderDb();if(!auth){const status=$('reminderSyncStatus');if(status)status.textContent='Conectează-te în CRM pentru sincronizarea între dispozitive';return;}
  const pending=getReminders().filter(x=>x&&x.recordId!==undefined&&x.at);
  if(!pending.length)return;
@@ -353,7 +353,10 @@ async function syncRemindersToCloud(){
   const {error}=await auth.db.from('client_reminders').upsert(rows,{onConflict:'created_by,local_record_id'});
   if(error)throw error;
   const status=$('reminderSyncStatus');if(status)status.textContent='Sincronizat cu Supabase';
- }finally{reminderSyncBusy=false;}
+ }finally{
+  reminderSyncBusy=false;
+  if(reminderSyncQueued){reminderSyncQueued=false;syncRemindersToCloud().catch(error=>console.warn('VALMEX: sincronizarea repetată a mementourilor nu a reușit:',error));}
+ }
 }
 async function syncRemindersFromCloud(){
  try{
