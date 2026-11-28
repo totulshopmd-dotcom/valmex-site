@@ -443,15 +443,13 @@ function notifyReminder(reminder){
     if(reg && typeof reg.showNotification==='function'){
      return reg.showNotification(title,{body,tag:'valmex-reminder-'+reminder.id});
     }
-    alert(title+'
-'+body);
+    alert(title+'\n'+body);
    }).catch(()=>alert(title+'
 '+body));
    return;
   }
  }catch(err){console.warn('Notificarea de sistem nu este disponibilă:',err)}
- alert(title+'
-'+body);
+ alert(title+'\n'+body);
 }
 function checkReminders(){
  try{
