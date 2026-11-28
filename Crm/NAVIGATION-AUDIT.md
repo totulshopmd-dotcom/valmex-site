@@ -56,3 +56,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Butonul de meniu indică și faptul că deschide un meniu (`aria-haspopup`), alături de `aria-controls` și starea `aria-expanded` actualizată la deschidere/închidere.
 - Commit `7b9aeb1`.
 - Paginile Clienți/Proiecte/Lead Tracker au header local și bara legacy; momentan nu eliminăm controale locale până la testare browser.
+
+
+## Continuare — corectarea ordinii de inițializare în App Shell
+- Inspecția statică a identificat o eroare de inițializare în rendererul sidebar: variabila Dashboard era utilizată înainte de declararea sa (`const`), ceea ce putea opri construirea meniului cu ReferenceError.
+- Declararea referinței la modulul Dashboard a fost mutată înainte de generarea HTML-ului linkului.
+- Remedierea este punctuală; filtrarea permisiunilor și linkurile rămân neschimbate.
+- Nu s-a efectuat test browser, deci confirmarea runtime rămâne necesară.
