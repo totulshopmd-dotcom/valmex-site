@@ -327,3 +327,12 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Încărcarea este integrată în inițializarea Dashboard-ului. Nu modifică tabele, statusuri sau mesajele chatului și nu trimite push suplimentar, pentru a evita duplicarea fluxului OneSignal existent.
 - Commit dashboard: `c4ed26a03f71386ea8785a5c81774bc8739babac`.
 - Verificare statică; acces runtime, autorizare Edge Function, RLS și afișare în browser nu au fost testate.
+
+
+## Modificare — salvarea Calculator LIVE în Registrul Oferte (28.11.2026)
+- În ecranul de ofertă finală, butonul de arhivare locală a fost înlocuit cu acțiunea `Salvează în Oferte`, legată de fluxul existent `addToCrm()` și RPC `valmex_live_save_offer`.
+- Fluxul salvează clientul/proiectul/măsurătoarea/quotation în CRM și atașează PDF client dacă permis și disponibil; mesajul UI indică Registrul Oferte și urmărirea/notificările.
+- Arhiva Calculator LIVE nu a fost eliminată: rămâne accesibilă separat din butonul de sus „Arhivă” pentru istoricul local/cloud existent.
+- Commit: `71885a2ca9b5a3646e8edc27011f2e0ae48be6bd`.
+- Static review; RPC, PDF/storage și UI browser nu au fost testate în runtime.
+- Următoarea etapă: definirea și implementarea în Registrul Oferte a strategiei de follow-up (stare contact, următoarea acțiune, dată reminder, notificare Dashboard/Push). Schema DB trebuie verificată înainte de a scrie câmpuri noi.
