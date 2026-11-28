@@ -41,3 +41,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Lead Tracker are link direct către Dashboard în header; Oferte are buton Dashboard și logout. Aceste controale sunt funcționale locale potențiale și trebuie păstrate până la testarea comportamentului.
 - Materiale folosește App Shell; persistent-nav este inclus, dar adaptorul se oprește la detectarea root valmexApp, evitând montarea barei duplicate.
 - Inspecția HTML nu constituie test browser; încă nu confirmăm starea responsive, interacțiuni sau navigarea efectivă cu sesiuni/roluri.
+
+
+## Continuare — accesibilitatea barei legacy
+- Bara persistentă legacy a primit legătura explicită `aria-controls` între butonul de meniu și panoul de module.
+- Adăugate stări de focus vizibile pentru buton, linkurile din meniu și linkul către website, utile navigării cu tastatura.
+- Modificare limitată la componenta de navigare; nu au fost schimbate linkurile de module, filtrele de rol sau funcțiile paginilor.
+- Commit `816e401`: îmbunătățirea accesibilității navigării legacy.
+- Validarea în browser și cu tastatura rămâne neefectuată.
