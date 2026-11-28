@@ -72,3 +72,13 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Inspecția statică nu a identificat duplicate de href în catalog; verificarea runtime și compararea tuturor butoanelor locale cu meniurile rămân necesare.
 - Commit `f552ab8`: corectarea atributului HTML malformed din butonul navigării legacy.
 - Verificarea destinațiilor a fost statică, nu test de browser.
+
+
+## Continuare — eliminarea fișierelor placeholder create la structurarea folderelor
+- Eliminat `Crm/Vasile.html`, `Crm/assets/Index.html`, `Crm/components/Index.html`, `Crm/finance/Index.html` și `Crm/services/Index.html`. Toate erau fișiere de 1 byte cu conținut gol și nu constituiau pagini sau logică CRM.
+- Ștergerile au fost publicate separat în branch `main`; directoarele rămân reprezentate de fișierele lor reale.
+
+## Continuare — constatare importantă despre modulele App Shell
+- `modules/module-config.js` configurează 11 pagini, dar `components/app-shell.js` le afișează în principal ca structură generică: carduri informative și mesaj de spațiu pregătit, fără implementarea operațională pentru funcțiile descrise.
+- Excepții confirmate din codul Shell: mount special pentru modulul Financiar dacă `VALMEX_FINANCE` este disponibil și pentru Materiale dacă `VALMEX_MATERIAL_CATALOG` este disponibil. Restul paginilor shell configurate nu au integrare specială în mount și, în această implementare, sunt ecrane placeholder.
+- Acest lucru este o problemă de funcționalitate, nu de navigare. Nu vom transforma aceste pagini în funcționalități noi fără verificarea datelor/tabelelor existente. Următoarea investigație trebuie să inventarieze modulele și conexiunile Supabase, apoi să prioritizăm implementarea și să audităm RLS.
