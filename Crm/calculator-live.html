@@ -497,12 +497,21 @@ async function saveArchiveCloudRecord(record,uid=null){const owner=uid||await ar
 async function deleteArchiveCloudRecord(id){const uid=await archiveCloudUser();if(!uid)throw new Error('Autentificarea Cloud nu este disponibilă.');const {data,error}=await crmDb.from('valmex_live_archives').delete().eq('id',Number(id)).eq('user_id',uid).select('id');if(error)throw error;if(!data||data.length===0)throw new Error('Ștergerea Cloud nu a fost confirmată.');return true;}
 
 async function saveCurrentOffer(){
+ const button=$('saveArchive');
+ if(button){button.disabled=true;button.textContent='Se salvează…';}
  const c=costs();
  const record={id:Date.now(),date:new Date().toISOString(),state:{...state},calc:{...c}};
- const list=getArchive();list.unshift(record);localStorage.setItem(ARCHIVE_KEY,JSON.stringify(list));
+ const list=getArchive();list.unshift(record);
+ try{localStorage.setItem(ARCHIVE_KEY,JSON.stringify(list));}
+ catch(e){
+  console.error('VALMEX: salvarea locală a arhivei a eșuat.',e);
+  if(button){button.disabled=false;button.textContent='Salvează în arhivă';}
+  alert('Oferta nu a fost salvată local. Verifică spațiul disponibil în browser și nu închide pagina. Nu confirmăm salvarea până când arhiva locală nu este scrisă.');
+  return;
+ }
  try{await saveArchiveCloudRecord(record);}catch(e){console.warn('Arhiva cloud: oferta este păstrată local, sincronizarea a eșuat.',e);}
- $('saveArchive').textContent='Salvată în arhivă';$('saveArchive').disabled=true;
- showArchive();
+ if(button){button.textContent='Salvată în arhivă';button.disabled=true;}
+ await showArchive();
  const slot=$('archive').querySelector('[data-reminder-slot="'+record.id+'"]');
  if(slot)slot.innerHTML=reminderEditor(record.id);
 }
