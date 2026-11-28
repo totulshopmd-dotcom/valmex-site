@@ -258,12 +258,11 @@ async function loadTrash(){
  const section=$("trashSection"),host=$("trashContent");
  if(!section||!host)return;
  section.hidden=false;host.textContent="Se încarcă...";
- const [clients,projects]=await Promise.all([
-  db.from("clients").select("id,client_code,first_name,last_name,deleted_at").not("deleted_at","is",null).order("deleted_at",{ascending:false}),
-  db.from("projects").select("id,project_code,title,deleted_at").not("deleted_at","is",null).order("deleted_at",{ascending:false})
- ]);
- if(clients.error||projects.error){host.textContent="Coșul nu a putut fi încărcat: "+(clients.error||projects.error).message;return;}
- const rows=[...(clients.data||[]).map(x=>({...x,type:"client",label:(x.client_code||"")+" — "+x.first_name+" "+x.last_name})),...(projects.data||[]).map(x=>({...x,type:"project",label:(x.project_code||"")+" — "+x.title}))];
+ async function fetchTrashPages(table,select){const rows=[];let start=0,size=500;while(true){const {data,error}=await db.from(table).select(select).not("deleted_at","is",null).order("deleted_at",{ascending:false}).range(start,start+size-1);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<size)break;start+=size;}return rows;}
+ let clients,projects;
+ try{[clients,projects]=await Promise.all([fetchTrashPages("clients","id,client_code,first_name,last_name,deleted_at"),fetchTrashPages("projects","id,project_code,title,deleted_at")]);}
+ catch(error){host.textContent="Coșul nu a putut fi încărcat: "+error.message;return;}
+ const rows=[...clients.map(x=>({...x,type:"client",label:(x.client_code||"")+" — "+x.first_name+" "+x.last_name})),...projects.map(x=>({...x,type:"project",label:(x.project_code||"")+" — "+x.title}))];
  if(!rows.length){host.textContent="Coșul este gol.";return;}
  host.innerHTML='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px">Tip</th><th style="text-align:left;padding:10px">Înregistrare</th><th style="text-align:left;padding:10px">Data ștergerii</th><th style="padding:10px">Acțiune</th></tr></thead><tbody>'+rows.map(x=>'<tr><td style="padding:10px;border-top:1px solid #eee">'+(x.type==="client"?"Client":"Proiect")+'</td><td style="padding:10px;border-top:1px solid #eee">'+escapeTrash(x.label)+'</td><td style="padding:10px;border-top:1px solid #eee">'+new Date(x.deleted_at).toLocaleString("ro-RO")+'</td><td style="padding:10px;border-top:1px solid #eee;text-align:center"><button class="btn" data-restore-type="'+x.type+'" data-restore-id="'+x.id+'">Restaurează</button></td></tr>').join("")+'</tbody></table>';
  host.querySelectorAll("[data-restore-id]").forEach(btn=>btn.addEventListener("click",async()=>{
