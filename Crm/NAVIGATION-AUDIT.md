@@ -223,3 +223,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Adăugat indicator de sincronizare în așteptare; după încheierea operației active, funcția lansează o nouă sincronizare pentru starea locală actualizată.
 - Commit `46699eb`.
 - Verificare statică: patch aplicat; nu s-a testat în browser, cu rețea fluctuantă sau pe Supabase.
+
+
+## Remediere — sincronizarea stării notificării memento (28.11.2026)
+- `checkReminders()` marca mementoul `notified` local, dar nu trimitea această schimbare în Cloud; pe un alt dispozitiv memento-ul putea rămâne nemarcat ca notificat și reapărea ca alertă.
+- După salvarea locală a stării de notificare, codul pornește sincronizarea Cloud și raportează erorile în consolă. Se folosește coada de sincronizare introdusă anterior.
+- Commit `a404185`.
+- Verificare statică; notificări și sincronizare cross-device nevalidate în runtime.
