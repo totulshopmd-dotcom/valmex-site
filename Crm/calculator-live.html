@@ -566,16 +566,18 @@ async function initializeCrmAccess(){
   crmAccess.internalProfit=keys.has('quotes.internal_profit');
  }
  // Încarcă tarifele configurate în catalogul central; fără chei asociate, păstrează setările existente.
- const {data:central,error:centralError}=await crmDb.from('material_catalog').select('calculator_key,unit_price').eq('active',true).not('calculator_key','is',null);
+ const {data:central,error:centralError}=await crmDb.from('material_catalog').select('calculator_key,unit_price,client_price,internal_price').eq('active',true).not('calculator_key','is',null);
  if(!centralError&&Array.isArray(central)&&central.length){
-  const map=new Map(central.map(x=>[String(x.calculator_key||''),Number(x.unit_price)]));
-  if(map.has('tile_cost'))settings.tileCost=map.get('tile_cost');
-  if(map.has('accessories_percent'))settings.accessoriesPercent=map.get('accessories_percent');
-  if(map.has('labor_cost'))settings.laborCost=map.get('labor_cost');
-  if(map.has('consumables'))settings.consumables=map.get('consumables');
-  if(map.has('wood_cost_per_m3'))settings.woodCostPerM3=map.get('wood_cost_per_m3');
-  if(map.has('beam_cost_per_m3'))settings.beamCostPerM3=map.get('beam_cost_per_m3');
-  ['roof_tariff_1','roof_tariff_2','roof_tariff_3','roof_tariff_4'].forEach((key,i)=>{if(map.has(key))settings.roofTariffs[i]=map.get(key)});
+  const map=new Map(central.map(x=>[String(x.calculator_key||''),x]));
+  const internal=k=>Number(map.get(k)?.internal_price??map.get(k)?.unit_price??0);
+  const client=k=>Number(map.get(k)?.client_price??0);
+  if(map.has('tile_cost'))settings.tileCost=internal('tile_cost');
+  if(map.has('accessories_percent'))settings.accessoriesPercent=internal('accessories_percent');
+  if(map.has('labor_cost'))settings.laborCost=internal('labor_cost');
+  if(map.has('consumables'))settings.consumables=internal('consumables');
+  if(map.has('wood_cost_per_m3'))settings.woodCostPerM3=internal('wood_cost_per_m3');
+  if(map.has('beam_cost_per_m3'))settings.beamCostPerM3=internal('beam_cost_per_m3');
+  ['roof_tariff_1','roof_tariff_2','roof_tariff_3','roof_tariff_4'].forEach((key,i)=>{if(map.has(key)&&client(key)>0)settings.roofTariffs[i]=client(key)});
   try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){console.warn('Nu s-au putut salva tarifele centrale local',e);}
  }
  crmAccess.ready=true;
