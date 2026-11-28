@@ -408,3 +408,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Funcția trigger este SECURITY DEFINER cu search_path fix; execute direct este revocat pentru rolurile public/anon/authenticated.
 - Proiectele notifică managerul la atribuire/creare cu manager și schimbări status/date; Sarcinile notifică responsabilul la atribuire și schimbări status/termen. Linkul proiectului duce la fișa proiectului; linkul sarcinii momentan duce la pagina Sarcini (wrapper placeholder).
 - Migrarea live a fost confirmată ca reușită de Supabase. Nu s-a efectuat test real de inserare/actualizare cu conturi distincte; notificările push OneSignal pentru aceste trigger events nu sunt incluse.
+
+
+## Modul Sarcini — implementare operațională (29.11.2026)
+- Înlocuit wrapperul placeholder `Crm/sarcini.html` cu registru operațional: filtrare/căutare, scope „Sarcinile mele/Toate vizibile”, KPI, creare/editare, termene, prioritate, status, asociere proiect/client și responsabil.
+- Codul folosește schema existentă tasks și proiecte/clienți/profiluri; nu adaugă câmpuri de schemă. Interfața aplică rol manager (administrator/responsabil_santier) pentru creare și editare alocare, iar utilizatorul atribuit poate edita câmpurile taskului în limitele RLS existente.
+- RLS tasks verificat: SELECT pentru assigned_to/created_by/manager; INSERT pentru administrator/responsabil_santier cu created_by UID; UPDATE pentru assigned_to/manager. Politică DELETE nu exista; a fost adăugată live pentru administrator/responsabil_santier.
+- Commit pagină: 8d3213c. Migrare policy DELETE aplicată live. Static review; nu s-a testat browserul sau cu conturi distincte.
