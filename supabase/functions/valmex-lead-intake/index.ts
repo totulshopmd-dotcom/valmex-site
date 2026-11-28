@@ -25,6 +25,28 @@ const sha256 = async (value: string) => {
   return [...bytes].map(x => x.toString(16).padStart(2, "0")).join("");
 };
 
+
+async function persistCrmNotifications(ids: string[], eventType: string, title: string, message: string, targetUrl: string, dedupeKey: string, payload: Record<string, unknown> = {}) {
+  if (!ids.length) return;
+  try {
+    const { data: prefs, error: prefError } = await admin.from("crm_notification_preferences")
+      .select("user_id,chat,lead,offer,followup,task,project,push_enabled").in("user_id", ids);
+    if (prefError) throw prefError;
+    const preferenceMap = new Map((prefs || []).map((p: any) => [p.user_id, p]));
+    const category = eventType === "chat" ? "chat" : eventType === "lead" ? "lead" : eventType;
+    const recipients = ids.filter(id => {
+      const p: any = preferenceMap.get(id);
+      return !p || p[category] !== false;
+    });
+    if (!recipients.length) return;
+    const rows = recipients.map(recipient_id => ({ recipient_id, event_key: dedupeKey,
+      event_type: eventType, title, body: message.slice(0, 500), target_url,
+      payload: payload || {}, dedupe_key: eventType + ":" + dedupeKey + ":" + recipient_id }));
+    const { error } = await admin.from("crm_notifications").upsert(rows, { onConflict: "recipient_id,dedupe_key", ignoreDuplicates: true });
+    if (error) throw error;
+  } catch (e) { console.error("VALMEX notification feed insert failed (non-blocking):", e); }
+}
+
 async function notifyLeadPush(title: string, message: string, leadId: string) {
   const appId = Deno.env.get("ONESIGNAL_APP_ID");
   const restKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
@@ -106,6 +128,14 @@ Deno.serve(async (req) => {
       details
     }).select("id,created_at").single();
     if (error) throw error;
+    try {
+      const { data: admins, error: recipientError } = await admin.from("profiles").select("id").eq("active", true).eq("role", "administrator");
+      if (recipientError) throw recipientError;
+      const recipientIds = (admins || []).map((r: any) => r.id).filter(Boolean);
+      await persistCrmNotifications(recipientIds, "lead", "Solicitare nouă VALMEX",
+        name + " · " + service + (locality ? " · " + locality : ""),
+        "https://valmex.md/Crm/lead-tracker.html", "lead-" + data.id, { lead_id: data.id, source });
+    } catch (feedError) { console.error("VALMEX lead notification feed error (non-blocking):", feedError); }
     try {
       const message = name + " · " + phone + " · " + service + (locality ? " · " + locality : "");
       await notifyLeadPush("Solicitare nouă VALMEX", message.slice(0, 180), data.id);
