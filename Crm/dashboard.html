@@ -83,7 +83,7 @@ html,body{height:100%;overflow:hidden}
 .stats .stat{padding:6px 9px!important}.stat strong{font-size:17px!important}
 .analytics-grid{flex-basis:160px}.chart-host{height:115px}
 }
-</style></head><body>
+</style><style id="dashboard-header-profile">.top{padding:0 20px}.header-brand-profile{display:flex;align-items:center;gap:24px;min-width:0}.header-user{display:flex;align-items:center;gap:10px;padding-left:18px;border-left:1px solid var(--line)}.header-avatar{width:42px;height:42px;border-radius:50%;font-size:15px;overflow:hidden}.header-usercopy{display:flex;flex-direction:column;gap:2px}.header-usercopy strong{font-size:12px;color:#202631}.header-usercopy small{font-size:10px;color:var(--muted)}.header-avatar-actions{display:flex;gap:5px}.header-avatar-actions button{border:0;background:none;padding:0;color:#e30613;font-size:10px;cursor:pointer}.header-avatar-actions #removeAvatar{color:#687386}.header-logout{width:35px;height:35px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#b42318;font-size:19px;cursor:pointer}.header-logout:hover{background:#fff0f0;border-color:#e30613}#profileMessage{font-size:9px;max-width:180px}.profile-card{display:none!important}@media(max-width:760px){.top{padding:0 10px}.header-brand-profile{gap:10px}.header-user{gap:6px;padding-left:8px}.header-avatar{width:36px;height:36px}.header-usercopy strong{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.header-avatar-actions{display:none}.top-brand{font-size:20px}.header-logout{width:30px;height:30px}.header-usercopy small{font-size:9px}}</style></head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><div class="logo">VAL<span>MEX</span></div><div class="sub">BUSINESS PLATFORM</div>
 <nav class="nav">
@@ -97,13 +97,9 @@ html,body{height:100%;overflow:hidden}
 <a href="../index.html" target="_blank" rel="noopener"><span class="nav-ico">↗</span>Website VALMEX</a>
 </nav><button class="btn logout" id="logout">Deconectare</button>
 <div class="sidefoot">VALMEX.md · Dashboard + Admin<br>Interfață unificată · staging</div></aside>
-<main class="main"><header class="top"><a class="top-brand" href="dashboard.html" aria-label="VALMEX – pagina principală">VAL<span>MEX</span></a><div class="top-actions"><button class="top-back" id="backBtn" type="button">← Înapoi</button><button class="top-menu" id="menuBtn" type="button" aria-label="Deschide meniul" aria-expanded="false">☰</button></div></header>
+<main class="main"><header class="top"><div class="header-brand-profile"><a class="top-brand" href="dashboard.html" aria-label="VALMEX – pagina principală">VAL<span>MEX</span></a><div class="header-user"><button class="header-logout" id="headerLogout" type="button" title="Deconectare" aria-label="Deconectare">↪</button><div id="profileAvatar" class="profile-avatar header-avatar" aria-label="Fotografie profil">V</div><div class="header-usercopy"><strong id="profileName">Profil</strong><small id="profileRole">—</small><div class="header-avatar-actions"><button id="chooseAvatar" type="button">Foto</button><button id="removeAvatar" type="button" hidden>Elimină</button><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><span id="profileMessage" role="status"></span></div></div></div><div class="top-actions"><button class="top-menu" id="menuBtn" type="button" aria-label="Deschide meniul" aria-expanded="false">☰</button></div></header>
 <div class="content"><div class="welcome"><div><div class="eyebrow">CENTRU DE CONTROL VALMEX</div><h1>Dashboard</h1><div class="muted">Acces unic către website, clienți, proiecte și administrarea VALMEX.</div></div><a class="btn" href="../index.html" target="_blank" rel="noopener">Website VALMEX <span aria-hidden="true">↗</span></a></div>
-<section class="profile-card" aria-label="Profil personal">
-<div id="profileAvatar" class="profile-avatar" aria-label="Fotografie profil">V</div>
-<div class="profile-copy"><b id="profileName">Profilul meu</b><small id="profileRole">Fotografie de profil opțională · JPG, PNG sau WebP · maximum 3 MB</small>
-<div class="profile-actions"><button class="upload" id="chooseAvatar" type="button">Încarcă fotografia</button><button id="removeAvatar" type="button" hidden>Elimină fotografia</button><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div id="profileMessage" role="status"></div></div>
-</section>
+
 <section class="quick-actions" aria-label="Acțiuni rapide">
 <a class="quick-action" href="clienti.html"><span class="quick-icon">＋</span><span><b>Client nou</b><small>Înregistrare client</small></span></a>
 <a class="quick-action" href="oferte.html"><span class="quick-icon">▤</span><span><b>Ofertă nouă</b><small>Pregătire ofertă</small></span></a>
@@ -165,7 +161,7 @@ const SUPABASE_KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 $("menuBtn").addEventListener("click",()=>{const open=$("sidebar").classList.toggle("open");$("menuBtn").setAttribute("aria-expanded",String(open));});
-$("backBtn").addEventListener("click",()=>{if(history.length>1)history.back();else location.href="dashboard.html";});
+
 async function loadMyAvatar(profile,userId){
  const host=$("profileAvatar"),name=profile.full_name||"Utilizator";
  $("profileName").textContent=name;$("profileRole").textContent=profile.role+" · Fotografie opțională";
