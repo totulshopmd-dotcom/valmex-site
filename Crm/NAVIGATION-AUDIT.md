@@ -372,3 +372,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Componenta `Crm/components/notification-center.js` implementează listă, filtru toate/necitite și marcarea citit. `Crm/notificari.html` încarcă componenta, iar App Shell o montează pentru modulul notifications.
 - Feed-ul va afișa mesaj privind disponibilitatea tabelului dacă migrarea nu este încă aplicată. Migrarea SQL nu a fost executată în Supabase, feed-ul încă nu este populat din sursele de evenimente, push/preferences nu sunt conectate.
 - Commit migration: `2031765`; UI commits: `f01b5e4`, `0c990a6`, `970c7be`. Static review only; runtime/browser/Supabase validation not performed.
+
+
+## Continuare — feed notificări pentru Chat și Lead Intake (28.11.2026)
+- Edge Function `valmex-chat-api`: după salvarea mesajului vizitatorului, creează feed persistent per utilizator destinat (operator atribuit sau administratorii activi), cu deduplicare pe ID mesaj. Preview-ul este limitat; payload-ul păstrează ID-urile conversației și mesajului, nu telefon/email.
+- Edge Function `valmex-lead-intake`: după înregistrarea lead-ului, creează notificări feed către administratorii activi, deduplicate per lead; descrierea feed-ului evită duplicarea telefonului.
+- Ambele fluxuri verifică preferința de categorie dacă tabelul este disponibil; inserarea feed-ului este fail-open și nu blochează mesajul/lead-ul principal. Push OneSignal existent este păstrat în această etapă; preferința push globală nu este încă aplicată la push.
+- Commit-uri: integrarea Chat și Lead Intake. Verificare statică; Supabase migration nu a fost aplicată live, feed, RLS și runtime nu au fost testate.
