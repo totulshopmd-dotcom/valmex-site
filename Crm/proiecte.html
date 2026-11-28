@@ -109,9 +109,13 @@ async function initialize(){
  await loadProjects();
 }
 async function loadClients(){
- const {data,error}=await db.from("clients").select("id,client_code,first_name,last_name,phone,locality,address").order("created_at",{ascending:false});
- if(error){feedback("Nu s-a putut încărca lista clienților: "+error.message);return;}
- clients=data||[];
+ const rows=[];let from=0;const size=500;
+ while(true){
+  const {data,error}=await db.from("clients").select("id,client_code,first_name,last_name,phone,locality,address").order("created_at",{ascending:false}).range(from,from+size-1);
+  if(error){feedback("Nu s-a putut încărca lista clienților: "+error.message);return;}
+  rows.push(...(data||[]));if(!data||data.length<size)break;from+=size;
+ }
+ clients=rows;
  $("clientId").innerHTML='<option value="">Selectează clientul</option>'+clients.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.client_code)} — ${escapeHtml(c.first_name)} ${escapeHtml(c.last_name)} (${escapeHtml(c.phone)})</option>`).join("");
 }
 async function loadProfiles(){
@@ -122,9 +126,13 @@ async function loadProfiles(){
 }
 async function loadProjects(){
  $("projectRows").innerHTML='<tr><td colspan="9" class="empty">Se încarcă...</td></tr>';
- const {data,error}=await db.from("projects").select("id,project_code,client_id,title,work_type,status,address,estimated_start,estimated_end,manager_id,created_at").is("deleted_at",null).order("created_at",{ascending:false});
- if(error){$("projectRows").innerHTML='<tr><td colspan="9" class="empty">Nu s-au putut încărca proiectele.</td></tr>';feedback("Eroare la încărcare: "+error.message);return;}
- projects=data||[];renderProjects();feedback(`${projects.length} proiect(e) înregistrate.`);
+ const rows=[];let from=0;const size=500;
+ while(true){
+  const {data,error}=await db.from("projects").select("id,project_code,client_id,title,work_type,status,address,estimated_start,estimated_end,manager_id,created_at").is("deleted_at",null).order("created_at",{ascending:false}).range(from,from+size-1);
+  if(error){$("projectRows").innerHTML='<tr><td colspan="9" class="empty">Nu s-au putut încărca proiectele.</td></tr>';feedback("Eroare la încărcare: "+error.message);return;}
+  rows.push(...(data||[]));if(!data||data.length<size)break;from+=size;
+ }
+ projects=rows;renderProjects();feedback(`${projects.length} proiect(e) înregistrate.`);
 }
 function dateText(s){if(!s)return "—";const d=new Date(s+"T00:00:00");return d.toLocaleDateString("ro-RO");}
 function renderProjects(){
@@ -194,9 +202,13 @@ function openModal(p=null){
 function closeModal(){$("projectOverlay").classList.remove("show");}
 function editProject(id){const p=projects.find(x=>x.id===id);if(p)openModal(p);}
 async function nextProjectCode(){
- const {data,error}=await db.from("projects").select("project_code");
- if(error)throw new Error("Nu pot determina codul proiectului: "+error.message);
- const max=(data||[]).reduce((n,r)=>{const m=/^PR-(\d+)$/.exec(r.project_code||"");return m?Math.max(n,Number(m[1])):n;},0);
+ let rows=[],from=0,size=500;
+ while(true){
+  const {data,error}=await db.from("projects").select("project_code").range(from,from+size-1);
+  if(error)throw new Error("Nu pot determina codul proiectului: "+error.message);
+  rows.push(...(data||[]));if(!data||data.length<size)break;from+=size;
+ }
+ const max=rows.reduce((n,r)=>{const m=/^PR-(\d+)$/.exec(r.project_code||"");return m?Math.max(n,Number(m[1])):n;},0);
  return "PR-"+String(max+1).padStart(4,"0");
 }
 $("projectForm").addEventListener("submit",async e=>{
