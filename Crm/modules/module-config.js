@@ -13,7 +13,7 @@
   'setari':{id:'settings',title:'Configurări',group:'ADMINISTRARE',description:'Configurările generale ale platformei VALMEX.',sections:[{title:'Configurări generale',description:'Preferințe comune ale aplicației.'},{title:'Utilizatori și acces',description:'Legături către administrarea conturilor și permisiunilor.'},{title:'Integrări',description:'Starea conexiunilor externe, fără afișarea secretelor.'}]},
   'audit':{id:'audit',title:'Jurnal de audit',group:'ADMINISTRARE',description:'Trasabilitatea operațiunilor importante din platformă.',sections:[{title:'Acțiuni recente',description:'Cine, ce și când a modificat.'},{title:'Evenimente de securitate',description:'Autentificări și schimbări de acces.'},{title:'Export audit',description:'Export controlat în funcție de permisiuni.'}]}
  };
- const key=location.pathname.split('/').pop().replace('.html','');
+ const key=location.pathname.split('/').pop().replace(/\\.(html|htm)$/i,'');
  const cfg=configs[key];
  if(cfg&&w.VALMEX_APP_SHELL)w.VALMEX_APP_SHELL.mount(cfg);
 })(window);
