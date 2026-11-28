@@ -33,3 +33,11 @@ Unificarea navigării, păstrând modulele, autentificarea și verificările de 
 
 ## Criteriu de încheiere
 Navigarea nu va fi declarată finalizată până când paginile, linkurile, permisiunile pe roluri și afișarea responsive nu sunt verificate în browser.
+
+
+## Continuare — verificare pagini legacy și App Shell
+- App Shell Dashboard link a fost aliniat la href/title din registrul central, cu fallback Dashboard.html. Commit bdb93f9.
+- Paginile legacy verificate prin inspectarea HTML: lead-tracker, clienti, proiecte, chat, pontaj și oferte. Acestea au antete proprii; adaptorul persistent adaugă o bară de navigare comună, astfel aspectul cu două zone de branding/header trebuie evaluat vizual și nu eliminat automat.
+- Lead Tracker are link direct către Dashboard în header; Oferte are buton Dashboard și logout. Aceste controale sunt funcționale locale potențiale și trebuie păstrate până la testarea comportamentului.
+- Materiale folosește App Shell; persistent-nav este inclus, dar adaptorul se oprește la detectarea root valmexApp, evitând montarea barei duplicate.
+- Inspecția HTML nu constituie test browser; încă nu confirmăm starea responsive, interacțiuni sau navigarea efectivă cu sesiuni/roluri.
