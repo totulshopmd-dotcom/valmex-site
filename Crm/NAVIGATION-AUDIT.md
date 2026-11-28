@@ -216,3 +216,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Avertizarea precizează că datele locale sunt păstrate și să nu fie șterse datele browserului până la confirmarea sincronizării.
 - Commit: `120cda9`.
 - Verificare statică; test browser/cloud neefectuat.
+
+
+## Remediere — coadă pentru sincronizarea mementourilor LIVE (28.11.2026)
+- În `Crm/calculator-live.html`, apelurile de sincronizare Cloud care porneau în timp ce o sincronizare anterioară era activă se opreau imediat; o modificare locală în acel interval putea rămâne nesincronizată până la următorul apel.
+- Adăugat indicator de sincronizare în așteptare; după încheierea operației active, funcția lansează o nouă sincronizare pentru starea locală actualizată.
+- Commit `46699eb`.
+- Verificare statică: patch aplicat; nu s-a testat în browser, cu rețea fluctuantă sau pe Supabase.
