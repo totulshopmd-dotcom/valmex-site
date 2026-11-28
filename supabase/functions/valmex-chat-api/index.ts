@@ -32,6 +32,28 @@ const secretKey = keyFromEnv("SUPABASE_SECRET_KEYS");
 const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const authClient = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
+
+async function persistCrmNotifications(ids: string[], eventType: string, title: string, message: string, targetUrl: string, dedupeKey: string, payload: Record<string, unknown> = {}) {
+  if (!ids.length) return;
+  try {
+    const { data: prefs, error: prefError } = await admin.from("crm_notification_preferences")
+      .select("user_id,chat,lead,offer,followup,task,project,push_enabled").in("user_id", ids);
+    if (prefError) throw prefError;
+    const preferenceMap = new Map((prefs || []).map((p: any) => [p.user_id, p]));
+    const category = eventType === "chat" ? "chat" : eventType === "lead" ? "lead" : eventType;
+    const recipients = ids.filter(id => {
+      const p: any = preferenceMap.get(id);
+      return !p || p[category] !== false;
+    });
+    if (!recipients.length) return;
+    const rows = recipients.map(recipient_id => ({ recipient_id, event_key: dedupeKey,
+      event_type: eventType, title, body: message.slice(0, 500), target_url,
+      payload: payload || {}, dedupe_key: eventType + ":" + dedupeKey + ":" + recipient_id }));
+    const { error } = await admin.from("crm_notifications").upsert(rows, { onConflict: "recipient_id,dedupe_key", ignoreDuplicates: true });
+    if (error) throw error;
+  } catch (e) { console.error("VALMEX notification feed insert failed (non-blocking):", e); }
+}
+
 async function notifyVisitorChatMessage(assignedTo: string | null, message: string, conversationId: string) {
   const appId = Deno.env.get("ONESIGNAL_APP_ID");
   const restKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
@@ -436,6 +458,14 @@ Deno.serve(async (req) => {
         conversationPatch.consent_at = new Date().toISOString();
       }
       await admin.from("chat_conversations").update(conversationPatch).eq("id", conversation.id);
+      const notificationRecipients = conversation.assigned_to ? [conversation.assigned_to] : await (async () => {
+        const { data: admins, error: adminReadError } = await admin.from("profiles").select("id").eq("active", true).eq("role", "administrator");
+        if (adminReadError) { console.error("VALMEX notification recipients lookup failed:", adminReadError); return []; }
+        return (admins || []).map((r: any) => r.id).filter(Boolean);
+      })();
+      await persistCrmNotifications(notificationRecipients, "chat", "Mesaj nou în chat VALMEX",
+        (conversation.visitor_name || "Vizitator") + ": " + text.slice(0, 160),
+        "https://valmex.md/Crm/chat.html", "message-" + data.id, { conversation_id: conversation.id, message_id: data.id });
       const normalizedRequest = text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
       const explicitHumanRequest = /\\b(vreau|doresc|as vrea|pot sa vorbesc|vreau sa vorbesc|conectati-ma|transferati-ma|vorbesc cu|discut cu|sa discut cu)\\b.{0,55}\\b(consultant|operator|persoana reala|om)\\b/.test(normalizedRequest) ||
         /\\b(consultant|operator)\\b.{0,25}\\b(va rog|te rog|acum|uman|real)\\b/.test(normalizedRequest);
