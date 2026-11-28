@@ -252,3 +252,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Verificarea paginii acceptă acum admin/administrator/vanzari sau permisiunea `clients.view` acordată în `employee_permissions`. Eșecul interogării permisiunilor restricționează accesul.
 - Modificare UI/client-side; RLS Supabase rămâne autoritatea. Nu a fost verificată politica RLS live pentru `lead_events`.
 - Commit `cd3556d`. Verificare statică; test runtime pe conturi/roluri neefectuat.
+
+
+## Remediere — registru Clienți paginat (28.11.2026)
+- `clienti.html` încărca registrul cu un singur SELECT fără `.range()`, riscând limitarea implicită a API-ului și afișarea doar a unei porțiuni de clienți.
+- Încărcarea acum citește pagini de 500, în ordine descrescătoare, până la pagina incompletă; la erori afișează feedback și nu înlocuiește lista cu date parțiale.
+- Filtrarea/search rămâne locală după încărcarea completă.
+- Commit `d76d19a`; test static, fără test runtime.
