@@ -46,11 +46,22 @@
     async function load() {
       const status=d.getElementById('finStatus'), body=d.getElementById('finBody');
       status.textContent='Se citesc contractele, plățile și materialele…'; body.innerHTML='';
+      // Fetch complete datasets in bounded pages instead of silently truncating at fixed limits.
+      async function fetchAll(makeQuery, pageSize=1000) {
+        const all=[];
+        for(let from=0;;from+=pageSize){
+          const {data,error}=await makeQuery().range(from,from+pageSize-1);
+          if(error)return {data:all,error};
+          const page=data||[];all.push(...page);
+          if(page.length<pageSize)break;
+        }
+        return {data:all,error:null};
+      }
       const [cr, pr, mr, vr] = await Promise.all([
-        db.from('contracts').select('id,project_id,contract_code,title,contract_value,advance_amount,status').limit(1000),
-        db.from('payments').select('id,project_id,contract_id,payment_date,amount,method,notes').order('payment_date',{ascending:false}).limit(2000),
-        db.from('project_materials').select('id,project_id,material_name,unit,planned_quantity,actual_quantity,planned_unit_price,actual_unit_price,status').limit(3000),
-        db.from('contract_financial_summary').select('contract_id,project_id,total_paid,remaining_balance').limit(2000)
+        fetchAll(()=>db.from('contracts').select('id,project_id,contract_code,title,contract_value,advance_amount,status')),
+        fetchAll(()=>db.from('payments').select('id,project_id,contract_id,payment_date,amount,method,notes').order('payment_date',{ascending:false})),
+        fetchAll(()=>db.from('project_materials').select('id,project_id,material_name,unit,planned_quantity,actual_quantity,planned_unit_price,actual_unit_price,status')),
+        fetchAll(()=>db.from('contract_financial_summary').select('contract_id,project_id,total_paid,remaining_balance'))
       ]);
       const errors=[];
       if(cr.error) errors.push('contracte: '+cr.error.message);
