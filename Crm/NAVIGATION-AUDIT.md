@@ -288,3 +288,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Erorile de interogare sunt prezentate în secțiunea Coș; nu se afișează un coș gol ca rezultat al unei citiri eșuate.
 - Commit `06cf4ea`.
 - Verificare statică, fără test live.
+
+
+## Continuare — paginare pentru termenele Dashboard
+- `loadTodayItems()` nu mai limitează datele la primele 100 de sarcini/proiecte; utilizează încărcare paginată în loturi de 500 și afișează eroare dacă una dintre interogări eșuează, în loc de rezultate incomplete.
+- Sortarea și filtrarea intervalului de 7 zile rămân în client, după încărcarea completă a seturilor.
+- Commit `e309c78`: reparare paginare pentru termenele din Dashboard.
+- Verificare statică; test runtime/browser și accesul RLS nu au fost validate.
