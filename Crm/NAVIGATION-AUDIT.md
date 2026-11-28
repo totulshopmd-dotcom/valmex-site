@@ -336,3 +336,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Commit: `71885a2ca9b5a3646e8edc27011f2e0ae48be6bd`.
 - Static review; RPC, PDF/storage și UI browser nu au fost testate în runtime.
 - Următoarea etapă: definirea și implementarea în Registrul Oferte a strategiei de follow-up (stare contact, următoarea acțiune, dată reminder, notificare Dashboard/Push). Schema DB trebuie verificată înainte de a scrie câmpuri noi.
+
+
+## Implementare urmărire ofertă în Registru (28.11.2026)
+- Registrul Oferte adaugă câmpuri pentru etapa follow-up, data/ora reminderului, următoarea acțiune și nota de contact per ofertă.
+- Persistența este realizată în coloana existentă `quotations.notes`, folosind un marker JSON intern `[[VMXFU:...]]`, fără migrare de schemă; textul anterior din notes este păstrat.
+- Salvarea updatează oferta prin Supabase și oferă feedback la eroare; aceste câmpuri sunt încă UI/manual, nu generează automat notificări Dashboard sau push.
+- Commit: `ba6c6f9958dfeae7c9330fc4406390f79f3bfc15`.
+- Static review; testare browser/RLS/runtime neefectuată.
