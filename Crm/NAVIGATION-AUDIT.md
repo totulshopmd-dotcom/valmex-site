@@ -1,0 +1,35 @@
+# Audit navigare CRM VALMEX
+
+## Scop
+Unificarea navigării, păstrând modulele, autentificarea și verificările de permisiuni existente.
+
+## Arhitectura constatată
+- `modules/module-registry.js`: catalog central de module și grupuri.
+- `services/permissions.js`: filtrare UI în funcție de rol/permisiuni; Supabase RLS rămâne controlul autoritativ.
+- `dashboard.html`: renderer propriu de navigare alimentat de catalog (actualizat anterior).
+- `components/app-shell.js`: sidebar pentru paginile construite cu App Shell.
+- `components/persistent-nav.js`: adaptor pentru pagini legacy; se oprește dacă pagina Dashboard, globalbar existent sau root `valmexApp` este detectat.
+- `modules/module-config.js`: configurări pentru paginile bazate pe App Shell.
+
+## Verificări făcute
+- Catalogul include 22 de module, cu Dashboard.
+- Maparea centrală de permisiuni a fost completată pentru employees, finance, reports, audit, settings și cms.
+- Auto Lead Tracker este mapat la `clients.view`.
+- Paginile shell simple (sarcini, contracte, documente, financiar, garanții, intervenții, rapoarte, notificări, setări, audit) folosesc App Shell și configurația de modul.
+- `persistent-nav.js` nu montează bara sa pe paginile care conțin `valmexApp`, evitând meniu dublu acolo.
+
+## Probleme / verificări rămase
+1. Dashboard și App Shell încă au renderer-e distincte; catalogul comun este reutilizat, dar stilul și implementarea nu sunt încă un singur renderer.
+2. Permisiunile UI nu înlocuiesc Supabase RLS. Verificarea politicilor RLS pentru fiecare tabel este în afara acestei etape de navigare.
+3. Nu s-a efectuat test browser pe mobil/desktop și nici test complet cu conturi de roluri diferite.
+4. Trebuie verificată maparea permisiunilor în Dashboard și App Shell pentru fiecare rol real, inclusiv module admin.
+5. Paginile legacy trebuie inspectate individual pentru meniuri și linkuri locale duplicate.
+
+## Modificări publicate în etapa curentă
+- Registry central și renderer Dashboard.
+- Maparea Lead Tracker la permisiunea de client.
+- Mapări centralizate suplimentare pentru angajați, financiar, rapoarte, jurnal, configurări și CMS.
+- Curățare format în registry.
+
+## Criteriu de încheiere
+Navigarea nu va fi declarată finalizată până când paginile, linkurile, permisiunile pe roluri și afișarea responsive nu sunt verificate în browser.
