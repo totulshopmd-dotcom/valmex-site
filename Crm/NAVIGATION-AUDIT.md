@@ -319,3 +319,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Modul Documente/livrări documente este exclus din prioritatea curentă; se investighează și implementează notificările înainte.
 - Următorul audit trebuie să determine sursele/tabelele și payloadurile exacte, să evite notificările duplicate și să definească feed persistent, preferințe și push OneSignal; nu se schimbă încă schema/logică de trimitere până la verificarea completă a accesului, RLS și fluxurilor existente.
 - Verificare statică pe fișiere GitHub; nu s-au testat livrări push, acces live la Supabase, browser sau RLS.
+
+
+## Remediere — alerte chat website în Dashboard (28.11.2026)
+- Dashboard-ul adaugă o secțiune „Chat website · alerte”, alimentată din Edge Function `valmex-chat-api` prin acțiunea autorizată `staff_inbox`, cu tokenul sesiunii CRM.
+- Afișează conversațiile cu `staff_unread_count` sau status `nou`/`escaladat`, preview-ul ultimului mesaj, numele vizitatorului și link către inboxul Chat CRM; include reîncărcare manuală.
+- Încărcarea este integrată în inițializarea Dashboard-ului. Nu modifică tabele, statusuri sau mesajele chatului și nu trimite push suplimentar, pentru a evita duplicarea fluxului OneSignal existent.
+- Commit dashboard: `c4ed26a03f71386ea8785a5c81774bc8739babac`.
+- Verificare statică; acces runtime, autorizare Edge Function, RLS și afișare în browser nu au fost testate.
