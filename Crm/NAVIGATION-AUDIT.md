@@ -344,3 +344,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Salvarea updatează oferta prin Supabase și oferă feedback la eroare; aceste câmpuri sunt încă UI/manual, nu generează automat notificări Dashboard sau push.
 - Commit: `ba6c6f9958dfeae7c9330fc4406390f79f3bfc15`.
 - Static review; testare browser/RLS/runtime neefectuată.
+
+
+## Remediere — parsare marker urmărire oferte (28.11.2026)
+- Corectată expresia de parsare/eliminare marker `[[VMXFU:...]]` din `quotations.notes`, care era escapata necorespunzător și putea să nu identifice datele JSON persistate.
+- Funcția de compunere a notei păstrează textul existent și adaugă markerul pe linie separată (newline real).
+- Commit: `b645cfd`. Verificare statică; browser, RLS și persistenta Supabase nevalidate.
