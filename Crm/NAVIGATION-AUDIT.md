@@ -423,3 +423,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Notification Center subscribes la INSERT/UPDATE realtime pentru feed personal; tabelul crm_notifications a fost adăugat în publication supabase_realtime.
 - Realtime publication configurată live; test efectiv multi-user/browser încă pending.
 - Commit deep link task: c03c4009; realtime feed commit: 1f6927c1.
+
+
+## Dashboard și navigare — badge notificări necitite (29.11.2026)
+- Dashboard: contor necitite în linkul modulului Notificări; refresh la evenimente realtime din crm_notifications.
+- Navigarea persistentă pentru paginile CRM legacy: contor necitite și subscription realtime, dacă clientul DB este disponibil.
+- Commit dashboard: fce12975; commit navigare: c8b7cfd6.
+- Verificarea în browser și test cu utilizatori diferiți rămân necesare.
