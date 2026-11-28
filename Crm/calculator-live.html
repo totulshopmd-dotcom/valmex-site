@@ -505,9 +505,10 @@ async function saveCurrentOffer(){
 }
 async function showArchive(){
  $('screen').classList.add('hidden');$('result').classList.add('hidden');$('archive').classList.remove('hidden');$('nav').classList.add('hidden');
- try{await syncArchiveCloud();}catch(e){console.warn('Nu s-a putut sincroniza arhiva cloud:',e);}
+ let archiveSyncError='';
+ try{await syncArchiveCloud();}catch(e){console.warn('Nu s-a putut sincroniza arhiva cloud:',e);archiveSyncError=e?.message||String(e);}
  const list=getArchive();
- let html='<div class="stepcount">VALMEX · ISTORIC OFERTE</div><h1>Arhivă</h1>';
+ let html='<div class="stepcount">VALMEX · ISTORIC OFERTE</div><h1>Arhivă</h1>'+ (archiveSyncError?'<div class="reminder-box"><strong>Arhiva nu este sincronizată cu Cloud.</strong><p class="note">Ofertele locale sunt păstrate pe acest dispozitiv. Verifică conexiunea și autentificarea. Nu șterge datele browserului până la confirmarea sincronizării.</p><button class="plain-btn" onclick="showArchive()">Reîncearcă sincronizarea</button></div>':'');
  if(!list.length)html+='<p class="hint">Nu există oferte salvate pe acest dispozitiv.</p>';
  list.forEach((r,i)=>{
   const st={...stateDefaults(),...(r.state||{})},cl={A:0,sale:0,...(r.calc||{})};
