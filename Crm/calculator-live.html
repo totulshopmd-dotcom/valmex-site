@@ -244,17 +244,7 @@ function finalView(){
   <button onclick="makePdf('client')">Exportă oferta client · PDF</button>
   <button class="secondary" id="internalToggle">Calcul intern</button>
  </div>
- <div class="actions" style="margin-top:10px">
-  <button class="secondary" id="saveArchive">Salvează în arhivă</button>
-  <button class="secondary" id="newOffer">Ofertă nouă</button>
- </div>
- <div class="panel" id="crmPanel" style="margin-top:12px">
-  <h3 style="margin:0 0 8px">Dosar client în VALMEX CRM</h3>
-  <p class="note" style="margin:0 0 12px">Salvează clientul (sau găsește fișa după telefon), proiectul, măsurătoarea și oferta în baza de date VALMEX.</p>
-  <button id="saveToCrm" style="width:100%;background:#171717;color:#fff;border:0;border-radius:10px;padding:15px;font-weight:800">Adaugă la clienți în CRM</button>
-  <div id="crmFeedback" class="note" role="status" aria-live="polite"></div>
- </div>
- <div id="internalPanel" class="panel hidden"></div>
+ <div class="actions" style="margin-top:10px"><button class="secondary" id="saveToCrm" style="background:#171717;color:#fff">Salvează în Oferte</button><button class="secondary" id="newOffer">Ofertă nouă</button></div><div class="panel" id="crmPanel" style="margin-top:12px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note" style="margin:0 0 12px">Salvează clientul, proiectul, măsurătoarea și oferta în CRM pentru urmărire, revenire și notificări.</p><div id="crmFeedback" class="note" role="status" aria-live="polite"></div></div><div id="internalPanel" class="panel hidden"></div>
  <p class="note">Calculul suprafeței și cantităților de lemn este estimativ. Rata lunară este orientativă; graficul exact se confirmă cu finanțatorul. Arhiva se păstrează în browserul acestui dispozitiv.</p>`;
  $('internalToggle').onclick=()=>{
    const panel=$('internalPanel');
@@ -697,7 +687,7 @@ async function addToCrm(){if(crmSaveBusy)return;const button=$('saveToCrm');if(!
  if(!crmSaveResult){const payload=crmPayload();const {data,error}=await crmDb.rpc('valmex_live_save_offer',payload);if(error)throw new Error(error.message);crmSaveResult=Array.isArray(data)?data[0]:data;if(!crmSaveResult?.success||!crmSaveResult.client_id||!crmSaveResult.project_id||!crmSaveResult.quotation_id)throw new Error('CRM nu a confirmat salvarea completă.');}
  if(!crmPdfUploaded)await uploadClientPdf(crmSaveResult);
  crmFeedback(`Salvat cu succes: client ${crmSaveResult.client_code}, proiect ${crmSaveResult.project_code}, măsurătoare ${crmSaveResult.measurement_code}, ofertă ${crmSaveResult.quotation_code}. PDF-ul clientului este atașat în dosar.`);
- button.textContent='Salvat în CRM ✓';button.disabled=true;
+ button.textContent='Salvat în Oferte ✓';button.disabled=true;
  const link=document.createElement('a');link.href=`https://valmex.md/Crm/clienti.html?phone=${encodeURIComponent(state.clientPhone)}`;link.textContent='Deschide clientul în CRM';link.style.cssText='display:inline-block;margin-top:10px;color:#e30613;font-weight:700';$('crmFeedback').appendChild(document.createElement('br'));$('crmFeedback').appendChild(link);
  }catch(error){crmFeedback('Nu s-a finalizat integrarea: '+(error.message||error));button.textContent=crmSaveResult?'Reîncarcă PDF-ul în dosar':'Încearcă din nou';button.disabled=false;}finally{crmSaveBusy=false;}}
 
