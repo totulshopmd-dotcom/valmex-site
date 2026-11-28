@@ -107,3 +107,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 3. Teste cu roluri autorizate și neautorizate pentru calculator, cost intern și profit intern.
 4. Confirmarea că exporturile client nu includ costuri sau marje interne.
 5. Testarea browserului pe telefon, tabletă și desktop înainte de refactorizare.
+
+
+## Continuare — remediere acces la diferența internă în PDF
+- Inspecția `makePdf('internal')` a identificat că rândul „Diferență înainte de alte cheltuieli” era afișat în calculul intern PDF indiferent de permisiunea separată `quotes.internal_profit`, deși interfața calculatorului condiționa afișarea de această permisiune.
+- Remediat în `Crm/calculator-live.html`: rândul diferenței este inclus în PDF numai dacă `crmAccess.internalProfit` este true. Costurile interne rămân protejate prin verificarea `quotes.internal_costs`.
+- Commit `d5f61f3`.
+- Verificare: confirmare statică a codului modificat; nu s-a testat PDF-ul în browser sau cu conturi reale. Recomand test cu rol având `quotes.internal_costs` fără `quotes.internal_profit`.
