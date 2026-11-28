@@ -400,3 +400,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Preferințele se salvează în `crm_notification_preferences` pentru utilizatorul autentificat, cu timestamp `updated_at`; RLS/politica own din migrare este baza accesului.
 - Commit componentă: `4b52320`.
 - Verificare statică doar; nu am confirmat migrarea aplicată, salvarea în runtime sau sincronizarea reală OneSignal.
+
+
+## Implementare live — notificări pentru atribuire și actualizare Proiecte/Sarcini (28.11.2026)
+- Migrarea feed-ului persistent și preferințelor a fost aplicată în Supabase live (proiect Valmex.md/angajati): tabele `crm_notifications` și `crm_notification_preferences`, indexuri, RLS și acces own-feed.
+- Migrarea triggerelor server-side pentru Proiecte și Sarcini a fost aplicată. Triggers notifică responsabilul activ pentru atribuire și pentru schimbări relevante de stare/termene; exclud notificarea actorului când `auth.uid()` coincide cu destinatarul, verifică preferințele de categorie și deduplicatează feed entries.
+- Funcția trigger este SECURITY DEFINER cu search_path fix; execute direct este revocat pentru rolurile public/anon/authenticated.
+- Proiectele notifică managerul la atribuire/creare cu manager și schimbări status/date; Sarcinile notifică responsabilul la atribuire și schimbări status/termen. Linkul proiectului duce la fișa proiectului; linkul sarcinii momentan duce la pagina Sarcini (wrapper placeholder).
+- Migrarea live a fost confirmată ca reușită de Supabase. Nu s-a efectuat test real de inserare/actualizare cu conturi distincte; notificările push OneSignal pentru aceste trigger events nu sunt incluse.
