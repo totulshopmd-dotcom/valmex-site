@@ -160,7 +160,7 @@ const SUPABASE_URL="https://qejnbbzhpvfjeqzwotwt.supabase.co";
 const SUPABASE_KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-$("menuBtn").addEventListener("click",()=>{const open=$("sidebar").classList.toggle("open");$("menuBtn").setAttribute("aria-expanded",String(open));});
+const dashMenuStyle=document.createElement("style");dashMenuStyle.textContent="@media(max-width:760px){#menuBtn.dash-hidden{display:none!important}.dash-menu-shade{position:fixed;inset:0;background:#0c1424a3;z-index:19;display:none}.dash-menu-shade.on{display:block}}";document.head.append(dashMenuStyle);const dashShade=document.createElement("div");dashShade.className="dash-menu-shade";document.body.append(dashShade);function closeDashMenu(){ $("sidebar").classList.remove("open");dashShade.classList.remove("on");$("menuBtn").classList.remove("dash-hidden");$("menuBtn").setAttribute("aria-expanded","false");} $("menuBtn").addEventListener("click",()=>{const open=$("sidebar").classList.toggle("open");dashShade.classList.toggle("on",open);$("menuBtn").classList.toggle("dash-hidden",open);$("menuBtn").setAttribute("aria-expanded",String(open));});dashShade.addEventListener("click",closeDashMenu);$("sidebar").querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDashMenu));document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDashMenu();});
 
 async function loadMyAvatar(profile,userId){
  const host=$("profileAvatar"),name=profile.full_name||"Utilizator";
