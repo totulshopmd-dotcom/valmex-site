@@ -274,3 +274,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - La eroare, helperul semnalează tabelul afectat și nu tratează setul parțial ca succes.
 - Commit `9693d3c`.
 - Verificare statică; accesul RLS și încărcarea efectivă în browser rămân netestate.
+
+
+## Continuare — codificare client VMX
+- `Crm/clienti.html`: `nextClientCode()` citește acum codurile VMX în pagini de 500, evitând determinarea codului următor pe un set trunchiat de clienți.
+- Retry-ul pentru coliziuni de cod `23505` rămâne prezent; o constrângere UNIQUE în baza de date este esențială pentru protecția la inserări simultane.
+- Commit `d47080f`.
+- Verificare statică, fără test live.
