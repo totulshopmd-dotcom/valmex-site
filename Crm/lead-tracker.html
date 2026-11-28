@@ -49,4 +49,5 @@ $('prevPage').onclick=()=>{if(page>0){page--;load().catch(e=>$('message').textCo
 $('refresh').onclick=()=>{page=0;load().catch(e=>$('message').textContent=e.message)};$('source').onchange=()=>{page=0;load().catch(e=>$('message').textContent=e.message)};$('status').onchange=()=>{page=0;load().catch(e=>$('message').textContent=e.message)};
 load().catch(e=>$('message').textContent='Eroare: '+e.message);
 </script><script src="onesignal-auth.js?v=1" defer></script>
+<script src="components/persistent-nav.js"></script>
 </body></html>
