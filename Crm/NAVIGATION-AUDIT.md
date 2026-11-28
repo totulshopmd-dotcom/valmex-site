@@ -178,3 +178,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Astfel se previne ștergerea locală înaintea confirmării Cloud și reapariția normală a recordului cloud în sincronizare.
 - Commit `6325353`.
 - Verificare statică după editare; nu a fost testat în browser, offline sau cu roluri distincte. Ștergerea arhivei necesită acum conexiune/auth Cloud confirmată.
+
+
+## Remediere — paginare registru Oferte (28.11.2026)
+- Registrul `Crm/oferte.html` încărca anterior numai primele 500 de oferte, iar interogările pentru poziții, clienți și proiecte nu aveau paginare explicită. În proiecte cu volume mari, istoricul putea fi incomplet, iar referințele asociate puteau lipsi dacă se depășea limita implicită a API.
+- Implementată funcția de paginare `fetchAllPages` cu intervale de 500 de înregistrări pentru ofertele, pozițiile, clienții și proiectele afișate în registru. Eroarea la orice pagină oprește încărcarea și este afișată în UI, nu ascunde erorile în mod silențios.
+- Commit: `676d164`.
+- Verificare statică: patch aplicat. Nu au fost testate interogări live în browser, volume mari sau sesiuni cu permisiuni distincte. Paginarea tuturor tabelelor poate crește timpul de încărcare în cazul bazei de date foarte mari; ulterior se poate optimiza prin filtrare după ID-urile ofertelor și paginare server-side asociată.
