@@ -309,3 +309,13 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Dacă încărcarea datelor eșuează, graficele afișează starea de eroare, fără a prezenta rezultate parțiale drept totaluri.
 - Commit `f2a561c`: paginare pentru datele grafice Dashboard.
 - Verificare statică; test runtime/browser și validarea RLS nu au fost efectuate.
+
+
+## Plan verificare — notificări operaționale CRM / website (28.11.2026)
+- Cerință: Dashboard-ul/centrul de notificări trebuie să alerteze pentru mesajele chat website VALMEX (inclusiv conversații preluate de AI și mesaje noi în conversații), lead-uri din formulare/calculatoare, solicitări/ofertă și remindere de revenire/contact.
+- Inspecția statică confirmă existența `Crm/chat.html` (inbox staff), `chat-widget.js`, Edge Function `valmex-chat-api`, Edge Function `valmex-lead-intake`, `valmex-notifications.js` și paginii wrapper `Crm/notificari.html`.
+- `valmex-chat-api` și `valmex-lead-intake` conțin deja rutine OneSignal push (utilizând secrets `ONESIGNAL_APP_ID`/`ONESIGNAL_REST_API_KEY`), dar rutinele inspectate trimit în prezent către administratorii activi sau către utilizatorul atribuit, în funcție de flux. Acest lucru nu confirmă integrarea completă, preferințe per utilizator, feed persistent în dashboard sau monitorizarea livrării.
+- Dashboard-ul include deja link către Lead Tracker și Notificări, iar secțiunea „Astăzi și termene apropiate” afișează sarcini/proiecte; nu există în inspecția curentă dovada unui feed unificat de evenimente pentru chat, lead intake, oferte și remindere.
+- Modul Documente/livrări documente este exclus din prioritatea curentă; se investighează și implementează notificările înainte.
+- Următorul audit trebuie să determine sursele/tabelele și payloadurile exacte, să evite notificările duplicate și să definească feed persistent, preferințe și push OneSignal; nu se schimbă încă schema/logică de trimitere până la verificarea completă a accesului, RLS și fluxurilor existente.
+- Verificare statică pe fișiere GitHub; nu s-au testat livrări push, acces live la Supabase, browser sau RLS.
