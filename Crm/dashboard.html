@@ -251,7 +251,7 @@ async function loadTodayItems(){
    const {data:prefs}=await db.from("crm_notification_preferences").select("task,project,followup").eq("user_id",user.id).maybeSingle();
    const enabled={task:prefs?.task!==false,project:prefs?.project!==false,followup:prefs?.followup!==false};
    const events=rows.filter(x=>enabled[x.kind]).map(x=>({recipient_id:user.id,event_key:x.kind,event_type:x.kind,title:x.kind==="followup"?"Revenire ofertă programată":x.kind==="task"?"Sarcină apropiată":"Proiect programat",body:x.title+" · "+x.date.toLocaleDateString("ro-RO"),target_url:x.href,payload:{date:x.date.toISOString()},dedupe_key:x.kind+":"+String(x.id||x.title)+":"+x.date.toISOString().slice(0,10)}));
-   if(events.length)await db.from("crm_notifications").upsert(events,{onConflict:"recipient_id,dedupe_key",ignoreDuplicates:true});
+   if(events.length){const keys=events.map(x=>x.dedupe_key);const {data:existing}=await db.from("crm_notifications").select("dedupe_key").eq("recipient_id",user.id).in("dedupe_key",keys);const seen=new Set((existing||[]).map(x=>x.dedupe_key));const fresh=events.filter(x=>!seen.has(x.dedupe_key));if(fresh.length)await db.from("crm_notifications").insert(fresh);}
   }
  }catch(notificationError){console.warn("Feed termene: notificările nu au fost create",notificationError);}
  rows.sort((a,b)=>a.date-b.date);const items=rows.slice(0,12);
