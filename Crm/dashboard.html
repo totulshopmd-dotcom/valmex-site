@@ -120,6 +120,7 @@ body{background:radial-gradient(ellipse at 82% 0%,#e4e9f2 0,transparent 34%),#ee
 <a class="module" href="angajati.html" id="employeesAdminCard" hidden><span class="module-ico">♧</span><span class="module-copy"><b>Administrare angajați</b><span>Conturi, roluri și stare activă.</span></span></a>
 <a class="module" href="../index.html" target="_blank" rel="noopener"><span class="module-ico">↗</span><span class="module-copy"><b>Website VALMEX</b><span>Deschide noul redesign public.</span></span></a>
 </div></section>
+<section class="section" id="todaySection"><div class="section-head"><div><h2>Astăzi și termene apropiate</h2><p>Sarcini scadente și proiecte cu date de lucru apropiate</p></div><button class="btn" id="refreshToday">Reîncarcă</button></div><div class="overview-grid" style="grid-template-columns:1fr"><div class="recent-panel"><div id="todayItems" class="recent-list"><div class="recent-empty">Se încarcă termenele...</div></div></div></div></section>
 <section class="section" id="trashSection" hidden><div class="section-head"><div><h2>Coș de recuperare</h2><p>Înregistrările șterse din module sunt păstrate aici și pot fi restaurate.</p></div><button class="btn" id="refreshTrash">Reîncarcă</button></div><div class="panel" style="padding:16px;overflow:auto"><div id="trashContent" class="muted">Se încarcă înregistrările arhivate...</div></div></section>
 <div class="notice"><b>Notă de funcționare:</b> CMS Website este panoul de administrare al conținutului public. Salvările CMS sunt direcționate către ramura izolată <code>cms-staging</code>; nu modifică automat site-ul din producție. Prețurile și formulele Calculatorului LIVE nu se modifică în această etapă. Modulele nou adăugate în navigare au momentan structură de interfață; conectarea lor la date și operațiuni se va face etapizat. Prezența paginii nu înseamnă că funcția este deja activă.</div>
 <div id="notice" role="status"></div>
@@ -197,6 +198,23 @@ async function loadProjectPipeline(){
  const total=(data||[]).length,max=Math.max(1,...Object.values(counts));
  host.innerHTML=stages.map(s=>'<a class="pipeline-stage '+s.class+'" href="proiecte.html?status='+s.key+'" style="text-decoration:none;color:inherit"><div class="pipeline-stage-head"><span>'+s.name+'</span><span>›</span></div><div class="pipeline-count">'+counts[s.key]+'</div><div class="pipeline-track"><div class="pipeline-fill" style="width:'+Math.round(counts[s.key]/max*100)+'%"></div></div><small>'+ (total?Math.round(counts[s.key]/total*100):0)+'% din total</small></a>').join("");
 }
+
+async function loadTodayItems(){
+ const host=$("todayItems");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),limit=new Date(today);limit.setDate(limit.getDate()+7);
+ const [tasksRes,projectsRes]=await Promise.all([
+  db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id").order("due_at",{ascending:true}).limit(100),
+  db.from("projects").select("id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null).limit(100)
+ ]);
+ if(tasksRes.error&&projectsRes.error){host.innerHTML='<div class="recent-empty">Termenele nu sunt disponibile pentru acest cont.</div>';return;}
+ const rows=[];
+ (tasksRes.data||[]).forEach(t=>{if(!t.due_at||["finalizat","completed","done","anulat","cancelled"].includes(String(t.status||"").toLowerCase()))return;const d=new Date(t.due_at);if(d<limit)rows.push({kind:"task",title:t.title||"Sarcină",date:d,status:t.status,priority:t.priority,href:"sarcini.html",overdue:d<now});});
+ (projectsRes.data||[]).forEach(p=>{const d=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;if(d&&d>=today&&d<limit&&p.status!=="finalizat"&&p.status!=="anulat")rows.push({kind:"project",title:p.title||p.project_code,date:d,status:p.status,href:"proiecte.html",overdue:false});});
+ rows.sort((a,b)=>a.date-b.date);const items=rows.slice(0,10);
+ if(!items.length){host.innerHTML='<div class="recent-empty">Nu sunt sarcini scadente sau proiecte programate în următoarele 7 zile.</div>';return;}
+ host.innerHTML=items.map(x=>'<a class="recent-row '+(x.kind==="task"?"client":"project")+'" href="'+x.href+'"><span class="recent-icon">'+(x.kind==="task"?"✓":"▦")+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.kind==="task"?"Sarcină · "+(x.priority||"prioritate nespecificată"):"Proiect · "+(x.status||""))+'</small></span><span class="recent-tag" style="'+(x.overdue?'background:#fff0f0;color:#b42318':'')+'">'+(x.overdue?"Întârziată":x.kind==="task"?"Sarcină":"Proiect")+'</span><span class="recent-date">'+x.date.toLocaleDateString("ro-RO")+'</span></a>').join("");
+}
+$("refreshToday")?.addEventListener("click",loadTodayItems);
 async function loadRecentActivity(){
  const host=$("recentActivity");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
  const [cl,pr]=await Promise.all([
@@ -250,7 +268,7 @@ const userNameEl=$("userName"),userRoleEl=$("userRole");\n if(userNameEl)userNam
   granted=new Set((permissionRows||[]).map(x=>x.permission_key));
  }
  document.querySelectorAll("[data-permission]").forEach(el=>{const key=el.dataset.permission;const aliases=key==="tasks.manage"?["tasks.manage","tasks.view_all"]:key==="materials.view"?["materials.view","materials.manage"]:key==="warranty.view"?["warranty.view"]: [key];el.hidden=!(isAdmin||aliases.some(permission=>granted.has(permission)));});
- const results=await Promise.all([countRows("clients","clientsCount"),countRows("projects","projectsCount"),countRows("tasks","tasksCount"),countRows("contracts","contractsCount"),loadRecentActivity(),loadProjectPipeline()]);
+ const results=await Promise.all([countRows("clients","clientsCount"),countRows("projects","projectsCount"),countRows("tasks","tasksCount"),countRows("contracts","contractsCount"),loadRecentActivity(),loadProjectPipeline(),loadTodayItems()]);
  if(isAdmin){const qs=$('quoteSummarySection');if(qs)qs.hidden=false;await Promise.all([loadTrash(),loadQuoteSummary()]);}
  if(results.some(x=>!x))$("notice").textContent="Unele statistici nu sunt disponibile pentru rolul curent. Permisiunile bazei de date rămân decisive.";
 }
