@@ -136,3 +136,16 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 2. Inspectarea politicilor RLS pentru tabelele CRM relevante și bucket-ul `valmex-clienti`.
 3. Auditul ștergerii din arhiva locală/cloud și al documentelor/PDF-urilor.
 4. Teste cu roluri autorizate și neautorizate; browser testing nu a fost efectuat.
+
+
+## Supabase — audit RPC, RLS și Storage (28.11.2026)
+- Proiect Supabase activ verificat: Valmex.md/angajati (ref qejnbbzhpvfjeqzwotwt).
+- RPC `valmex_live_save_offer` este SECURITY DEFINER și executabil de authenticated; funcția legacy este SECURITY DEFINER, dar ACL-ul nu acordă execute direct rolului authenticated.
+- Wrapperul RPC folosește `auth.uid()`, fingerprint pentru payload și blocare advisory, cu cache idempotent de 5 minute.
+- Funcția legacy verifică `calculator.access`, `quotes.create`, profil activ/rol permis și telefon normalizat; verifică duplicatele de client și blochează cazul clientului arhivat cu același telefon.
+- Creează proiect, măsurătoare, ofertă și poziții în aceeași funcție legacy; aceasta reduce riscul de salvare parțială în baza de date (tranzacția SQL), deși PDF-ul se procesează separat în client.
+- RPC-ul nu verifică explicit `projects.view` în codul inspectat, deși policy-ul INSERT projects cere aceasta. SECURITY DEFINER ocolește RLS, dar validările din funcție rămân obligatorii; verificarea diferenței de permisiuni și impactul trebuie testate înainte de schimbări.
+- Policy-urile Storage pentru bucket `valmex-clienti` cer `documents.view` la upload, update și select; policy-ul tabelului documents pentru insert cere `documents.view`. În calculator, salvarea RPC și upload PDF sunt separate: profil cu calculator/quotes permissions dar fără documents.view poate salva datele CRM, însă upload/registrarea PDF poate eșua.
+- RLS este activ pe tabelele inspectate. Politicile pentru clients, projects, measurements, quotations, quotation_items, documents și archives sunt restrictive pe rol/permisiuni sau ownership în definițiile verificate; nu s-a efectuat test din sesiuni distincte.
+- Nu s-au modificat SQL, RLS sau Storage în acest audit.
+- Prioritate: test matrice de roluri pentru permisiunea documents.view în calculator, verificare idempotency după retry și analiză completă a RLS (inclusiv funcțiile helper și bucket access).
