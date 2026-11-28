@@ -295,3 +295,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Sortarea și filtrarea intervalului de 7 zile rămân în client, după încărcarea completă a seturilor.
 - Commit `e309c78`: reparare paginare pentru termenele din Dashboard.
 - Verificare statică; test runtime/browser și accesul RLS nu au fost validate.
+
+
+## Continuare — pipeline proiecte paginat
+- Pipeline-ul Dashboard pentru stările proiectelor folosește acum helperul de paginare și nu se bazează pe limita implicită a unei singure interogări.
+- Erorile de încărcare sunt afișate explicit; nu mai renderizează un pipeline parțial ca și cum ar fi complet.
+- Commit `2fb910d`: paginare pipeline proiecte.
+- Verificare statică, fără test runtime/browser sau verificare RLS.
