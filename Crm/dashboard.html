@@ -311,4 +311,6 @@ $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html")});
 init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare la încărcarea Dashboard-ului: "+e.message;console.error("Dashboard initialization failed:",e);});
 </script><script src="onesignal-auth.js?v=1" defer></script>
+<style>#vm-globalbar{position:sticky!important} .side{display:none!important}.main{margin-left:0!important}.top-brand{display:none!important}</style>
+<script src="components/persistent-nav.js"></script>
 </body></html>
