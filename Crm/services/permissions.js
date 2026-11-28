@@ -3,7 +3,8 @@
   'use strict';
   const ADMIN_ROLES = ['admin', 'administrator'];
   const MODULE_PERMISSION = Object.freeze({
-    clients:'clients.view',    'lead-tracker':'clients.view',
+    clients:'clients.view',
+    'lead-tracker':'clients.view',
     projects:'projects.view',
     'project-file':'projects.view',
     calculator:'calculator.access',
@@ -16,7 +17,13 @@
     materials:['materials.view','materials.manage'],
     warranties:'warranty.view',
     interventions:'warranty.view',
-    notifications:'notifications.manage'
+    notifications:'notifications.manage',
+    employees:'employees.view',
+    finance:['finance.revenue','finance.reports'],
+    reports:['finance.reports','reports.view'],
+    audit:'audit.view',
+    settings:'settings.manage',
+    cms:'cms.manage'
   });
   function isAdmin(profile) { return ADMIN_ROLES.includes(String(profile?.role || '').toLowerCase()); }
   function canSeeModule(moduleId, profile) {
