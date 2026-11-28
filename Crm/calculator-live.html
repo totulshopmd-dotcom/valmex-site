@@ -550,7 +550,7 @@ const CRM_SUPABASE_URL='https://qejnbbzhpvfjeqzwotwt.supabase.co';
 const CRM_SUPABASE_KEY='sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov';
 const CRM_STORAGE_KEY='sb-qejnbbzhpvfjeqzwotwt-auth-token';
 let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false;
-function crmStorage(){return localStorage.getItem(CRM_STORAGE_KEY)?localStorage:(sessionStorage.getItem(CRM_STORAGE_KEY)?sessionStorage:null)}
+function crmStorage(){return localStorage.getItem(CRM_STORAGE_KEY)?localStorage:(sessionStorage.getItem(CRM_STORAGE_KEY)?sessionStorage:localStorage)}
 function crmClient(){const storage=crmStorage();if(!storage)return null;return window.supabase.createClient(CRM_SUPABASE_URL,CRM_SUPABASE_KEY,{auth:{storage,storageKey:CRM_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
 let crmAccess={admin:false,calculator:false,internalCosts:false,internalProfit:false,ready:false};
 async function initializeCrmAccess(){
