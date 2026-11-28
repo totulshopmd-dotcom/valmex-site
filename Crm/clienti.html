@@ -316,9 +316,13 @@ function editClient(id) {
 /* Codul VMX este atribuit în browser pe baza celui mai mare număr existent.
    La coliziune de cod, aplicația reîncarcă lista și încearcă următorul cod. */
 async function nextClientCode() {
-  const { data, error } = await db.from("clients").select("client_code");
-  if (error) throw new Error("Nu pot determina următorul cod client: " + error.message);
-  const max = (data || []).reduce((n,row) => {
+  const rows=[];let start=0,size=500;
+  while(true){
+    const {data,error}=await db.from("clients").select("client_code").range(start,start+size-1);
+    if(error)throw new Error("Nu pot determina următorul cod client: "+error.message);
+    rows.push(...(data||[]));if(!data||data.length<size)break;start+=size;
+  }
+  const max = rows.reduce((n,row) => {
     const match = /^VMX-(\d+)$/.exec(row.client_code || "");
     return match ? Math.max(n, Number(match[1])) : n;
   }, 0);
