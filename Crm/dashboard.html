@@ -244,6 +244,16 @@ async function loadTodayItems(){
  followups.forEach(q=>{const m=String(q.notes||"").match(/\\?\[\[VMXFU:(.*?)\\?\]\]/);if(!m)return;let fu={};try{fu=JSON.parse(m[1])}catch{return}if(!fu.reminder||["acceptat","refuzat"].includes(String(fu.stage||"").toLowerCase()))return;const d=new Date(fu.reminder);if(!isNaN(d)&&d<limit)rows.push({kind:"followup",title:(q.quotation_code||"Ofertă")+" · "+(fu.action||q.title||"Revenire client"),date:d,status:fu.stage,href:"oferte.html",overdue:d<now});});
  tasks.forEach(t=>{if(!t.due_at||["finalizat","completed","done","anulat","cancelled"].includes(String(t.status||"").toLowerCase()))return;const d=new Date(t.due_at);if(!isNaN(d)&&d<limit)rows.push({kind:"task",title:t.title||"Sarcină",date:d,status:t.status,priority:t.priority,href:"sarcini.html",overdue:d<now});});
  projects.forEach(p=>{const d=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;if(d&& !isNaN(d)&&d>=today&&d<limit&&p.status!=="finalizat"&&p.status!=="anulat")rows.push({kind:"project",title:p.title||p.project_code,date:d,status:p.status,href:"proiecte.html",overdue:false});});
+ // Creează notificări feed idempotente pentru termene apropiate, cu preferințele utilizatorului.
+ try{
+  const {data:{user}}=await db.auth.getUser();
+  if(user){
+   const {data:prefs}=await db.from("crm_notification_preferences").select("task,project,followup").eq("user_id",user.id).maybeSingle();
+   const enabled={task:prefs?.task!==false,project:prefs?.project!==false,followup:prefs?.followup!==false};
+   const events=rows.filter(x=>enabled[x.kind]).map(x=>({recipient_id:user.id,event_key:x.kind,event_type:x.kind,title:x.kind==="followup"?"Revenire ofertă programată":x.kind==="task"?"Sarcină apropiată":"Proiect programat",body:x.title+" · "+x.date.toLocaleDateString("ro-RO"),target_url:x.href,payload:{date:x.date.toISOString()},dedupe_key:x.kind+":"+String(x.id||x.title)+":"+x.date.toISOString().slice(0,10)}));
+   if(events.length)await db.from("crm_notifications").upsert(events,{onConflict:"recipient_id,dedupe_key",ignoreDuplicates:true});
+  }
+ }catch(notificationError){console.warn("Feed termene: notificările nu au fost create",notificationError);}
  rows.sort((a,b)=>a.date-b.date);const items=rows.slice(0,12);
  if(!items.length){host.innerHTML='<div class="recent-empty">Nu sunt sarcini scadente sau proiecte programate în următoarele 7 zile.</div>';return;}
  host.innerHTML=items.map(x=>'<a class="recent-row '+(x.kind==="task"?"client":"project")+'" href="'+x.href+'"><span class="recent-icon">'+(x.kind==="task"?"✓":x.kind==="followup"?"↻":"▦")+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.kind==="task"?"Sarcină · "+(x.priority||"prioritate nespecificată"):x.kind==="followup"?"Revenire ofertă · "+(x.status||""):"Proiect · "+(x.status||""))+'</small></span><span class="recent-tag" style="'+(x.overdue?'background:#fff0f0;color:#b42318':'')+'">'+(x.overdue?"Întârziată":x.kind==="followup"?"Reminder ofertă":x.kind==="task"?"Sarcină":"Proiect")+'</span><span class="recent-date">'+x.date.toLocaleDateString("ro-RO")+'</span></a>').join("");
