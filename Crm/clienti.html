@@ -194,15 +194,20 @@ async function loadProfiles() {
 
 async function loadClients() {
   $("clientRows").innerHTML = '<tr><td colspan="8" class="empty">Se încarcă...</td></tr>';
-  const { data, error } = await db.from("clients")
-    .select("id,client_code,first_name,last_name,phone,email,locality,work_type,status,assigned_to,created_at")
-    .is("deleted_at",null).order("created_at",{ascending:false});
-  if (error) {
-    $("clientRows").innerHTML = '<tr><td colspan="8" class="empty">Nu s-au putut încărca clienții.</td></tr>';
-    feedback("Eroare la încărcarea clienților: " + error.message);
-    return;
+  const all=[];
+  for(let from=0;;from+=500){
+    const {data,error}=await db.from("clients")
+      .select("id,client_code,first_name,last_name,phone,email,locality,work_type,status,assigned_to,created_at")
+      .is("deleted_at",null).order("created_at",{ascending:false}).range(from,from+499);
+    if(error){
+      $("clientRows").innerHTML='<tr><td colspan="8" class="empty">Nu s-au putut încărca clienții.</td></tr>';
+      feedback("Eroare la încărcarea clienților: "+error.message);
+      return;
+    }
+    const page=data||[];all.push(...page);
+    if(page.length<500)break;
   }
-  clients = data || [];
+  clients=all;
   renderClients();
   feedback(`${clients.length} client(i) înregistrați.`);
 }
