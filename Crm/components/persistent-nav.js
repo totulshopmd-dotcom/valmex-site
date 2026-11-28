@@ -21,7 +21,6 @@ for(const x of links){if(['CRM','OPS','COM','MAN','ADMIN'].includes(x[0])){html+
 html+='</nav><div class="vnav-foot">VALMEX.md · Spațiu intern de lucru</div>';aside.innerHTML=html;
 const toggle=document.createElement('button');toggle.className='vnav-toggle';toggle.type='button';toggle.setAttribute('aria-label','Deschide navigarea');toggle.textContent='☰';
 const shade=document.createElement('div');shade.className='vnav-shade';
-function close(){aside.classList.remove('open');shade.classList.remove('on')}
-toggle.addEventListener('click',()=>{aside.classList.toggle('open');shade.classList.toggle('on')});shade.addEventListener('click',close);aside.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
+function close(){aside.classList.remove('open');shade.classList.remove('on');document.body.classList.remove('vnav-drawer-open');toggle.style.display=''}\ntoggle.addEventListener('click',()=>{const opening=!aside.classList.contains('open');aside.classList.toggle('open',opening);shade.classList.toggle('on',opening);document.body.classList.toggle('vnav-drawer-open',opening);toggle.style.display=opening?'none':''});shade.addEventListener('click',close);aside.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.body.append(aside,toggle,shade);
 })();
