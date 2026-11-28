@@ -214,14 +214,11 @@ async function loadQuoteSummary(){
 async function loadProjectPipeline(){
  const host=$("projectPipeline");if(!host)return;
  const stages=[{key:"planificare",name:"Planificare",class:""},{key:"in_lucru",name:"În lucru",class:""},{key:"finalizat",name:"Finalizat",class:"done"},{key:"suspendat",name:"Suspendat",class:"paused"},{key:"anulat",name:"Anulat",class:"paused"}];
- const {data,error}=await db.from("projects").select("status").is("deleted_at",null);
- if(error){host.innerHTML='<div class="recent-empty">Pipeline indisponibil: datele nu pot fi citite.</div>';return;}
- const counts=Object.fromEntries(stages.map(s=>[s.key,0]));(data||[]).forEach(p=>{if(p.status in counts)counts[p.status]++});
- const total=(data||[]).length,max=Math.max(1,...Object.values(counts));
+ try{const data=await dashboardFetchAll(()=>db.from("projects").select("status").is("deleted_at",null));const counts=Object.fromEntries(stages.map(s=>[s.key,0]));data.forEach(p=>{if(p.status in counts)counts[p.status]++});
+ const total=data.length,max=Math.max(1,...Object.values(counts));
  host.innerHTML=stages.map(s=>'<a class="pipeline-stage '+s.class+'" href="proiecte.html?status='+s.key+'" style="text-decoration:none;color:inherit"><div class="pipeline-stage-head"><span>'+s.name+'</span><span>›</span></div><div class="pipeline-count">'+counts[s.key]+'</div><div class="pipeline-track"><div class="pipeline-fill" style="width:'+Math.round(counts[s.key]/max*100)+'%"></div></div><small>'+ (total?Math.round(counts[s.key]/total*100):0)+'% din total</small></a>').join("");
+ }catch(err){host.innerHTML='<div class="recent-empty">Pipeline indisponibil: '+escapeTrash(err.message||err)+'</div>';}
 }
-
-async function dashboardFetchAll(makeQuery,pageSize=500){const rows=[];for(let offset=0;;offset+=pageSize){const {data,error}=await makeQuery().range(offset,offset+pageSize-1);if(error)throw error;const batch=data||[];rows.push(...batch);if(batch.length<pageSize)break;}return rows;}
 async function loadTodayItems(){
  const host=$("todayItems");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),limit=new Date(today);limit.setDate(limit.getDate()+7);
