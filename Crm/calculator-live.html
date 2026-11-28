@@ -491,7 +491,7 @@ async function syncArchiveCloud(){
  for(const x of local)if(!cloud.some(y=>String(y.id)===String(x.id)))await saveArchiveCloudRecord(x,uid);
 }
 async function saveArchiveCloudRecord(record,uid=null){const owner=uid||await archiveCloudUser();if(!owner)return;const {error}=await crmDb.from('valmex_live_archives').upsert({id:Number(record.id),user_id:owner,record,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;}
-async function deleteArchiveCloudRecord(id){const uid=await archiveCloudUser();if(!uid)return;const {error}=await crmDb.from('valmex_live_archives').delete().eq('id',Number(id)).eq('user_id',uid);if(error)throw error;}
+async function deleteArchiveCloudRecord(id){const uid=await archiveCloudUser();if(!uid)throw new Error('Autentificarea Cloud nu este disponibilă.');const {data,error}=await crmDb.from('valmex_live_archives').delete().eq('id',Number(id)).eq('user_id',uid).select('id');if(error)throw error;if(!data||data.length===0)throw new Error('Ștergerea Cloud nu a fost confirmată.');return true;}
 
 async function saveCurrentOffer(){
  const c=costs();
@@ -528,9 +528,15 @@ function loadArchived(id){
 }
 async function deleteArchived(id){
  if(!confirm('Ștergi această ofertă din arhivă?'))return;
- localStorage.setItem(ARCHIVE_KEY,JSON.stringify(getArchive().filter(x=>x.id!==id)));
- try{await deleteArchiveCloudRecord(id);}catch(e){alert('Oferta a fost eliminată local, dar ștergerea cloud a eșuat.');console.error(e);}
- saveReminders(getReminders().filter(x=>String(x.recordId)!==String(id)));showArchive();
+ try{
+  await deleteArchiveCloudRecord(id);
+  localStorage.setItem(ARCHIVE_KEY,JSON.stringify(getArchive().filter(x=>String(x.id)!==String(id))));
+  saveReminders(getReminders().filter(x=>String(x.recordId)!==String(id)));
+  showArchive();
+ }catch(e){
+  alert('Ștergerea nu a fost confirmată în Cloud. Oferta a fost păstrată în arhiva locală.');
+  console.error('VALMEX archive delete:',e);
+ }
 }
 function exportArchived(id,kind){
  const r=getArchive().find(x=>x.id===id);if(!r)return;
