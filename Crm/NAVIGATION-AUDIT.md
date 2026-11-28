@@ -365,3 +365,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Edge Function `valmex-chat-api` și `valmex-lead-intake` conțin push OneSignal existent. Nu există în migrațiile vizibile o tabelă notification-feed/preferences; folder migrations conține numai `20261121000100_auto_lead_tracker.sql` la verificarea curentă.
 - Nu se creează feed persistent sau preferințe doar din UI, deoarece schema, RLS și endpointurile autorizate nu sunt confirmate. Următoarea etapă trebuie să inspecteze Edge Functions, auth/permissions și sursele de evenimente, apoi să planifice migrare cu deduplicare, user targeting și read state.
 - Verificare statică repo; acces live Supabase, schema actuală, browser și push delivery nevalidate.
+
+
+## Centru notificări — fundație feed persistent + interfață (28.11.2026)
+- Creată migrarea `20261128000100_crm_notification_center.sql`: `crm_notifications` cu deduplicare per destinatar, feed indexat și RLS (select propriu, update limitat la read_at); `crm_notification_preferences` cu acces individual RLS.
+- Componenta `Crm/components/notification-center.js` implementează listă, filtru toate/necitite și marcarea citit. `Crm/notificari.html` încarcă componenta, iar App Shell o montează pentru modulul notifications.
+- Feed-ul va afișa mesaj privind disponibilitatea tabelului dacă migrarea nu este încă aplicată. Migrarea SQL nu a fost executată în Supabase, feed-ul încă nu este populat din sursele de evenimente, push/preferences nu sunt conectate.
+- Commit migration: `2031765`; UI commits: `f01b5e4`, `0c990a6`, `970c7be`. Static review only; runtime/browser/Supabase validation not performed.
