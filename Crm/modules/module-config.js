@@ -15,5 +15,10 @@
  };
  const key=location.pathname.split('/').pop().replace(/\.(html|htm)$/i,'');
  const cfg=configs[key];
- if(cfg&&w.VALMEX_APP_SHELL)w.VALMEX_APP_SHELL.mount(cfg);
+ if(cfg&&w.VALMEX_APP_SHELL){
+  const root=document.getElementById('valmexApp');
+  let settled=false;
+  const timer=setTimeout(function(){if(!settled&&root){root.innerHTML='<div style="padding:24px;font:14px Arial;color:#9b1c31"><h2>Pornirea CRM a depășit timpul de așteptare</h2><p>Modulul a fost identificat ('+key+'), dar procesul de autentificare sau montare nu a răspuns.</p><p>Reîncarcă o dată. Dacă persistă, această diagnoză confirmă că problema este în inițializarea CRM, nu în catalogul materialelor.</p></div>'; }},10000);
+  Promise.resolve(w.VALMEX_APP_SHELL.mount(cfg)).then(function(){settled=true;clearTimeout(timer);}).catch(function(e){settled=true;clearTimeout(timer);if(root)root.innerHTML='<div style="padding:24px;color:#b00020"><b>Eroare pornire modul:</b> '+String(e&&e.message||e)+'</div>';});
+ } else if(cfg){const root=document.getElementById('valmexApp');if(root)root.innerHTML='<div style="padding:24px;color:#b00020">App Shell nu este disponibil. Verifică încărcarea components/app-shell.js.</div>';}
 })(window);
