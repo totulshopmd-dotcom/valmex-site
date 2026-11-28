@@ -3,7 +3,7 @@
   'use strict';
   const ADMIN_ROLES = ['admin', 'administrator'];
   const MODULE_PERMISSION = Object.freeze({
-    clients:'clients.view',
+    clients:'clients.view',\n    'lead-tracker':'clients.view',
     projects:'projects.view',
     'project-file':'projects.view',
     calculator:'calculator.access',
