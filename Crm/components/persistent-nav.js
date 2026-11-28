@@ -23,4 +23,18 @@ const toggle=document.createElement('button');toggle.className='vnav-toggle';tog
 const shade=document.createElement('div');shade.className='vnav-shade';
 function close(){aside.classList.remove('open');shade.classList.remove('on');document.body.classList.remove('vnav-drawer-open');toggle.classList.remove('is-hidden')}\ntoggle.addEventListener('click',()=>{const opening=!aside.classList.contains('open');aside.classList.toggle('open',opening);shade.classList.toggle('on',opening);document.body.classList.toggle('vnav-drawer-open',opening);toggle.classList.toggle('is-hidden',opening)});shade.addEventListener('click',close);aside.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.body.append(aside,toggle,shade);
+
+// Responsive navigation behavior: desktop collapsible rail, tablet/mobile drawer.
+const responsive=document.createElement('style');responsive.id='valmex-nav-responsive-final';responsive.textContent=`
+@media(min-width:1025px){body.vnav-rail{padding-left:76px!important}body.vnav-rail .vnav{width:76px;padding:14px 9px}body.vnav-rail .vnav-brand{font-size:20px;padding:5px 8px 14px}body.vnav-rail .vnav-sub,body.vnav-rail .vnav-cap,body.vnav-rail .vnav-foot{display:none}body.vnav-rail .vnav a{justify-content:center;padding:8px 5px;font-size:0}body.vnav-rail .vnav-ico{width:42px;height:42px}.vnav-desktop-toggle{display:flex!important}}
+.vnav-desktop-toggle{display:none;position:fixed;z-index:10000;left:260px;top:12px;width:38px;height:38px;border:1px solid #e5e8ed;border-radius:10px;background:white;color:#222;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px #10182818}body.vnav-rail .vnav-desktop-toggle{left:84px}
+@media(max-width:1024px){.vnav-desktop-toggle{display:none!important}body{padding-left:0!important}}
+body.vnav-drawer-open{overflow:hidden!important}.vnav a{min-height:44px!important}.vnav a:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+`;document.head.appendChild(responsive);
+const desktopToggle=document.createElement('button');desktopToggle.type='button';desktopToggle.className='vnav-desktop-toggle';desktopToggle.setAttribute('aria-label','Restrânge sau extinde navigarea');desktopToggle.textContent='⇤';desktopToggle.addEventListener('click',()=>{document.body.classList.toggle('vnav-rail');desktopToggle.textContent=document.body.classList.contains('vnav-rail')?'⇥':'⇤'});document.body.appendChild(desktopToggle);
+toggle.setAttribute('aria-expanded','false');toggle.addEventListener('click',()=>toggle.setAttribute('aria-expanded',String(aside.classList.contains('open'))));
+function closeFinal(){close();toggle.setAttribute('aria-expanded','false')}
+shade.addEventListener('click',closeFinal);aside.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeFinal));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aside.classList.contains('open')){closeFinal();toggle.focus()}});
+window.addEventListener('resize',()=>{if(window.innerWidth>1024)closeFinal()});
 })();
