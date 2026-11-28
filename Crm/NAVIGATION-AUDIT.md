@@ -357,3 +357,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Reminderele acceptate/refuzate sunt excluse; elementele sunt marcate ca întârziate dacă data este în trecut și duc la registrul Oferte.
 - Citirea reminderelor ofertelor este izolată: dacă accesul quotations eșuează, sarcinile/proiectele Dashboard rămân afișate.
 - Commit dashboard: `2b5110c` și protecție la query separat `08817ca`. Verificare statică; browser, RLS și notificări push nevalidate.
+
+
+## Investigare — arhitectura Centrului de notificări (28.11.2026)
+- `Crm/notificari.html` este wrapper App Shell; `Crm/modules/module-config.js` descrie carduri pentru notificări, preferințe și livrare, dar `Crm/components/app-shell.js` montează pagina generic placeholder, fără handler pentru notifications.
+- Chat API `staff_inbox` furnizează până la 100 conversații (status, preview, staff_unread_count, last_message_at etc.) prin endpoint autorizat. Dashboard poate afișa feed live, dar nu este istoric de notificări.
+- Edge Function `valmex-chat-api` și `valmex-lead-intake` conțin push OneSignal existent. Nu există în migrațiile vizibile o tabelă notification-feed/preferences; folder migrations conține numai `20261121000100_auto_lead_tracker.sql` la verificarea curentă.
+- Nu se creează feed persistent sau preferințe doar din UI, deoarece schema, RLS și endpointurile autorizate nu sunt confirmate. Următoarea etapă trebuie să inspecteze Edge Functions, auth/permissions și sursele de evenimente, apoi să planifice migrare cu deduplicare, user targeting și read state.
+- Verificare statică repo; acces live Supabase, schema actuală, browser și push delivery nevalidate.
