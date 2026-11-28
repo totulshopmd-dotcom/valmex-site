@@ -281,3 +281,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Retry-ul pentru coliziuni de cod `23505` rămâne prezent; o constrângere UNIQUE în baza de date este esențială pentru protecția la inserări simultane.
 - Commit `d47080f`.
 - Verificare statică, fără test live.
+
+
+## Continuare — Coș Dashboard
+- `Crm/dashboard.html`: lista elementelor șterse (clienți și proiecte) din Coș este acum încărcată paginat, în blocuri de 500, cu sortare după data ștergerii.
+- Erorile de interogare sunt prezentate în secțiunea Coș; nu se afișează un coș gol ca rezultat al unei citiri eșuate.
+- Commit `06cf4ea`.
+- Verificare statică, fără test live.
