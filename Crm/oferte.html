@@ -20,11 +20,12 @@ root.innerHTML='<header class="top"><div class="brand">VAL<span>MEX</span> · CR
 document.getElementById('dash').onclick=()=>location.href='dashboard.html';document.getElementById('out').onclick=()=>VALMEX_AUTH.signOut();
 const db=VALMEX_DB;
 async function fetchAllPages(makeQuery,pageSize=500){const all=[];for(let start=0;;start+=pageSize){const res=await makeQuery().range(start,start+pageSize-1);if(res.error)throw res.error;const batch=res.data||[];all.push(...batch);if(batch.length<pageSize)break;}return all;}
-const [quotations,quotationItems,clientRows,projectRows]=await Promise.all([
- fetchAllPages(()=>db.from('quotations').select('id,quotation_code,version,client_id,project_id,title,status,issue_date,valid_until,discount_percent,notes,created_at,is_current').order('created_at',{ascending:false})),
- fetchAllPages(()=>db.from('quotation_items').select('quotation_id,name,quantity,unit,unit_price,discount_percent,line_total,position').order('position')),
- fetchAllPages(()=>db.from('clients').select('id,first_name,last_name,client_code,phone,locality,address')),
- fetchAllPages(()=>db.from('projects').select('id,project_code,title,address'))
+const quotations=await fetchAllPages(()=>db.from('quotations').select('id,quotation_code,version,client_id,project_id,title,status,issue_date,valid_until,discount_percent,notes,created_at,is_current').order('created_at',{ascending:false}));
+async function fetchByIds(table,select,key,ids){const unique=[...new Set((ids||[]).filter(Boolean))];const all=[];for(let i=0;i<unique.length;i+=200){const chunk=unique.slice(i,i+200);all.push(...await fetchAllPages(()=>db.from(table).select(select).in(key,chunk)));}return all;}
+const [quotationItems,clientRows,projectRows]=await Promise.all([
+ fetchByIds('quotation_items','quotation_id,name,quantity,unit,unit_price,discount_percent,line_total,position','quotation_id',quotations.map(q=>q.id)),
+ fetchByIds('clients','id,first_name,last_name,client_code,phone,locality,address','id',quotations.map(q=>q.client_id)),
+ fetchByIds('projects','id,project_code,title,address','id',quotations.map(q=>q.project_id))
 ]);
 const clients=new Map(clientRows.map(x=>[x.id,x])),projects=new Map(projectRows.map(x=>[x.id,x])),items=new Map();quotationItems.forEach(x=>{if(!items.has(x.quotation_id))items.set(x.quotation_id,[]);items.get(x.quotation_id).push(x)});
 const records=quotations.map(q=>{const it=items.get(q.id)||[],subtotal=it.reduce((s,x)=>s+Number(x.line_total||0),0),total=subtotal*(1-Number(q.discount_percent||0)/100);return{...q,client:clients.get(q.client_id),project:projects.get(q.project_id),items:it,total}});
