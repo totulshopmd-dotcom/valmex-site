@@ -38,6 +38,7 @@
 @media(max-width:900px){.overview-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.overview-panel{padding:14px}.overview-links{grid-template-columns:1fr}}
 .recent-panel{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:var(--shadow)}.recent-list{display:flex;flex-direction:column}.recent-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.recent-row:last-child{border-bottom:0}.recent-row:hover{background:#fafbfc}.recent-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#f2f4f7;color:#344054;font-size:18px}.recent-row.client .recent-icon{background:#fff0f0;color:var(--red)}.recent-main b{display:block;font-size:12px}.recent-main small,.recent-date{font-size:10px;color:var(--muted);display:block;margin-top:4px}.recent-empty{padding:22px;text-align:center;color:var(--muted);font-size:12px}.recent-tag{font-size:10px;padding:5px 8px;border-radius:99px;background:#f2f4f7;color:#475467;white-space:nowrap}@media(max-width:480px){.recent-row{grid-template-columns:38px minmax(0,1fr);padding:12px}.recent-tag{grid-column:2;justify-self:start}.recent-date{font-size:10px}}
+.pipeline-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow)}.pipeline-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.pipeline-stage{border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.pipeline-stage-head{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;font-weight:700}.pipeline-count{font-size:23px;font-weight:750;margin:12px 0 9px}.pipeline-track{height:7px;border-radius:99px;background:#eef0f3;overflow:hidden}.pipeline-fill{height:100%;border-radius:99px;background:var(--red);min-width:0}.pipeline-stage small{display:block;color:var(--muted);font-size:10px;margin-top:7px}.pipeline-stage.done .pipeline-fill{background:#29934b}.pipeline-stage.paused .pipeline-fill{background:#d29a29}@media(max-width:900px){.pipeline-bars{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.pipeline-bars{grid-template-columns:repeat(2,minmax(0,1fr))}.pipeline-panel{padding:12px}}
 </style>
 <style id="valmex-dashboard-modern-v2">
 :root{--red:#e30613;--ink:#111827;--muted:#697586;--line:#e3e8ef;--bg:#eef1f5;--shadow:0 12px 32px rgba(15,23,42,.075)}
@@ -92,6 +93,7 @@ body{background:radial-gradient(ellipse at 82% 0%,#e4e9f2 0,transparent 34%),#ee
  <div class="overview-note">Panoul este organizat pentru acces rapid. Graficele și fluxul de activitate vor fi conectate ulterior la datele confirmate din CRM.</div>
  </article>
 </section>
+<section class="section pipeline-section"><div class="section-head"><div><h2>Pipeline proiecte</h2><p>Distribuția proiectelor după stadiul lucrării</p></div><a class="btn" href="proiecte.html">Vezi proiecte</a></div><div class="pipeline-panel"><div id="projectPipeline" class="pipeline-bars"><div class="recent-empty">Se încarcă pipeline-ul...</div></div></div></section>
 <section class="section recent-section"><div class="section-head"><div><h2>Activitate recentă</h2><p>Ultimele înregistrări accesibile din clienți și proiecte.</p></div><button class="btn" id="refreshActivity" type="button">Reîmprospătează</button></div><div class="recent-panel"><div id="recentActivity" class="recent-list"><div class="recent-empty">Se încarcă activitatea...</div></div></div></section>
 <section class="section"><div class="section-head"><div><h2>Module de lucru</h2><p>Selectează modulul dorit. Navigarea rămâne disponibilă permanent în bara laterală.</p></div></div><div class="modules">
 <a class="module" data-permission="clients.view" href="clienti.html"><span class="module-ico">♙</span><span class="module-copy"><b>Clienți</b><span>Date de contact, solicitări și istoric.</span></span></a>
@@ -177,6 +179,15 @@ $("removeAvatar").addEventListener("click",async()=>{
  finally{btn.disabled=false}
 });
 function recentDate(v){if(!v)return "Dată indisponibilă";const d=new Date(v);return isNaN(d.getTime())?"Dată indisponibilă":d.toLocaleString("ro-RO",{dateStyle:"short",timeStyle:"short"});}
+async function loadProjectPipeline(){
+ const host=$("projectPipeline");if(!host)return;
+ const stages=[{key:"planificare",name:"Planificare",class:""},{key:"in_lucru",name:"În lucru",class:""},{key:"finalizat",name:"Finalizat",class:"done"},{key:"suspendat",name:"Suspendat",class:"paused"},{key:"anulat",name:"Anulat",class:"paused"}];
+ const {data,error}=await db.from("projects").select("status").is("deleted_at",null);
+ if(error){host.innerHTML='<div class="recent-empty">Pipeline indisponibil: datele nu pot fi citite.</div>';return;}
+ const counts=Object.fromEntries(stages.map(s=>[s.key,0]));(data||[]).forEach(p=>{if(p.status in counts)counts[p.status]++});
+ const total=(data||[]).length,max=Math.max(1,...Object.values(counts));
+ host.innerHTML=stages.map(s=>'<a class="pipeline-stage '+s.class+'" href="proiecte.html?status='+s.key+'" style="text-decoration:none;color:inherit"><div class="pipeline-stage-head"><span>'+s.name+'</span><span>›</span></div><div class="pipeline-count">'+counts[s.key]+'</div><div class="pipeline-track"><div class="pipeline-fill" style="width:'+Math.round(counts[s.key]/max*100)+'%"></div></div><small>'+ (total?Math.round(counts[s.key]/total*100):0)+'% din total</small></a>').join("");
+}
 async function loadRecentActivity(){
  const host=$("recentActivity");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
  const [cl,pr]=await Promise.all([
@@ -230,7 +241,7 @@ const userNameEl=$("userName"),userRoleEl=$("userRole");\n if(userNameEl)userNam
   granted=new Set((permissionRows||[]).map(x=>x.permission_key));
  }
  document.querySelectorAll("[data-permission]").forEach(el=>{const key=el.dataset.permission;const aliases=key==="tasks.manage"?["tasks.manage","tasks.view_all"]:key==="materials.view"?["materials.view","materials.manage"]:key==="warranty.view"?["warranty.view"]: [key];el.hidden=!(isAdmin||aliases.some(permission=>granted.has(permission)));});
- const results=await Promise.all([countRows("clients","clientsCount"),countRows("projects","projectsCount"),countRows("tasks","tasksCount"),countRows("contracts","contractsCount"),loadRecentActivity()]);
+ const results=await Promise.all([countRows("clients","clientsCount"),countRows("projects","projectsCount"),countRows("tasks","tasksCount"),countRows("contracts","contractsCount"),loadRecentActivity(),loadProjectPipeline()]);
  if(isAdmin) await loadTrash();
  if(results.some(x=>!x))$("notice").textContent="Unele statistici nu sunt disponibile pentru rolul curent. Permisiunile bazei de date rămân decisive.";
 }
