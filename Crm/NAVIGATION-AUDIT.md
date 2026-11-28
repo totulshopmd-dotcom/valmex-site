@@ -202,3 +202,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Erorile la verificarea registrului sunt raportate explicit; nu sunt ignorate.
 - Commit: `dc50fc7`.
 - Verificare statică; nu s-a verificat în browser sau pe baza de date. Nu elimină complet riscul de duplicate în caz de reîncercări simultane; o constrângere unică DB ar fi soluția robustă, dar necesită verificare și intervenție SQL.
+
+
+## Optimizare — registrul Oferte (28.11.2026)
+- `Crm/oferte.html` nu mai descarcă integral tabelele clients, projects și quotation_items pentru a construi registrul.
+- Întâi încarcă ofertele, apoi obține în loturi de maximum 200 ID-urile asociate pentru poziții, clienți și proiecte, cu paginare pentru fiecare lot. Reduce încărcarea inutilă a datelor și menține verificarea erorilor de query.
+- Commit: `4f2641e`.
+- Verificare statică; nu s-au efectuat teste în browser ori pe baza live.
