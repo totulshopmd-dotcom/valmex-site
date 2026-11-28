@@ -30,6 +30,13 @@
 @media(max-width:1200px){.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.quick-actions{gap:9px;margin-bottom:17px}.quick-action{padding:12px;gap:9px}.quick-icon{width:36px;height:36px}.quick-action b{font-size:12px}.quick-action small{font-size:10px}.content{padding-top:20px}}
 @media(max-width:390px){.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px}
+.overview-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.overview-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.overview-heading h2{font-size:17px;margin:0 0 5px}.overview-heading p{font-size:11px;color:var(--muted);margin:0}.overview-mark{width:34px;height:34px;border-radius:10px;background:#fff0f0;color:var(--red);display:grid;place-items:center;font-weight:900}
+.overview-row{display:flex;align-items:center;gap:12px;padding:13px 9px;border-top:1px solid var(--line);text-decoration:none;color:inherit}.overview-row:hover,.overview-link:hover{background:#fafbfc}.overview-symbol{width:35px;height:35px;border-radius:10px;background:#f3f4f6;color:#384252;display:grid;place-items:center;font-size:17px;flex:none}.overview-row b,.overview-link b{display:block;font-size:12px}.overview-row small,.overview-link small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.overview-row>span:nth-child(2){flex:1}.overview-arrow{font-size:22px;color:#9299a4}
+.overview-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.overview-link{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}.overview-link>span{font-size:20px;color:var(--red)}.overview-note{margin-top:14px;padding:12px;background:#f6f7f9;border-radius:10px;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:900px){.overview-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.overview-panel{padding:14px}.overview-links{grid-template-columns:1fr}}
 </style>
 <style id="valmex-dashboard-modern-v2">
 :root{--red:#e30613;--ink:#111827;--muted:#697586;--line:#e3e8ef;--bg:#eef1f5;--shadow:0 12px 32px rgba(15,23,42,.075)}
@@ -73,6 +80,17 @@ body{background:radial-gradient(ellipse at 82% 0%,#e4e9f2 0,transparent 34%),#ee
 <div class="stat"><small>Sarcini</small><strong id="tasksCount">—</strong><em>Total înregistrări accesibile</em></div>
 <div class="stat"><small>Contracte</small><strong id="contractsCount">—</strong><em>Total înregistrări accesibile</em></div>
 </div>
+<section class="overview-grid section">
+ <article class="overview-panel"><div class="overview-heading"><div><h2>Priorități</h2><p>Acces rapid la activitățile care necesită verificare</p></div><span class="overview-mark">!</span></div>
+ <a class="overview-row" href="sarcini.html"><span class="overview-symbol">☑</span><span><b>Sarcini și termene</b><small>Verifică activitățile programate</small></span><span class="overview-arrow">›</span></a>
+ <a class="overview-row" href="oferte.html"><span class="overview-symbol">▤</span><span><b>Oferte și reveniri</b><small>Urmărește ofertele trimise clienților</small></span><span class="overview-arrow">›</span></a>
+ <a class="overview-row" href="lead-tracker.html"><span class="overview-symbol">◎</span><span><b>Solicitări noi</b><small>Verifică lead-urile din website și chat</small></span><span class="overview-arrow">›</span></a>
+ </article>
+ <article class="overview-panel"><div class="overview-heading"><div><h2>Activitate comercială</h2><p>Acces la zonele de urmărire și raportare</p></div><span class="overview-mark">↗</span></div>
+ <div class="overview-links"><a class="overview-link" href="rapoarte.html"><span>▥</span><b>Rapoarte</b><small>Analiză și indicatori</small></a><a class="overview-link" href="proiecte.html"><span>▦</span><b>Proiecte</b><small>Stadiul lucrărilor</small></a><a class="overview-link" href="financiar.html"><span>₾</span><b>Financiar</b><small>Încasări și costuri</small></a></div>
+ <div class="overview-note">Panoul este organizat pentru acces rapid. Graficele și fluxul de activitate vor fi conectate ulterior la datele confirmate din CRM.</div>
+ </article>
+</section>
 <section class="section"><div class="section-head"><div><h2>Module de lucru</h2><p>Selectează modulul dorit. Navigarea rămâne disponibilă permanent în bara laterală.</p></div></div><div class="modules">
 <a class="module" data-permission="clients.view" href="clienti.html"><span class="module-ico">♙</span><span class="module-copy"><b>Clienți</b><span>Date de contact, solicitări și istoric.</span></span></a>
 <a class="module" data-permission="clients.view" href="lead-tracker.html"><span class="module-ico">◎</span><span class="module-copy"><b>Auto Lead Tracker</b><span>Solicitări din chat, formulare și calculatoare.</span></span></a>
