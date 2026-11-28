@@ -99,7 +99,7 @@ function loadSettings(){
 let settings=loadSettings();
 function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));return true}catch(e){alert('Setările nu au putut fi salvate în acest browser.');return false}}
 const state={
- type:'turnkey', length:10,width:12, slopes:2,pitch:35,eave:.6,beam:'no',
+ type:'turnkey', length:10,width:12, slopes:2,pitch:35,eave:.6,beam:'no', buildingLevel:1,drainHeight:3.3,
  tile:'Kvadro 0,45 mm', tileNote:'Modelul și culoarea se aleg ulterior.', clientName:'', clientPhone:'', clientAddress:'', clientEmail:'',
  payment:'installments', months:12, payer:'valmex', price:1250,
  customPrice:1250, beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,
@@ -108,11 +108,11 @@ const state={
   firstPayment:0, extraItems:[]
 };
 const history=[];
-function stateDefaults(){return {type:'turnkey',length:10,width:12,slopes:2,pitch:35,eave:.6,beam:'no',tile:'Kvadro 0,45 mm',tileNote:'Modelul și culoarea se aleg ulterior.',clientName:'',clientPhone:'',clientAddress:'',clientEmail:'',payment:'installments',months:12,payer:'valmex',price:1250,customPrice:1250,beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,masonry:'no',masonryType:'walls',masonrySegments:[{length:0,heightCm:280}],masonryHeightCm:20,openingsArea:0,blockPrice:0,masonryLaborRate:settings.masonryLaborPerM3,slab:'no',slabThickness:0,concretePrice:settings.concretePriceDefault,pumpCost:settings.pumpCostDefault,slabOtherCost:settings.slabOtherCostDefault,firstPayment:0,extraItems:[]};}
+function stateDefaults(){return {type:'turnkey',length:10,width:12,slopes:2,pitch:35,eave:.6,beam:'no',buildingLevel:1,drainHeight:3.3,tile:'Kvadro 0,45 mm',tileNote:'Modelul și culoarea se aleg ulterior.',clientName:'',clientPhone:'',clientAddress:'',clientEmail:'',payment:'installments',months:12,payer:'valmex',price:1250,customPrice:1250,beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,masonry:'no',masonryType:'walls',masonrySegments:[{length:0,heightCm:280}],masonryHeightCm:20,openingsArea:0,blockPrice:0,masonryLaborRate:settings.masonryLaborPerM3,slab:'no',slabThickness:0,concretePrice:settings.concretePriceDefault,pumpCost:settings.pumpCostDefault,slabOtherCost:settings.slabOtherCostDefault,firstPayment:0,extraItems:[]};}
 const steps=[
  {key:'type',q:'Ce tip de lucrare dorește clientul?',opts:[['turnkey','Acoperiș la cheie'],['install','Montare acoperiș'],['materials','Doar materiale']]},
  {key:'dimensions',q:'Care sunt dimensiunile casei?',hint:'Introdu dimensiunile în metri.',fields:[['length','Lungime (m)','number'],['width','Lățime (m)','number']]},
-  {key:'masonry',q:'Este necesară executarea lucrărilor de zidărie?',opts:[['no','Nu'],['yes','Da']]},
+  {key:'buildingLevel',q:'Casa are un nivel sau două?',hint:'Setăm o înălțime estimativă pentru calculul intern al sistemului pluvial.',opts:[['1','Casă cu 1 nivel – 3,3 m'],['2','Casă cu 2 niveluri – 6,3 m']]},\n {key:'drainHeight',q:'Înălțimea până la jgheab (estimare)',hint:'Valoare internă modificabilă. Măsurarea reală poate fi diferită.',fields:[['drainHeight','Înălțime (m)','number']]},\n {key:'masonry',q:'Este necesară executarea lucrărilor de zidărie?',opts:[['no','Nu'],['yes','Da']]},
   {key:'masonryType',q:'Ce tip de zidărie calculăm?',hint:'Alege suprafața care trebuie zidită.',opts:[['fronton','Fronton'],['walls','Pereți'],['custom','Altceva – dimensiuni manuale']]},
   {key:'masonryData',q:'Date pentru calculul zidăriei',hint:'Suprafața se calculează în m², apoi volumul în m³ folosind grosimea blocului configurată în Setări. Manopera se calculează pe m³.',fields:[['openingsArea','Suprafața golurilor (m²)','number',false],['blockPrice','Preț unitar bloc (lei/buc.)','number',false],['masonryLaborRate','Manoperă zidărie (lei/m³)','number',false]]},
   {key:'slab',q:'Este necesară turnarea planșeului din beton?',opts:[['no','Nu'],['yes','Da']]},
@@ -142,7 +142,7 @@ function roofGeometry(){return VALMEX_CALC.roofGeometry(state)}
 function area(){return VALMEX_CALC.area(state)}
 function wood(){return VALMEX_CALC.wood(state)}
 function commissions(){return VALMEX_CALC.commissions(state,settings)}
-function costs(){return VALMEX_CALC.costs(state,settings)}
+function costs(){return VALMEX_CALC.costs(state,settings)}\nfunction drainageEstimate(){const g=roofGeometry(),longSide=g?Math.max(g.L,g.W):0,shortSide=g?Math.min(g.L,g.W):0;const gutter=Number(state.slopes)===4?2*(g?.L||0)+2*(g?.W||0):2*longSide;const ridge=Number(state.slopes)===4?Math.max(0,longSide-shortSide):(g?.ridgeLength||0);const downpipes=Math.max(2,Math.ceil(gutter/12));const downpipeLength=downpipes*Math.max(0,Number(state.drainHeight)||0);return {gutter,ridge,downpipes,downpipeLength,hooks:Math.ceil(gutter/.6),collars:Math.ceil(downpipeLength/2)};}
 
 function render(){
  if(!Number.isInteger(index)||index<0||index>=steps.length)index=0;
@@ -214,7 +214,7 @@ function choose(v){
   $('screen').innerHTML=`<div class="stepcount">DETALII</div><h1>${labels[k][0]}</h1><div class="fields"><div class="field full"><input id="manual" type="number" min="0" step="any" value="${labels[k][1]}"></div></div>`;
   $('continue').classList.remove('hidden');$('continue').onclick=()=>{let n=Number($('manual').value);if(n<=0||!Number.isFinite(n)||(k==='pitch'&&n>=80)||(k==='eave'&&n>3))return alert('Introdu o valoare validă.');state[k]=n;advance()};return;
  }
- if(k==='slopes'&&v==='custom'){alert('Configurația personalizată nu este disponibilă încă. Selectează 2 sau 4 ape.');return;}else if(k==='tile'&&v==='other'){state.tile='Model și culoare la alegerea clientului';}else if(k==='price'){state.price=Number(v)}else if(k==='months'){state.months=Number(v)}else if(k==='beam'){state.beam=v}else if(k==='masonry'){state.masonry=v}else if(k==='masonryType'){state.masonryType=v}else if(k==='slab'){state.slab=v}else if(k==='firstPaymentChoice'){state.firstPayment=v==='yes'?-1:0}else if(k==='payment'){state.payment=v}else if(k==='payer'){state.payer=v}else if(k==='pitch'){state.pitch=Number(v)}else if(k==='eave'){state.eave=Number(v)}else if(k==='type'){state.type=v}else if(k==='slopes'){state.slopes=Number(v)}else if(k==='tile'){state.tile=v}
+ if(k==='buildingLevel'){state.buildingLevel=Number(v);state.drainHeight=state.buildingLevel===2?6.3:3.3;}\n if(k==='slopes'&&v==='custom'){alert('Configurația personalizată nu este disponibilă încă. Selectează 2 sau 4 ape.');return;}else if(k==='tile'&&v==='other'){state.tile='Model și culoare la alegerea clientului';}else if(k==='price'){state.price=Number(v)}else if(k==='months'){state.months=Number(v)}else if(k==='beam'){state.beam=v}else if(k==='masonry'){state.masonry=v}else if(k==='masonryType'){state.masonryType=v}else if(k==='slab'){state.slab=v}else if(k==='firstPaymentChoice'){state.firstPayment=v==='yes'?-1:0}else if(k==='payment'){state.payment=v}else if(k==='payer'){state.payer=v}else if(k==='pitch'){state.pitch=Number(v)}else if(k==='eave'){state.eave=Number(v)}else if(k==='type'){state.type=v}else if(k==='slopes'){state.slopes=Number(v)}else if(k==='tile'){state.tile=v}
  advance();
 }
 function advance(){history.push(index);index++;while(index<steps.length){const k=steps[index].key;if((['masonryType','masonryData'].includes(k)&&state.masonry!=='yes')||(k==='slabData'&&state.slab!=='yes')||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(k))||(k==='firstPayment'&&state.firstPayment!==-1)){index++;continue;}break;}if(index>=steps.length)index=steps.length-1;render()}
@@ -259,8 +259,8 @@ function internalHtml(){
  const c=costs(),w=wood();
  let h='<h2 style="margin:0 0 12px">Calcul intern VALMEX</h2><div class="internal-grid">';
  if(state.type==='turnkey'||state.type==='materials')h+=row('Țiglă metalică – cost intern',money(c.tile));
- if(state.type==='turnkey')h+=row('Accesorii '+settings.accessoriesPercent+'% – cost intern',money(c.accessories))+row('Căpriori 5×15 cm / 80 cm',fmt(w.rafters)+' m³')+row('Contrașipci 5×3 cm / 80 cm',fmt(w.counter)+' m³')+row('Șipci 10×3 cm / 30 cm',fmt(w.battens)+' m³')+row('Cost total lemn ('+fmt(settings.woodCostPerM3)+' lei/m³)',fmt(w.total)+' m³ · '+money(c.woodCost))+row('Manoperă',money(c.labor))+row('Consumabile',money(c.consumables));
- if(state.type==='install')h+=row('Cost intern manoperă',money(c.labor));
+ if(state.type==='turnkey'){const d=drainageEstimate();h+=row('Jgheab estimat',fmt(d.gutter)+' ml')+row('Coamă estimată',fmt(d.ridge)+' ml')+row('Evacuări estimate',d.downpipes+' buc.')+row('Burlan total estimat',fmt(d.downpipeLength)+' ml ('+fmt(state.drainHeight)+' m × '+d.downpipes+')')+row('Cârlige jgheab estimate (60 cm)',d.hooks+' buc.')+row('Coliere burlan estimate (2 m)',d.collars+' buc.')+row('Accesorii '+settings.accessoriesPercent+'% – cost intern',money(c.accessories))+row('Căpriori 5×15 cm / 80 cm',fmt(w.rafters)+' m³')+row('Contrașipci 5×3 cm / 80 cm',fmt(w.counter)+' m³')+row('Șipci 10×3 cm / 30 cm',fmt(w.battens)+' m³')+row('Cost total lemn ('+fmt(settings.woodCostPerM3)+' lei/m³)',fmt(w.total)+' m³ · '+money(c.woodCost))+row('Manoperă',money(c.labor))+row('Consumabile',money(c.consumables));
+ if(state.type==='turnkey')h+='';\n if(state.type==='install')h+=row('Cost intern manoperă',money(c.labor));
  if(c.beamCost)h+=row('Centură beton armat ('+fmt(settings.beamCostPerM3)+' lei/m³)',fmt(c.beamVol)+' m³ · '+money(c.beamCost));
   if(state.masonry==='yes')h+=row('Perimetru zidărie',fmt(c.masonryPerimeter)+' m')+row('Înălțime zidărie',fmt(state.masonryHeightCm)+' cm')+row('Suprafață zidită după goluri',fmt(c.masonryArea)+' m²')+row('Volum zidărie',fmt(c.masonryVolume)+' m³')+row('Blocuri '+settings.blockLengthCm+'×'+settings.blockHeightCm+'×'+settings.blockThicknessCm+' cm',c.blockCount+' buc. × '+money(state.blockPrice)+' = '+money(c.blockCost))+row('Manoperă zidărie ('+fmt(state.masonryLaborRate)+' lei/m³)',money(c.masonryLaborCost));
   if(state.slab==='yes')h+=row('Suprafață planșeu',fmt(c.slabArea)+' m²')+row('Grosime planșeu',fmt(state.slabThickness)+' cm')+row('Volum beton geometric',fmt(c.slabVolume)+' m³')+row('Beton',money(c.concreteCost))+row('Pompă și alte cheltuieli',money(c.slabExtras));
