@@ -59,6 +59,8 @@ async function notifyLeadPush(title: string, message: string, leadId: string) {
   if (error) throw error;
   const ids = (admins || []).map((row: { id: string }) => row.id).filter(Boolean);
   if (!ids.length) return;
+  try { const {data:prefs,error}=await admin.from("crm_notification_preferences").select("user_id,lead,push_enabled").in("user_id",ids); if(!error){const pm=new Map((prefs||[]).map((p:any)=>[p.user_id,p]));ids=ids.filter(id=>{const p:any=pm.get(id);return !p||(p.lead!==false&&p.push_enabled!==false);});} } catch(e){console.warn("Lead push preferences unavailable; using existing recipients",e);}
+  if (!ids.length) return;
   const response = await fetch("https://api.onesignal.com/notifications", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": "Key " + restKey },
