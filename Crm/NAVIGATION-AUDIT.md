@@ -149,3 +149,14 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - RLS este activ pe tabelele inspectate. Politicile pentru clients, projects, measurements, quotations, quotation_items, documents și archives sunt restrictive pe rol/permisiuni sau ownership în definițiile verificate; nu s-a efectuat test din sesiuni distincte.
 - Nu s-au modificat SQL, RLS sau Storage în acest audit.
 - Prioritate: test matrice de roluri pentru permisiunea documents.view în calculator, verificare idempotency după retry și analiză completă a RLS (inclusiv funcțiile helper și bucket access).
+
+
+## Continuare — audit funcții helper și configurația permisiunilor (28.11.2026)
+- `current_user_role()` este SECURITY DEFINER, STABLE și `search_path` gol; returnează rolul profilului autentificat doar dacă profilul este activ. ACL permite apel pentru authenticated.
+- `has_crm_permission(key)` este SECURITY DEFINER, STABLE și `search_path` gol; administratorul primește implicit true, iar pentru ceilalți utilizatori permisiunea este citită din `employee_permissions` pentru UID-ul autentificat și profil activ. ACL permite authenticated.
+- Aceste helper-e folosesc schema explicită și `auth.uid()`/profilul activ; din definițiile inspectate nu rezultă o expunere prin alegerea obiectelor din search_path.
+- Inventarul profilurilor arată momentan un profil activ administrator și un profil activ employee. Pentru profilul employee sunt configurate 11 permisiuni, toate granted: calculator.access, chat.access, clients.view, documents.view, finance.costs, finance.revenue, materials.view, notifications.manage, projects.view, quotes.create și warranty.view.
+- **Risc de configurare / acces excesiv:** rolul employee are inclusiv `finance.costs` și `finance.revenue`, precum și permisiuni de gestionare notificări și creare oferte. Nu am schimbat atribuirea: nu este clar dacă acest profil reprezintă un angajat de test sau dacă setul complet este intenționat. Recomand revizuirea manuală a drepturilor, aplicând principiul accesului minim.
+- Nu au fost expuse nume sau UUID-uri de profil în raport și nu s-au schimbat permisiuni, SQL sau RLS.
+- Wrapperul `valmex_live_save_offer` este SECURITY DEFINER, executabil authenticated; verifică sesiunea, tipul/numărul și dimensiunea pozițiilor, fingerprint-ul, blocarea advisory și cache idempotent de 5 minute înainte de delegarea către funcția legacy. Funcția legacy nu este executabilă direct de authenticated conform ACL inspectat.
+- **Următorul test:** matrice de acces pentru profil employee (mai ales finance.costs/revenue și profit/costuri interne), apoi verificarea funcțiilor helper suplimentare și a sincronizării arhivei.
