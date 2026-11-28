@@ -36,7 +36,12 @@ async function load(){
  if(authError||!session){$('message').textContent='Sesiunea CRM a expirat. Autentifică-te din nou.';return}
  const {data:profile,error:profileError}=await db.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
  if(profileError||!profile||!profile.active){$('message').textContent='Contul CRM nu este activ.';return}
- if(!['administrator','vanzari'].includes(profile.role)){$('message').textContent='Accesul la Auto Lead Tracker este disponibil administratorului și rolului Vânzări.';return}
+ const role=String(profile.role||'').toLowerCase();
+ if(!['administrator','admin','vanzari'].includes(role)){
+  const {data:permissions,error:permissionError}=await db.from('employee_permissions').select('permission_key').eq('employee_id',session.user.id).eq('granted',true);
+  if(permissionError){$('message').textContent='Permisiunile nu au putut fi verificate. Accesul a fost restricționat.';return}
+  if(!(permissions||[]).some(x=>x.permission_key==='clients.view')){$('message').textContent='Acces restricționat: contul nu are permisiunea clients.view.';return}
+ }
  let q=db.from('lead_events').select('id,source,visitor_name,phone,locality,service,page_url,details,status,created_at,last_activity_at',{count:'exact'}).order('last_activity_at',{ascending:false});
  if($('source').value)q=q.eq('source',$('source').value);if($('status').value)q=q.eq('status',$('status').value);
  q=q.range(page*PAGE_SIZE,page*PAGE_SIZE+PAGE_SIZE-1);const {data,error,count}=await q;if(error)throw error;
