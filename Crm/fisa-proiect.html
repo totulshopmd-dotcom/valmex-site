@@ -25,6 +25,13 @@ h1{font-size:25px;margin:0 0 5px}h2{font-size:19px;margin:0 0 14px}.muted{color:
 #feedback{min-height:22px;margin-top:12px;font-size:13px;color:#555}.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.photo{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:white}.photo img{width:100%;height:155px;object-fit:cover;display:block;background:#eee}.photo div{padding:8px;font-size:12px}.photo a,.doc a{color:var(--red);font-weight:bold;text-decoration:none}.doc{padding:12px;border:1px solid var(--line);border-radius:9px;margin:8px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.wrap{padding:15px 10px}.panel{padding:12px}.fields{grid-template-columns:1fr}.top{padding:14px}.grid{gap:8px}.brand{font-size:19px}}
+
+/* VALMEX unified project sheet refinement */
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(227,6,19,.10);outline-offset:1px;border-color:#e30613}
+.tablewrap tbody tr:hover td{background:#fcfcfd}.tab{transition:background .15s,border-color .15s,color .15s}.tab:hover{border-color:#e30613}
+.panel,.stat,.photo,.doc{transition:border-color .15s,box-shadow .15s}.panel:hover,.stat:hover,.photo:hover,.doc:hover{border-color:#dfe2e7}
+.btn,.actions button{min-height:40px}.fields .field label{font-weight:600}
+@media(max-width:760px){.heading{align-items:flex-start}.tabs{padding-bottom:4px}.actions{gap:8px}.actions button,.btn{min-height:42px}}
 </style>
 </head>
 <body>
