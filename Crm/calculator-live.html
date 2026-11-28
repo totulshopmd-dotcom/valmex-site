@@ -472,7 +472,7 @@ function checkReminders(){
    }
    return x;
   });
-  if(changed){localStorage.setItem(REMINDER_KEY,JSON.stringify(list));updateReminderBell()}
+  if(changed){localStorage.setItem(REMINDER_KEY,JSON.stringify(list));updateReminderBell();syncRemindersToCloud().catch(error=>console.warn('VALMEX: starea notificării nu s-a sincronizat:',error))}
  }catch(reminderError){
   // O eroare în mementouri nu trebuie să blocheze încărcarea calculatorului.
   console.error('Eroare la verificarea mementourilor:',reminderError);
