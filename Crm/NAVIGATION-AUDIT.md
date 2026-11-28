@@ -49,3 +49,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Modificare limitată la componenta de navigare; nu au fost schimbate linkurile de module, filtrele de rol sau funcțiile paginilor.
 - Commit `816e401`: îmbunătățirea accesibilității navigării legacy.
 - Validarea în browser și cu tastatura rămâne neefectuată.
+
+
+## Continuare — semantica meniului și curățare CSS
+- Eliminată declarația redundantă `position:sticky;top:0` din stilul barei; comportamentul sticky nu a fost eliminat (nu era definit ca parte din componenta originală în această declarație redundantă).
+- Butonul de meniu indică și faptul că deschide un meniu (`aria-haspopup`), alături de `aria-controls` și starea `aria-expanded` actualizată la deschidere/închidere.
+- Commit `7b9aeb1`.
+- Paginile Clienți/Proiecte/Lead Tracker au header local și bara legacy; momentan nu eliminăm controale locale până la testare browser.
