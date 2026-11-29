@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VALMEX – Auto Lead Tracker</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>VALMEX – Auto Lead Tracker</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js"></script>
 <style>
 :root{--red:#e30613;--ink:#172033;--muted:#687386;--line:#e4e9f0;--bg:#f4f6f9}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
@@ -23,18 +23,16 @@ button{cursor:pointer;font-weight:700}button.primary{background:var(--red);color
 <div class="toolbar"><select id="source"><option value="">Toate sursele</option><option value="website_form">Formular website</option><option value="roof_calculator">Calculator acoperiș</option><option value="facade_calculator">Calculator fațadă</option><option value="amk_calculator">Calculator AMK</option><option value="contact_form">Contact</option><option value="chat">Chat</option></select><select id="status"><option value="">Toate statusurile</option><option value="nou">Nou</option><option value="in_lucru">În lucru</option><option value="convertit">Convertit</option><option value="inchis">Închis</option></select><button class="primary" id="refresh">Reîncarcă</button></div>
 <div id="message" role="status">Se verifică accesul...</div><section id="list"></section><div class="toolbar" style="justify-content:center"><button id="prevPage">← Anterior</button><span id="pageInfo" style="padding:10px;color:var(--muted)">Pagina 1</span><button id="nextPage">Următorul →</button></div></main>
 <script>
-const URL='https://qejnbbzhpvfjeqzwotwt.supabase.co',KEY='sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov',SK='sb-qejnbbzhpvfjeqzwotwt-auth-token';
-const storage=localStorage.getItem(SK)?localStorage:(sessionStorage.getItem(SK)?sessionStorage:localStorage);
-const db=window.supabase.createClient(URL,KEY,{auth:{storage,storageKey:SK,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=window.VALMEX_DB; if(!db) throw new Error('Conexiunea CRM nu a fost inițializată.');
 const $=id=>document.getElementById(id);
 let page=0;const PAGE_SIZE=50;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sourceLabel={website_form:'Formular website',roof_calculator:'Calculator acoperiș',facade_calculator:'Calculator fațadă',amk_calculator:'Calculator AMK',contact_form:'Contact',chat:'Chat',other:'Altă sursă'};
 async function load(){
- $('message').textContent='Se încarcă solicitările...';
+ $('message').textContent='Verific sesiunea CRM...';
  const {data:{session},error:authError}=await db.auth.getSession();
  if(authError||!session){$('message').textContent='Sesiunea CRM a expirat. Autentifică-te din nou.';return}
- const {data:profile,error:profileError}=await db.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
+ $('message').textContent='Verific profilul și drepturile...';\n const {data:profile,error:profileError}=await db.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
  if(profileError||!profile||!profile.active){$('message').textContent='Contul CRM nu este activ.';return}
  const role=String(profile.role||'').toLowerCase();
  if(!['administrator','admin','vanzari'].includes(role)){
@@ -42,7 +40,7 @@ async function load(){
   if(permissionError){$('message').textContent='Permisiunile nu au putut fi verificate. Accesul a fost restricționat.';return}
   if(!(permissions||[]).some(x=>x.permission_key==='clients.view')){$('message').textContent='Acces restricționat: contul nu are permisiunea clients.view.';return}
  }
- let q=db.from('lead_events').select('id,source,visitor_name,phone,locality,service,page_url,details,status,created_at,last_activity_at',{count:'exact'}).order('last_activity_at',{ascending:false});
+ $('message').textContent='Acces confirmat. Încarc solicitările...';\n let q=db.from('lead_events').select('id,source,visitor_name,phone,locality,service,page_url,details,status,created_at,last_activity_at',{count:'exact'}).order('last_activity_at',{ascending:false});
  if($('source').value)q=q.eq('source',$('source').value);if($('status').value)q=q.eq('status',$('status').value);
  q=q.range(page*PAGE_SIZE,page*PAGE_SIZE+PAGE_SIZE-1);const {data,error,count}=await q;if(error)throw error;
  if(!data?.length){const total=count||0,lastPage=Math.max(0,Math.ceil(total/PAGE_SIZE)-1);if(page>lastPage){page=lastPage;return load()}$('list').innerHTML='<div class="empty">Nu există solicitări pentru filtrul selectat.</div>';$('message').textContent=total+' solicitări în total';$('pageInfo').textContent='Pagina '+(page+1)+' / '+Math.max(1,Math.ceil(total/PAGE_SIZE));$('prevPage').disabled=page===0;$('nextPage').disabled=true;return}
