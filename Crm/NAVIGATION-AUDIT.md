@@ -550,3 +550,12 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Alertele chat din Dashboard deschideau generic chat.html; schimbat linkul pentru a include conversation_id și a indica direct conversația selectată.
 - Commits: 45f51950 (badge Lead Tracker) și 51ce3139 (link conversație).
 - Verificare statică; browser test și test realtime pe mai multe dispozitive încă neefectuate.
+
+
+## 2026-11-29 — audit live lead_events (RLS, sort activity)
+- SQL live: lead_events este în publication supabase_realtime.
+- RLS live: SELECT policy pentru administrator/vanzari; UPDATE policy administrator/vanzari. Nu s-au găsit policy INSERT/DELETE în lista live (intake-ul poate utiliza service role; nu s-a testat inserarea client-side).
+- SQL live: nu există trigger non-intern pe lead_events; last_activity_at nu este garantat automat la update de status.
+- Corecție: Formulare și Lead Tracker actualizează acum explicit last_activity_at împreună cu updated_at la schimbarea statusului, pentru ca ordonarea registrului să reflecte activitatea.
+- Commits: f712ddd3 (Formulare), d08dac7f (Lead Tracker).
+- Publication confirmată; browser/realtime delivery test neefectuat.
