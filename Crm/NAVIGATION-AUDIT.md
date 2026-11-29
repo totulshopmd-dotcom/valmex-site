@@ -578,3 +578,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Registrul Oferte identifică cardul după ID și îl evidențiază/aduce în vizualizare la deschidere din reminder.
 - Identificatorul ofertă este inclus în elementul de listă pentru navigare directă. Commit-uri: `834767fc` Dashboard, `3eca4a73` registru.
 - Static review; browser test și verificarea reminderelor în runtime rămân pending.
+
+
+## 2026-11-29 — Prioritizare termene Dashboard
+- Reminderele și sarcinile întârziate mai vechi de 30 zile nu mai intră în lista de 12 elemente, pentru a evita blocarea listei de către termene istorice.
+- Elementele întârziate sunt sortate de la cele mai recente întârzieri la cele mai vechi; cele viitoare rămân în ordine cronologică.
+- ID-urile de ofertă păstrează navigarea directă.
+- Commit Dashboard: `d38e1566`. Static review, test în browser pending.
