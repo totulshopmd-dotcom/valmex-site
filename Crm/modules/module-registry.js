@@ -10,6 +10,7 @@
 { id:'chat', title:'Chat VALMEX', href:'chat.html', group:'Comunicare', desc:'Conversații și solicitări de pe website.' },
 { id:'quotations', title:'Oferte', href:'oferte.html', group:'Comunicare', desc:'Oferte, versiuni și aprobări.' },
 { id:'forms', title:'Formulare', href:'formulare.html', group:'Comunicare', desc:'Solicitări trimise prin formularele website-ului.' },
+    { id:'notifications', title:'Notificări', href:'notificari.html', group:'Comunicare', desc:'Notificări interne și activitate CRM.' },
 
             { id:'tasks', title:'Sarcini', href:'sarcini.html', group:'Operațiuni', desc:'Responsabili, termene și stări.' },
     { id:'timesheet', title:'Pontaj', href:'pontaj.html', group:'Operațiuni', desc:'Sesiuni de lucru și corectări.' },
