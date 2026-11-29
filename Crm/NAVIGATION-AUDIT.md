@@ -605,3 +605,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - `persistent-nav.js` exclude explicit Dashboard și paginile cu `#valmexApp`; această excludere explică de ce nu apare același meniu peste tot.
 - Registry central este `Crm/modules/module-registry.js`; următoarea etapă de consolidare trebuie să reutilizeze acest registry și să păstreze verificările `VALMEX_PERMISSIONS`, fără schimbări de acces.
 - Nu s-a făcut încă înlocuirea structurală, pentru că un patch global de navigare fără auditul markup-ului/boot-ului fiecărui modul poate afecta autentificarea și funcțiile existente.
+
+
+## 2026-11-29 — Badge refresh parity patch
+- Updated `Crm/components/persistent-nav.js` realtime subscriptions to listen for all event types (`*`) on `crm_notifications` and `lead_events`, including DELETE events, so counters can refresh after removals as well as inserts/updates.
+- Confirmed `Crm/components/app-shell.js` already uses wildcard realtime events for both tables; no duplicate patch applied.
+- Static source review only; live browser/Realtime verification remains pending.
