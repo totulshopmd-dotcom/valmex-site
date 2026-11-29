@@ -41,10 +41,7 @@ async function start(){
   (async()=>{
    const db=w.VALMEX_DB;if(!db)return;
    const {data:{user}}=await db.auth.getUser();if(user?.id)w.__vmxPersistentNotifChannel=db.channel("persistent-notif-badge-"+user.id)
-    .on("postgres_changes",{event:"INSERT",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},payload=>{
-      updateGlobalUnreadBadge();
-      updateGlobalUnreadBadge();
-    }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},updateGlobalUnreadBadge)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},()=>updateGlobalUnreadBadge()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},updateGlobalUnreadBadge)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"lead_events"},updateGlobalUnreadBadge)
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"lead_events"},updateGlobalUnreadBadge).subscribe();
   })();
