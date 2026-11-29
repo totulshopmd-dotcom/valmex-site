@@ -3,7 +3,8 @@
   w.VALMEX_MODULES = [
     { id:'dashboard', title:'Dashboard central', href:'dashboard.html', group:'General', desc:'Indicatori operaționali și acces rapid.' },
     { id:'clients', title:'Clienți și solicitări', href:'clienti.html', group:'Comercial', desc:'Registru unic, contacte și istoric.' },
-    { id:'lead-tracker', title:'Auto Lead Tracker', href:'lead-tracker.html', group:'Comercial', desc:'Urmărirea solicitărilor și interesului clienților.' },
+    { id:'lead-tracker', title:'Auto Lead Tracker', href:'lead-tracker.html', group:'Comercial', desc:'Registrul central pentru urmărirea lead-urilor.' },
+    { id:'forms', title:'Formulare', href:'formulare.html', group:'Comunicare', desc:'Solicitări trimise prin formularele website-ului.' },
     { id:'projects', title:'Proiecte', href:'proiecte.html', group:'Operațiuni', desc:'Lucrări, responsabilități și dosare.' },
     { id:'project-file', title:'Fișa proiectului', href:'fisa-proiect.html', group:'Operațiuni', desc:'Detalii, documente și cronologia lucrării.' },
     { id:'calculator', title:'Calculator LIVE', href:'calculator-live.html', group:'Comercial', desc:'Calcul, ofertare și salvarea dosarului.' },
