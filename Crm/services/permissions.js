@@ -5,6 +5,7 @@
   const MODULE_PERMISSION = Object.freeze({
     clients:'clients.view',
     'lead-tracker':'clients.view',
+    forms:'clients.view',
     projects:'projects.view',
     'project-file':'projects.view',
     calculator:'calculator.access',
