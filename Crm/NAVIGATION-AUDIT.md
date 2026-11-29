@@ -437,3 +437,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Evită evenimentele globale și query-urile fără filtru explicit; RLS rămâne protecția principală.
 - La marcarea notificării citite, realtime UPDATE refresh-uiește feed-ul și contoarele; feed-ul reîncarcă și lista.
 - Verificare statică; browser și test multi-user neefectuate.
+
+
+## Incident de stabilizare Dashboard (29.11.2026)
+- Identificată eroare de sintaxă introdusă în două modificări recente: secvența `\\n` a fost inserată ca text literal, în loc de newline real, concatenând codul de inițializare badge-urilor realtime și provocând eroare JavaScript în Dashboard și navigarea persistentă.
+- Secvențele literale au fost convertite în newline reale în `Crm/dashboard.html` și `Crm/components/persistent-nav.js`.
+- Această eroare este o cauză concretă ce putea opri scriptul; browser/device verification încă nu a fost efectuată.
