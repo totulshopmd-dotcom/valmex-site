@@ -478,3 +478,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - App Shell încarcă scriptul după validarea sesiunii; Dashboard expune clientul său ca `window.VALMEX_DB` și încarcă scriptul.
 - Commit componentă `e7673905`, App Shell `5d37dfd8`, Dashboard `a8ff3233`.
 - Test în browser/tabletă încă necesar; încărcarea scriptului App Shell nu a fost verificată dinamic și trebuie confirmat comportamentul realtime.
+
+
+## Continuare — remediere navigare toast (29.11.2026)
+- Toast-urile interne nu aveau destinație implicită atunci când notificarea nu includea `target_url`; clicul pe toast putea să nu facă nimic.
+- Remediat `Crm/components/internal-toast-feed.js`: chat-ul navighează către `chat.html?conversation_id=...` când payload-ul conține conversation_id; notificările de ofertă au fallback către `oferte.html`, iar lead-urile către `lead-tracker.html`. `target_url` explicit rămâne prioritar.
+- Commit: `9f9318187bb48747d4d6898be19db1d1789d4cec`.
+- Confirmare: patch publicat în branch main; nu s-a efectuat test browser live.
+- Următoarea prioritate: auditarea producerilor `crm_notifications` (event_type, payload, target_url) și eliminarea eventualelor abonări duplicate.
