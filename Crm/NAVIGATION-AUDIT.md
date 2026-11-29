@@ -565,3 +565,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - În registrul Oferte, câmpurile de urmărire (status, reminder, acțiune și notă) sunt acum prepopulate cu valorile salvate anterior; editarea unui follow-up nu mai resetează accidental câmpurile la valori goale.
 - Corectată expresia regex pentru eliminarea blocului VMXFU înainte de salvare, astfel încât blocurile precedente să fie înlocuite în loc să se acumuleze.
 - Commit: `da22c4e9`. Verificare statică după commit; test browser și salvare live încă neefectuate.
+
+
+## 2026-11-29 — Izolare explicită Feed notificări
+- Feed-ul din `notification-center.js` aplică acum filtrul explicit `recipient_id` la SELECT și UPDATE de marcarea citită, pe lângă protecția RLS.
+- Îmbunătățește claritatea query-urilor și reduce riscul ca UI-ul să solicite date fără target explicit.
+- Commit: `74b438da`. Static review; test browser multi-user încă neefectuat.
