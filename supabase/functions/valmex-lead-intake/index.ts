@@ -57,7 +57,7 @@ async function notifyLeadPush(title: string, message: string, leadId: string) {
   const { data: admins, error } = await admin.from("profiles")
     .select("id").eq("active", true).eq("role", "administrator");
   if (error) throw error;
-  const ids = (admins || []).map((row: { id: string }) => row.id).filter(Boolean);
+  let ids = (admins || []).map((row: { id: string }) => row.id).filter(Boolean);
   if (!ids.length) return;
   try { const {data:prefs,error}=await admin.from("crm_notification_preferences").select("user_id,lead,push_enabled").in("user_id",ids); if(!error){const pm=new Map((prefs||[]).map((p:any)=>[p.user_id,p]));ids=ids.filter(id=>{const p:any=pm.get(id);return !p||(p.lead!==false&&p.push_enabled!==false);});} } catch(e){console.warn("Lead push preferences unavailable; using existing recipients",e);}
   if (!ids.length) return;
