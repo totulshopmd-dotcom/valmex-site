@@ -590,3 +590,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 ## 2026-11-29 — Badge Oferte include reveniri
 - Badge-ul navigării pentru Oferte numără notificările necitite de tip `offer` și `followup`, astfel încât revenirile programate să nu fie omise din indicator.
 - Commit: `98da81e4` (`persistent-nav.js`). Static review; test realtime/browser pending.
+
+
+## 2026-11-29 — Sincronizare badge-uri în App Shell
+- Modulele care folosesc `components/app-shell.js` au acum updater central pentru badge-urile Chat, Oferte (offer+followup), Formulare și Auto Lead Tracker, cu recipient-specific pentru crm_notifications și status nou pentru lead_events.
+- Badge-urile sunt refresh-uite la evenimente realtime crm_notifications și lead_events, plus la abonare.
+- Status canal expus prin `window.__VMX_SHELL_BADGE_STATUS`.
+- Commit `bb83e67e`. Verificare statică; test browser/realtime încă pending.
+
