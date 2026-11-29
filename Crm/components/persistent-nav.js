@@ -48,10 +48,8 @@ async function start(){
    const db=w.VALMEX_DB;if(!db)return;
    const {data:{user}}=await db.auth.getUser();if(user?.id){
     const channel=db.channel("persistent-notif-badge-"+user.id);
-    channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},scheduleBadgeRefresh)
-     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},scheduleBadgeRefresh)
-     .on("postgres_changes",{event:"INSERT",schema:"public",table:"lead_events"},scheduleBadgeRefresh)
-     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"lead_events"},scheduleBadgeRefresh);
+    channel.on("postgres_changes",{event:"*",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},scheduleBadgeRefresh)
+     .on("postgres_changes",{event:"*",schema:"public",table:"lead_events"},scheduleBadgeRefresh);
     w.__vmxPersistentNotifChannel=channel.subscribe(status=>{w.__VMX_BADGE_SUB_STATUS=status;if(status==="SUBSCRIBED")scheduleBadgeRefresh();});
    }
   })();
