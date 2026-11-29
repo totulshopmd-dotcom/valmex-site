@@ -534,3 +534,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Cod: identificată și corectată o posibilă cursă temporală în recuperarea toasturilor după reconnect: cutoff-ul este acum capturat/actualizat înainte de query-ul de recuperare; notificările recuperate sunt procesate prin deduplicatorul existent.
 - Commit-uri: 9026a500 și 4b7e9743.
 - Test browser/device real: neefectuat.
+
+
+## 2026-11-29 — sincronizare live Formulare și Lead Tracker
+- Paginile Formulare și Lead Tracker încărcau registrul doar la inițializare, refresh manual sau schimbarea filtrului; nu aveau abonare proprie la modificările lead_events.
+- Adăugată abonare Supabase Realtime la evenimente INSERT/UPDATE/DELETE (*), cu debounce 450 ms, pentru reîmprospătarea registrului după modificări din alte sesiuni/pagini.
+- La unload, canalul paginii este eliminat și timerul este curățat. Statusul abonării este expus pentru diagnostic în window (__VMX_FORMS_LIVE_STATUS / __VMX_TRACKER_LIVE_STATUS).
+- Modificări: commits d46b7f34 (Formulare) și e86b3019 (Lead Tracker).
+- Test browser/runtime neefectuat; verificare statică a codului modificat.
