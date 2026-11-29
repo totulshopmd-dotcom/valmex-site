@@ -598,3 +598,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Status canal expus prin `window.__VMX_SHELL_BADGE_STATUS`.
 - Commit `bb83e67e`. Verificare statică; test browser/realtime încă pending.
 
+
+
+## 2026-11-29 — Audit structural: navigare CRM duplicată
+- Confirmate trei forme de navigare: Dashboard cu registry-rendered sidebar propriu, App Shell cu sidebar propriu, iar paginile independente (Chat/Oferte/Formulare/Lead Tracker) injectează `components/persistent-nav.js` cu dropdown.
+- `persistent-nav.js` exclude explicit Dashboard și paginile cu `#valmexApp`; această excludere explică de ce nu apare același meniu peste tot.
+- Registry central este `Crm/modules/module-registry.js`; următoarea etapă de consolidare trebuie să reutilizeze acest registry și să păstreze verificările `VALMEX_PERMISSIONS`, fără schimbări de acces.
+- Nu s-a făcut încă înlocuirea structurală, pentru că un patch global de navigare fără auditul markup-ului/boot-ului fiecărui modul poate afecta autentificarea și funcțiile existente.
