@@ -618,3 +618,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Auto Lead Tracker now has a distinct `Lead Tracker` group instead of being grouped under Comercial.
 - Added the `Lead Tracker` group to persistent-nav, App Shell, and dashboard registry navigation group lists.
 - Permission mapping was not changed. Static review only; browser validation pending.
+
+
+## 2026-11-29 — Sincronizare structurală meniuri CRM
+- Dashboard, App Shell și navigarea persistentă legacy derivă acum lista grupurilor din `VALMEX_MODULES` (registry), în loc de liste independente hardcodate.
+- Ordinea și grupurile din registry devin sursa comună pentru toate cele trei navigări; filtrarea permisiunilor existentă a fost păstrată.
+- Commits: persistent-nav `6b9ebe8e`, App Shell `017e629c`, Dashboard `5c18c43a`.
+- Verificare statică a patch-urilor; test browser/device, sincronizare badge-uri live și navigare multi-role încă pending.
