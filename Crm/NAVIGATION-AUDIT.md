@@ -571,3 +571,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Feed-ul din `notification-center.js` aplică acum filtrul explicit `recipient_id` la SELECT și UPDATE de marcarea citită, pe lângă protecția RLS.
 - Îmbunătățește claritatea query-urilor și reduce riscul ca UI-ul să solicite date fără target explicit.
 - Commit: `74b438da`. Static review; test browser multi-user încă neefectuat.
+
+
+## 2026-11-29 — Reminder ofertă către deviz exact
+- Dashboard-ul construiește acum linkul reminderului de revenire cu ID-ul ofertei (`oferte.html?quote=<id>`), nu către registru generic.
+- Registrul Oferte identifică cardul după ID și îl evidențiază/aduce în vizualizare la deschidere din reminder.
+- Identificatorul ofertă este inclus în elementul de listă pentru navigare directă. Commit-uri: `834767fc` Dashboard, `3eca4a73` registru.
+- Static review; browser test și verificarea reminderelor în runtime rămân pending.
