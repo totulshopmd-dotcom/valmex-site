@@ -498,3 +498,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 ## 2026-11-29 — Lead push preference filtering
 - Fixed a runtime defect in `supabase/functions/valmex-lead-intake/index.ts`: the recipient list was declared `const` but later reassigned while filtering OneSignal preferences, causing the filter operation to throw and be caught. It now uses `let`, allowing lead/push preference filtering to complete.
 - Static source correction committed; deployment of the Supabase Edge Function and live push delivery still require runtime verification.
+
+
+## 2026-11-29 — Live deployment: lead push recipient filtering
+- Deployed the corrected `valmex-lead-intake` Edge Function to Supabase project `qejnbbzhpvfjeqzwotwt`.
+- Supabase deployment response: ACTIVE, version 5.
+- The recipient array is now mutable and preference filtering for `lead` and `push_enabled` can proceed without the prior const reassignment exception.
+- Live push delivery itself has not been verified with an actual submitted lead/device.
