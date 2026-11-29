@@ -470,3 +470,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Contorul de necitite se actualizează la INSERT și UPDATE realtime.
 - Toast-ul nu marchează notificarea drept citită; numărul necititelor rămâne indicatorul permanent în meniul CRM.
 - Commit `88ecf176`. Browser test după deploy necesar.
+
+
+## Reintegrare popup toast prin componentă comună (29.11.2026)
+- Identificată problemă de arhitectură: persistent-nav exclude Dashboard și App Shell, astfel toast-ul din acel script nu putea funcționa pe aceste pagini.
+- Creat `Crm/components/internal-toast-feed.js` ca feed toast separat, ascultând INSERT recipient-filtered pe crm_notifications, cu toast temporar fără butoane și limită 3.
+- App Shell încarcă scriptul după validarea sesiunii; Dashboard expune clientul său ca `window.VALMEX_DB` și încarcă scriptul.
+- Commit componentă `e7673905`, App Shell `5d37dfd8`, Dashboard `a8ff3233`.
+- Test în browser/tabletă încă necesar; încărcarea scriptului App Shell nu a fost verificată dinamic și trebuie confirmat comportamentul realtime.
