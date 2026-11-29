@@ -486,3 +486,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Commit: `9f9318187bb48747d4d6898be19db1d1789d4cec`.
 - Confirmare: patch publicat în branch main; nu s-a efectuat test browser live.
 - Următoarea prioritate: auditarea producerilor `crm_notifications` (event_type, payload, target_url) și eliminarea eventualelor abonări duplicate.
+
+
+## Continuare — eliminare logică toast duplicată (29.11.2026)
+- `persistent-nav.js` conținea o funcție locală `showNotifToast()` și `lastNotifIds`, neutilizate, în paralel cu feed-ul real `internal-toast-feed.js`.
+- Eliminat codul mort din navigare; feed-ul central `internal-toast-feed.js` rămâne singurul responsabil de toast-uri/remindere, iar `persistent-nav.js` rămâne responsabil de badge-uri.
+- Commit: `474a2702cbeaf5aa5d364e0996dcf891e928d02f`.
+- Separarea reduce confuzia și riscul ca toast-urile să fie implementate/activate duplicat în două locuri. Nu s-a efectuat test live în browser.
