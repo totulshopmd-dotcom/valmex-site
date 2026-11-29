@@ -519,3 +519,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - La reconnect/subscription status `SUBSCRIBED` se declanșează refresh de reconciliere, pentru a sincroniza numerele după reconectare.
 - Statusul subscription-ului este expus în `window.__VMX_BADGE_SUB_STATUS` pentru diagnostic.
 - Commit componentă: `ae1463e8`. Verificare statică; browser test încă neefectuat.
+
+
+## 2026-11-29 — reconciliere toast după reconectarea Realtime
+- Feed-ul toast central folosește un set local de ID-uri pentru deduplicarea evenimentelor (inclusiv limita de retenție a setului în sesiune).
+- La reconectările ulterioare statusului inițial SUBSCRIBED, încearcă să recupereze notificările recipientului din intervalul de întrerupere, prin query după created_at; evenimentele recuperate trec prin același deduplicator.
+- Înainte de montarea canalului, componenta încearcă să elimine canalul toast anterior global, pentru a reduce abonările duplicate la reîncărcarea componentei.
+- Commit: 1126b4a2. Modificare statică; reconnect, livrare și deduplicare nu au fost testate în browser/runtime. Reconcilierea este limitată la 100 de notificări pe interval.
