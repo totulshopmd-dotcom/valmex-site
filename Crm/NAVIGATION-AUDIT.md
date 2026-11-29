@@ -456,3 +456,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Captura arată că `notificari.html` rămânea pe placeholder-ul App Shell, iar feed-ul din `notification-center.js` nu era montat.
 - În `components/app-shell.js` montarea centrului notificări a fost întărită: dacă globalul modulului lipsește la momentul montării, scriptul este încărcat dinamic și montarea este reluată.
 - Commit `77736cdd`. Browser test post-deploy încă necesar.
+
+
+## Centrul notificărilor — eroare de sintaxă confirmată (29.11.2026)
+- Captura post-fix arăta placeholder-ul App Shell în continuare, indicând că mount-ul componentului feed nu rula.
+- În `Crm/components/notification-center.js` au fost găsite două secvențe `\\n` literale, care produceau sintaxă invalidă între instrucțiuni JavaScript și împiedicau executarea IIFE.
+- Secvențele au fost înlocuite cu newline reale. Commit `9d461731`. Test browser după publicare necesar.
