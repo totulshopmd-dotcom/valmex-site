@@ -5,7 +5,7 @@ if(d.getElementById('vm-globalbar')||location.pathname.split('/').pop()==='dashb
 function load(src){return new Promise((resolve,reject)=>{if(d.querySelector('script[src="'+src+'"]'))return resolve();const s=d.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Nu s-a încărcat '+src));d.head.appendChild(s);});}
 async function start(){
  try{
-  await load('services/supabase.js');await load('services/auth.js');await load('services/permissions.js');await load('modules/module-registry.js');
+  await load('services/supabase.js');await load('services/auth.js');await load('services/permissions.js');await load('modules/module-registry.js');await load('components/internal-toast-feed.js');
   if(!w.VALMEX_AUTH||!w.VALMEX_PERMISSIONS||!Array.isArray(w.VALMEX_MODULES))throw new Error('Dependințe navigare lipsă.');
   const ctx=await w.VALMEX_AUTH.requireSession();if(!ctx)return;const profile=ctx.profile;
   const modules=w.VALMEX_MODULES.filter(m=>m.id==='dashboard'||w.VALMEX_PERMISSIONS.canSeeModule(m.id,profile));
@@ -43,18 +43,7 @@ async function start(){
    const {data:{user}}=await db.auth.getUser();if(user?.id)w.__vmxPersistentNotifChannel=db.channel("persistent-notif-badge-"+user.id)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},payload=>{
       updateGlobalUnreadBadge();
-      const row=payload?.new;if(!row)return;
-      const type=row.event_type==="chat"?"chat":row.event_type==="offer"?"offer":row.event_type==="lead"?"lead":"other";
-      if(w.__VMX_TOAST_FEED_ACTIVE)return;
-      try{const audio=new Audio(type==="chat"?"/assets/sounds/Notificare-interna.mp3":"/assets/sounds/Formular-alarme.mp3");audio.play().catch(()=>{});}catch(e){};
-      const color=type==="chat"?"#16a34a":type==="offer"?"#d97706":type==="lead"?"#2563eb":"#e30613";
-      const label=type==="chat"?"Mesaj nou în chat VALMEX":type==="offer"?"Ofertă nouă":type==="lead"?"Solicitare nouă din website":(row.title||"Notificare VALMEX");
-      let host=d.getElementById("vm-crm-toast-host");if(!host){host=d.createElement("div");host.id="vm-crm-toast-host";host.style.cssText="position:fixed;right:16px;top:82px;z-index:100000;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px));";d.body.appendChild(host);}
-      const toast=d.createElement("div");toast.style.cssText="background:#171a22;color:#fff;border-left:4px solid "+color+";border-radius:12px;padding:12px 15px;box-shadow:0 10px 28px #0003;font:13px system-ui,Arial;cursor:pointer;";
-      const title=d.createElement("div");title.style.fontWeight="800";title.style.marginBottom="4px";title.textContent=row.title||label;
-      const body=d.createElement("div");body.style.cssText="color:#d4d8df;line-height:1.4";body.textContent=row.body||label;
-      toast.append(title,body);if(row.target_url)toast.onclick=()=>w.location.href=row.target_url;host.appendChild(toast);
-      setTimeout(()=>{toast.style.transition="opacity .4s,transform .4s";toast.style.opacity="0";toast.style.transform="translateX(20px)";setTimeout(()=>toast.remove(),450)},5000);if(host.children.length>3)host.firstElementChild.remove();
+      updateGlobalUnreadBadge();
     }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},updateGlobalUnreadBadge)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"lead_events"},updateGlobalUnreadBadge)
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"lead_events"},updateGlobalUnreadBadge).subscribe();
