@@ -526,3 +526,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - La reconectările ulterioare statusului inițial SUBSCRIBED, încearcă să recupereze notificările recipientului din intervalul de întrerupere, prin query după created_at; evenimentele recuperate trec prin același deduplicator.
 - Înainte de montarea canalului, componenta încearcă să elimine canalul toast anterior global, pentru a reduce abonările duplicate la reîncărcarea componentei.
 - Commit: 1126b4a2. Modificare statică; reconnect, livrare și deduplicare nu au fost testate în browser/runtime. Reconcilierea este limitată la 100 de notificări pe interval.
+
+
+## 2026-11-29 — verificarea fluxului Chat și reconciliere reconnect
+- Supabase live: verificată politica SELECT pentru crm_notifications, filtrată recipient_id=auth.uid(); UPDATE read own și INSERT own, confirmând izolarea citirii notificărilor la recipient (în baza politicilor interogate).
+- Supabase live: verificat un singur trigger pentru trg_crm_notify_visitor_chat_message pe chat_messages.
+- Cod: identificată și corectată o posibilă cursă temporală în recuperarea toasturilor după reconnect: cutoff-ul este acum capturat/actualizat înainte de query-ul de recuperare; notificările recuperate sunt procesate prin deduplicatorul existent.
+- Commit-uri: 9026a500 și 4b7e9743.
+- Test browser/device real: neefectuat.
