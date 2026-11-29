@@ -585,3 +585,8 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Elementele întârziate sunt sortate de la cele mai recente întârzieri la cele mai vechi; cele viitoare rămân în ordine cronologică.
 - ID-urile de ofertă păstrează navigarea directă.
 - Commit Dashboard: `d38e1566`. Static review, test în browser pending.
+
+
+## 2026-11-29 — Badge Oferte include reveniri
+- Badge-ul navigării pentru Oferte numără notificările necitite de tip `offer` și `followup`, astfel încât revenirile programate să nu fie omise din indicator.
+- Commit: `98da81e4` (`persistent-nav.js`). Static review; test realtime/browser pending.
