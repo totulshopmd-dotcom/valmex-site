@@ -298,6 +298,8 @@ async function loadTrash(){
 function escapeTrash(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("refreshTrash").addEventListener("click",loadTrash);
 
+// Helper pentru interogări Supabase paginated: Dashboard-ul folosește dashboardFetchAll în mai multe secțiuni.
+async function dashboardFetchAll(buildQuery){const all=[];const pageSize=1000;for(let offset=0;;offset+=pageSize){const query=buildQuery().range(offset,offset+pageSize-1);const {data,error}=await query;if(error)throw error;const rows=data||[];all.push(...rows);if(rows.length<pageSize)break;}return all;}
 async function init(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){location.replace("index.html");return}
