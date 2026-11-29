@@ -1,0 +1,9 @@
+/* VALMEX internal toast feed: shared on dashboard and App Shell pages. */
+(function(w,d){
+'use strict';
+if(w.__VMX_TOAST_FEED_ACTIVE)return;w.__VMX_TOAST_FEED_ACTIVE=true;
+function init(){const db=w.VALMEX_DB;if(!db){w.__VMX_TOAST_FEED_ACTIVE=false;return;}db.auth.getUser().then(({data,error})=>{if(error||!data.user)return;const uid=data.user.id;let host=d.getElementById('vmx-toast-host');if(!host){host=d.createElement('div');host.id='vmx-toast-host';host.style.cssText='position:fixed;top:12px;right:12px;z-index:999999;display:flex;flex-direction:column;gap:8px;max-width:min(340px,calc(100vw - 24px));';d.body.appendChild(host);}
+function toast(row){const el=d.createElement('div');el.style.cssText='background:#171a22;color:white;border-left:4px solid #e30613;border-radius:10px;padding:12px 14px;box-shadow:0 8px 25px #0003;font:13px system-ui;';const h=d.createElement('strong');h.textContent=row.title||'Notificare VALMEX';const p=d.createElement('div');p.style.cssText='color:#ddd;margin-top:4px;';p.textContent=row.body||'Activitate nouă';el.append(h,p);host.append(el);while(host.children.length>3)host.firstChild.remove();setTimeout(()=>{el.style.transition='opacity .4s';el.style.opacity='0';setTimeout(()=>el.remove(),450)},4500);}
+const channel=db.channel('vmx-toast-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'crm_notifications',filter:'recipient_id=eq.'+uid},e=>toast(e.new)).subscribe();w.__VMX_TOAST_CHANNEL=channel;}).catch(()=>{w.__VMX_TOAST_FEED_ACTIVE=false;});}
+if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})(window,document);
