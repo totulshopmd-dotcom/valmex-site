@@ -44,7 +44,7 @@ async function start(){
       updateGlobalUnreadBadge();
       const row=payload?.new;if(!row)return;
       const type=row.event_type==="chat"?"chat":row.event_type==="offer"?"offer":row.event_type==="lead"?"lead":"other";
-      const color=type==="chat"?"#16a34a":type==="offer"?"#d97706":type==="lead"?"#2563eb":"#e30613";
+      if(w.__VMX_TOAST_FEED_ACTIVE)return;\n      try{const audio=new Audio(type==="chat"?"/assets/sounds/Notificare-interna.mp3":"/assets/sounds/Formular-alarme.mp3");audio.play().catch(()=>{});}catch(e){}\n      const color=type==="chat"?"#16a34a":type==="offer"?"#d97706":type==="lead"?"#2563eb":"#e30613";
       const label=type==="chat"?"Mesaj nou în chat VALMEX":type==="offer"?"Ofertă nouă":type==="lead"?"Solicitare nouă din website":(row.title||"Notificare VALMEX");
       let host=d.getElementById("vm-crm-toast-host");if(!host){host=d.createElement("div");host.id="vm-crm-toast-host";host.style.cssText="position:fixed;right:16px;top:82px;z-index:100000;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px));";d.body.appendChild(host);}
       const toast=d.createElement("div");toast.style.cssText="background:#171a22;color:#fff;border-left:4px solid "+color+";border-radius:12px;padding:12px 15px;box-shadow:0 10px 28px #0003;font:13px system-ui,Arial;cursor:pointer;";
