@@ -625,3 +625,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Ordinea și grupurile din registry devin sursa comună pentru toate cele trei navigări; filtrarea permisiunilor existentă a fost păstrată.
 - Commits: persistent-nav `6b9ebe8e`, App Shell `017e629c`, Dashboard `5c18c43a`.
 - Verificare statică a patch-urilor; test browser/device, sincronizare badge-uri live și navigare multi-role încă pending.
+
+
+## 2026-11-29 — Dashboard badge-uri live
+- Dashboard-ul a fost completat cu actualizare live a badge-urilor din navigarea registrului central pentru Chat, Oferte, Formulare și Lead Tracker.
+- Realtime ascultă modificări (wildcard) în crm_notifications și lead_events; badge-urile sunt ascunse când valoarea este zero.
+- Commit: `09351b80`.
+- Migrarea completă a paginilor legacy la aspectul App Shell nu este încă terminată; patch-ul acesta rezolvă sincronizarea badge-urilor Dashboard, nu pretinde migrare vizuală completă.
