@@ -632,3 +632,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Realtime ascultă modificări (wildcard) în crm_notifications și lead_events; badge-urile sunt ascunse când valoarea este zero.
 - Commit: `09351b80`.
 - Migrarea completă a paginilor legacy la aspectul App Shell nu este încă terminată; patch-ul acesta rezolvă sincronizarea badge-urilor Dashboard, nu pretinde migrare vizuală completă.
+
+
+## 2026-11-29 — Migrare navigare pagini legacy
+- În `components/persistent-nav.js`, dropdown-ul de navigare pentru paginile legacy a fost înlocuit cu sidebar întunecat, fix, cu grupurile și modulele din registry, badge-uri existente și comportament mobil de tip drawer.
+- Commit: `3e27d04e864fd96501406f0b796310dc1e975ee6`.
+- Dashboard și paginile care folosesc App Shell rămân pe implementările lor existente; verificarea vizuală în browser și unificarea lor completă nu sunt încă validate.
