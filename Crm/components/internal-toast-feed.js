@@ -21,7 +21,7 @@ function init(){
    const el=d.createElement('div');el.style.cssText='background:#171a22;color:white;border-left:4px solid '+color+';border-radius:10px;padding:12px 14px;box-shadow:0 8px 25px #0003;font:13px system-ui;cursor:pointer;';
    const h=d.createElement('strong');h.textContent=(reminder?'REAMINTIRE · ':'')+(row.title||title);
    const p=d.createElement('div');p.style.cssText='color:#ddd;margin-top:4px;';p.textContent=row.body||'Activitate nouă';el.append(h,p);
-   el.onclick=()=>{if(row.target_url)w.location.href=row.target_url;};
+   el.onclick=()=>{let target=row.target_url||'';if(!target){const conversationId=row?.payload?.conversation_id;if(type==='chat'&&conversationId)target='chat.html?conversation_id='+encodeURIComponent(conversationId);else if(row?.event_type==='offer')target='oferte.html';else if(type==='lead')target='lead-tracker.html';}if(target)w.location.href=target;};
    host.append(el);while(host.children.length>3)host.firstChild.remove();
    setTimeout(()=>{el.style.transition='opacity .4s';el.style.opacity='0';setTimeout(()=>el.remove(),450)},5000);
   }
