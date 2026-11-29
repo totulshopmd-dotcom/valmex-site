@@ -3,7 +3,7 @@
   w.VALMEX_MODULES = [
     { id:'dashboard', title:'Dashboard central', href:'dashboard.html', group:'General', desc:'Indicatori operaționali și acces rapid.' },
     { id:'clients', title:'Clienți și solicitări', href:'clienti.html', group:'Comercial', desc:'Registru unic, contacte și istoric.' },
-    { id:'lead-tracker', title:'Formulare / Auto Lead Tracker', href:'lead-tracker.html', group:'Comunicare', desc:'Urmărirea solicitărilor și interesului clienților.' },
+    { id:'lead-tracker', title:'Auto Lead Tracker', href:'lead-tracker.html', group:'Comercial', desc:'Urmărirea solicitărilor și interesului clienților.' },
     { id:'projects', title:'Proiecte', href:'proiecte.html', group:'Operațiuni', desc:'Lucrări, responsabilități și dosare.' },
     { id:'project-file', title:'Fișa proiectului', href:'fisa-proiect.html', group:'Operațiuni', desc:'Detalii, documente și cronologia lucrării.' },
     { id:'calculator', title:'Calculator LIVE', href:'calculator-live.html', group:'Comercial', desc:'Calcul, ofertare și salvarea dosarului.' },
@@ -19,7 +19,6 @@
     { id:'warranties', title:'Garanții', href:'garantii.html', group:'Service', desc:'Termene și obligații de garanție.' },
     { id:'interventions', title:'Intervenții', href:'interventii.html', group:'Service', desc:'Solicitări și lucrări după finalizare.' },
     { id:'reports', title:'Rapoarte și analiză', href:'rapoarte.html', group:'Management', desc:'Indicatori, activitate și audit.' },
-    { id:'notifications', title:'Notificări', href:'notificari.html', group:'General', desc:'Alerte și preferințe personale.' },
     { id:'cms', title:'CMS Website', href:'admin.html', group:'Administrare', desc:'Conținut, SEO, imagini și publicare.' },
     { id:'settings', title:'Configurări', href:'setari.html', group:'Administrare', desc:'Configurări generale ale platformei.' },
     { id:'audit', title:'Jurnal de audit', href:'audit.html', group:'Administrare', desc:'Istoricul acțiunilor importante.' }
