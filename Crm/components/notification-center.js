@@ -13,7 +13,7 @@ async function mount(ctx){
  async function load(){const status=d.getElementById('vmn-status');status.textContent='Se încarcă notificările…';
   const {data:rows,error}=await db.from('crm_notifications').select('id,event_type,title,body,target_url,created_at,read_at').neq('event_type','chat').order('created_at',{ascending:false}).limit(100);
   if(error){status.textContent='Feed indisponibil. Dacă migrarea nu a fost aplicată în Supabase, tabelul nu există încă. '+error.message;return;}
-  data=rows||[];render();
+  data=(rows||[]).filter(x=>x.event_type!=='chat');render();
  }
  function render(){const list=d.getElementById('vmn-list'),status=d.getElementById('vmn-status');if(!list)return;
  const unread=data.filter(x=>!x.read_at).length;status.textContent=data.length+' notificări · '+unread+' necitite';
