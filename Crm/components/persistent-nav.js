@@ -25,7 +25,7 @@ async function start(){
       const {count,error}=await db.from("crm_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null).in("event_type",types);
       return error?null:(count||0);
     };
-    const counts=await Promise.all([countFor(["chat"]),countFor(["offer"]),countFor(["lead"]),countFor(["chat","lead","offer","followup","task","project","system"])]);
+    const counts=await Promise.all([countFor(["chat"]),countFor(["offer"]),countFor(["lead"]),countFor(["lead","offer","followup","task","project","system"])]);
     const targets=[{href:"chat.html",count:counts[0]},{href:"oferte.html",count:counts[1]},{href:"lead-tracker.html",count:counts[2]},{href:"notificari.html",count:counts[3]}];
     targets.forEach(({href,count})=>{
       const a=nav.querySelector('a[href="'+href+'"]');if(!a)return;
