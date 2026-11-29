@@ -17,7 +17,6 @@
     materials:['materials.view','materials.manage'],
     warranties:'warranty.view',
     interventions:'warranty.view',
-    notifications:'notifications.manage',
     employees:'employees.view',
     finance:['finance.revenue','finance.reports'],
     reports:['finance.reports','reports.view'],
