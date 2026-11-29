@@ -25,8 +25,9 @@ async function start(){
       const {count,error}=await db.from("crm_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null).in("event_type",types);
       return error?null:(count||0);
     };
-    const counts=await Promise.all([countFor(["chat"]),countFor(["offer"]),countFor(["lead"])]);
-    const targets=[{href:"chat.html",count:counts[0]},{href:"oferte.html",count:counts[1]},{href:"formulare.html",count:counts[2]}];
+    const {count:formCount,error:formError}=await db.from("lead_events").select("id",{count:"exact",head:true}).in("source",["website_form","contact_form"]).eq("status","nou");
+    const counts=await Promise.all([countFor(["chat"]),countFor(["offer"])]);
+    const targets=[{href:"chat.html",count:counts[0]},{href:"oferte.html",count:counts[1]},{href:"formulare.html",count:formError?null:(formCount||0)}];
     targets.forEach(({href,count})=>{
       const a=nav.querySelector('a[href="'+href+'"]');if(!a)return;
       let badge=a.querySelector(".vm-unread-badge");
@@ -54,7 +55,9 @@ async function start(){
       const body=d.createElement("div");body.style.cssText="color:#d4d8df;line-height:1.4";body.textContent=row.body||label;
       toast.append(title,body);if(row.target_url)toast.onclick=()=>w.location.href=row.target_url;host.appendChild(toast);
       setTimeout(()=>{toast.style.transition="opacity .4s,transform .4s";toast.style.opacity="0";toast.style.transform="translateX(20px)";setTimeout(()=>toast.remove(),450)},5000);if(host.children.length>3)host.firstElementChild.remove();
-    }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},updateGlobalUnreadBadge).subscribe();
+    }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"crm_notifications",filter:"recipient_id=eq."+user.id},updateGlobalUnreadBadge)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"lead_events"},updateGlobalUnreadBadge)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"lead_events"},updateGlobalUnreadBadge).subscribe();
   })();
  }catch(e){console.error('VALMEX centralized navigation failed:',e);}
 }
