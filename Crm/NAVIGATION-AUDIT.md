@@ -512,3 +512,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Adăugat `public.lead_events` la publicația `supabase_realtime` prin migrare Supabase live. Subscription-ul existent din navigarea persistentă ascultă INSERT/UPDATE și recalculează badge-urile.
 - Confirmare live: tabela `lead_events` apare în `pg_publication_tables` pentru `supabase_realtime`.
 - Migrare: `add_lead_events_realtime_badge_sync`. Test UI/browser încă neefectuat.
+
+
+## 2026-11-29 — Stabilizare refresh realtime badge-uri
+- Recalcularea badge-urilor din navigarea persistentă este acum debounced (250 ms), pentru a grupa evenimentele INSERT/UPDATE apropiate și evita query-uri repetate la burst-uri de notificări/formulare.
+- La reconnect/subscription status `SUBSCRIBED` se declanșează refresh de reconciliere, pentru a sincroniza numerele după reconectare.
+- Statusul subscription-ului este expus în `window.__VMX_BADGE_SUB_STATUS` pentru diagnostic.
+- Commit componentă: `ae1463e8`. Verificare statică; browser test încă neefectuat.
