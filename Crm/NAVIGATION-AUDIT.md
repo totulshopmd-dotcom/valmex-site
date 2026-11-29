@@ -505,3 +505,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Supabase deployment response: ACTIVE, version 5.
 - The recipient array is now mutable and preference filtering for `lead` and `push_enabled` can proceed without the prior const reassignment exception.
 - Live push delivery itself has not been verified with an actual submitted lead/device.
+
+
+## 2026-11-29 — Realtime pentru badge Formular
+- Verificarea live a publicației `supabase_realtime` a arătat că `crm_notifications` era publicat, însă `lead_events` nu era inclus; astfel, badge-ul Formular nu putea reacționa instant la inserări sau schimbări de status.
+- Adăugat `public.lead_events` la publicația `supabase_realtime` prin migrare Supabase live. Subscription-ul existent din navigarea persistentă ascultă INSERT/UPDATE și recalculează badge-urile.
+- Confirmare live: tabela `lead_events` apare în `pg_publication_tables` pentru `supabase_realtime`.
+- Migrare: `add_lead_events_realtime_badge_sync`. Test UI/browser încă neefectuat.
