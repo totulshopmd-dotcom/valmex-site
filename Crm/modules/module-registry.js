@@ -9,10 +9,7 @@
     { id:'calculator', title:'Calculator LIVE', href:'calculator-live.html', group:'Comercial', desc:'Calcul, ofertare și salvarea dosarului.' },
 { id:'chat', title:'Chat VALMEX', href:'chat.html', group:'Comunicare', desc:'Conversații și solicitări de pe website.' },
 { id:'quotations', title:'Oferte', href:'oferte.html', group:'Comunicare', desc:'Oferte, versiuni și aprobări.' },
-{ id:'forms', title:'Formulare', href:'formulare.html', group:'Comunicare', desc:'Solicitări trimise prin formularele website-ului.' },
-    { id:'notifications', title:'Notificări', href:'notificari.html', group:'Comunicare', desc:'Notificări interne și activitate CRM.' },
-
-            { id:'tasks', title:'Sarcini', href:'sarcini.html', group:'Operațiuni', desc:'Responsabili, termene și stări.' },
+{ id:'forms', title:'Formulare', href:'formulare.html', group:'Comunicare', desc:'Solicitări trimise prin formularele website-ului.' },{ id:'tasks', title:'Sarcini', href:'sarcini.html', group:'Operațiuni', desc:'Responsabili, termene și stări.' },
     { id:'timesheet', title:'Pontaj', href:'pontaj.html', group:'Operațiuni', desc:'Sesiuni de lucru și corectări.' },
     { id:'employees', title:'Angajați', href:'angajati.html', group:'Administrare', desc:'Conturi, roluri și profiluri.' },
     { id:'documents', title:'Documente', href:'documente.html', group:'Administrare', desc:'Fișiere și documentația proiectelor.' },
