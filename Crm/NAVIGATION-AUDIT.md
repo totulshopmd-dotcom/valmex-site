@@ -611,3 +611,10 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Updated `Crm/components/persistent-nav.js` realtime subscriptions to listen for all event types (`*`) on `crm_notifications` and `lead_events`, including DELETE events, so counters can refresh after removals as well as inserts/updates.
 - Confirmed `Crm/components/app-shell.js` already uses wildcard realtime events for both tables; no duplicate patch applied.
 - Static source review only; live browser/Realtime verification remains pending.
+
+
+## 2026-11-29 — Navigation grouping pass
+- Registry: moved the communication links into a consistent order (Chat VALMEX, Oferte, Formulare).
+- Auto Lead Tracker now has a distinct `Lead Tracker` group instead of being grouped under Comercial.
+- Added the `Lead Tracker` group to persistent-nav, App Shell, and dashboard registry navigation group lists.
+- Permission mapping was not changed. Static review only; browser validation pending.
