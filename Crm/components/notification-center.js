@@ -1,17 +1,17 @@
 (function(w,d){'use strict';
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const labels={chat:'Chat',lead:'Lead',offer:'Ofertă',followup:'Revenire',task:'Sarcină',project:'Proiect',system:'Sistem'};
+const labels={lead:'Solicitare',offer:'Ofertă',followup:'Revenire',task:'Sarcină',project:'Proiect',system:'Sistem'};
 async function mount(ctx){
  const content=d.querySelector('.vm-content');if(!content)return;
  content.innerHTML='<section class="vm-card" style="margin-bottom:16px"><h2>Notificări VALMEX</h2><p>Feed sincronizat al alertelor CRM.</p><div id="vmn-status" style="margin-top:10px;color:#777">Se încarcă…</div><div id="vmn-prefs" style="margin-top:18px;padding:14px;border:1px solid #eee;border-radius:10px"></div><div id="vmn-filters" class="vm-actions" style="margin:14px 0"><button class="vm-btn secondary" data-filter="all">Toate</button><button class="vm-btn secondary" data-filter="unread">Necitite</button></div><div id="vmn-list"></div></section>';
  const db=w.VALMEX_DB;if(!db){document.getElementById('vmn-status').textContent='Clientul Supabase nu este disponibil.';return;}
- let filter='all',data=[],prefs={chat:true,lead:true,offer:true,followup:true,task:true,project:true,push_enabled:true};
- const categories=['chat','lead','offer','followup','task','project'];
- async function loadPrefs(){const {data:row,error}=await db.from('crm_notification_preferences').select('chat,lead,offer,followup,task,project,push_enabled').eq('user_id',(await db.auth.getUser()).data.user.id).maybeSingle();if(error)return;if(row)prefs={...prefs,...row};renderPrefs();}
+ let filter='all',data=[],prefs={lead:true,offer:true,followup:true,task:true,project:true,push_enabled:true};
+ const categories=['lead','offer','followup','task','project'];
+ async function loadPrefs(){const {data:row,error}=await db.from('crm_notification_preferences').select('lead,offer,followup,task,project,push_enabled').eq('user_id',(await db.auth.getUser()).data.user.id).maybeSingle();if(error)return;if(row)prefs={...prefs,...row};renderPrefs();}
  function renderPrefs(){const host=d.getElementById('vmn-prefs');if(!host)return;host.innerHTML='<h3 style="margin:0 0 10px">Preferințe notificări</h3>'+categories.map(k=>'<label style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee;font-size:13px"><span>'+esc(labels[k])+'</span><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+'<label style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;font-size:13px;font-weight:700"><span>Push OneSignal</span><input type="checkbox" data-pref="push_enabled" '+(prefs.push_enabled?'checked':'')+'></label><small id="vmn-pref-status" style="color:#777"></small>';host.querySelectorAll('[data-pref]').forEach(el=>el.addEventListener('change',async()=>{const key=el.dataset.pref;const val=el.checked;prefs[key]=val;const status=d.getElementById('vmn-pref-status');status.textContent='Se salvează…';const uid=(await db.auth.getUser()).data.user.id;const {error}=await db.from('crm_notification_preferences').upsert({user_id:uid,...prefs,updated_at:new Date().toISOString()},{onConflict:'user_id'});status.textContent=error?'Salvarea a eșuat: '+error.message:'Preferințele au fost salvate.';}));}
 
  async function load(){const status=d.getElementById('vmn-status');status.textContent='Se încarcă notificările…';
-  const {data:rows,error}=await db.from('crm_notifications').select('id,event_type,title,body,target_url,created_at,read_at').order('created_at',{ascending:false}).limit(100);
+  const {data:rows,error}=await db.from('crm_notifications').select('id,event_type,title,body,target_url,created_at,read_at').neq('event_type','chat').order('created_at',{ascending:false}).limit(100);
   if(error){status.textContent='Feed indisponibil. Dacă migrarea nu a fost aplicată în Supabase, tabelul nu există încă. '+error.message;return;}
   data=rows||[];render();
  }
