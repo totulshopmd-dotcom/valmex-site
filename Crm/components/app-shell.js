@@ -30,6 +30,7 @@
     try{
       const ctx=await w.VALMEX_AUTH.requireSession();if(!ctx)return;
       const {profile,session}=ctx;
+      if(!d.getElementById('vmx-internal-toast-script')){const ts=d.createElement('script');ts.id='vmx-internal-toast-script';ts.src='components/internal-toast-feed.js';d.head.appendChild(ts);}
       if(!w.VALMEX_PERMISSIONS.canSeeModule(config.id,profile)){
         root.innerHTML='<div style="max-width:760px;margin:40px auto;padding:24px;border:1px solid #e8e8e8;border-radius:12px;background:#fff;color:#222"><h2 style="margin-top:0">Acces restricționat</h2><p>Contul nu are permisiunea necesară pentru acest modul. Dacă accesul este necesar, solicită administratorului modificarea drepturilor.</p><a href="dashboard.html">Înapoi la Dashboard</a></div>';
         return;
