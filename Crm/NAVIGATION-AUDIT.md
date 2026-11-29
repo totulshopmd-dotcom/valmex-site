@@ -450,3 +450,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - În `Crm/dashboard.html` funcția era apelată în pipeline, termene și analytics, dar lipsea definiția.
 - Am introdus helper-ul paginat `dashboardFetchAll(buildQuery)`, care colectează paginile Supabase (1000 rânduri/pagină) și propagă erorile către tratarea existentă.
 - Fix commit: `1ce14623`. Verificarea în browser după deploy rămâne necesară.
+
+
+## Remediere montare centru notificări (29.11.2026)
+- Captura arată că `notificari.html` rămânea pe placeholder-ul App Shell, iar feed-ul din `notification-center.js` nu era montat.
+- În `components/app-shell.js` montarea centrului notificări a fost întărită: dacă globalul modulului lipsește la momentul montării, scriptul este încărcat dinamic și montarea este reluată.
+- Commit `77736cdd`. Browser test post-deploy încă necesar.
