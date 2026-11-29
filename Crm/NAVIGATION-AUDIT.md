@@ -542,3 +542,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - La unload, canalul paginii este eliminat și timerul este curățat. Statusul abonării este expus pentru diagnostic în window (__VMX_FORMS_LIVE_STATUS / __VMX_TRACKER_LIVE_STATUS).
 - Modificări: commits d46b7f34 (Formulare) și e86b3019 (Lead Tracker).
 - Test browser/runtime neefectuat; verificare statică a codului modificat.
+
+
+## 2026-11-29 — badge Lead Tracker și destinație alertă Dashboard
+- Bara de navigare persistentă afișa badge-uri Chat, Oferte și Formulare; Lead Tracker nu avea contor pentru toate sursele.
+- Adăugat contor badge pentru Lead Tracker: toate înregistrările lead_events cu status nou, separat de badge-ul Formulare (website_form/contact_form).
+- Alertele chat din Dashboard deschideau generic chat.html; schimbat linkul pentru a include conversation_id și a indica direct conversația selectată.
+- Commits: 45f51950 (badge Lead Tracker) și 51ce3139 (link conversație).
+- Verificare statică; browser test și test realtime pe mai multe dispozitive încă neefectuate.
