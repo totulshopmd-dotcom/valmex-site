@@ -559,3 +559,9 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Corecție: Formulare și Lead Tracker actualizează acum explicit last_activity_at împreună cu updated_at la schimbarea statusului, pentru ca ordonarea registrului să reflecte activitatea.
 - Commits: f712ddd3 (Formulare), d08dac7f (Lead Tracker).
 - Publication confirmată; browser/realtime delivery test neefectuat.
+
+
+## 2026-11-29 — Remediere registru Oferte / follow-up
+- În registrul Oferte, câmpurile de urmărire (status, reminder, acțiune și notă) sunt acum prepopulate cu valorile salvate anterior; editarea unui follow-up nu mai resetează accidental câmpurile la valori goale.
+- Corectată expresia regex pentru eliminarea blocului VMXFU înainte de salvare, astfel încât blocurile precedente să fie înlocuite în loc să se acumuleze.
+- Commit: `da22c4e9`. Verificare statică după commit; test browser și salvare live încă neefectuate.
