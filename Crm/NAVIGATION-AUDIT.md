@@ -493,3 +493,8 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Eliminat codul mort din navigare; feed-ul central `internal-toast-feed.js` rămâne singurul responsabil de toast-uri/remindere, iar `persistent-nav.js` rămâne responsabil de badge-uri.
 - Commit: `474a2702cbeaf5aa5d364e0996dcf891e928d02f`.
 - Separarea reduce confuzia și riscul ca toast-urile să fie implementate/activate duplicat în două locuri. Nu s-a efectuat test live în browser.
+
+
+## 2026-11-29 — Lead push preference filtering
+- Fixed a runtime defect in `supabase/functions/valmex-lead-intake/index.ts`: the recipient list was declared `const` but later reassigned while filtering OneSignal preferences, causing the filter operation to throw and be caught. It now uses `let`, allowing lead/push preference filtering to complete.
+- Static source correction committed; deployment of the Supabase Edge Function and live push delivery still require runtime verification.
