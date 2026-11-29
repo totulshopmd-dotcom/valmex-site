@@ -462,3 +462,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Captura post-fix arăta placeholder-ul App Shell în continuare, indicând că mount-ul componentului feed nu rula.
 - În `Crm/components/notification-center.js` au fost găsite două secvențe `\\n` literale, care produceau sintaxă invalidă între instrucțiuni JavaScript și împiedicau executarea IIFE.
 - Secvențele au fost înlocuite cu newline reale. Commit `9d461731`. Test browser după publicare necesar.
+
+
+## Toast intern discret și contor notificări (29.11.2026)
+- Navigarea persistentă afișează toast discret la INSERT nou în crm_notifications, fără butoane, cu dispariție automată după 5 secunde.
+- Toast-ul este limitat la maximum 3 simultan și folosește textContent pentru titlu/body.
+- Contorul de necitite se actualizează la INSERT și UPDATE realtime.
+- Toast-ul nu marchează notificarea drept citită; numărul necititelor rămâne indicatorul permanent în meniul CRM.
+- Commit `88ecf176`. Browser test după deploy necesar.
