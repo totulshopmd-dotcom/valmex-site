@@ -30,10 +30,6 @@ function init(){
   function schedule(id){const p=pending.get(id);if(!p)return;p.timer=setTimeout(async()=>{if(!(await unread(id))){stop(id);return;}if(p.count>=3){stop(id);return;}p.count++;toast(p.row,true);schedule(id);},60000);}
   const seen=new Set();let connectedOnce=false,lastConnectedAt=null;
   function receive(row){if(!row?.id||seen.has(row.id))return;seen.add(row.id);if(seen.size>500){const first=seen.values().next().value;seen.delete(first);}const id=row?.payload?.conversation_id;if(row?.event_type!=='chat'||!id){toast(row);return;}const existing=pending.get(id);if(existing){existing.row=row;return;}toast(row);pending.set(id,{row,count:0,timer:null});schedule(id);}
-  async function reconcileMissed(){
-   if(!lastConnectedAt)return;
-   try{const {data,error}=await db.from('crm_notifications').select('id,event_type,title,body,target_url,payload,created_at').eq('recipient_id',uid).gt('created_at',lastConnectedAt).order('created_at',{ascending:true}).limit(100);if(error)return;(data||[]).forEach(receive);}catch(e){console.warn('VALMEX toast reconnect reconciliation failed',e);}
-  }
   if(w.__VMX_TOAST_CHANNEL&&db){try{db.removeChannel(w.__VMX_TOAST_CHANNEL);}catch(e){}}
   const channel=db.channel('vmx-toast-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'crm_notifications',filter:'recipient_id=eq.'+uid},e=>receive(e.new)).subscribe(status=>{w.__VMX_TOAST_SUB_STATUS=status;if(status==='SUBSCRIBED'){if(!connectedOnce){connectedOnce=true;lastConnectedAt=new Date().toISOString();}else{const cutoff=lastConnectedAt;lastConnectedAt=new Date().toISOString();if(cutoff){db.from('crm_notifications').select('id,event_type,title,body,target_url,payload,created_at').eq('recipient_id',uid).gt('created_at',cutoff).order('created_at',{ascending:true}).limit(100).then(({data,error})=>{if(error){console.warn('VALMEX toast reconnect reconciliation failed',error);return;} (data||[]).forEach(receive);}).catch(e=>console.warn('VALMEX toast reconnect reconciliation failed',e));}}}});
   w.__VMX_TOAST_CHANNEL=channel;w.__VMX_TOAST_FEED_ACTIVE=true;w.__VMX_TOAST_FEED_PENDING=false;
