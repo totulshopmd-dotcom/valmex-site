@@ -306,7 +306,7 @@ async function init(){
 const userNameEl=$("userName"),userRoleEl=$("userRole");
  if(userNameEl)userNameEl.textContent=p.full_name||session.user.email||"Utilizator";
  if(userRoleEl)userRoleEl.textContent=p.role;
- await loadMyAvatar(p,session.user.id);
+ // Avatarul nu trebuie să blocheze inițializarea Dashboard-ului; încărcarea profilului vizual este independentă.\n loadMyAvatar(p,session.user.id).catch(e=>console.warn('Avatarul nu a putut fi încărcat:',e));
  const role=String(p.role).toLowerCase();
  const isAdmin=["administrator","admin"].includes(role);
  ["employeesLink","employeeCard","cmsLink","cmsCard","employeesAdminLink","employeesAdminCard","settingsCard","auditCard","financeLink","reportsLink","auditLink","settingsLink"].forEach(id=>{const el=$(id);if(el)el.hidden=!isAdmin;});
