@@ -134,3 +134,24 @@ body.vm-nav-fixed-trigger main{padding-top:64px!important}
   #vm-nav-mobile-trigger.vm-nav-fixed-trigger{display:inline-flex!important}
   body.vm-nav-fixed-trigger main{padding-top:64px!important}
 }
+
+/* Identical actions at the bottom of every CRM sidebar. */
+.sidebar-actions{display:grid!important;gap:8px!important;margin:0 0 10px!important;padding:0!important}
+.sidebar-website,.sidebar-signout,#vm-globalbar .website,#vm-globalbar .nav-signout{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:40px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  padding:9px 12px!important;border:1px solid #ffffff20!important;border-radius:10px!important;
+  background:#ffffff0b!important;color:#d4d9e0!important;
+  font:700 12px/1.35 Inter,Arial,sans-serif!important;text-align:left!important;text-decoration:none!important;
+  cursor:pointer!important;box-shadow:none!important
+}
+.sidebar-website:hover,.sidebar-signout:hover,#vm-globalbar .website:hover,#vm-globalbar .nav-signout:hover{
+  border-color:#ffffff35!important;background:#ffffff16!important;color:#fff!important
+}
+.sidebar-meta,.sidefoot .sidebar-meta,.vm-sidefoot .sidebar-meta{
+  display:block!important;margin:0!important;padding:10px 2px 0!important;
+  border-top:1px solid #ffffff14!important;color:#747d89!important;
+  font-size:10px!important;line-height:1.7!important
+}
+#sidebar.side .sidefoot{display:block!important}
+.vm-sidefoot{display:block!important}
