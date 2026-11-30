@@ -44,9 +44,10 @@ h1{font-size:25px;margin:0 0 5px}h2{font-size:19px;margin:0 0 14px}.muted{color:
   <div class="grid"><div class="stat">Măsurători<b id="nMeasurements">0</b></div><div class="stat">Materiale<b id="nMaterials">0</b></div><div class="stat">Fotografii<b id="nPhotos">0</b></div><div class="stat">Documente<b id="nDocuments">0</b></div></div>
  </section>
  <nav class="tabs" id="tabs" hidden>
-  <button class="tab active" data-tab="general">General</button><button class="tab" data-tab="measurements">Măsurători</button><button class="tab" data-tab="materials">Materiale</button><button class="tab" data-tab="photos">Fotografii</button><button class="tab" data-tab="documents">Documente</button><button class="tab" data-tab="tasks">Sarcini</button><button class="tab" data-tab="finance">Contracte și plăți</button><button class="tab" data-tab="warranty">Garanție și intervenții</button>
+  <button class="tab active" data-tab="general">General</button><button class="tab" data-tab="quotations">Oferte</button><button class="tab" data-tab="measurements">Măsurători</button><button class="tab" data-tab="materials">Materiale</button><button class="tab" data-tab="photos">Fotografii</button><button class="tab" data-tab="documents">Documente</button><button class="tab" data-tab="tasks">Sarcini</button><button class="tab" data-tab="finance">Contracte și plăți</button><button class="tab" data-tab="warranty">Garanție și intervenții</button>
  </nav>
- <div class="notice" id="adminNotice" hidden>Mod administrare: poți edita și șterge înregistrările.</div><section class="panel section active" id="sec-general"><div class="actions"><button class="btn red" id="editProjectBtn" onclick="openForm('project')">Editează datele proiectului</button></div><div class="fields" id="generalFields"></div></section>
+ <div class="notice" id="adminNotice" hidden>Mod administrare: poți edita și șterge înregistrările.</div><section class="panel section" id="sec-quotations"><h2>Oferte asociate proiectului</h2><div id="quotationRows"><div class="empty">Se încarcă ofertele...</div></div></section>
+ <section class="panel section active" id="sec-general"><div class="actions"><button class="btn red" id="editProjectBtn" onclick="openForm('project')">Editează datele proiectului</button></div><div class="fields" id="generalFields"></div></section>
  <section class="panel section" id="sec-measurements"><div class="actions"><button class="btn red" onclick="openForm('measurement')">＋ Adaugă măsurătoare</button></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Tip lucrare</th><th>Data</th><th>Suprafață</th><th>Pantă</th><th>Dimensiuni</th><th>Versiune</th><th>Note</th><th>Acțiuni</th></tr></thead><tbody id="measurementRows"></tbody></table></div></section>
  <section class="panel section" id="sec-materials"><div class="actions"><button class="btn red" onclick="openForm('material')">＋ Adaugă material</button></div><div class="tablewrap"><table><thead><tr><th>Material</th><th>Producător/model</th><th>Grosime</th><th>Culoare</th><th>Cantitate plan.</th><th>Cantitate reală</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="materialRows"></tbody></table></div></section>
  <section class="panel section" id="sec-photos"><div class="notice">Fotografiile pot fi făcute cu camera din spate sau selectate din galerie. Data și ora încărcării se salvează automat.</div><div class="actions"><button class="btn red" onclick="openForm('photo')">＋ Fotografiază / Încarcă fotografii</button></div><div class="photo-grid" id="photoRows"></div></section>
@@ -81,7 +82,7 @@ async function initialize(){
  $("projectStatus").textContent=p.status||"—";$("projectReminderBtn").dataset.vmxReminder="";$("projectReminderBtn").dataset.entityType="project";$("projectReminderBtn").dataset.sourceType="project";$("projectReminderBtn").dataset.entityId=p.id;$("projectReminderBtn").dataset.projectId=p.id;$("projectReminderBtn").dataset.clientId=p.client_id;$("projectReminderBtn").dataset.targetUrl="https://valmex.md/Crm/fisa-proiect.html?id="+encodeURIComponent(p.id);$("projectReminderBtn").dataset.entityLabel="Proiect";$("projectReminderBtn").dataset.recordLabel=(p.project_code||"Proiect")+" · "+(p.title||"");
  const vals=[["Client",client?`${client.first_name||""} ${client.last_name||""}`:"—"],["Telefon",client?.phone],["Email",client?.email],["Localitate",client?.locality],["Adresă obiectiv",p.address],["Tip lucrare",p.work_type],["Responsabil",profiles.find(x=>x.id===p.manager_id)?.full_name],["Început estimat",fmtDate(p.estimated_start)],["Finalizare estimată",fmtDate(p.estimated_end)],["Creat la",p.created_at?new Date(p.created_at).toLocaleString("ro-RO"):"—"]];
  $("generalFields").innerHTML=vals.map(([k,v])=>`<div class="field"><label>${esc(k)}</label>${cell(v)}</div>`).join("");
- const sectionLoads=[["Măsurători",loadMeasurements],["Materiale",loadMaterials],["Fotografii",loadPhotos],["Documente",loadDocuments],["Sarcini",loadTasks],["Contracte și plăți",loadFinance],["Garanții și intervenții",loadWarranty]];
+ const sectionLoads=[["Oferte",loadQuotations],["Măsurători",loadMeasurements],["Materiale",loadMaterials],["Fotografii",loadPhotos],["Documente",loadDocuments],["Sarcini",loadTasks],["Contracte și plăți",loadFinance],["Garanții și intervenții",loadWarranty]];
  const results=await Promise.allSettled(sectionLoads.map(([,fn])=>fn()));
  const failed=results.map((r,i)=>r.status==="rejected"?sectionLoads[i][0]+": "+(r.reason?.message||"eroare"):null).filter(Boolean);
  if(failed.length){say("Fișa a fost încărcată parțial. Secțiuni cu erori: "+failed.join(" | "));console.error("Project sheet partial loading errors",failed)}else say("Fișa proiectului a fost încărcată.");
@@ -111,6 +112,30 @@ async function deleteRecord(type,id){
   if(storageError){say("Înregistrarea a fost eliminată, dar fișierul Storage necesită curățare: "+storageError.message);await initialize();return}
  }
  say("Înregistrarea a fost ștearsă.");await initialize();
+}
+async function loadQuotations(){
+ const {data:quotes,error}=await db.from("quotations")
+  .select("id,quotation_code,version,title,status,issue_date,valid_until,discount_percent,created_at,is_current")
+  .eq("project_id",pid).order("created_at",{ascending:false});
+ if(error)throw new Error("Ofertele asociate nu pot fi încărcate: "+error.message);
+ const rows=quotes||[];
+ const root=$("quotationRows");
+ if(!rows.length){root.innerHTML='<div class="empty">Nu există oferte asociate acestui proiect.</div>';return;}
+ const ids=rows.map(x=>x.id),items=[];
+ for(let i=0;i<ids.length;i+=200){
+  const {data,error:ie}=await db.from("quotation_items")
+   .select("id,quotation_id,name,description,quantity,unit,unit_price,discount_percent,line_total,position")
+   .in("quotation_id",ids.slice(i,i+200)).order("position");
+  if(ie)throw new Error("Pozițiile ofertelor nu pot fi încărcate: "+ie.message);
+  items.push(...(data||[]));
+ }
+ const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" lei";
+ root.innerHTML=rows.map(q=>{
+  const lines=items.filter(x=>x.quotation_id===q.id);
+  const subtotal=lines.reduce((sum,x)=>sum+Number(x.line_total??(Number(x.quantity||0)*Number(x.unit_price||0)*(1-Number(x.discount_percent||0)/100))),0);
+  const total=subtotal*(1-Number(q.discount_percent||0)/100);
+  return '<article class="doc" style="display:block;margin:10px 0;padding:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><b>'+esc(q.quotation_code||"Deviz")+' · v'+esc(q.version||1)+(q.is_current?' · Actual':'')+'</b><div class="muted">'+esc(q.title||"Ofertă VALMEX")+' · '+esc(q.status||"fără status")+'</div><div class="muted">Emisă: '+esc(fmtDate(q.issue_date))+' · Valabilă până la: '+esc(fmtDate(q.valid_until))+'</div></div><div style="font-size:18px;font-weight:800">'+money(total)+'</div></div><div style="margin-top:12px;padding-top:10px;border-top:1px solid #eee"><b>Poziții ('+lines.length+')</b>'+ (lines.length?'<div style="margin-top:6px">'+lines.map(x=>'<div style="padding:5px 0;border-bottom:1px solid #f1f1f1;font-size:13px">'+esc(x.name)+' · '+esc(x.quantity)+' '+esc(x.unit||"")+' × '+money(x.unit_price)+' = '+money(x.line_total??(Number(x.quantity||0)*Number(x.unit_price||0)*(1-Number(x.discount_percent||0)/100)))+'</div>').join("")+'</div>':'<div class="muted">Nu există poziții în această ofertă.</div>')+'</div><div style="margin-top:10px"><a href="oferte.html?quote='+encodeURIComponent(q.id)+'">Deschide oferta în registru</a></div></article>';
+ }).join("");
 }
 async function loadMeasurements(){let a=await getRows("measurements","id,measurement_code,work_type,measurement_date,length_m,width_m,height_m,area_m2,slope_degrees,technical_details,version,notes");$("nMeasurements").textContent=a.length;table("measurementRows",a,x=>[x.measurement_code,x.work_type,fmtDate((x.measurement_date||"").slice(0,10)),x.area_m2,x.slope_degrees,[x.length_m,x.width_m,x.height_m].filter(v=>v!=null).join(" × "),x.version,x.notes].map(v=>`<td>${cell(v)}</td>`).join("")+adminActions("measurement",x.id))}
 async function loadMaterials(){let a=await getRows("project_materials","id,material_name,manufacturer,model,thickness_mm,color_name,color_code,planned_quantity,actual_quantity,status");$("nMaterials").textContent=a.length;table("materialRows",a,x=>[x.material_name,[x.manufacturer,x.model].filter(Boolean).join(" / "),x.thickness_mm?x.thickness_mm+" mm":"",[x.color_name,x.color_code].filter(Boolean).join(" / "),x.planned_quantity,x.actual_quantity,x.status].map(v=>`<td>${cell(v)}</td>`).join("")+adminActions("material",x.id))}
