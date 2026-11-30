@@ -1,11 +1,25 @@
 <!doctype html>
 <html lang="ro">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171717"><title>VALMEX CRM – Materiale</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js"></script><script src="modules/material-catalog.js?v=3378c6e5"></script>
-<script src="modules/module-registry.js"></script><script src="components/app-shell.js"></script><script src="modules/module-config.js"></script><script>window.addEventListener("error",function(e){var r=document.getElementById("valmexApp");if(r)r.textContent="Eroare JavaScript: "+String(e.message||"script")+" ("+String(e.filename||"")+")";});if(!window.VALMEX_DB)document.getElementById("valmexApp").textContent="Client Supabase absent. Verifică serviciile încărcate.";else if(!window.VALMEX_APP_SHELL)document.getElementById("valmexApp").textContent="App Shell absent. Scriptul componentelor nu a fost încărcat.";else if(!window.VALMEX_MATERIAL_CATALOG)document.getElementById("valmexApp").textContent="Catalog absent. modules/material-catalog.js nu a fost încărcat.";</script><script>setTimeout(function(){var root=document.getElementById("valmexApp");if(root&&root.textContent.indexOf("Se încarcă modulul VALMEX")!==-1){root.innerHTML="<div style=\"padding:24px;background:#fff;color:#b00020;font:14px Arial\"><b>Loader blocat.</b><p>Nu a fost afișat nici rezultatul autentificării, nici montarea modulului.</p></div>";}},15000);</script>
-</head><body><div id="valmexApp"><div style="padding:30px;color:#777">Se încarcă modulul VALMEX…</div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js"></script><script src="modules/material-catalog.js?v=3378c6e5"></script><script src="modules/module-registry.js"></script><script src="components/app-shell.js"></script><script src="modules/module-config.js"></script><script>window.addEventListener("error",function(e){var r=document.getElementById("valmexApp");if(r)r.textContent="Eroare JavaScript: "+String(e.message||"script")+" ("+String(e.filename||"")+")";});if(!window.VALMEX_DB)document.getElementById("valmexApp").textContent="Client Supabase absent. Verifică serviciile încărcate.";else if(!window.VALMEX_APP_SHELL)document.getElementById("valmexApp").textContent="App Shell absent. Scriptul componentelor nu a fost încărcat.";else if(!window.VALMEX_MATERIAL_CATALOG)document.getElementById("valmexApp").textContent="Catalog absent. modules/material-catalog.js nu a fost încărcat.";</script><script>setTimeout(function(){var root=document.getElementById("valmexApp");if(root&&root.textContent.indexOf("Se încarcă modulul VALMEX")!==-1){root.innerHTML="<div style=\"padding:24px;background:#fff;color:#b00020;font:14px Arial\"><b>Loader blocat.</b><p>Nu a fost afișat nici rezultatul autentificării, nici montarea modulului.</p></div>";}},15000);</script><script src="components/persistent-nav.js"></script>
-</body></html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>VALMEX CRM – Materiale</title>
+<link rel="stylesheet" href="components/sidebar-theme.css?v=20261130-1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="services/supabase.js" defer></script>
+<script src="services/auth.js" defer></script>
+<script src="services/permissions.js" defer></script>
+<script src="modules/material-catalog.js?v=3378c6e5" defer></script>
+<script src="modules/module-registry.js" defer></script>
+<script src="components/app-shell.js" defer></script>
+<script src="modules/module-config.js" defer></script>
+</head>
+<body>
+<div id="valmexApp"><div style="padding:30px;color:#777">Se încarcă modulul VALMEX…</div></div>
+<script>
+window.addEventListener("error",function(e){var root=document.getElementById("valmexApp");if(root)root.textContent="Eroare JavaScript: "+String(e.message||"script")+" ("+String(e.filename||"")+")";});
+setTimeout(function(){var root=document.getElementById("valmexApp");if(root&&root.textContent.indexOf("Se încarcă modulul VALMEX")!==-1){root.innerHTML="<div style=\"padding:24px;background:#fff;color:#b00020;font:14px Arial\"><b>Loader blocat.</b><p>Nu a fost afișat rezultatul autentificării sau montarea catalogului.</p></div>";}},15000);
+</script>
+</body>
+</html>
