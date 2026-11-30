@@ -95,14 +95,18 @@ async function deleteRecord(type,id){
  if(!isAdmin){alert("Doar administratorul poate șterge înregistrări.");return}
  if(!confirm("Confirmi ștergerea acestei înregistrări? Operația poate fi ireversibilă."))return;
  const tableName=tableNames[type];
+ let storagePath=null;
  if(type==="photo"||type==="document"){
   const {data,error}=await db.from(tableName).select("storage_path").eq("id",id).eq("project_id",pid).maybeSingle();
   if(error||!data){alert("Fișierul nu a putut fi identificat.");return}
-  const {error:storageError}=await db.storage.from("valmex-clienti").remove([data.storage_path]);
-  if(storageError){alert("Fișierul nu a fost șters din Storage: "+storageError.message);return}
+  storagePath=data.storage_path;
  }
  const {error}=await db.from(tableName).delete().eq("id",id).eq("project_id",pid);
- if(error){alert("Nu s-a putut șterge: "+error.message);return}
+ if(error){alert("Nu s-a putut șterge înregistrarea: "+error.message);return}
+ if(storagePath){
+  const {error:storageError}=await db.storage.from("valmex-clienti").remove([storagePath]);
+  if(storageError){say("Înregistrarea a fost eliminată, dar fișierul Storage necesită curățare: "+storageError.message);await initialize();return}
+ }
  say("Înregistrarea a fost ștearsă.");await initialize();
 }
 async function loadMeasurements(){let a=await getRows("measurements","id,measurement_code,work_type,measurement_date,length_m,width_m,height_m,area_m2,slope_degrees,technical_details,version,notes");$("nMeasurements").textContent=a.length;table("measurementRows",a,x=>[x.measurement_code,x.work_type,fmtDate((x.measurement_date||"").slice(0,10)),x.area_m2,x.slope_degrees,[x.length_m,x.width_m,x.height_m].filter(v=>v!=null).join(" × "),x.version,x.notes].map(v=>`<td>${cell(v)}</td>`).join("")+adminActions("measurement",x.id))}
