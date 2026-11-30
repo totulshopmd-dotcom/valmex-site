@@ -194,7 +194,7 @@ async function loadClients() {
   const all=[];
   for(let from=0;;from+=500){
     const {data,error}=await db.from("clients")
-      .select("id,client_code,first_name,last_name,phone,email,locality,work_type,status,assigned_to,created_at")
+      .select("id,client_code,first_name,last_name,phone,email,region,locality,address,work_type,source,status,assigned_to,notes,created_at")
       .is("deleted_at",null).order("created_at",{ascending:false}).range(from,from+499);
     if(error){
       $("clientRows").innerHTML='<tr><td colspan="8" class="empty">Nu s-au putut încărca clienții.</td></tr>';
