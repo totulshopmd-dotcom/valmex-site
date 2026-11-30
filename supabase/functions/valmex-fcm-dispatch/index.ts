@@ -37,7 +37,7 @@ Deno.serve(async(req)=>{
  const {data:enabled,error:permErr}=await admin.from("crm_push_permissions").select("employee_id").eq("event_type",category).eq("enabled",true);
  if(permErr)return json({error:"Permission lookup failed"},500);
  const candidates=new Set((enabled||[]).map(x=>x.employee_id));
- const {data:admins,error:adminErr}=await admin.from("profiles").select("id").eq("active",true).eq("role","administrator");
+ const {data:admins,error:adminErr}=await admin.from("profiles").select("id").eq("active",true).in("role",["admin","administrator"]);
  if(adminErr)return json({error:"Administrator lookup failed"},500);
  (admins||[]).forEach(x=>candidates.add(x.id));
  if(!candidates.size)return json({sent:0,recipients:0});
