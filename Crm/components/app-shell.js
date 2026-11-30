@@ -52,5 +52,7 @@
     }catch(e){root.innerHTML=`<div style="padding:30px;color:#a00">Nu s-a putut încărca modulul: ${escapeHtml(e.message||e)}</div>`}
   }
   function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  w.VALMEX_APP_SHELL=Object.freeze({mount});
+  
+function ensurePushScript(){if(d.querySelector('script[data-valmex-push-init]'))return;const s=d.createElement('script');s.src='onesignal-auth.js?v=20261130-push1';s.dataset.valmexPushInit='1';s.defer=true;d.head.appendChild(s);}
+w.VALMEX_APP_SHELL=Object.freeze({mount});
 })(window,document);
