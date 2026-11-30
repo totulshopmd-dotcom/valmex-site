@@ -80,6 +80,10 @@ for required in REQUIRED:
         fail(f"Required file missing: {required}")
 
 for html_file in HTML_FILES:
+    # Backup snapshots are archival copies, not deployed pages; their relative
+    # asset paths intentionally point to the original repository root.
+    if "backups" in html_file.relative_to(ROOT).parts:
+        continue
     parser = References(html_file)
     try:
         parser.feed(html_file.read_text(encoding="utf-8"))
