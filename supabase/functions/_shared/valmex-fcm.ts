@@ -90,7 +90,7 @@ export async function sendValmexFcm(
     if (value !== undefined && value !== null) messageData[key] = String(value).slice(0, 500);
   }
   // Data-only payload: the CRM service worker renders exactly one notification.
-  messageData.tag = category + ":" + (messageData.message_id || messageData.lead_id || messageData.conversation_id || Date.now());
+  messageData.tag = category + ":" + (messageData.event_id || messageData.message_id || messageData.lead_id || messageData.conversation_id || Date.now());
 
   let sent = 0, failed = 0;
   for (const device of devices) {
