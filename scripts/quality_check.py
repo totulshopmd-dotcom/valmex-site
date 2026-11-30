@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 import json
+import re
 import subprocess
 import sys
 
@@ -92,6 +93,49 @@ for html_file in HTML_FILES:
             continue
         if not target.exists():
             fail(f"Broken local {attr}: {html_file.relative_to(ROOT)} -> {raw}")
+
+# CRM sidebar consistency: every module in the navigation registry must resolve
+# to a real page and use exactly one of the three supported page shells.
+CRM_ROOT = ROOT / "Crm"
+SIDEBAR_CSS = CRM_ROOT / "components" / "sidebar-theme.css"
+APP_SHELL = CRM_ROOT / "components" / "app-shell.js"
+LEGACY_NAV = CRM_ROOT / "components" / "persistent-nav.js"
+DASHBOARD = CRM_ROOT / "dashboard.html"
+REGISTRY = CRM_ROOT / "modules" / "module-registry.js"
+
+for required_nav_file in (SIDEBAR_CSS, APP_SHELL, LEGACY_NAV, DASHBOARD, REGISTRY):
+    if not required_nav_file.is_file():
+        fail(f"CRM sidebar file missing: {required_nav_file.relative_to(ROOT)}")
+
+if SIDEBAR_CSS.is_file() and APP_SHELL.is_file() and LEGACY_NAV.is_file():
+    for nav_file in (APP_SHELL, LEGACY_NAV):
+        if "sidebar-theme.css" not in nav_file.read_text(encoding="utf-8"):
+            fail(f"Shared CRM sidebar stylesheet not loaded by {nav_file.relative_to(ROOT)}")
+
+if DASHBOARD.is_file() and "sidebar-theme.css" not in DASHBOARD.read_text(encoding="utf-8"):
+    fail("CRM Dashboard does not load the shared sidebar stylesheet")
+
+if REGISTRY.is_file():
+    registry_text = REGISTRY.read_text(encoding="utf-8")
+    module_pages = re.findall(r"href:'([^']+)'", registry_text)
+    if not module_pages:
+        fail("CRM module registry has no page destinations")
+    for page_name in module_pages:
+        page = CRM_ROOT / page_name
+        if not page.is_file():
+            fail(f"CRM navigation destination missing: Crm/{page_name}")
+            continue
+        page_text = page.read_text(encoding="utf-8")
+        if page_name == "dashboard.html":
+            if "sidebar-theme.css" not in page_text:
+                fail("Dashboard must use the shared CRM sidebar stylesheet")
+        elif 'id="valmexApp"' in page_text:
+            if "components/app-shell.js" not in page_text:
+                fail(f"CRM App Shell missing on Crm/{page_name}")
+            if "components/persistent-nav.js" in page_text:
+                fail(f"Duplicate legacy navigation loader on App Shell page Crm/{page_name}")
+        elif "components/persistent-nav.js" not in page_text:
+            fail(f"CRM legacy sidebar missing on Crm/{page_name}")
 
 content_json = ROOT / "cms/content.json"
 if content_json.exists():
