@@ -54,6 +54,6 @@
   }
   function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   
-function ensurePushScript(){if(d.querySelector('script[data-valmex-push-init]'))return;const s=d.createElement('script');s.src='onesignal-auth.js?v=20261130-push1';s.dataset.valmexPushInit='1';s.defer=true;d.head.appendChild(s);}
+function ensurePushScript(){if(d.querySelector('script[data-valmex-push-init]'))return;const s=d.createElement('script');s.src='onesignal-auth.js?v=20261130-push1';s.dataset.valmexPushInit='1';s.defer=true;d.head.appendChild(s);const f=d.createElement('script');f.src='fcm-register.js?v=20261130-1';f.defer=true;d.head.appendChild(f);}
 w.VALMEX_APP_SHELL=Object.freeze({mount});
 })(window,document);
