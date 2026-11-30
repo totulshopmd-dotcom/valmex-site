@@ -55,14 +55,14 @@ async function persistCrmNotifications(ids: string[], eventType: string, title: 
   } catch (e) { console.error("VALMEX notification feed insert failed (non-blocking):", e); }
 }
 
-async function notifyVisitorChatMessage(message: string, conversationId: string) {
+async function notifyVisitorChatMessage(message: string, conversationId: string, messageId: string) {
   return await sendValmexFcm(
     admin,
     "chat",
     "Mesaj nou în chat VALMEX",
     message.slice(0, 160),
     "https://valmex.md/Crm/chat.html?conversation_id=" + encodeURIComponent(conversationId),
-    { conversation_id: conversationId }
+    { conversation_id: conversationId, message_id: messageId }
   );
 }
 
@@ -400,6 +400,22 @@ Deno.serve(async (req) => {
         status: "nou"
       }).select("id,status,created_at").single();
       if (error) throw error;
+      const leadPushTask = (async () => {
+        const { data: leadRecord, error: leadLookupError } = await admin.from("lead_events")
+          .select("id").eq("conversation_id", data.id).maybeSingle();
+        if (leadLookupError) throw leadLookupError;
+        return await sendValmexFcm(
+          admin,
+          "lead",
+          "Solicitare nouă din chat VALMEX",
+          (name || "Vizitator") + " a început o conversație nouă în chat.",
+          "https://valmex.md/Crm/lead-tracker.html",
+          { lead_id: leadRecord?.id || data.id, conversation_id: data.id }
+        );
+      })().catch((pushError) => console.error("VALMEX chat lead FCM failed:", pushError));
+      const background = (globalThis as any).EdgeRuntime;
+      if (background?.waitUntil) background.waitUntil(leadPushTask);
+      else await leadPushTask;
       return reply(200, { success: true, session_token: token, conversation: data });
     }
 
@@ -467,7 +483,7 @@ Deno.serve(async (req) => {
       }
       const background = (globalThis as any).EdgeRuntime;
       const pushTask = notifyVisitorChatMessage(
-        explicitHumanRequest ? "Clientul solicită preluarea de către un consultant." : text, conversation.id)
+        explicitHumanRequest ? "Clientul solicită preluarea de către un consultant." : text, conversation.id, data.id)
         .catch((pushError) => console.error("VALMEX visitor chat push failed:", pushError));
       if (background?.waitUntil) background.waitUntil(pushTask);
       else await pushTask;
