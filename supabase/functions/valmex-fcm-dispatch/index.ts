@@ -16,9 +16,8 @@ async function signJwt(service:any){
 }
 async function accessToken(service:any){
  const jwt=await signJwt(service);
- const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer,assertion:jwt})});
- /* Correct form uses assertion separately; rebuild body explicitly below if first request rejects. */
- if(!r.ok){const r2=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion="+encodeURIComponent(jwt)});if(!r2.ok)throw Error("OAuth token exchange failed");return (await r2.json()).access_token;}
+ const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion="+encodeURIComponent(jwt)});
+ if(!r.ok)throw Error("OAuth token exchange failed");
  return (await r.json()).access_token;
 }
 Deno.serve(async(req)=>{
