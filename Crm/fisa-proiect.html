@@ -201,7 +201,7 @@ function renderPendingPhotos(){
 }
 function removePendingPhoto(index){pendingPhotos.splice(index,1);renderPendingPhotos()}
 function closeForm(){$("modal").classList.remove("show");$("dataForm").reset();currentForm=null;editingRecord=null;pendingPhotos=[]}
-async function uploadFile(file,folder){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${project.client_id}/${pid}/${folder}/${Date.now()}_${safe}`;const {error}=await db.storage.from("valmex-clienti").upload(path,file,{upsert:false});if(error)throw error;return path}
+async function uploadFile(file,folder){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const unique=(typeof crypto!=="undefined"&&crypto.randomUUID)?crypto.randomUUID():`${Date.now()}_${Math.random().toString(36).slice(2,10)}`;const path=`${project.client_id}/${pid}/${folder}/${unique}_${safe}`;const {error}=await db.storage.from("valmex-clienti").upload(path,file,{upsert:false});if(error)throw error;return path}
 function makeCode(prefix){const d=new Date();const date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");const rand=Math.random().toString(36).slice(2,6).toUpperCase();return `${prefix}-${date}-${rand}`}
 $("dataForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),type=currentForm;const user=await currentUser();if(editingRecord&&!isAdmin)throw Error("Doar administratorul poate modifica înregistrări.");const payload={project_id:pid};
  try{
@@ -218,14 +218,14 @@ $("dataForm").addEventListener("submit",async e=>{e.preventDefault();const form=
      try{payload.technical_details=JSON.parse(rawDetails)}
      catch(_){payload.technical_details={descriere:rawDetails}}
     }else payload.technical_details={};
-    payload.version=1;payload.is_current=true
+    if(!editingRecord){payload.version=1;payload.is_current=true}
    }
    if(type==="material"){payload.created_by=user.id;for(const k of ["thickness_mm","planned_quantity","actual_quantity","planned_unit_price","actual_unit_price"])if(payload[k]!==undefined)payload[k]=Number(payload[k])}
    if(type==="task")payload.created_by=user.id;
    if(type==="contract"){payload.created_by=user.id;payload.contract_code=String(payload.contract_code||"").trim()||makeCode("CTR");payload.title=String(payload.title||"").trim()||project.title||"Contract VALMEX";payload.contract_value=Number(payload.contract_value);payload.advance_amount=Number(payload.advance_amount||0);if(!Number.isFinite(payload.contract_value)||payload.contract_value<=0)throw Error("Introdu o valoare validă pentru contract.");if(!Number.isFinite(payload.advance_amount)||payload.advance_amount<0||payload.advance_amount>payload.contract_value)throw Error("Avansul trebuie să fie între 0 și valoarea contractului.");delete payload.initial_balance}
    if(type==="payment"){payload.recorded_by=user.id;payload.amount=Number(payload.amount);if(!Number.isFinite(payload.amount)||payload.amount<=0)throw Error("Introdu o sumă validă pentru plată.");payload.contract_id=payload.contract_id||null}
    if(type==="warranty"){payload.created_by=user.id;if(!payload.warranty_code)payload.warranty_code=makeCode("GAR")}
-   if(type==="intervention"){payload.created_by=user.id;payload.intervention_code=makeCode("INT")}
+   if(type==="intervention"){payload.created_by=user.id;if(!editingRecord)payload.intervention_code=makeCode("INT")}
    const tableName={measurement:"measurements",material:"project_materials",task:"tasks",contract:"contracts",payment:"payments",warranty:"warranties",intervention:"interventions"}[type];
    let saveResult;
     if(editingRecord&&editingRecord.type===type){
