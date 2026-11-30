@@ -214,6 +214,15 @@ $("dataForm").addEventListener("submit",async e=>{e.preventDefault();const form=
    if(type==="measurement"){
     payload.measurement_code=String(payload.measurement_code||"").trim()||makeCode("MSR");
     payload.measured_by=user.id;
+    for(const k of ["length_m","width_m","height_m","area_m2","slope_degrees"]){
+     if(payload[k]!==undefined&&payload[k]!==""){
+      payload[k]=Number(payload[k]);
+      if(!Number.isFinite(payload[k])||payload[k]<0)throw Error("Dimensiunile, suprafața și panta trebuie să fie valori numerice pozitive.");
+     }
+    }
+    for(const k of ["length_m","width_m","height_m"])if(payload[k]>1000)throw Error("Dimensiunile nu pot depăși 1000 m.");
+    if(payload.area_m2>100000)throw Error("Suprafața măsurată nu poate depăși 100000 m².");
+    if(payload.slope_degrees>90)throw Error("Panta trebuie să fie între 0 și 90 de grade.");
     const rawDetails=String(payload.technical_details||"").trim();
     if(rawDetails){
      try{payload.technical_details=JSON.parse(rawDetails)}
