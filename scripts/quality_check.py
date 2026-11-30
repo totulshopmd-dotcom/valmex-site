@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ERRORS = []
 WARNINGS = []
+INLINE_SCRIPTS_CHECKED = 0
 HTML_FILES = sorted(ROOT.rglob("*.html"))
 JS_FILES = sorted(ROOT.rglob("*.js"))
 
@@ -123,6 +124,7 @@ for html_file in HTML_FILES:
     for index, (script_type, code) in enumerate(inline_parser.scripts, start=1):
         if not code.strip():
             continue
+        INLINE_SCRIPTS_CHECKED += 1
         command = ["node", "--check", "-"]
         if script_type == "module":
             command = ["node", "--check", "--input-type=module", "-"]
@@ -140,6 +142,7 @@ for html_file in HTML_FILES:
 
 # CRM sidebar consistency: every module in the navigation registry must resolve
 # to a real page and use exactly one of the three supported page shells.
+crm_error_start = len(ERRORS)
 CRM_ROOT = ROOT / "Crm"
 SIDEBAR_CSS = CRM_ROOT / "components" / "sidebar-theme.css"
 APP_SHELL = CRM_ROOT / "components" / "app-shell.js"
@@ -181,6 +184,9 @@ if REGISTRY.is_file():
         elif "components/persistent-nav.js" not in page_text:
             fail(f"CRM legacy sidebar missing on Crm/{page_name}")
 
+if len(ERRORS) == crm_error_start:
+    print(f"PASS: CRM sidebar consistency ({len(module_pages)} module destinations)")
+
 content_json = ROOT / "cms/content.json"
 if content_json.exists():
     try:
@@ -188,6 +194,9 @@ if content_json.exists():
         print("PASS: cms/content.json is valid JSON")
     except Exception as exc:
         fail(f"Invalid cms/content.json: {exc}")
+
+if INLINE_SCRIPTS_CHECKED and not any("Inline JavaScript syntax error" in e for e in ERRORS):
+    print(f"PASS: inline JavaScript syntax ({INLINE_SCRIPTS_CHECKED} scripts)")
 
 if JS_FILES:
     for js_file in JS_FILES:
