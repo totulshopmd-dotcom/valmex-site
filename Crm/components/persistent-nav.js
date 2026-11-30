@@ -61,6 +61,6 @@ async function start(){
  }catch(e){console.error('VALMEX centralized navigation failed:',e);}
 }
 
-function ensurePushScript(){if(d.querySelector('script[data-valmex-fcm-init]'))return;const loadRegister=()=>{if(d.querySelector('script[data-valmex-fcm-init]'))return;const f=d.createElement('script');f.src='fcm-register.js?v=20261130-fcm4';f.dataset.valmexFcmInit='1';f.defer=true;d.head.appendChild(f);};if(d.querySelector('script[data-valmex-fcm-config]')){loadRegister();return;}const c=d.createElement('script');c.src='fcm-config.js?v=20261130-fcm2';c.dataset.valmexFcmConfig='1';c.onload=loadRegister;c.onerror=loadRegister;c.defer=true;d.head.appendChild(c);}
+function ensurePushScript(){if(d.querySelector('script[data-valmex-fcm-init]'))return;const loadRegister=()=>{if(d.querySelector('script[data-valmex-fcm-init]'))return;const f=d.createElement('script');f.src='fcm-register.js?v=20261201-fcm5';f.dataset.valmexFcmInit='1';f.defer=true;d.head.appendChild(f);};if(d.querySelector('script[data-valmex-fcm-config]')){loadRegister();return;}const c=d.createElement('script');c.src='fcm-config.js?v=20261130-fcm2';c.dataset.valmexFcmConfig='1';c.onload=loadRegister;c.onerror=loadRegister;c.defer=true;d.head.appendChild(c);}
 start();
 })(window,document);
