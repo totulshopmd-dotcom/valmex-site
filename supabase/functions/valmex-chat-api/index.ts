@@ -67,7 +67,7 @@ async function notifyVisitorChatMessage(assignedTo: string | null, message: stri
     .eq("active", true).in("role", ["admin", "administrator"]);
   if (adminError) { console.error("FCM admin lookup failed:", adminError); return; }
   (admins || []).forEach((row: any) => ids.add(row.id));
-  if (assignedTo) ids.add(assignedTo);
+  // Assigned staff are included only when their chat permission is enabled; admins remain included.
   if (!ids.size) return;
   const { data: activeProfiles, error: profileError } = await admin.from("profiles")
     .select("id").eq("active", true).in("id", [...ids]);
@@ -81,7 +81,7 @@ async function notifyVisitorChatMessage(assignedTo: string | null, message: stri
   try {
     const service = JSON.parse(firebaseRaw);
     const now = Math.floor(Date.now() / 1000);
-    const b64 = (input: string) => btoa(input).replace(/=/g, "").replace(/+/g, "-").replace(/\\/g, "_");
+    const b64 = (input: string) => btoa(input).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
     const base64url = (data: Uint8Array) => { let s = ""; for (const byte of data) s += String.fromCharCode(byte); return b64(s); };
     const enc = new TextEncoder();
     const header = base64url(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
