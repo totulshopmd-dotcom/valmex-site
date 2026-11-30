@@ -1,20 +1,50 @@
-# VALMEX CRM — FCM setup checklist
+# VALMEX CRM — FCM implementation and activation
 
-FCM is intentionally isolated from the root OneSignal worker. The Firebase messaging worker is located at `/Crm/fcm-sw.js` and should be registered with scope `/Crm/`.
+## Architecture
+- OneSignal remains for public-site visitors only.
+- Firebase Cloud Messaging (FCM) is used for CRM administrators and employees.
+- CRM pages load `fcm-register.js` through `components/persistent-nav.js`; CRM no longer loads `onesignal-auth.js`.
+- The Firebase worker is isolated at `/Crm/fcm-sw.js` with scope `/Crm/`.
 
-## Firebase Console values needed
-- Firebase Web App configuration (apiKey, authDomain, projectId, messagingSenderId, appId)
-- Web Push VAPID public key
+## Shared server sender
+- Shared implementation: `supabase/functions/_shared/valmex-fcm.ts`.
+- Chat CRM: `supabase/functions/valmex-chat-api/index.ts` sends category `chat` for new visitor messages.
+- Website forms and calculators: `supabase/functions/valmex-lead-intake/index.ts` sends category `lead` after a lead has been saved.
+- Recipients are active administrators plus employees whose `crm_push_permissions` row is enabled for that event type.
+- Only active tokens from `crm_fcm_devices` are used. Invalid 404/410 tokens are disabled.
+- Push data includes a CRM destination and the relevant conversation or lead ID.
 
-## Backend secret needed
-- Firebase service account JSON, stored only as a Supabase Edge Function secret (never in the repository or browser).
+## Database
+- `crm_push_permissions`: per-employee permissions for chat, lead, offer, form, task, project, and system.
+- `crm_fcm_devices`: registered device tokens linked to the authenticated CRM user.
+- Both tables have RLS enabled. Administrators manage employee event permissions; each user can manage only their own device registrations.
+- The live Supabase project has both tables and their RLS policies. The migrations are now recorded in Supabase migration history as `crm_push_permissions` and `crm_fcm_devices`.
 
-## Remaining implementation
-- Insert Firebase config and VAPID public key into the CRM client registration module.
-- Register worker, request permission, get token, and save it to `crm_fcm_devices` under authenticated user's ID.
-- Implement a server-side dispatcher using Firebase Admin credentials.
-- Validate event type and recipient permissions against `crm_push_permissions`.
-- Revoke/expire invalid tokens and test real background delivery.
+## Required Firebase client configuration
+Create `Crm/fcm-config.js` with the public Firebase Web App configuration and public Web Push VAPID key, setting:
+```js
+window.VALMEX_FCM_CONFIG = {
+  webConfig: {
+    apiKey: "...",
+    authDomain: "...",
+    projectId: "...",
+    messagingSenderId: "...",
+    appId: "..."
+  },
+  vapidKey: "..."
+};
+```
+Load this file before `fcm-register.js`. Replace the placeholder Firebase configuration in `Crm/fcm-sw.js` with the same Web App values. These client values are public; do not put a service-account private key in this file.
 
-## Separation
-The root `OneSignalSDKWorker.js` is left unchanged. OneSignal remains for public-site visitor notifications.
+## Required Supabase Edge Function secret
+Add `FIREBASE_SERVICE_ACCOUNT_JSON` in Supabase Dashboard → Edge Functions → Secrets. Use the service account JSON from the same Firebase project. Keep the private key out of GitHub and all browser files.
+
+## Deployment and validation still required
+1. Add the Firebase client configuration and VAPID key.
+2. Add the Firebase service-account secret in Supabase.
+3. Deploy `valmex-chat-api` and `valmex-lead-intake`, including the shared `_shared/valmex-fcm.ts` dependency.
+4. Activate notifications on each administrator/employee device from the CRM.
+5. Set the employee event permissions in CRM → Angajați → Permisiuni.
+6. Test a new chat message and a new form/calculator lead on Android, including background delivery and notification-click deep links.
+
+The current GitHub source contains the FCM integration, but the latest Edge Function code has not yet been deployed to production. Delivery is not considered active until the configuration, deployment, device registration, and live tests above are completed.
