@@ -32,7 +32,8 @@ async function load(){
  $('message').textContent='Verific sesiunea CRM...';
  const {data:{session},error:authError}=await db.auth.getSession();
  if(authError||!session){$('message').textContent='Sesiunea CRM a expirat. Autentifică-te din nou.';return}
- $('message').textContent='Verific profilul și drepturile...';\n const {data:profile,error:profileError}=await db.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
+ $('message').textContent='Verific profilul și drepturile...';
+ const {data:profile,error:profileError}=await db.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
  if(profileError||!profile||!profile.active){$('message').textContent='Contul CRM nu este activ.';return}
  const role=String(profile.role||'').toLowerCase();
  if(!['administrator','admin','vanzari'].includes(role)){
@@ -40,7 +41,8 @@ async function load(){
   if(permissionError){$('message').textContent='Permisiunile nu au putut fi verificate. Accesul a fost restricționat.';return}
   if(!(permissions||[]).some(x=>x.permission_key==='clients.view')){$('message').textContent='Acces restricționat: contul nu are permisiunea clients.view.';return}
  }
- $('message').textContent='Acces confirmat. Încarc solicitările...';\n let q=db.from('lead_events').select('id,source,visitor_name,phone,locality,service,page_url,details,status,created_at,last_activity_at',{count:'exact'}).order('last_activity_at',{ascending:false});
+ $('message').textContent='Acces confirmat. Încarc solicitările...';
+ let q=db.from('lead_events').select('id,source,visitor_name,phone,locality,service,page_url,details,status,created_at,last_activity_at',{count:'exact'}).order('last_activity_at',{ascending:false});
  if($('source').value)q=q.eq('source',$('source').value);if($('status').value)q=q.eq('status',$('status').value);
  q=q.range(page*PAGE_SIZE,page*PAGE_SIZE+PAGE_SIZE-1);const {data,error,count}=await q;if(error)throw error;
  if(!data?.length){const total=count||0,lastPage=Math.max(0,Math.ceil(total/PAGE_SIZE)-1);if(page>lastPage){page=lastPage;return load()}$('list').innerHTML='<div class="empty">Nu există solicitări pentru filtrul selectat.</div>';$('message').textContent=total+' solicitări în total';$('pageInfo').textContent='Pagina '+(page+1)+' / '+Math.max(1,Math.ceil(total/PAGE_SIZE));$('prevPage').disabled=page===0;$('nextPage').disabled=true;return}
