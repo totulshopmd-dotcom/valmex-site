@@ -1,13 +1,13 @@
 /* Public Firebase Web App settings for VALMEX CRM.
-   Replace the empty values with the Firebase Web App config and Web Push VAPID public key.
    Never place a Firebase service-account private key in this file. */
 self.VALMEX_FCM_CONFIG = {
   webConfig: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyBy5umJFscufczzYkq3AG-gQjarfIqYyFw",
+    authDomain: "valmex-crm.firebaseapp.com",
+    projectId: "valmex-crm",
+    storageBucket: "valmex-crm.firebasestorage.app",
+    messagingSenderId: "52506366392",
+    appId: "1:52506366392:web:dfb41f4000f3bbb726bf4d"
   },
   vapidKey: ""
 };
