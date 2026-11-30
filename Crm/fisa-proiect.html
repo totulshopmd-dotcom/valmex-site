@@ -146,6 +146,7 @@ async function loadFinance(){
    <td>${cell(x.method)}</td>
    <td>${cell(x.notes)}</td>
    <td><button type="button" class="btn light" onclick="associatePayment('${x.id}')">Salvează</button></td>
+   ${adminActions("payment",x.id)}
   </tr>`;
  }).join(""):'<tr><td class="empty" colspan="6">Nu există înregistrări.</td></tr>';
 }
