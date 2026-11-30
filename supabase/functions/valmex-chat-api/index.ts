@@ -555,7 +555,7 @@ Deno.serve(async (req) => {
       const status = String(body.status || "");
       let query = admin.from("chat_conversations")
         .select("id,status,priority,response_mode,taken_over_by,taken_over_at,visitor_name,visitor_phone,visitor_email,client_id,project_id,assigned_to,last_message_at,last_message_preview,staff_unread_count,created_at")
-        .order("last_message_at", { ascending: false, nullsFirst: false }).limit(100);
+        .order("last_message_at", { ascending: false, nullsFirst: false }).limit(500);
       if (status) query = query.eq("status", status);
       if (body.mine === true) query = query.eq("assigned_to", staff.id);
       const { data, error } = await query;
@@ -584,7 +584,7 @@ Deno.serve(async (req) => {
       const { data: transcript, error: te } = await admin.from("chat_messages")
         .select("sender_type,visibility,body,created_at")
         .eq("conversation_id", id).eq("visibility", "public")
-        .is("deleted_at", null).order("created_at", { ascending: true }).limit(200);
+        .is("deleted_at", null).order("created_at", { ascending: true }).limit(500);
       if (te) throw te;
       const transcriptText = (transcript || []).map((m: any) =>
         (m.sender_type === "visitor" ? "CLIENT" : m.sender_type === "operator" ? "CONSULTANT VALMEX" : m.sender_type === "ai" ? "ASISTENT VALMEX" : "SISTEM") +
