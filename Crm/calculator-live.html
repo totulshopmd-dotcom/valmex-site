@@ -250,7 +250,7 @@ function finalView(){
    if(panel.classList.contains('hidden')){panel.innerHTML=internalHtml();panel.classList.remove('hidden');$('internalToggle').textContent='Ascunde calculul intern';$('exportInternalPdf').onclick=()=>makePdf('internal');}
    else{panel.classList.add('hidden');$('internalToggle').textContent='Calcul intern';}
  };
- $('saveArchive').onclick=saveCurrentOffer;
+ const legacyArchiveSave=$('saveArchive');if(legacyArchiveSave)legacyArchiveSave.onclick=saveCurrentOffer;
  $('saveToCrm').onclick=addToCrm;
  $('newOffer').onclick=()=>{if(confirm('Începi o ofertă nouă?'))location.reload()};
 }
@@ -750,7 +750,7 @@ function makePdf(kind,shouldPrint=true){
 window.makePdf=makePdf;window.loadArchived=loadArchived;window.deleteArchived=deleteArchived;window.exportArchived=exportArchived;
 $('continue').classList.add('hidden');
 
-$('archiveBtn').onclick=showArchive;
+ const legacyArchiveNav=$('archiveBtn');if(legacyArchiveNav)legacyArchiveNav.onclick=showArchive;
 updateReminderBell();
 syncRemindersFromCloud();
 reminderTimer=setInterval(checkReminders,15000);
