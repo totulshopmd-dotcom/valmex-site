@@ -444,8 +444,7 @@ function notifyReminder(reminder){
      return reg.showNotification(title,{body,tag:'valmex-reminder-'+reminder.id});
     }
     alert(title+'\n'+body);
-   }).catch(()=>alert(title+'
-'+body));
+   }).catch(()=>alert(title+'\n'+body));
    return;
   }
  }catch(err){console.warn('Notificarea de sistem nu este disponibilă:',err)}
