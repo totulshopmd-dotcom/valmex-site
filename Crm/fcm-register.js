@@ -14,17 +14,21 @@ function addFirebase(){
   app.onerror=()=>reject(Error('Firebase App script failed'));d.head.appendChild(app);
  });
 }
+function isConfigured(){const c=CONFIG?.webConfig;return !!(c?.apiKey&&c?.authDomain&&c?.projectId&&c?.messagingSenderId&&c?.appId&&CONFIG?.vapidKey);}
 function ensureButton(){
- const top=d.querySelector('.vm-top,.top');
- if(!top||d.getElementById('vm-fcm-enable'))return;
- const btn=d.createElement('button');btn.id='vm-fcm-enable';btn.type='button';btn.textContent='Activează notificările CRM';
- btn.style.cssText='border:1px solid #e5e5e5;border-radius:8px;background:#fff;padding:8px 10px;font-size:11px;font-weight:700;color:#222;margin:0 8px';
+ if(d.getElementById('vm-fcm-enable'))return;
+ const top=d.querySelector('.vm-top,.top');if(!top)return;
+ const btn=d.createElement('button');btn.id='vm-fcm-enable';btn.type='button';
+ btn.textContent=isConfigured()?'Activează notificările CRM':'FCM în configurare';
+ btn.disabled=!isConfigured();
+ btn.title=isConfigured()?'Activează notificările CRM pe acest dispozitiv':'Completează mai întâi Crm/fcm-config.js';
+ btn.style.cssText='border:1px solid #e5e5e5;border-radius:8px;background:#fff;padding:8px 10px;font-size:11px;font-weight:700;color:#222;margin:0 8px;'+(isConfigured()?'':'opacity:.65;cursor:not-allowed');
  top.appendChild(btn);btn.addEventListener('click',activate);
 }
 async function activate(){
  if(busy)return;busy=true;const btn=d.getElementById('vm-fcm-enable');if(btn){btn.disabled=true;btn.textContent='Se activează…'}
  try{
-  if(!CONFIG?.webConfig||!CONFIG?.vapidKey||!w.VALMEX_DB)throw Error('FCM nu este configurat încă. Lipsesc configurarea Firebase și cheia VAPID.');
+  if(!isConfigured()||!w.VALMEX_DB)throw Error('FCM nu este configurat încă. Completează Crm/fcm-config.js cu Firebase Web App și cheia VAPID.');
   if(!('Notification' in w)||!('serviceWorker' in navigator))throw Error('Browserul nu suportă notificări web.');
   const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Permisiunea pentru notificări nu a fost acordată.');
   await addFirebase();if(!w.firebase.apps.length)w.firebase.initializeApp(CONFIG.webConfig);
