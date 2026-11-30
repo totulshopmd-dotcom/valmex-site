@@ -1,17 +1,16 @@
-/* VALMEX CRM notification clicks must be handled before Firebase Messaging is imported. */
+/* VALMEX CRM notification clicks: prioritize the requested CRM destination, not a generic dashboard window. */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const target = event.notification.data?.url || '/Crm/dashboard.html';
-  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-    for (const win of windows) {
-      if ('focus' in win) {
-        win.focus();
-        if ('navigate' in win) return win.navigate(target);
-        return;
-      }
+  event.waitUntil((async () => {
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const chatWindow = windows.find(win => (win.url || '').includes('/Crm/chat.html'));
+    if (chatWindow && 'navigate' in chatWindow) {
+      await chatWindow.navigate(target);
+      return chatWindow.focus();
     }
     return clients.openWindow(target);
-  }));
+  })());
 });
 
 /* CRM Firebase worker is isolated from the public-site OneSignal worker. */
