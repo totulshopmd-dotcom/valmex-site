@@ -114,6 +114,7 @@
 }
 
 /* Shared menu trigger sizing and placement for legacy-page headers. */
+#menuBtn{display:none!important}
 #menuBtn,.vm-menu,#vm-nav-mobile-trigger{
   box-sizing:border-box!important;width:42px!important;height:42px!important;min-width:42px!important;
   align-items:center!important;justify-content:center!important;border:1px solid #e5e7eb!important;
