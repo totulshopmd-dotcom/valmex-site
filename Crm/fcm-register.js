@@ -17,12 +17,12 @@ function addFirebase(){
 function isConfigured(){const c=CONFIG?.webConfig;return !!(c?.apiKey&&c?.authDomain&&c?.projectId&&c?.messagingSenderId&&c?.appId&&CONFIG?.vapidKey);}
 function ensureButton(){
  if(d.getElementById('vm-fcm-enable'))return;
- const top=d.querySelector('.vm-top,.top');if(!top)return;
+ const top=d.querySelector('#vm-globalbar .right,.vm-top,.top');if(!top)return;
  const btn=d.createElement('button');btn.id='vm-fcm-enable';btn.type='button';
  btn.textContent=isConfigured()?'Activează notificările CRM':'FCM în configurare';
  btn.disabled=!isConfigured();
  btn.title=isConfigured()?'Activează notificările CRM pe acest dispozitiv':'Completează mai întâi Crm/fcm-config.js';
- btn.style.cssText='border:1px solid #e5e5e5;border-radius:8px;background:#fff;padding:8px 10px;font-size:11px;font-weight:700;color:#222;margin:0 8px;'+(isConfigured()?'':'opacity:.65;cursor:not-allowed');
+ btn.style.cssText='border:1px solid #e5e5e5;border-radius:8px;background:#fff;padding:8px 10px;font-size:11px;font-weight:700;color:#222;margin:0 0 8px;'+(top.id==='vm-globalbar-right'?'width:100%;':'')+(isConfigured()?'':'opacity:.65;cursor:not-allowed');
  top.appendChild(btn);btn.addEventListener('click',activate);
 }
 async function activate(){
