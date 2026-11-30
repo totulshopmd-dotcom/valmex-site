@@ -359,5 +359,5 @@ async function initAdmin(){
 }
 authClient.auth.onAuthStateChange((event,next)=>{session=next;if(!next){connected=false;profile=null;el("status").textContent="Sesiune închisă";if(el("authStatus"))el("authStatus").textContent="Neautentificat"}else if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){initAdmin()}});
 initAdmin();
-</script><script src="components/persistent-nav.js"></script>
+</script><script src="components/persistent-nav.js?v=20261130-global"></script>
 </body></html>
