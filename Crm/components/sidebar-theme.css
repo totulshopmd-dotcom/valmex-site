@@ -132,4 +132,5 @@ body.vm-nav-fixed-trigger main{padding-top:64px!important}
   #menuBtn,.vm-menu{display:inline-flex!important}
   #vm-nav-mobile-trigger.vm-nav-inline-trigger{display:inline-flex!important}
   #vm-nav-mobile-trigger.vm-nav-fixed-trigger{display:inline-flex!important}
+  body.vm-nav-fixed-trigger main{padding-top:64px!important}
 }
