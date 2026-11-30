@@ -75,7 +75,7 @@ async function initialize(){
  if(!pid){say("Lipsește ID-ul proiectului din adresă.");return}
  const {data:p,error}=await db.from("projects").select("*").eq("id",pid).maybeSingle();if(error||!p){say("Proiectul nu a fost găsit sau nu aveți acces.");return}if(p.deleted_at){say("Acest proiect a fost arhivat/șters și nu mai poate fi deschis din fișa activă.");return}project=p;
  const {data:me}=await db.from("profiles").select("active,role").eq("id",session.user.id).maybeSingle();if(!me?.active){await db.auth.signOut();location.replace("index.html");return}isAdmin=me.role==="administrator";$("adminNotice").hidden=!isAdmin;$("editProjectBtn").hidden=!isAdmin;
- const [cr,pr]=await Promise.all([db.from("clients").select("*").eq("id",p.client_id).maybeSingle(),db.from("profiles").select("id,full_name")]);client=cr.data;profiles=pr.data||[];
+ const [cr,pr]=await Promise.all([db.from("clients").select("*").eq("id",p.client_id).maybeSingle(),db.from("profiles").select("id,full_name")]);if(cr.error){console.error("Client load error",cr.error);say("Datele proiectului sunt încărcate, dar datele clientului nu pot fi citite: "+cr.error.message)}if(pr.error){console.error("Profile load error",pr.error);say("Lista responsabililor nu a putut fi încărcată: "+pr.error.message)}client=cr.data||null;profiles=pr.data||[];
  $("projectHeader").hidden=false;$("tabs").hidden=false;$("projectCode").textContent=p.project_code||"Proiect";$("projectTitle").textContent=p.title||"Fără denumire";
  $("clientLabel").textContent=client?`${client.client_code||""} · ${client.first_name||""} ${client.last_name||""} · ${client.phone||""}`:"Client";
  $("projectStatus").textContent=p.status||"—";
