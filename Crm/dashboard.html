@@ -337,4 +337,6 @@ document.querySelectorAll("[data-permission]").forEach(el=>{const key=el.dataset
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.replace("index.html")});
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html")});
 init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare la încărcarea Dashboard-ului: "+e.message;console.error("Dashboard initialization failed:",e);});
-</script></body></html>
+</script><script src="fcm-config.js?v=20261130-fcm1"></script>
+<script src="fcm-register.js?v=20261130-fcm3"></script>
+</body></html>
