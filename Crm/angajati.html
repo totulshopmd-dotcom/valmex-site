@@ -173,7 +173,7 @@ header{background:#fff!important;color:#171717!important;border-bottom:1px solid
 
   $("reload").addEventListener("click",loadEmployees);
   $("cancelPermissions").addEventListener("click",()=>{$("permissionsPanel").style.display="none";permissionEmployee=null;});
-  $("savePermissions").addEventListener("click",async()=>{
+  $("savePushPermissions").addEventListener("click",async()=>{if(!permissionEmployee)return;const enabled=[...document.querySelectorAll("#pushPermissionEditor input:checked")].map(x=>x.value);const btn=$("savePushPermissions");btn.disabled=true;try{const {data:{session}}=await db.auth.getSession();const {error:delErr}=await db.from("crm_push_permissions").delete().eq("employee_id",permissionEmployee.id);if(delErr)throw delErr;const rows=enabled.map(event_type=>({employee_id:permissionEmployee.id,event_type,enabled:true,updated_by:session.user.id}));if(rows.length){const {error}=await db.from("crm_push_permissions").insert(rows);if(error)throw error;}$("pushPermissionMessage").textContent="Regulile notificărilor au fost salvate.";$("pushPermissionMessage").className="ok";}catch(err){$("pushPermissionMessage").textContent="Eroare: "+(err.message||err);$("pushPermissionMessage").className="error";}finally{btn.disabled=false;}});\n$("savePermissions").addEventListener("click",async()=>{
     if(!permissionEmployee)return;
     const permissions=[...document.querySelectorAll("#permissionEditor input[name=permissions]:checked")].map(x=>x.value);
     const btn=$("savePermissions");btn.disabled=true;
@@ -231,7 +231,7 @@ header{background:#fff!important;color:#171717!important;border-bottom:1px solid
       $("permissionEmployeeName").textContent=name;
       const {data,error}=await db.from("employee_permissions").select("permission_key").eq("employee_id",userId).eq("granted",true);
       if(error){showMessage("Permisiunile nu au putut fi încărcate: "+error.message);return;}
-      const granted=new Set((data||[]).map(x=>x.permission_key));
+      const {data:pushData,error:pushError}=await db.from("crm_push_permissions").select("event_type").eq("employee_id",userId).eq("enabled",true);if(!pushError){const set=new Set((pushData||[]).map(x=>x.event_type));document.querySelectorAll("#pushPermissionEditor input").forEach(x=>x.checked=set.has(x.value));$("pushPermissionMessage").textContent="";}\n      const granted=new Set((data||[]).map(x=>x.permission_key));
       document.querySelectorAll("#permissionEditor input[name=permissions]").forEach(x=>x.checked=granted.has(x.value));
       $("permissionMessage").textContent="";
       $("permissionsPanel").style.display="block";
