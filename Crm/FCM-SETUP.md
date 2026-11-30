@@ -11,8 +11,10 @@
 - Chat CRM: `valmex-chat-api` sends category `lead` when a new conversation creates a Lead Tracker record, and category `chat` for each new visitor message.
 - Website forms: `valmex-lead-intake` sends category `form` for `website_form` and `contact_form` sources.
 - Calculators and other lead-intake sources: `valmex-lead-intake` sends category `lead`.
+- Offers, tasks, and projects: database triggers call the internal `valmex-fcm-events` Edge Function through `pg_net`. The endpoint requires the existing `VALMEX_CRON_SECRET` header; the trigger reads the matching value from Supabase Vault.
 - Recipients are active administrators plus employees whose `crm_push_permissions` row is enabled for that event type.
 - Only active tokens from `crm_fcm_devices` are used. Invalid 404/410 tokens are disabled.
+- Offer pushes are generated for current quotations on insert. Task pushes are generated for assigned tasks on creation, reassignment, status, or due-date change. Project pushes are generated for managed projects on creation, manager assignment, status, or estimated-date change.
 - Messages use a data-only FCM payload; the `/Crm/` Service Worker renders one notification and opens the relevant CRM destination on click.
 - Employee permissions are checked per event category. Administrators are included automatically when active.
 
@@ -45,7 +47,7 @@ Add `FIREBASE_SERVICE_ACCOUNT_JSON` in Supabase Dashboard → Edge Functions →
 ## Deployment and validation still required
 1. Add the Firebase client configuration and VAPID key.
 2. Add the Firebase service-account secret in Supabase.
-3. Deploy `valmex-chat-api` and `valmex-lead-intake`, including the shared `_shared/valmex-fcm.ts` dependency.
+3. Deploy `valmex-chat-api` and `valmex-lead-intake`, including the shared `_shared/valmex-fcm.ts` dependency. `valmex-fcm-events` is already deployed for offers, tasks, and projects.
 4. Activate notifications on each administrator/employee device from the CRM.
 5. Set the employee event permissions in CRM → Angajați → Permisiuni.
 6. Test a new chat message and a new form/calculator lead on Android, including background delivery and notification-click deep links.
