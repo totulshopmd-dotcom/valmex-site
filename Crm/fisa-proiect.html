@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
 <title>VALMEX CRM – Fișa proiectului</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="components/reminders.js?v=20261201-r1"></script>
 <style>
 :root{--red:#e30613;--ink:#171717;--muted:#777;--line:#e7e7e7;--bg:#f4f5f7}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202124;font-family:Arial,sans-serif}
@@ -40,7 +40,7 @@ h1{font-size:25px;margin:0 0 5px}h2{font-size:19px;margin:0 0 14px}.muted{color:
  <div class="heading"><div><h1>Fișa proiectului</h1><div class="muted">Dosar tehnic și administrativ individual</div></div><button class="btn light" id="reload">Reîncarcă datele</button></div>
  <div id="feedback">Se verifică autentificarea...</div>
  <section class="panel" id="projectHeader" hidden>
-  <div class="heading"><div><b class="filelink" id="projectCode"></b><h2 id="projectTitle" style="margin:7px 0"></h2><div class="muted" id="clientLabel"></div></div><span class="status" id="projectStatus"></span></div>
+  <div class="heading"><div><b class="filelink" id="projectCode"></b><h2 id="projectTitle" style="margin:7px 0"></h2><div class="muted" id="clientLabel"></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="status" id="projectStatus"></span><button class="btn red" type="button" id="projectReminderBtn">＋ Reamintire</button></div></div>
   <div class="grid"><div class="stat">Măsurători<b id="nMeasurements">0</b></div><div class="stat">Materiale<b id="nMaterials">0</b></div><div class="stat">Fotografii<b id="nPhotos">0</b></div><div class="stat">Documente<b id="nDocuments">0</b></div></div>
  </section>
  <nav class="tabs" id="tabs" hidden>
@@ -74,11 +74,11 @@ async function initialize(){
  const {data:{session}}=await db.auth.getSession();if(!session){location.replace("index.html");return}
  if(!pid){say("Lipsește ID-ul proiectului din adresă.");return}
  const {data:p,error}=await db.from("projects").select("*").eq("id",pid).maybeSingle();if(error||!p){say("Proiectul nu a fost găsit sau nu aveți acces.");return}if(p.deleted_at){say("Acest proiect a fost arhivat/șters și nu mai poate fi deschis din fișa activă.");return}project=p;
- const {data:me}=await db.from("profiles").select("active,role").eq("id",session.user.id).maybeSingle();if(!me?.active){await db.auth.signOut();location.replace("index.html");return}isAdmin=me.role==="administrator";$("adminNotice").hidden=!isAdmin;$("editProjectBtn").hidden=!isAdmin;
+ const {data:me}=await db.from("profiles").select("active,role").eq("id",session.user.id).maybeSingle();if(!me?.active){await db.auth.signOut();location.replace("index.html");return}isAdmin=me.role==="administrator";if(window.VALMEX_REMINDERS)window.VALMEX_REMINDERS.init({db,userId:session.user.id});$("adminNotice").hidden=!isAdmin;$("editProjectBtn").hidden=!isAdmin;
  const [cr,pr]=await Promise.all([db.from("clients").select("*").eq("id",p.client_id).maybeSingle(),db.from("profiles").select("id,full_name")]);if(cr.error){console.error("Client load error",cr.error);say("Datele proiectului sunt încărcate, dar datele clientului nu pot fi citite: "+cr.error.message)}if(pr.error){console.error("Profile load error",pr.error);say("Lista responsabililor nu a putut fi încărcată: "+pr.error.message)}client=cr.data||null;profiles=pr.data||[];
  $("projectHeader").hidden=false;$("tabs").hidden=false;$("projectCode").textContent=p.project_code||"Proiect";$("projectTitle").textContent=p.title||"Fără denumire";
  $("clientLabel").textContent=client?`${client.client_code||""} · ${client.first_name||""} ${client.last_name||""} · ${client.phone||""}`:"Client";
- $("projectStatus").textContent=p.status||"—";
+ $("projectStatus").textContent=p.status||"—";$("projectReminderBtn").dataset.vmxReminder="";$("projectReminderBtn").dataset.entityType="project";$("projectReminderBtn").dataset.sourceType="project";$("projectReminderBtn").dataset.entityId=p.id;$("projectReminderBtn").dataset.projectId=p.id;$("projectReminderBtn").dataset.clientId=p.client_id;$("projectReminderBtn").dataset.targetUrl="https://valmex.md/Crm/fisa-proiect.html?id="+encodeURIComponent(p.id);$("projectReminderBtn").dataset.entityLabel="Proiect";$("projectReminderBtn").dataset.recordLabel=(p.project_code||"Proiect")+" · "+(p.title||"");
  const vals=[["Client",client?`${client.first_name||""} ${client.last_name||""}`:"—"],["Telefon",client?.phone],["Email",client?.email],["Localitate",client?.locality],["Adresă obiectiv",p.address],["Tip lucrare",p.work_type],["Responsabil",profiles.find(x=>x.id===p.manager_id)?.full_name],["Început estimat",fmtDate(p.estimated_start)],["Finalizare estimată",fmtDate(p.estimated_end)],["Creat la",p.created_at?new Date(p.created_at).toLocaleString("ro-RO"):"—"]];
  $("generalFields").innerHTML=vals.map(([k,v])=>`<div class="field"><label>${esc(k)}</label>${cell(v)}</div>`).join("");
  const sectionLoads=[["Măsurători",loadMeasurements],["Materiale",loadMaterials],["Fotografii",loadPhotos],["Documente",loadDocuments],["Sarcini",loadTasks],["Contracte și plăți",loadFinance],["Garanții și intervenții",loadWarranty]];
