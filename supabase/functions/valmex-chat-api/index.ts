@@ -55,41 +55,58 @@ async function persistCrmNotifications(ids: string[], eventType: string, title: 
 }
 
 async function notifyVisitorChatMessage(assignedTo: string | null, message: string, conversationId: string) {
-  const appId = Deno.env.get("ONESIGNAL_APP_ID");
-  const restKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
-  if (!appId || !restKey) {
-    console.warn("VALMEX chat push skipped: OneSignal secrets are not configured.");
-    return;
-  }
-  let ids: string[] = [];
-  if (assignedTo) {
-    ids = [assignedTo];
-  } else {
-    const { data: admins, error } = await admin.from("profiles")
-      .select("id").eq("active", true).eq("role", "administrator");
-    if (error) throw error;
-    ids = (admins || []).map((row: { id: string }) => row.id).filter(Boolean);
-  }
-  if (!ids.length) return;
-  try { const {data:prefs,error}=await admin.from("crm_notification_preferences").select("user_id,chat,push_enabled").in("user_id",ids); if(!error){const pm=new Map((prefs||[]).map((p:any)=>[p.user_id,p]));ids=ids.filter(id=>{const p:any=pm.get(id);return !p||(p.chat!==false&&p.push_enabled!==false);});} } catch(e){console.warn("Chat push preferences unavailable; using existing recipients",e);}
-  if (!ids.length) return;
-  const response = await fetch("https://api.onesignal.com/notifications", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Key " + restKey },
-    body: JSON.stringify({
-      app_id: appId,
-      target_channel: "push",
-      include_aliases: { external_id: ids },
-      headings: { en: "VALMEX LIVE", ro: "VALMEX LIVE" },
-      contents: { en: "Mesaj nou în chat: " + message.slice(0, 120), ro: "Mesaj nou în chat: " + message.slice(0, 120) },
-      url: "https://valmex.md/Crm/chat.html",
-      data: { source: "VALMEX website chat", conversation_id: conversationId }
-    })
-  });
-  const responseText = await response.text();
-  if (!response.ok) throw new Error("OneSignal HTTP " + response.status + ": " + responseText.slice(0, 300));
+  // CRM staff push uses FCM. Public-site visitor notifications remain isolated in OneSignal.
+  const firebaseRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON");
+  if (!firebaseRaw) { console.warn("VALMEX CRM FCM skipped: service-account secret missing."); return; }
+  let ids = new Set<string>();
+  const { data: enabled, error: permError } = await admin.from("crm_push_permissions")
+    .select("employee_id").eq("event_type", "chat").eq("enabled", true);
+  if (permError) { console.error("FCM chat permissions lookup failed:", permError); return; }
+  (enabled || []).forEach((row: any) => ids.add(row.employee_id));
+  const { data: admins, error: adminError } = await admin.from("profiles").select("id")
+    .eq("active", true).in("role", ["admin", "administrator"]);
+  if (adminError) { console.error("FCM admin lookup failed:", adminError); return; }
+  (admins || []).forEach((row: any) => ids.add(row.id));
+  if (assignedTo) ids.add(assignedTo);
+  if (!ids.size) return;
+  const { data: activeProfiles, error: profileError } = await admin.from("profiles")
+    .select("id").eq("active", true).in("id", [...ids]);
+  if (profileError) { console.error("FCM active recipient lookup failed:", profileError); return; }
+  const activeIds = (activeProfiles || []).map((row: any) => row.id);
+  if (!activeIds.length) return;
+  const { data: devices, error: deviceError } = await admin.from("crm_fcm_devices")
+    .select("user_id,fcm_token").eq("active", true).in("user_id", activeIds);
+  if (deviceError) { console.error("FCM device lookup failed:", deviceError); return; }
+  if (!devices?.length) return;
+  try {
+    const service = JSON.parse(firebaseRaw);
+    const now = Math.floor(Date.now() / 1000);
+    const b64 = (input: string) => btoa(input).replace(/=/g, "").replace(/+/g, "-").replace(/\\/g, "_");
+    const base64url = (data: Uint8Array) => { let s = ""; for (const byte of data) s += String.fromCharCode(byte); return b64(s); };
+    const enc = new TextEncoder();
+    const header = base64url(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+    const claim = base64url(enc.encode(JSON.stringify({ iss: service.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 })));
+    const input = enc.encode(header + "." + claim);
+    const pem = service.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, "");
+    const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (ch) => ch.charCodeAt(0)), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+    const signature = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, input));
+    const assertion = header + "." + claim + "." + base64url(signature);
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + encodeURIComponent(assertion) });
+    if (!tokenResponse.ok) throw new Error("FCM OAuth token exchange failed");
+    const accessToken = (await tokenResponse.json()).access_token;
+    for (const device of devices) {
+      const response = await fetch("https://fcm.googleapis.com/v1/projects/" + encodeURIComponent(service.project_id) + "/messages:send", {
+        method: "POST", headers: { "Authorization": "Bearer " + accessToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: { token: device.fcm_token, notification: { title: "Mesaj nou în chat VALMEX", body: message.slice(0, 160) }, data: { url: "https://valmex.md/Crm/chat.html?conversation_id=" + conversationId, category: "chat", conversation_id: conversationId }, webpush: { fcmOptions: { link: "https://valmex.md/Crm/chat.html?conversation_id=" + conversationId } } } })
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        console.warn("FCM chat send failed:", response.status, detail.slice(0, 250));
+        if (response.status === 404 || response.status === 410) await admin.from("crm_fcm_devices").update({ active: false }).eq("fcm_token", device.fcm_token);
+      }
+    }
+  } catch (e) { console.error("VALMEX FCM chat push failed:", e); }
 }
-
 
 
 async function readCentralCms(): Promise<any> {
