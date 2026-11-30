@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111111">
 <title>VALMEX CRM – Clienți</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="components/reminders.js?v=20261201-r1"></script>
 <style>
 :root{--red:#e30613;--ink:#171717;--muted:#777;--line:#e8e8e8;--bg:#f4f5f7}
 *{box-sizing:border-box}
@@ -163,6 +163,7 @@ async function initialize() {
   const { data:{session}, error } = await db.auth.getSession();
   if (error || !session) { location.replace("index.html"); return; }
   currentUser = session.user;
+  if (window.VALMEX_REMINDERS) window.VALMEX_REMINDERS.init({db,userId:currentUser.id});
 
   const { data:profile, error:profileError } = await db.from("profiles")
     .select("id,full_name,role,active").eq("id",currentUser.id).maybeSingle();
@@ -234,6 +235,7 @@ function renderClients() {
       <td><span class="status ${escapeHtml(c.status)}">${escapeHtml(statusNames[c.status] || c.status)}</span></td>
       <td>${escapeHtml(responsible?.full_name || "—")}</td>
       <td>
+        <button class="action" type="button" data-vmx-reminder data-entity-type="client" data-source-type="client" data-entity-id="${escapeHtml(c.id)}" data-client-id="${escapeHtml(c.id)}" data-target-url="https://valmex.md/Crm/clienti.html?client=${encodeURIComponent(c.id)}" data-entity-label="Client" data-record-label="${escapeHtml(c.first_name+" "+c.last_name+" · "+c.client_code)}">＋ Reamintire</button>
         ${canEdit ? `<button class="action" data-edit="${escapeHtml(c.id)}">Editează</button>` : ""}
         ${currentProfile.role === "administrator" ? `<button class="action" data-delete="${escapeHtml(c.id)}" style="border-color:#e30613;color:#b0000b">Șterge</button>` : ""}
         ${!canEdit && currentProfile.role !== "administrator" ? "—" : ""}
