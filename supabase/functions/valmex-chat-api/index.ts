@@ -747,7 +747,7 @@ ${transcriptText}
       const { data, error } = await admin.from("chat_messages")
         .select("id,sender_type,sender_id,visibility,message_type,body,created_at,read_at")
         .eq("conversation_id", id).is("deleted_at", null)
-        .order("created_at", { ascending: true }).limit(200);
+        .order("created_at", { ascending: true }).limit(500);
       if (error) throw error;
       await admin.from("chat_conversations").update({ staff_unread_count: 0 }).eq("id", id);
       const messages = await Promise.all((data || []).map(async (m: any) => {
