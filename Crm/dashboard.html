@@ -338,5 +338,5 @@ $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html")});
 init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare la încărcarea Dashboard-ului: "+e.message;console.error("Dashboard initialization failed:",e);});
 </script><script src="fcm-config.js?v=20261130-fcm2"></script>
-<script src="fcm-register.js?v=20261130-fcm4"></script>
+<script src="fcm-register.js?v=20261201-fcm5"></script>
 </body></html>
