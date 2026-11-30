@@ -22,7 +22,7 @@
 - `crm_push_permissions`: per-employee permissions for chat, lead, offer, form, task, project, and system.
 - `crm_fcm_devices`: registered device tokens linked to the authenticated CRM user.
 - Both tables have RLS enabled. Administrators manage employee event permissions; each user can manage only their own device registrations.
-- The live Supabase project has both tables and their RLS policies. Migrations are recorded as `crm_push_permissions`, `crm_fcm_devices`, and `tighten_crm_fcm_security`.
+- The live Supabase project has both tables and their RLS policies. Migrations are recorded as `crm_push_permissions`, `crm_fcm_devices`, `tighten_crm_fcm_security`, and `crm_fcm_event_triggers`.
 - The trigger-only `crm_notify_new_visitor_chat_message()` function no longer has direct RPC execution for `anon` or `authenticated` roles.
 
 ## Required Firebase client configuration
