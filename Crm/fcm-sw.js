@@ -28,8 +28,8 @@ messaging.onBackgroundMessage((payload) => {
   const title = payload?.data?.title || payload?.notification?.title || 'VALMEX CRM';
   const options = {
     body: payload?.data?.body || payload?.notification?.body || 'Notificare CRM',
-    icon: '/android-chrome-192x192.png',
-    badge: '/android-chrome-192x192.png',
+    icon: '/Crm/notification-icon.svg?v=20261201',
+    badge: '/Crm/notification-icon.svg?v=20261201',
     tag: payload?.data?.tag || 'valmex-crm',
     renotify: false,
     data: { url: payload?.data?.url || '/Crm/dashboard.html' }
