@@ -129,8 +129,8 @@ for html_file in HTML_FILES:
         result = subprocess.run(command, input=code, text=True, capture_output=True)
         if result.returncode:
             detail = (result.stderr or result.stdout).strip().splitlines()
-            fail(f"Inline JavaScript syntax error: {html_file.relative_to(ROOT)} script #{index}: " +
-                 (detail[-1] if detail else "node --check failed"))
+            useful = " | ".join(detail[:4]) if detail else "node --check failed"
+            fail(f"Inline JavaScript syntax error: {html_file.relative_to(ROOT)} script #{index}: {useful}")
     for attr, raw in parser.refs:
         target = resolve_local(html_file, raw)
         if target is None:
