@@ -48,7 +48,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
  .printdoc h1{font-size:25px}.printdoc .summary{border:0;padding:0}.printdoc .sumrow{font-size:13px}
 }
 .printdoc{display:none}
-.top{background:#fff!important;color:#171717!important;border-bottom:1px solid #e5e7eb!important;box-shadow:0 2px 8px #11105}.top small{color:#666}.dashboard-link{width:auto!important;height:40px!important;padding:0 14px!important;border-radius:9px!important;font-size:13px!important;display:inline-flex;align-items:center;gap:7px}.dashboard-link:after{content:"Dashboard";font-size:13px}.top button{border-radius:9px!important;border:1px solid #e5e7eb!important;background:#fff!important;color:#252a33!important;transition:.15s}.top button:hover{border-color:#e30613!important;color:#e30613!important}.top button#settingsBtn,.top button#archiveBtn{font-weight:700}.panel,.archive-item{border-radius:13px!important;border-color:#e5e7eb!important;box-shadow:0 2px 8px #11104}.actions button{border-radius:10px!important}.reminder-box{box-shadow:0 2px 8px #11104}@media(min-width:760px){main{width:min(900px,100%)}}
+.top{background:#fff!important;color:#171717!important;border-bottom:1px solid #e5e7eb!important;box-shadow:0 2px 8px #11105}.top small{color:#666}.dashboard-link{width:auto!important;height:40px!important;padding:0 14px!important;border-radius:9px!important;font-size:13px!important;display:inline-flex;align-items:center;gap:7px}.dashboard-link:after{content:"Dashboard";font-size:13px}.top button{border-radius:9px!important;border:1px solid #e5e7eb!important;background:#fff!important;color:#252a33!important;transition:.15s}.top button:hover{border-color:#e30613!important;color:#e30613!important}.top button#settingsBtn{font-weight:700}.panel,.archive-item{border-radius:13px!important;border-color:#e5e7eb!important;box-shadow:0 2px 8px #11104}.actions button{border-radius:10px!important}.reminder-box{box-shadow:0 2px 8px #11104}@media(min-width:760px){main{width:min(900px,100%)}}
 
 /* VALMEX calculator visual polish only */
 .option:focus-visible,.bottom button:focus-visible,.field input:focus-visible,.field select:focus-visible,.plain-btn:focus-visible{outline:3px solid rgba(227,6,19,.18);outline-offset:2px}
@@ -62,7 +62,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 <style id="valmex-unified-ui">.top,header.top{min-height:64px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:12px clamp(12px,2vw,24px)!important;background:#fff!important;border-bottom:1px solid #e7eaf0!important;box-shadow:0 2px 8px rgba(20,28,40,.04)!important}.brand{font-weight:850!important;letter-spacing:-.5px!important}.wrap,main{max-width:1400px!important;margin-left:auto!important;margin-right:auto!important}.top button,.top a{border-radius:10px!important;min-height:38px!important}@media(max-width:760px){.top,header.top{min-height:56px!important;padding:9px 12px!important;gap:8px!important}.brand{font-size:19px!important}.wrap,main{width:100%!important;max-width:100%!important;padding-left:12px!important;padding-right:12px!important}}</style></head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">VAL<span>MEX</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><small>Calculator ofertare · LIVE</small><button id="settingsBtn" style="border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700">Setări</button><button id="archiveBtn" style="border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700">Arhivă</button><button id="reminderBell" style="position:relative;border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700" title="Mementouri">🔔 <span id="reminderCount">0</span></button></div></header>
+<header class="top"><div class="brand">VAL<span>MEX</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><small>Calculator ofertare · LIVE</small><button id="settingsBtn" style="border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700">Setări</button></div></header>
 <main>
   <div class="live-tag">CONVERSAȚIE LIVE</div>
   <div class="progress"><i id="bar"></i></div>
@@ -243,8 +243,8 @@ function finalView(){
   <button onclick="makePdf('client')">Exportă oferta client · PDF</button>
   <button class="secondary" id="internalToggle">Calcul intern</button>
  </div>
- <div class="actions" style="margin-top:10px"><button class="secondary" id="saveToCrm" style="background:#171717;color:#fff">Salvează în Oferte</button><button class="secondary" id="newOffer">Ofertă nouă</button></div><div class="panel" id="crmPanel" style="margin-top:12px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note" style="margin:0 0 12px">Salvează clientul, proiectul, măsurătoarea și oferta în CRM pentru urmărire, revenire și notificări.</p><div id="crmFeedback" class="note" role="status" aria-live="polite"></div></div><div id="internalPanel" class="panel hidden"></div>
- <p class="note">Calculul suprafeței și cantităților de lemn este estimativ. Rata lunară este orientativă; graficul exact se confirmă cu finanțatorul. Arhiva se păstrează în browserul acestui dispozitiv.</p>`;
+ <div class="actions" style="margin-top:10px"><button class="secondary" id="saveToCrm" style="background:#171717;color:#fff">Adaugă la Oferte</button><button class="secondary" id="newOffer">Ofertă nouă</button></div><div class="panel" id="crmPanel" style="margin-top:12px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note" style="margin:0 0 12px">Salvează clientul, proiectul, măsurătoarea și oferta în CRM pentru urmărire, revenire și notificări.</p><div id="crmFeedback" class="note" role="status" aria-live="polite"></div></div><div id="internalPanel" class="panel hidden"></div>
+ <p class="note">Calculul suprafeței și cantităților de lemn este estimativ. Rata lunară este orientativă; graficul exact se confirmă cu finanțatorul. După salvare, oferta este gestionată în compartimentul Oferte al CRM-ului.</p>`;
  $('internalToggle').onclick=()=>{
    const panel=$('internalPanel');
    if(panel.classList.contains('hidden')){panel.innerHTML=internalHtml();panel.classList.remove('hidden');$('internalToggle').textContent='Ascunde calculul intern';$('exportInternalPdf').onclick=()=>makePdf('internal');}
@@ -691,7 +691,7 @@ async function addToCrm(){if(crmSaveBusy)return;const button=$('saveToCrm');if(!
 
 $('settingsBtn').onclick=renderSettings;
 
-$('archiveBtn').onclick=showArchive;
+
 function makePdf(kind,shouldPrint=true){
  if(kind==='internal'&&!requireInternalCosts())return;
  const c=costs(),w=wood();
@@ -749,7 +749,7 @@ function makePdf(kind,shouldPrint=true){
 }
 window.makePdf=makePdf;window.loadArchived=loadArchived;window.deleteArchived=deleteArchived;window.exportArchived=exportArchived;
 $('continue').classList.add('hidden');
-$('reminderBell').onclick=openReminders;
+
 $('archiveBtn').onclick=showArchive;
 updateReminderBell();
 syncRemindersFromCloud();
