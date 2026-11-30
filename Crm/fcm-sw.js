@@ -1,5 +1,5 @@
 /* VALMEX CRM Firebase Cloud Messaging worker (separate /Crm/ scope from public-site OneSignal). */
-importScripts('/Crm/fcm-config.js');
+importScripts('/Crm/fcm-config.js?v=20261130-fcm2');
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js');
 
