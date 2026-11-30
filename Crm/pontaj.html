@@ -283,5 +283,5 @@ setInterval(()=>{if(active){updateClock();renderMain()}},1000);
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html")});
 refresh().catch(e=>{console.error(e);say("Eroare la încărcarea pontajului: "+e.message)});
 </script>
-<script src="components/persistent-nav.js"></script>
+<script src="components/persistent-nav.js?v=20261130-global"></script>
 </body></html>
