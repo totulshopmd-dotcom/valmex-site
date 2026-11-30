@@ -5,7 +5,7 @@ if(d.getElementById('vm-globalbar')||location.pathname.split('/').pop()==='dashb
 function load(src){return new Promise((resolve,reject)=>{if(d.querySelector('script[src="'+src+'"]'))return resolve();const s=d.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Nu s-a încărcat '+src));d.head.appendChild(s);});}\nfunction loadCss(href){return new Promise((resolve,reject)=>{if(d.getElementById('crm-sidebar-theme'))return resolve();const link=d.createElement('link');link.id='crm-sidebar-theme';link.rel='stylesheet';link.href=href;link.onload=resolve;link.onerror=()=>reject(new Error('Nu s-a încărcat '+href));d.head.appendChild(link);});}
 async function start(){
  try{
-  await loadCss('components/sidebar-theme.css?v=20261130-1');\n  await load('services/supabase.js');await load('services/auth.js');await load('services/permissions.js');await load('modules/module-registry.js');await load('components/internal-toast-feed.js');
+  await loadCss('components/sidebar-theme.css?v=20261130-2');\n  await load('services/supabase.js');await load('services/auth.js');await load('services/permissions.js');await load('modules/module-registry.js');await load('components/internal-toast-feed.js');
   if(!w.VALMEX_AUTH||!w.VALMEX_PERMISSIONS||!Array.isArray(w.VALMEX_MODULES))throw new Error('Dependințe navigare lipsă.');
   const ctx=await w.VALMEX_AUTH.requireSession();if(!ctx)return;const profile=ctx.profile;
   const modules=w.VALMEX_MODULES.filter(m=>m.id==='dashboard'||w.VALMEX_PERMISSIONS.canSeeModule(m.id,profile));
