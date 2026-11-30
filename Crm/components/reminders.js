@@ -1,0 +1,171 @@
+/* VALMEX CRM – shared contextual reminders. Load after the page Supabase client. */
+(function(w,d){
+ 'use strict';
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const templates={
+  client:[
+   ['client_followup','Revenire la client privind solicitarea.'],
+   ['client_decision','Verifică dacă clientul a luat o decizie.'],
+   ['client_measurement','Confirmă data măsurătorilor la obiect.'],
+   ['client_call','Sună clientul pentru clarificarea detaliilor.'],
+   ['client_visit','Stabilește o vizită la obiect.']
+  ],
+  offer:[
+   ['offer_followup','Revino la client privind oferta transmisă.'],
+   ['offer_decision','Verifică dacă clientul a analizat oferta.'],
+   ['offer_clarify','Contactează clientul pentru clarificarea ofertei.'],
+   ['offer_negotiation','Revino pentru discuția condițiilor și prețului.'],
+   ['offer_validity','Verifică valabilitatea și interesul pentru ofertă.']
+  ],
+  project:[
+   ['project_materials','Verifică disponibilitatea materialelor pentru proiect.'],
+   ['project_site','Programează verificarea la obiect.'],
+   ['project_client','Informează clientul despre progresul lucrării.'],
+   ['project_deadline','Verifică termenul și etapele proiectului.'],
+   ['project_coordination','Coordonează activitățile proiectului.']
+  ],
+  form:[
+   ['form_contact','Contactează solicitantul privind formularul primit.'],
+   ['form_details','Clarifică detaliile solicitării.'],
+   ['form_offer','Pregătește și transmite oferta solicitată.'],
+   ['form_convert','Verifică transformarea solicitării în client/oferă.']
+  ],
+  employee:[
+   ['employee_message','Transmite informația către angajat și solicită confirmare.'],
+   ['employee_task','Revino privind sarcina atribuită.'],
+   ['employee_deadline','Verifică respectarea termenului stabilit.'],
+   ['employee_update','Solicită actualizarea privind activitatea.']
+  ],
+  task:[
+   ['task_followup','Verifică starea sarcinii și următorii pași.'],
+   ['task_deadline','Amintește responsabilului despre termenul sarcinii.']
+  ],
+  general:[
+   ['general_followup','Revino asupra subiectului.']
+  ]
+ };
+ let db=null,userId=null,profiles=[],modal=null,activeContext=null,busy=false,ready=false;
+ function localInputValue(date){
+  const x=new Date(date.getTime()-date.getTimezoneOffset()*60000);
+  return x.toISOString().slice(0,16);
+ }
+ function defaultDue(){
+  const x=new Date();x.setDate(x.getDate()+1);x.setHours(10,0,0,0);return localInputValue(x);
+ }
+ function entityType(ctx){
+  const t=ctx.entityType||'general';
+  return ({quotation:'offer',offer:'offer',project:'project',client:'client',form:'form',employee:'employee',task:'task'})[t]||'client';
+ }
+ function sourceType(ctx){
+  const t=ctx.sourceType||ctx.entityType||'client';
+  return ({offer:'quotation',quotation:'quotation',project:'project',client:'client',form:'form',employee:'employee',task:'task'})[t]||'general';
+ }
+ function ensureModal(){
+  if(modal)return;
+  modal=d.createElement('div');modal.id='vmx-reminder-modal';
+  modal.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(15,23,42,.56);display:none;align-items:center;justify-content:center;padding:14px;font:14px Arial,sans-serif';
+  modal.innerHTML=`
+   <section style="width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;color:#1c2430;border-radius:16px;padding:20px;box-shadow:0 20px 70px #0004">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px"><div><div style="font-size:11px;letter-spacing:1px;color:#e30613;font-weight:800">VALMEX CRM</div><h2 style="margin:5px 0 0;font-size:20px">Reamintire</h2></div><button type="button" data-close style="border:0;background:#f0f1f3;border-radius:50%;width:36px;height:36px;font-size:21px">×</button></div>
+    <div id="vmx-reminder-context" style="font-size:12px;color:#667085;background:#f6f7f9;padding:10px;border-radius:9px;margin-bottom:14px"></div>
+    <form id="vmx-reminder-form">
+     <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Mesaj prestabilit</label>
+     <select id="vmx-reminder-template" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;background:#fff"></select>
+     <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Mesaj / acțiune</label>
+     <textarea id="vmx-reminder-message" required maxlength="700" rows="3" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;resize:vertical"></textarea>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Data și ora</label><input id="vmx-reminder-date" type="datetime-local" required style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px"></div>
+      <div><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Responsabil</label><select id="vmx-reminder-assignee" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;background:#fff"></select></div>
+     </div>
+     <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Titlu reamintire</label>
+     <input id="vmx-reminder-title" maxlength="180" required style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px">
+     <div id="vmx-reminder-error" role="status" style="min-height:20px;color:#b42318;font-size:12px;margin-top:8px"></div>
+     <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:10px;flex-wrap:wrap"><button type="button" data-close style="padding:11px 15px;border:1px solid #d7dce3;border-radius:9px;background:#fff">Anulează</button><button id="vmx-reminder-save" type="submit" style="padding:11px 17px;border:0;border-radius:9px;background:#e30613;color:#fff;font-weight:800">Salvează reamintirea</button></div>
+    </form>
+    <div style="border-top:1px solid #eceff2;margin-top:17px;padding-top:14px"><h3 style="font-size:14px;margin:0 0 10px">Reamintiri existente</h3><div id="vmx-reminder-existing" style="display:grid;gap:8px;color:#667085;font-size:12px">Se încarcă...</div></div>
+   </section>`;
+  d.body.appendChild(modal);
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))close()});
+  modal.querySelector('#vmx-reminder-template').addEventListener('change',()=>{
+   const opt=modal.querySelector('#vmx-reminder-template').selectedOptions[0];
+   if(opt?.dataset.message){modal.querySelector('#vmx-reminder-message').value=opt.dataset.message;modal.querySelector('#vmx-reminder-title').value=opt.textContent;}
+  });
+  modal.querySelector('#vmx-reminder-form').addEventListener('submit',save);
+  modal.querySelector('#vmx-reminder-existing').addEventListener('click',updateExisting);
+ }
+ async function loadProfiles(){
+  const {data,error}=await db.from('profiles').select('id,full_name,role,active').eq('active',true).order('full_name');
+  if(error)throw error;profiles=data||[];
+ }
+ function fillTemplates(type){
+  const select=modal.querySelector('#vmx-reminder-template'),items=templates[type]||templates.general;
+  select.innerHTML=items.map(([key,message])=>'<option value="'+esc(key)+'" data-message="'+esc(message)+'">'+esc(message)+'</option>').join('')+'<option value="custom" data-message="">Alt mesaj – introdu manual</option>';
+  const first=items[0];modal.querySelector('#vmx-reminder-message').value=first[1];modal.querySelector('#vmx-reminder-title').value=first[1].replace(/[.!?]+$/,'');
+ }
+ async function open(ctx){
+  if(!db||!userId)throw new Error('Sesiunea CRM nu este disponibilă.');
+  activeContext=ctx||{};ensureModal();const t=entityType(activeContext),st=sourceType(activeContext);
+  const assignee=activeContext.assignedTo||((t==='employee')?activeContext.entityId:userId);
+  modal.querySelector('#vmx-reminder-context').textContent=(activeContext.entityLabel||({client:'Client',offer:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină'}[t]||'CRM'))+' · '+(activeContext.recordLabel||activeContext.entityId||'Înregistrare nouă');
+  fillTemplates(t);modal.querySelector('#vmx-reminder-date').value=defaultDue();
+  const assigneeSelect=modal.querySelector('#vmx-reminder-assignee');
+  assigneeSelect.innerHTML=profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||p.id)+'</option>').join('');
+  if(!profiles.some(p=>p.id===assignee)&&assignee)assigneeSelect.insertAdjacentHTML('afterbegin','<option value="'+esc(assignee)+'">Responsabil selectat</option>');
+  assigneeSelect.value=assignee||userId;
+  modal.querySelector('#vmx-reminder-error').textContent='';
+  modal.style.display='flex';
+  await loadExisting();
+ }
+ async function loadExisting(){
+  const box=modal.querySelector('#vmx-reminder-existing'),ctx=activeContext,t=entityType(ctx);
+  box.textContent='Se încarcă...';
+  const {data,error}=await db.from('crm_reminders').select('id,title,message,due_at,status,assigned_to,created_at').eq('entity_type',t).eq('entity_id',ctx.entityId).order('due_at',{ascending:true}).limit(20);
+  if(error){box.textContent='Nu s-au putut încărca reamintirile: '+error.message;return}
+  if(!data?.length){box.textContent='Nu există reamintiri pentru această înregistrare.';return}
+  box.innerHTML=data.map(r=>'<div style="border:1px solid #e6e9ee;border-radius:9px;padding:9px"><div style="font-weight:700;color:#263244">'+esc(r.title)+'</div><div style="margin-top:4px">'+esc(r.message)+'</div><div style="margin-top:5px;color:#687386">'+esc(new Date(r.due_at).toLocaleString('ro-RO'))+' · '+esc(r.status)+'</div>'+(r.status==='pending'?'<div style="display:flex;gap:8px;margin-top:7px"><button type="button" data-reminder-complete="'+esc(r.id)+'" style="border:1px solid #d7dce3;background:#fff;border-radius:7px;padding:6px 9px">Efectuată</button><button type="button" data-reminder-cancel="'+esc(r.id)+'" style="border:1px solid #d7dce3;background:#fff;border-radius:7px;padding:6px 9px">Anulează</button></div>':'')+'</div>').join('');
+ }
+ async function save(e){
+  e.preventDefault();if(busy)return;busy=true;
+  const saveBtn=modal.querySelector('#vmx-reminder-save'),errorBox=modal.querySelector('#vmx-reminder-error');saveBtn.disabled=true;saveBtn.textContent='Se salvează...';errorBox.textContent='';
+  try{
+   const ctx=activeContext,t=entityType(ctx),st=sourceType(ctx),value=modal.querySelector('#vmx-reminder-date').value;
+   const due=new Date(value);if(!value||Number.isNaN(due.getTime())||due<=new Date())throw new Error('Alege o dată și o oră viitoare.');
+   const message=modal.querySelector('#vmx-reminder-message').value.trim(),title=modal.querySelector('#vmx-reminder-title').value.trim();
+   if(!message||!title)throw new Error('Completează titlul și mesajul reamintirii.');
+   const row={
+    entity_type:t,entity_id:ctx.entityId||null,source_type:st,client_id:ctx.clientId||null,
+    project_id:ctx.projectId||(t==='project'?ctx.entityId:null),
+    quotation_id:ctx.quotationId||(t==='offer'?ctx.entityId:null),
+    lead_event_id:ctx.leadEventId||(t==='form'?ctx.entityId:null),
+    assigned_to:modal.querySelector('#vmx-reminder-assignee').value||null,created_by:userId,
+    title,message,template_key:modal.querySelector('#vmx-reminder-template').value,
+    due_at:due.toISOString(),status:'pending',target_url:ctx.targetUrl||location.href,
+    reminder_kind:t==='employee'?'employee_message':'follow_up',notification_sent:false,notified_at:null
+   };
+   const {error}=await db.from('crm_reminders').insert(row);if(error)throw error;
+   await loadExisting();errorBox.style.color='#16803c';errorBox.textContent='Reamintirea a fost salvată.';
+   modal.querySelector('#vmx-reminder-date').value=defaultDue();
+  }catch(err){errorBox.style.color='#b42318';errorBox.textContent=err.message||String(err)}
+  finally{busy=false;saveBtn.disabled=false;saveBtn.textContent='Salvează reamintirea'}
+ }
+ async function updateExisting(e){
+  const complete=e.target.closest('[data-reminder-complete]'),cancel=e.target.closest('[data-reminder-cancel]');if(!complete&&!cancel)return;
+  const id=(complete||cancel).dataset.reminderComplete||(complete?complete.dataset.reminderComplete:cancel.dataset.reminderCancel);
+  const status=complete?'completed':'cancelled';
+  const {error}=await db.from('crm_reminders').update({status,completed_at:status==='completed'?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',id);
+  if(error){modal.querySelector('#vmx-reminder-error').textContent='Actualizarea a eșuat: '+error.message;return}await loadExisting();
+ }
+ function close(){if(modal)modal.style.display='none';activeContext=null}
+ function init(options){
+  db=options?.db||w.VALMEX_DB||w.supabaseDb||null;userId=options?.userId||null;
+  if(!db||!userId)return false;
+  if(ready)return true;ready=true;
+  d.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-vmx-reminder]');if(!btn)return;
+   e.preventDefault();const ds=btn.dataset;
+   open({entityType:ds.entityType,sourceType:ds.sourceType,entityId:ds.entityId,clientId:ds.clientId,projectId:ds.projectId,quotationId:ds.quotationId,leadEventId:ds.leadEventId,assignedTo:ds.assignedTo,targetUrl:ds.targetUrl,entityLabel:ds.entityLabel,recordLabel:ds.recordLabel}).catch(err=>{alert(err.message||String(err))});
+  });
+  return true;
+ }
+ w.VALMEX_REMINDERS=Object.freeze({init,open});
+})(window,document);
