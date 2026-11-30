@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendValmexFcm } from "../_shared/valmex-fcm.ts";
 
 const allowedOrigins = new Set(["https://valmex.md", "https://www.valmex.md"]);
 function envValue(name: string): string {
@@ -48,34 +49,14 @@ async function persistCrmNotifications(ids: string[], eventType: string, title: 
 }
 
 async function notifyLeadPush(title: string, message: string, leadId: string) {
-  const appId = Deno.env.get("ONESIGNAL_APP_ID");
-  const restKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
-  if (!appId || !restKey) {
-    console.warn("VALMEX lead push skipped: OneSignal secrets are not configured.");
-    return;
-  }
-  const { data: admins, error } = await admin.from("profiles")
-    .select("id").eq("active", true).eq("role", "administrator");
-  if (error) throw error;
-  let ids = (admins || []).map((row: { id: string }) => row.id).filter(Boolean);
-  if (!ids.length) return;
-  try { const {data:prefs,error}=await admin.from("crm_notification_preferences").select("user_id,lead,push_enabled").in("user_id",ids); if(!error){const pm=new Map((prefs||[]).map((p:any)=>[p.user_id,p]));ids=ids.filter(id=>{const p:any=pm.get(id);return !p||(p.lead!==false&&p.push_enabled!==false);});} } catch(e){console.warn("Lead push preferences unavailable; using existing recipients",e);}
-  if (!ids.length) return;
-  const response = await fetch("https://api.onesignal.com/notifications", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Key " + restKey },
-    body: JSON.stringify({
-      app_id: appId,
-      target_channel: "push",
-      include_aliases: { external_id: ids },
-      headings: { en: "VALMEX LIVE", ro: "VALMEX LIVE" },
-      contents: { en: message, ro: message },
-      url: "https://valmex.md/Crm/lead-tracker.html",
-      data: { source: "VALMEX lead tracker", lead_id: leadId }
-    })
-  });
-  const responseText = await response.text();
-  if (!response.ok) throw new Error("OneSignal HTTP " + response.status + ": " + responseText.slice(0, 300));
+  return await sendValmexFcm(
+    admin,
+    "lead",
+    title,
+    message,
+    "https://valmex.md/Crm/lead-tracker.html",
+    { lead_id: leadId }
+  );
 }
 
 Deno.serve(async (req) => {
@@ -131,9 +112,13 @@ Deno.serve(async (req) => {
     }).select("id,created_at").single();
     if (error) throw error;
     try {
-      const { data: admins, error: recipientError } = await admin.from("profiles").select("id").eq("active", true).eq("role", "administrator");
+      const [{ data: admins, error: recipientError }, { data: enabledLeadRecipients, error: permissionError }] = await Promise.all([
+        admin.from("profiles").select("id").eq("active", true).in("role", ["admin", "administrator"]),
+        admin.from("crm_push_permissions").select("employee_id").eq("event_type", "lead").eq("enabled", true)
+      ]);
       if (recipientError) throw recipientError;
-      const recipientIds = (admins || []).map((r: any) => r.id).filter(Boolean);
+      if (permissionError) throw permissionError;
+      const recipientIds = [...new Set([...(admins || []).map((r: any) => r.id), ...(enabledLeadRecipients || []).map((r: any) => r.employee_id)].filter(Boolean))];
       await persistCrmNotifications(recipientIds, "lead", "Solicitare nouă VALMEX",
         name + " · " + service + (locality ? " · " + locality : ""),
         "https://valmex.md/Crm/lead-tracker.html", "lead-" + data.id, { lead_id: data.id, source });
