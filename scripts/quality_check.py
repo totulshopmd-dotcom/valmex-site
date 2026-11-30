@@ -48,6 +48,31 @@ class References(HTMLParser):
             if candidate:
                 self.refs.append(("srcset", candidate))
 
+class InlineScripts(HTMLParser):
+    """Collect executable inline scripts for the same Node syntax check as .js files."""
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.current = None
+        self.scripts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "script":
+            return
+        attrs = dict(attrs)
+        script_type = str(attrs.get("type") or "").lower()
+        if "src" not in attrs and script_type not in ("application/ld+json", "importmap", "speculationrules"):
+            self.current = (script_type, [])
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current[1].append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "script" and self.current is not None:
+            script_type, chunks = self.current
+            self.scripts.append((script_type, "".join(chunks)))
+            self.current = None
+
 def resolve_local(source, raw):
     value = raw.strip()
     if not value or value.startswith(("#", "//", "{")):
@@ -84,13 +109,28 @@ for html_file in HTML_FILES:
     # asset paths intentionally point to the original repository root.
     if "backups" in html_file.relative_to(ROOT).parts:
         continue
+    html_text = html_file.read_text(encoding="utf-8")
     parser = References(html_file)
+    inline_parser = InlineScripts()
     try:
-        parser.feed(html_file.read_text(encoding="utf-8"))
+        parser.feed(html_text)
         parser.close()
+        inline_parser.feed(html_text)
+        inline_parser.close()
     except Exception as exc:
         fail(f"HTML parse failed: {html_file.relative_to(ROOT)}: {exc}")
         continue
+    for index, (script_type, code) in enumerate(inline_parser.scripts, start=1):
+        if not code.strip():
+            continue
+        command = ["node", "--check", "-"]
+        if script_type == "module":
+            command = ["node", "--check", "--input-type=module", "-"]
+        result = subprocess.run(command, input=code, text=True, capture_output=True)
+        if result.returncode:
+            detail = (result.stderr or result.stdout).strip().splitlines()
+            fail(f"Inline JavaScript syntax error: {html_file.relative_to(ROOT)} script #{index}: " +
+                 (detail[-1] if detail else "node --check failed"))
     for attr, raw in parser.refs:
         target = resolve_local(html_file, raw)
         if target is None:
