@@ -148,7 +148,7 @@ async function loadFinance(){
    <td><button type="button" class="btn light" onclick="associatePayment('${x.id}')">Salvează</button></td>
    ${adminActions("payment",x.id)}
   </tr>`;
- }).join(""):'<tr><td class="empty" colspan="6">Nu există înregistrări.</td></tr>';
+ }).join(""):'<tr><td class="empty" colspan="7">Nu există înregistrări.</td></tr>';
 }
 async function associatePayment(paymentId){
  const select=$("payment-contract-"+paymentId);
