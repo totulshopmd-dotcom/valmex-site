@@ -89,7 +89,7 @@
 @media(min-width:1025px){footer.bottom,#nav.bottom{left:var(--crm-sidebar-width)!important}}
 /* CMS-only tools remain available as a compact secondary toolbar under the page header. */
 #sidebar.cms-local-nav{
-  position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+  z-index:auto!important;position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
   display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;
   padding:10px 14px!important;background:#f8f9fb!important;color:#252a33!important;border:0!important;
   border-bottom:1px solid #e3e7ed!important;box-shadow:none!important;overflow:visible!important;transform:none!important
