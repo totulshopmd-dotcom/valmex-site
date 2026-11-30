@@ -60,5 +60,7 @@ async function start(){
   })();
  }catch(e){console.error('VALMEX centralized navigation failed:',e);}
 }
+
+function ensurePushScript(){if(d.querySelector('script[data-valmex-push-init]'))return;const s=d.createElement('script');s.src='onesignal-auth.js?v=20261130-push1';s.dataset.valmexPushInit='1';s.defer=true;d.head.appendChild(s);}
 start();
 })(window,document);
