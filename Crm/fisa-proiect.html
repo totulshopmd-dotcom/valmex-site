@@ -146,10 +146,10 @@ async function loadFinance(){
   return `<tr>
    <td>${fmtDate(x.payment_date)}</td>
    <td>${Number(x.amount||0).toLocaleString("ro-RO")} lei</td>
-   <td><select id="payment-contract-${x.id}" style="min-width:190px;padding:7px;border:1px solid #ddd;border-radius:6px">${options}</select></td>
+   <td>${isAdmin?`<select id="payment-contract-${x.id}" style="min-width:190px;padding:7px;border:1px solid #ddd;border-radius:6px">${options}</select>`:cell(projectContracts.find(c=>c.id===selected)?.contract_code||"Fără contract")}</td>
    <td>${cell(x.method)}</td>
    <td>${cell(x.notes)}</td>
-   <td><button type="button" class="btn light" onclick="associatePayment('${x.id}')">Salvează</button></td>
+   <td>${isAdmin?`<button type="button" class="btn light" onclick="associatePayment('${x.id}')">Salvează</button>`:"—"}</td>
    ${adminActions("payment",x.id)}
   </tr>`;
  }).join(""):'<tr><td class="empty" colspan="7">Nu există înregistrări.</td></tr>';
