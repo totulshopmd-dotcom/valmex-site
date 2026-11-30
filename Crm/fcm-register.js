@@ -15,15 +15,16 @@ function addFirebase(){
  });
 }
 function isConfigured(){const c=CONFIG?.webConfig;return !!(c?.apiKey&&c?.authDomain&&c?.projectId&&c?.messagingSenderId&&c?.appId&&CONFIG?.vapidKey);}
-function ensureButton(){
- if(d.getElementById('vm-fcm-enable'))return;
- const top=d.querySelector('#vm-globalbar .right,.vm-top,.top');if(!top)return;
- const btn=d.createElement('button');btn.id='vm-fcm-enable';btn.type='button';
- btn.textContent=isConfigured()?'Activează notificările CRM':'FCM în configurare';
- btn.disabled=!isConfigured();
- btn.title=isConfigured()?'Activează notificările CRM pe acest dispozitiv':'Completează mai întâi Crm/fcm-config.js';
- btn.style.cssText='border:1px solid #e5e5e5;border-radius:8px;background:#fff;padding:8px 10px;font-size:11px;font-weight:700;color:#222;margin:0 0 8px;'+((top.classList.contains('right')&&top.closest('#vm-globalbar'))?'width:100%;':'')+(isConfigured()?'':'opacity:.65;cursor:not-allowed');
- top.appendChild(btn);btn.addEventListener('click',activate);
+function showActivationPopup(){
+ if(d.getElementById('vm-fcm-popup')||!isConfigured()||!('Notification' in w))return;
+ if(Notification.permission==='granted')return;
+ try{if(localStorage.getItem('valmex_fcm_popup_seen')==='1')return;}catch(e){}
+ const overlay=d.createElement('div');overlay.id='vm-fcm-popup';overlay.style.cssText='position:fixed;inset:0;background:#10182799;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif';
+ overlay.innerHTML='<div style="max-width:390px;width:100%;background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0004;color:#172033"><div style="font-weight:900;font-size:19px;margin-bottom:10px">Notificări VALMEX CRM</div><div style="font-size:14px;line-height:1.6;color:#566274;margin-bottom:20px">Activează notificările pentru a primi mesaje, lead-uri, oferte și sarcini importante chiar dacă CRM nu este deschis.</div><button id="vm-fcm-enable" style="width:100%;border:0;border-radius:11px;background:#e30613;color:#fff;padding:13px;font-weight:800;font-size:14px;cursor:pointer">Activează notificările</button><button id="vm-fcm-dismiss" style="width:100%;border:0;background:transparent;color:#697586;padding:12px;margin-top:5px;cursor:pointer">Mai târziu</button></div>';
+ d.body.appendChild(overlay);
+ const mark=()=>{try{localStorage.setItem('valmex_fcm_popup_seen','1')}catch(e){}};
+ overlay.querySelector('#vm-fcm-dismiss').onclick=()=>{mark();overlay.remove()};
+ overlay.querySelector('#vm-fcm-enable').onclick=activate;
 }
 
 async function restoreButtonState(){
@@ -53,12 +54,12 @@ async function activate(){
   const ua=navigator.userAgent||'CRM device';
   const {error}=await w.VALMEX_DB.from('crm_fcm_devices').upsert({user_id:user.id,fcm_token:token,device_label:ua.slice(0,180),active:true,last_seen_at:new Date().toISOString()}, {onConflict:'fcm_token'});
   if(error)throw error;
-  if(btn){btn.textContent='Notificările CRM active';btn.disabled=false;}
+  if(btn){btn.textContent='Notificările CRM active';btn.disabled=false;}const pop=d.getElementById('vm-fcm-popup');if(pop)pop.remove();try{localStorage.setItem('valmex_fcm_popup_seen','1')}catch(e){}
   alert('Notificările CRM au fost activate pentru acest dispozitiv.');
- }catch(e){if(btn){btn.disabled=false;btn.textContent='Activează notificările CRM'}alert(e?.message||String(e));}
+ }catch(e){if(btn){btn.disabled=false;btn.textContent='Activează notificările'}alert(e?.message||String(e));}
  finally{busy=false}
 }
-function init(){ensureButton();restoreButtonState();if(w.VALMEX_DB?.auth){w.VALMEX_DB.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')removeTokenRecord();});}}
+function init(){showActivationPopup();restoreButtonState();if(w.VALMEX_DB?.auth){w.VALMEX_DB.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')removeTokenRecord();});}}
 async function removeTokenRecord(){try{if(!CONFIG?.webConfig||!CONFIG?.vapidKey||!w.firebase?.messaging)return;const m=w.firebase.messaging();const token=await m.getToken({vapidKey:CONFIG.vapidKey});if(token)await w.VALMEX_DB.from('crm_fcm_devices').delete().eq('fcm_token',token);}catch(e){console.warn('FCM token cleanup',e)}}
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init);else init();
 })(window,document);
