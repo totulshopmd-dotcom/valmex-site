@@ -61,6 +61,6 @@ async function start(){
  }catch(e){console.error('VALMEX centralized navigation failed:',e);}
 }
 
-function ensurePushScript(){if(d.querySelector('script[data-valmex-push-init]'))return;const s=d.createElement('script');s.src='onesignal-auth.js?v=20261130-push1';s.dataset.valmexPushInit='1';s.defer=true;d.head.appendChild(s);const f=d.createElement('script');f.src='fcm-register.js?v=20261130-1';f.defer=true;d.head.appendChild(f);}
+function ensurePushScript(){if(d.querySelector('script[data-valmex-fcm-init]'))return;const f=d.createElement('script');f.src='fcm-register.js?v=20261130-fcm2';f.dataset.valmexFcmInit='1';f.defer=true;d.head.appendChild(f);}
 start();
 })(window,document);
