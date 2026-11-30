@@ -48,13 +48,13 @@ async function persistCrmNotifications(ids: string[], eventType: string, title: 
   } catch (e) { console.error("VALMEX notification feed insert failed (non-blocking):", e); }
 }
 
-async function notifyLeadPush(title: string, message: string, leadId: string) {
+async function notifyLeadPush(title: string, message: string, leadId: string, category: "lead" | "form", targetUrl: string) {
   return await sendValmexFcm(
     admin,
-    "lead",
+    category,
     title,
     message,
-    "https://valmex.md/Crm/lead-tracker.html",
+    targetUrl,
     { lead_id: leadId }
   );
 }
@@ -111,21 +111,27 @@ Deno.serve(async (req) => {
       details
     }).select("id,created_at").single();
     if (error) throw error;
+    const pushCategory: "lead" | "form" =
+      source === "website_form" || source === "contact_form" ? "form" : "lead";
+    const notificationTitle = pushCategory === "form" ? "Formular nou VALMEX" : "Solicitare nouă VALMEX";
+    const notificationUrl = pushCategory === "form"
+      ? "https://valmex.md/Crm/formulare.html"
+      : "https://valmex.md/Crm/lead-tracker.html";
     try {
-      const [{ data: admins, error: recipientError }, { data: enabledLeadRecipients, error: permissionError }] = await Promise.all([
+      const [{ data: admins, error: recipientError }, { data: enabledRecipients, error: permissionError }] = await Promise.all([
         admin.from("profiles").select("id").eq("active", true).in("role", ["admin", "administrator"]),
-        admin.from("crm_push_permissions").select("employee_id").eq("event_type", "lead").eq("enabled", true)
+        admin.from("crm_push_permissions").select("employee_id").eq("event_type", pushCategory).eq("enabled", true)
       ]);
       if (recipientError) throw recipientError;
       if (permissionError) throw permissionError;
-      const recipientIds = [...new Set([...(admins || []).map((r: any) => r.id), ...(enabledLeadRecipients || []).map((r: any) => r.employee_id)].filter(Boolean))];
-      await persistCrmNotifications(recipientIds, "lead", "Solicitare nouă VALMEX",
+      const recipientIds = [...new Set([...(admins || []).map((r: any) => r.id), ...(enabledRecipients || []).map((r: any) => r.employee_id)].filter(Boolean))];
+      await persistCrmNotifications(recipientIds, "lead", notificationTitle,
         name + " · " + service + (locality ? " · " + locality : ""),
-        "https://valmex.md/Crm/lead-tracker.html", "lead-" + data.id, { lead_id: data.id, source });
+        notificationUrl, "lead-" + data.id, { lead_id: data.id, source });
     } catch (feedError) { console.error("VALMEX lead notification feed error (non-blocking):", feedError); }
     try {
       const message = name + " · " + phone + " · " + service + (locality ? " · " + locality : "");
-      await notifyLeadPush("Solicitare nouă VALMEX", message.slice(0, 180), data.id);
+      await notifyLeadPush(notificationTitle, message.slice(0, 180), data.id, pushCategory, notificationUrl);
     } catch (pushError) {
       console.error("VALMEX lead push failed:", pushError);
     }
