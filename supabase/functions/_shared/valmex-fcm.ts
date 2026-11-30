@@ -89,6 +89,8 @@ export async function sendValmexFcm(
   for (const [key, value] of Object.entries(data || {})) {
     if (value !== undefined && value !== null) messageData[key] = String(value).slice(0, 500);
   }
+  // Data-only payload: the CRM service worker renders exactly one notification.
+  messageData.tag = category + ":" + (messageData.message_id || messageData.lead_id || messageData.conversation_id || Date.now());
 
   let sent = 0, failed = 0;
   for (const device of devices) {
@@ -100,11 +102,10 @@ export async function sendValmexFcm(
         body: JSON.stringify({
           message: {
             token: device.fcm_token,
-            notification: { title: messageData.title, body: messageData.body },
             data: messageData,
             webpush: {
-              fcmOptions: { link: targetUrl },
-              notification: { tag: category + ":" + (messageData.lead_id || messageData.conversation_id || "valmex") }
+              headers: { Urgency: "high" },
+              fcmOptions: { link: targetUrl }
             }
           }
         })
