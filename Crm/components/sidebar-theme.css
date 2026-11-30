@@ -114,16 +114,22 @@
 }
 
 /* Shared menu trigger sizing and placement for legacy-page headers. */
-#menuBtn,.vm-menu,.vm-nav-inline-trigger,#vm-nav-mobile-trigger{
+#menuBtn,.vm-menu,#vm-nav-mobile-trigger{
   box-sizing:border-box!important;width:42px!important;height:42px!important;min-width:42px!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  border:1px solid #e5e7eb!important;border-radius:10px!important;background:#fff!important;
-  color:#263244!important;font-size:20px!important;font-weight:800!important;box-shadow:0 2px 8px #1111!important;
-  cursor:pointer!important
+  align-items:center!important;justify-content:center!important;border:1px solid #e5e7eb!important;
+  border-radius:10px!important;background:#fff!important;color:#263244!important;font-size:20px!important;
+  font-weight:800!important;box-shadow:0 2px 8px #1111!important;cursor:pointer!important
 }
-.vm-nav-inline-trigger{position:static!important;flex:0 0 42px!important;margin-right:10px!important;box-shadow:none!important}
-#vm-nav-mobile-trigger{display:block!important;position:fixed!important;top:8px!important;left:8px!important;z-index:10021!important}
-body.vm-nav-fixed-trigger main{padding-top:64px!important}
+#vm-nav-mobile-trigger{display:none!important}
+#vm-nav-mobile-trigger.vm-nav-inline-trigger{position:static!important;flex:0 0 42px!important;margin-right:10px!important;box-shadow:none!important}
+#vm-nav-mobile-trigger.vm-nav-fixed-trigger{position:fixed!important;top:8px!important;left:8px!important;z-index:10021!important}
 .vm-sidefoot a{display:inline-block!important;margin-top:8px!important;color:#c5cbd4!important;font-size:10px!important;text-decoration:none!important}
 .vm-sidefoot a:hover{color:#fff!important}
+#vm-globalbar .toggle{display:none!important}
 #menu.top-menu{display:none!important}
+body.vm-nav-fixed-trigger main{padding-top:64px!important}
+@media(max-width:1024px){
+  #menuBtn,.vm-menu{display:inline-flex!important}
+  #vm-nav-mobile-trigger.vm-nav-inline-trigger{display:inline-flex!important}
+  #vm-nav-mobile-trigger.vm-nav-fixed-trigger{display:inline-flex!important}
+}
