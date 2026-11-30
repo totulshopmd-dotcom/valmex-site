@@ -1,0 +1,114 @@
+/* VALMEX CRM — shared left navigation design system.
+   Loaded by Dashboard, App Shell and legacy pages. */
+:root{--crm-sidebar-width:264px;--crm-sidebar-bg:#171a22;--crm-sidebar-bg-bottom:#11141a;--crm-sidebar-red:#e30613}
+#sidebar.side,.vm-side,#vm-globalbar{
+  box-sizing:border-box!important;width:var(--crm-sidebar-width)!important;min-width:var(--crm-sidebar-width)!important;
+  position:fixed!important;inset:0 auto 0 0!important;height:100dvh!important;min-height:100vh!important;
+  padding:22px 14px 16px!important;display:flex!important;flex-direction:column!important;gap:16px!important;
+  overflow-x:hidden!important;overflow-y:auto!important;background:linear-gradient(180deg,var(--crm-sidebar-bg),var(--crm-sidebar-bg-bottom))!important;
+  color:#fff!important;border:0!important;border-right:1px solid #ffffff10!important;border-radius:0!important;
+  box-shadow:8px 0 30px #1112!important;z-index:10020!important;font-family:Inter,Arial,sans-serif!important;
+  scrollbar-width:thin;scrollbar-color:#515763 transparent
+}
+#sidebar.side .logo,.vm-brand,#vm-globalbar .brand{
+  display:block!important;margin:0!important;padding:3px 12px 0!important;border:0!important;
+  color:#fff!important;font-size:28px!important;line-height:1.15!important;font-weight:900!important;
+  letter-spacing:-1.3px!important
+}
+#sidebar.side .logo span,.vm-brand span,#vm-globalbar .brand span{color:var(--crm-sidebar-red)!important}
+#sidebar.side .sub,.vm-brand small,#vm-globalbar .brand small{
+  display:block!important;margin:4px 0 0!important;padding:0 13px 18px!important;
+  color:#89919e!important;font-size:9px!important;line-height:1.5!important;font-weight:600!important;
+  letter-spacing:2px!important;text-transform:uppercase!important;border-bottom:1px solid #ffffff14!important
+}
+#sidebar.side .nav,#vm-globalbar nav,.vm-nav{
+  display:grid!important;grid-auto-rows:max-content!important;gap:4px!important;
+  padding:8px 0 0!important;margin:0!important;border:0!important
+}
+#sidebar.side .navcap,#vm-globalbar .navtitle,.vm-navtitle{
+  display:block!important;margin:13px 11px 6px!important;padding:0!important;
+  color:#77808d!important;font-size:9px!important;line-height:1.35!important;
+  font-weight:800!important;letter-spacing:1.5px!important;text-transform:uppercase!important
+}
+#sidebar.side .nav a,#sidebar.side .nav button,.vm-nav a,#vm-globalbar nav a{
+  box-sizing:border-box!important;width:100%!important;min-height:48px!important;height:auto!important;
+  display:flex!important;align-items:center!important;gap:12px!important;
+  margin:0!important;padding:5px 10px!important;border:1px solid transparent!important;
+  border-radius:10px!important;background:transparent!important;color:#c5cbd4!important;
+  font-family:Inter,Arial,sans-serif!important;font-size:12px!important;font-weight:600!important;
+  line-height:1.35!important;text-align:left!important;text-decoration:none!important;
+  white-space:normal!important;box-shadow:none!important;transition:background .16s,border-color .16s,color .16s!important
+}
+#sidebar.side .nav a:hover,#sidebar.side .nav button:hover,.vm-nav a:hover,#vm-globalbar nav a:hover{
+  background:#ffffff0d!important;color:#fff!important;border-color:transparent!important
+}
+#sidebar.side .nav a.active,#sidebar.side .nav button.active,.vm-nav a.active,#vm-globalbar nav a.active{
+  background:linear-gradient(90deg,#e3061329,#e306130b)!important;border-color:#e3061344!important;
+  color:#fff!important;box-shadow:inset 3px 0 var(--crm-sidebar-red)!important
+}
+#sidebar.side .nav-ico,.vm-nav .vm-ico,#vm-globalbar nav .navicon{
+  box-sizing:border-box!important;width:38px!important;height:38px!important;min-width:38px!important;
+  flex:0 0 38px!important;display:grid!important;place-items:center!important;
+  border-radius:11px!important;background:#ffffff0b!important;border:1px solid #ffffff0c!important;
+  color:#b8c3d2!important;font-size:16px!important
+}
+#sidebar.side .nav-ico svg,.vm-nav .vm-ico svg,#vm-globalbar nav .navicon svg{
+  display:block!important;width:17px!important;height:17px!important
+}
+#sidebar.side .nav a.active .nav-ico,#sidebar.side .nav button.active .nav-ico,
+.vm-nav a.active .vm-ico,#vm-globalbar nav a.active .navicon{
+  background:var(--crm-sidebar-red)!important;border-color:var(--crm-sidebar-red)!important;color:#fff!important;
+  box-shadow:0 4px 12px #e3061335!important
+}
+#sidebar.side .sidefoot,.vm-sidefoot,#vm-globalbar .sidefoot{
+  display:block!important;margin-top:auto!important;padding:14px 10px 4px!important;
+  border-top:1px solid #ffffff14!important;color:#747d89!important;font-size:10px!important;line-height:1.7!important
+}
+#sidebar.side .logout,.vm-sidefoot button,#vm-globalbar .website{
+  border-radius:10px!important
+}
+/* Same responsive drawer behavior across Dashboard, App Shell and legacy modules. */
+@media(max-width:1024px){
+  #sidebar.side,.vm-side,#vm-globalbar{
+    width:min(280px,85vw)!important;min-width:0!important;transform:translateX(-105%)!important;
+    transition:transform .22s ease!important;box-shadow:none!important
+  }
+  #sidebar.side.open,.vm-side.open,#vm-globalbar.open{
+    transform:translateX(0)!important;box-shadow:12px 0 35px #0005!important
+  }
+  .vm-main{margin-left:0!important}
+  .vm-shade,.dash-menu-shade,#vm-nav-shade{z-index:10019!important}
+  #vm-nav-mobile-trigger{z-index:10021!important}
+}
+@media(min-width:1025px){
+  .vm-app{display:block!important;min-height:100vh!important}
+  .vm-main{margin-left:var(--crm-sidebar-width)!important}
+  #vm-globalbar{transform:none!important}
+}
+/* Keep fixed calculator actions out of the global sidebar column. */
+@media(min-width:1025px){footer.bottom,#nav.bottom{left:var(--crm-sidebar-width)!important}}
+/* CMS-only tools remain available as a compact secondary toolbar under the page header. */
+#sidebar.cms-local-nav{
+  position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;
+  padding:10px 14px!important;background:#f8f9fb!important;color:#252a33!important;border:0!important;
+  border-bottom:1px solid #e3e7ed!important;box-shadow:none!important;overflow:visible!important;transform:none!important
+}
+#sidebar.cms-local-nav .brand,#sidebar.cms-local-nav .sidefoot{display:none!important}
+#sidebar.cms-local-nav>div{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
+#sidebar.cms-local-nav .navcap{display:none!important}
+#sidebar.cms-local-nav .nav{display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;padding:0!important}
+#sidebar.cms-local-nav .nav button{
+  width:auto!important;min-width:0!important;min-height:36px!important;flex:0 0 auto!important;
+  padding:7px 10px!important;border:1px solid #e2e6ec!important;border-radius:9px!important;
+  background:#fff!important;color:#3b4654!important;font-size:11px!important;white-space:nowrap!important
+}
+#sidebar.cms-local-nav .nav button:hover{border-color:#e30613!important;color:#e30613!important}
+#sidebar.cms-local-nav .nav button.active{background:#e30613!important;border-color:#e30613!important;color:#fff!important;box-shadow:none!important}
+#sidebar.cms-local-nav .nav i{width:auto!important;margin-right:5px!important}
+@media(max-width:1024px){
+  #sidebar.cms-local-nav{overflow-x:auto!important;flex-wrap:nowrap!important;justify-content:flex-start!important}
+  #sidebar.cms-local-nav>div{flex:0 0 auto!important}
+  #sidebar.cms-local-nav .nav{flex-wrap:nowrap!important}
+  #menu.top-menu{display:none!important}
+}
