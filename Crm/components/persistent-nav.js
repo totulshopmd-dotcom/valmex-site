@@ -6,7 +6,7 @@ function load(src){return new Promise((resolve,reject)=>{if(d.querySelector('scr
 function loadCss(href){return new Promise((resolve,reject)=>{if(d.getElementById('crm-sidebar-theme'))return resolve();const link=d.createElement('link');link.id='crm-sidebar-theme';link.rel='stylesheet';link.href=href;link.onload=resolve;link.onerror=()=>reject(new Error('Nu s-a încărcat '+href));d.head.appendChild(link);});}
 async function start(){
  try{
-  await loadCss('components/sidebar-theme.css?v=20261130-5');
+  await loadCss('components/sidebar-theme.css?v=20261130-6');
   await load('services/supabase.js');await load('services/auth.js');await load('services/permissions.js');await load('modules/module-registry.js');await load('components/internal-toast-feed.js');
   if(!w.VALMEX_AUTH||!w.VALMEX_PERMISSIONS||!Array.isArray(w.VALMEX_MODULES))throw new Error('Dependințe navigare lipsă.');
   const ctx=await w.VALMEX_AUTH.requireSession();if(!ctx)return;const profile=ctx.profile;
