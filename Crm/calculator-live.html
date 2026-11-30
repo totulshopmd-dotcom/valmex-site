@@ -58,12 +58,11 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style id="valmex-unified-ui">.top,header.top{min-height:64px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:12px clamp(12px,2vw,24px)!important;background:#fff!important;border-bottom:1px solid #e7eaf0!important;box-shadow:0 2px 8px rgba(20,28,40,.04)!important}.brand{font-weight:850!important;letter-spacing:-.5px!important}.wrap,main{max-width:1400px!important;margin-left:auto!important;margin-right:auto!important}.top button,.top a{border-radius:10px!important;min-height:38px!important}@media(max-width:760px){.top,header.top{min-height:56px!important;padding:9px 12px!important;gap:8px!important}.brand{font-size:19px!important}.wrap,main{width:100%!important;max-width:100%!important;padding-left:12px!important;padding-right:12px!important}}</style></head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">VAL<span>MEX</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><small>Calculator ofertare · LIVE</small><button id="settingsBtn" style="border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700">Setări</button><button id="archiveBtn" style="border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700">Arhivă</button><button id="reminderBell" style="position:relative;border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700" title="Mementouri">🔔 <span id="reminderCount">0</span></button><button id="onesignalEnableBtn" style="border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700" type="button">Activează push</button></div></header>
+<header class="top"><div class="brand">VAL<span>MEX</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><small>Calculator ofertare · LIVE</small><button id="settingsBtn" style="border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700">Setări</button><button id="archiveBtn" style="border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700">Arhivă</button><button id="reminderBell" style="position:relative;border:1px solid #e8e8e8;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700" title="Mementouri">🔔 <span id="reminderCount">0</span></button></div></header>
 <main>
   <div class="live-tag">CONVERSAȚIE LIVE</div>
   <div class="progress"><i id="bar"></i></div>
@@ -771,46 +770,6 @@ window.addEventListener('error',event=>{if(event.error)showLiveStartupError(even
 window.addEventListener('unhandledrejection',event=>showLiveStartupError(event.reason));
 try{render();}catch(renderError){showLiveStartupError(renderError);}
 initializeCrmAccess().then(()=>{checkReminders();try{render();}catch(renderError){showLiveStartupError(renderError);}}).catch(showLiveStartupError);
-
-// OneSignal Web Push – conectează abonamentul browserului cu utilizatorul CRM.
-window.OneSignalDeferred = window.OneSignalDeferred || [];
-window.OneSignalDeferred.push(async function(OneSignal){
- const pushButton=$('onesignalEnableBtn');
- try{
-  await OneSignal.init({
-   appId:'4b147332-d5be-4573-b11e-a4aa8a4c2391',
-   serviceWorkerPath:'/OneSignalSDKWorker.js',
-   serviceWorkerParam:{scope:'/'}
-  });
-  if(pushButton){pushButton.disabled=false;pushButton.textContent='Activează notificările';}
-  if(!crmDb)crmDb=crmClient();
-  const attachIdentity=async()=>{
-   if(!crmDb)return;
-   const {data,error}=await crmDb.auth.getSession();
-   if(error)throw error;
-   const user=data?.session?.user;
-   if(user?.id)await OneSignal.login(user.id);
-  };
-  await attachIdentity();
-  if(crmDb)crmDb.auth.onAuthStateChange((_event,session)=>{
-   if(session?.user?.id)OneSignalDeferred.push(async()=>{try{await OneSignal.login(session.user.id)}catch(e){console.warn('VALMEX OneSignal identity:',e)}});
-   else OneSignalDeferred.push(async()=>{try{await OneSignal.logout()}catch(e){console.warn('VALMEX OneSignal logout:',e)}});
-  });
-  if(pushButton)pushButton.addEventListener('click',async()=>{
-   pushButton.disabled=true;
-   try{
-    await OneSignal.Notifications.requestPermission();
-    const optedIn=OneSignal.User.PushSubscription.optedIn;
-    pushButton.textContent=optedIn?'Notificări activate':'Permite notificările';
-    if(optedIn)await attachIdentity();
-   }catch(e){console.error('VALMEX OneSignal permission:',e);alert('Activarea notificărilor nu a reușit. Verifică permisiunea browserului.');}
-   finally{pushButton.disabled=false;}
-  });
- }catch(error){
-  console.error('VALMEX OneSignal initialization:',error);
-  if(pushButton){pushButton.disabled=true;pushButton.textContent='Push indisponibil';pushButton.title='Verifică configurarea Web Push pentru valmex.md în OneSignal';}
- }
-});
 
 </script>
 <script src="components/persistent-nav.js?v=20261130-fcm7"></script>
