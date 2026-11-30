@@ -25,6 +25,19 @@ function ensureButton(){
  btn.style.cssText='border:1px solid #e5e5e5;border-radius:8px;background:#fff;padding:8px 10px;font-size:11px;font-weight:700;color:#222;margin:0 0 8px;'+((top.classList.contains('right')&&top.closest('#vm-globalbar'))?'width:100%;':'')+(isConfigured()?'':'opacity:.65;cursor:not-allowed');
  top.appendChild(btn);btn.addEventListener('click',activate);
 }
+
+async function restoreButtonState(){
+ const btn=d.getElementById('vm-fcm-enable');if(!btn)return;
+ if(!isConfigured()||!w.VALMEX_DB||!('Notification' in w)||Notification.permission!=='granted')return;
+ try{
+  await addFirebase();if(!w.firebase.apps.length)w.firebase.initializeApp(CONFIG.webConfig);
+  const sw=await navigator.serviceWorker.register('/Crm/fcm-sw.js',{scope:'/Crm/'});
+  const token=await w.firebase.messaging().getToken({vapidKey:CONFIG.vapidKey,serviceWorkerRegistration:sw});if(!token)return;
+  const {data:{user},error:userError}=await w.VALMEX_DB.auth.getUser();if(userError||!user?.id)return;
+  const {data,error}=await w.VALMEX_DB.from('crm_fcm_devices').select('id,active').eq('user_id',user.id).eq('fcm_token',token).maybeSingle();
+  if(!error&&data?.active){btn.textContent='Notificările CRM active';btn.disabled=false;btn.title='Notificările sunt activate pe acest dispozitiv';}
+ }catch(e){console.warn('FCM status restore failed',e)}
+}
 async function activate(){
  if(busy)return;busy=true;const btn=d.getElementById('vm-fcm-enable');if(btn){btn.disabled=true;btn.textContent='Se activează…'}
  try{
@@ -45,7 +58,7 @@ async function activate(){
  }catch(e){if(btn){btn.disabled=false;btn.textContent='Activează notificările CRM'}alert(e?.message||String(e));}
  finally{busy=false}
 }
-function init(){ensureButton();if(w.VALMEX_DB?.auth){w.VALMEX_DB.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')removeTokenRecord();});}}
+function init(){ensureButton();restoreButtonState();if(w.VALMEX_DB?.auth){w.VALMEX_DB.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')removeTokenRecord();});}}
 async function removeTokenRecord(){try{if(!CONFIG?.webConfig||!CONFIG?.vapidKey||!w.firebase?.messaging)return;const m=w.firebase.messaging();const token=await m.getToken({vapidKey:CONFIG.vapidKey});if(token)await w.VALMEX_DB.from('crm_fcm_devices').delete().eq('fcm_token',token);}catch(e){console.warn('FCM token cleanup',e)}}
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init);else init();
 })(window,document);
