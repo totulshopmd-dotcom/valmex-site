@@ -28,7 +28,7 @@
 ## Required Firebase client configuration
 Edit the existing `Crm/fcm-config.js` with the public Firebase Web App configuration and public Web Push VAPID key. The CRM loads it before registration automatically. Set:
 ```js
-window.VALMEX_FCM_CONFIG = {
+self.VALMEX_FCM_CONFIG = {
   webConfig: {
     apiKey: "...",
     authDomain: "...",
@@ -47,9 +47,9 @@ Add `FIREBASE_SERVICE_ACCOUNT_JSON` in Supabase Dashboard → Edge Functions →
 ## Deployment and validation still required
 1. Add the Firebase client configuration and VAPID key.
 2. Add the Firebase service-account secret in Supabase.
-3. Deploy `valmex-chat-api` and `valmex-lead-intake`, including the shared `_shared/valmex-fcm.ts` dependency. `valmex-fcm-events` is already deployed for offers, tasks, and projects.
+3. `valmex-fcm-events` is deployed for offers, tasks, and projects. Deploy the updated `valmex-chat-api` and `valmex-lead-intake` Edge Functions with `_shared/valmex-fcm.ts` before enabling chat and form/lead FCM.
 4. Activate notifications on each administrator/employee device from the CRM.
 5. Set the employee event permissions in CRM → Angajați → Permisiuni.
 6. Test a new chat message and a new form/calculator lead on Android, including background delivery and notification-click deep links.
 
-The current GitHub source contains the FCM integration, but the latest Edge Function code has not yet been deployed to production. Delivery is not considered active until the configuration, deployment, device registration, and live tests above are completed.
+The live database triggers and `valmex-fcm-events` endpoint are connected and a safe internal connectivity test returned HTTP 200. The updated `valmex-chat-api` and `valmex-lead-intake` source still require deployment. FCM delivery is not yet active: `Crm/fcm-config.js` still has empty Firebase values, there are currently zero active device tokens and zero enabled employee push rules, and the Firebase service-account secret has not been verified. Complete configuration, deploy the remaining functions, register devices, set permissions, and then run live Android tests.
