@@ -8,17 +8,20 @@
 
 ## Shared server sender
 - Shared implementation: `supabase/functions/_shared/valmex-fcm.ts`.
-- Chat CRM: `supabase/functions/valmex-chat-api/index.ts` sends category `chat` for new visitor messages.
-- Website forms and calculators: `supabase/functions/valmex-lead-intake/index.ts` sends category `lead` after a lead has been saved.
+- Chat CRM: `valmex-chat-api` sends category `lead` when a new conversation creates a Lead Tracker record, and category `chat` for each new visitor message.
+- Website forms: `valmex-lead-intake` sends category `form` for `website_form` and `contact_form` sources.
+- Calculators and other lead-intake sources: `valmex-lead-intake` sends category `lead`.
 - Recipients are active administrators plus employees whose `crm_push_permissions` row is enabled for that event type.
 - Only active tokens from `crm_fcm_devices` are used. Invalid 404/410 tokens are disabled.
-- Push data includes a CRM destination and the relevant conversation or lead ID.
+- Messages use a data-only FCM payload; the `/Crm/` Service Worker renders one notification and opens the relevant CRM destination on click.
+- Employee permissions are checked per event category. Administrators are included automatically when active.
 
 ## Database
 - `crm_push_permissions`: per-employee permissions for chat, lead, offer, form, task, project, and system.
 - `crm_fcm_devices`: registered device tokens linked to the authenticated CRM user.
 - Both tables have RLS enabled. Administrators manage employee event permissions; each user can manage only their own device registrations.
-- The live Supabase project has both tables and their RLS policies. The migrations are now recorded in Supabase migration history as `crm_push_permissions` and `crm_fcm_devices`.
+- The live Supabase project has both tables and their RLS policies. Migrations are recorded as `crm_push_permissions`, `crm_fcm_devices`, and `tighten_crm_fcm_security`.
+- The trigger-only `crm_notify_new_visitor_chat_message()` function no longer has direct RPC execution for `anon` or `authenticated` roles.
 
 ## Required Firebase client configuration
 Edit the existing `Crm/fcm-config.js` with the public Firebase Web App configuration and public Web Push VAPID key. The CRM loads it before registration automatically. Set:
