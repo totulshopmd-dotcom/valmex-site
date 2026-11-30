@@ -21,7 +21,7 @@
 - The live Supabase project has both tables and their RLS policies. The migrations are now recorded in Supabase migration history as `crm_push_permissions` and `crm_fcm_devices`.
 
 ## Required Firebase client configuration
-Create `Crm/fcm-config.js` with the public Firebase Web App configuration and public Web Push VAPID key, setting:
+Edit the existing `Crm/fcm-config.js` with the public Firebase Web App configuration and public Web Push VAPID key. The CRM loads it before registration automatically. Set:
 ```js
 window.VALMEX_FCM_CONFIG = {
   webConfig: {
@@ -34,7 +34,7 @@ window.VALMEX_FCM_CONFIG = {
   vapidKey: "..."
 };
 ```
-Load this file before `fcm-register.js`. Replace the placeholder Firebase configuration in `Crm/fcm-sw.js` with the same Web App values. These client values are public; do not put a service-account private key in this file.
+The Service Worker reads the same file, so do not duplicate the values in `fcm-sw.js`. These client values are public; do not put a service-account private key in this file. The activation control is loaded from the CRM navigation and dashboard.
 
 ## Required Supabase Edge Function secret
 Add `FIREBASE_SERVICE_ACCOUNT_JSON` in Supabase Dashboard → Edge Functions → Secrets. Use the service account JSON from the same Firebase project. Keep the private key out of GitHub and all browser files.
