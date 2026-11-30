@@ -67,7 +67,7 @@ const pid=new URLSearchParams(location.search).get("id");let project,client,prof
 function say(t){$("feedback").textContent=t}
 function fmtDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—"}
 function cell(v){return v===null||v===undefined||v===""?"—":esc(v)}
-function table(id,data,render){$(id).innerHTML=data.length?data.map(x=>"<tr>"+render(x)+"</tr>").join(""):`<tr><td class="empty" colspan="8">Nu există înregistrări.</td></tr>`}
+function table(id,data,render){const cols={measurementRows:9,materialRows:8,taskRows:6,contractRows:8,warrantyRows:6,interventionRows:7}[id]||1;$(id).innerHTML=data.length?data.map(x=>"<tr>"+render(x)+"</tr>").join(""):`<tr><td class="empty" colspan="${cols}">Nu există înregistrări.</td></tr>`}
 async function getRows(name,cols="*"){const rows=[];let start=0,size=500;while(true){const r=await db.from(name).select(cols).eq("project_id",pid).range(start,start+size-1);if(r.error){console.error(name,r.error);throw new Error("Eroare la încărcarea "+name+": "+r.error.message)}const batch=r.data||[];rows.push(...batch);if(batch.length<size)break;start+=size;}return rows}
 async function currentUser(){const {data:{user}}=await db.auth.getUser();if(!user)throw Error("Sesiunea a expirat. Autentifică-te din nou.");return user}
 async function initialize(){
