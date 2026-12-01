@@ -63,27 +63,6 @@
     }
   });
 
-  /* ---- Cookie / Privacy consent banner ---- */
-  (function(){
-    const KEY = 'valmexCookieConsent';
-    let consent = null;
-    try{ consent = localStorage.getItem(KEY); }catch(e){}
-    if(consent) return;
-    const banner = document.createElement('div');
-    banner.className = 'cookie-banner';
-    banner.innerHTML = '<p>Folosim cookie-uri pentru a-ți oferi cea mai bună experiență pe site. Continuând navigarea, ești de acord cu <a href="' + (location.pathname.includes('/blog/') ? '../' : '') + 'politica-confidentialitate.html">Politica de Confidențialitate</a>.</p>' +
-      '<div class="cookie-banner-actions"><button class="cookie-decline" type="button">Refuz</button><button class="cookie-accept" type="button">Accept</button></div>';
-    document.body.appendChild(banner);
-    requestAnimationFrame(()=> banner.classList.add('show'));
-    function setConsent(v){
-      try{ localStorage.setItem(KEY, v); }catch(e){}
-      banner.classList.remove('show');
-      setTimeout(()=> banner.remove(), 300);
-    }
-    banner.querySelector('.cookie-accept').addEventListener('click', ()=> setConsent('accepted'));
-    banner.querySelector('.cookie-decline').addEventListener('click', ()=> setConsent('declined'));
-  })();
-
   // REV13: fără ecran introductiv; pagina se afișează imediat.
 
   const header = document.getElementById('mainHeader');
