@@ -1,3 +1,22 @@
-/* VALMEX native Web Push: initialized only from the single unified consent action. */
-(function(){'use strict';var PUSH='valmexPushConsentV2',KEY='valmexCookieConsentV2',VISITOR='valmex_auto_tracker_visitor_v1',started=false;var VAPID='BNaLaim8jLCDYNnQ5ykaloCAQH0PdguayJUd079eUp4YemStN7O-CT0zZlxPwISWFgUlRfwsuWoXogJ5kCoFnbg',URL='https://qejnbbzhpvfjeqzwotwt.supabase.co',FN='valmex-native-push-subscribe';function bytes(s){var pad='='.repeat((4-s.length%4)%4),raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
-async function start(){if(started||localStorage.getItem(KEY)!=='accepted'||localStorage.getItem(PUSH)!=='accepted')return;started=true;try{if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)||Notification.permission==='denied')return;var permission=Notification.permission;if(permission==='default')permission=await Notification.requestPermission();if(permission!=='granted')return;var reg=await navigator.serviceWorker.register('/native-push/sw.js',{scope:'/native-push/'});await reg.update();var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(VAPID)});var key='';try{key=localStorage.getItem(VISITOR)||''}catch(_){}var r=await fetch(URL+'/functions/v1/'+FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),origin:location.origin,visitor_key:key})});if(!r.ok)console.warn('VALMEX: abonamentul Push nu a putut fi salvat',r.status)}catch(e){console.warn('VALMEX native push:',e)}}document.addEventListener('valmex:consent-accepted',start);})();
+/* VALMEX native Web Push: consent-gated, idempotent initialization with retry. */
+(function(){'use strict';
+var PUSH='valmexPushConsentV2',KEY='valmexCookieConsentV2',VISITOR='valmex_auto_tracker_visitor_v1';
+var VAPID='BNaLaim8jLCDYNnQ5ykaloCAQH0PdguayJUd079eUp4YemStN7O-CT0zZlxPwISWFgUlRfwsuWoXogJ5kCoFnbg';
+var URL='https://qejnbbzhpvfjeqzwotwt.supabase.co',FN='valmex-native-push-subscribe',running=false,done=false;
+function bytes(s){var pad='='.repeat((4-s.length%4)%4),raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+function consent(){try{return localStorage.getItem(KEY)==='accepted'&&localStorage.getItem(PUSH)==='accepted'}catch(_){return false}}
+async function start(prompt){if(running||done||!consent())return;running=true;try{
+ if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)||Notification.permission==='denied')return;
+ var permission=Notification.permission;if(permission==='default'&&prompt)permission=await Notification.requestPermission();if(permission!=='granted')return;
+ var reg=await navigator.serviceWorker.register('/native-push/sw.js',{scope:'/native-push/'});await reg.update();
+ var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(VAPID)});
+ var key='';try{key=localStorage.getItem(VISITOR)||''}catch(_){}
+ var r=await fetch(URL+'/functions/v1/'+FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),origin:location.origin,visitor_key:key})});
+ if(!r.ok)throw new Error('subscription endpoint returned '+r.status);var result=await r.json();if(result&&result.ok){done=true;if(!result.linked)console.warn('VALMEX Push: subscription saved, visitor linkage pending.')}else throw new Error('unexpected subscription response');
+ }catch(e){console.warn('VALMEX native Push initialization failed; will retry when page becomes active.',e)}finally{running=false}}
+document.addEventListener('valmex:consent-accepted',function(){start(true)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Notification.permission==='granted')start(false)});
+window.addEventListener('focus',function(){if(Notification.permission==='granted')start(false)});
+function init(){if(consent()&&Notification.permission==='granted')start(false)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
