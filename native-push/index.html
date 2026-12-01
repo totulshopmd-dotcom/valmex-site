@@ -4,7 +4,7 @@
 <body><main><h1>VALMEX · Web Push propriu</h1><p>Test independent de OneSignal. Acest prototip creează o abonare Web Push nativă, separată de sistemul existent.</p>
 <button id="subscribe">Activează testul pe acest dispozitiv</button><p id="status" class="status">Neabonat.</p><p class="note">Testul este experimental. Nu modifică OneSignal și nu trimite notificări publicului.</p></main>
 <script>
-const VAPID_PUBLIC_KEY="BE-PDhQgDIy9lP1FPzsNSpg3qEZxeergxWiHSdveXHO1FFiwrdT7ZQ330NjYv2zjQr7cnrXuV_j759mRxKnD1Fg";
+const VAPID_PUBLIC_KEY="BNaLaim8jLCDYNnQ5ykaloCAQH0PdguayJUd079eUp4YemStN7O-CT0zZlxPwISWFgUlRfwsuWoXogJ5kCoFnbg";
 const SUPABASE_URL="https://qejnbbzhpvfjeqzwotwt.supabase.co";
 const STORE_FUNCTION="valmex-native-push-subscribe";
 function b64ToBytes(s){const pad='='.repeat((4-s.length%4)%4);const raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
