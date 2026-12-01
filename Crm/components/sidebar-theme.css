@@ -50,7 +50,7 @@
   box-sizing:border-box!important;width:38px!important;height:38px!important;min-width:38px!important;
   flex:0 0 38px!important;display:grid!important;place-items:center!important;
   border-radius:11px!important;background:#ffffff0b!important;border:1px solid #ffffff0c!important;
-  color:#b8c3d2!important;font-size:16px!important
+  color:#b8c3d2!important;font-size:16px!important;transition:background .16s ease,color .16s ease,border-color .16s ease!important
 }
 #sidebar.side .nav-ico svg,.vm-nav .vm-ico svg,#vm-globalbar nav .navicon svg{
   display:block!important;width:17px!important;height:17px!important
@@ -156,3 +156,12 @@ body.vm-nav-fixed-trigger main{padding-top:64px!important}
 }
 #sidebar.side .sidefoot{display:block!important}
 .vm-sidefoot{display:block!important}
+
+/* Unified crisp icon system: identical dimensions and stroke treatment in every CRM sidebar. */
+#sidebar.side .nav-ico svg,.vm-nav .vm-ico svg,#vm-globalbar nav .navicon svg{
+  width:20px!important;height:20px!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  shape-rendering:geometricPrecision!important;vector-effect:non-scaling-stroke
+}
+#sidebar.side .nav a:hover .nav-ico,.vm-nav a:hover .vm-ico,#vm-globalbar nav a:hover .navicon{
+  background:#ffffff16!important;color:#fff!important;border-color:#ffffff20!important
+}
