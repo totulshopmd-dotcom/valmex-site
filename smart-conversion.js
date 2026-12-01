@@ -7,7 +7,7 @@
   var PRODUCT_TOPIC = { 'acoperis-la-cheie': 'acoperisuri', 'tigla-metalica': 'acoperisuri', 'fatada-la-cheie': 'fatade', 'panouri-amk': 'fatade', 'tencuiala-decorativa': 'fatade', 'pavaj': 'pavaje' };
   var SECTION_TOPIC = { amk: 'fatade' };
   var LABEL = { acoperisuri: 'Acoperiș metalic', fatade: 'Fațade decorative', 'rate-0': 'Rate 0%', proiecte: 'Proiecte', produse: 'Produse și materiale' };
-  var KEY = 'valmexSC', CONSENT_KEY = 'valmexCookieConsent', CHAT_KEY = 'valmexChatInvite', DAY = 864e5, WARMUP = 8000;
+  var KEY = 'valmexSC', CONSENT_KEY = 'valmexCookieConsentV2', CHAT_KEY = 'valmexChatInvite', DAY = 864e5, WARMUP = 8000;
 
   /* ---------- Store: stare persistentă între pagini (doar cu consimțământ) ---------- */
   var Store = {
