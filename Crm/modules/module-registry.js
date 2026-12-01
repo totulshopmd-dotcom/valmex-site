@@ -19,6 +19,7 @@
     { id:'warranties', title:'Garanții', href:'garantii.html', group:'Service', desc:'Termene și obligații de garanție.' },
     { id:'interventions', title:'Intervenții', href:'interventii.html', group:'Service', desc:'Solicitări și lucrări după finalizare.' },
     { id:'reports', title:'Rapoarte și analiză', href:'rapoarte.html', group:'Management', desc:'Indicatori, activitate și audit.' },
+    { id:'native-push', title:'Notificări website', href:'native-push-admin.html', group:'Administrare', desc:'Expedierea notificărilor către abonații website-ului.' },
     { id:'cms', title:'CMS Website', href:'admin.html', group:'Administrare', desc:'Conținut, SEO, imagini și publicare.' },
     { id:'settings', title:'Configurări', href:'setari.html', group:'Administrare', desc:'Configurări generale ale platformei.' },
     { id:'audit', title:'Jurnal de audit', href:'audit.html', group:'Administrare', desc:'Istoricul acțiunilor importante.' }
