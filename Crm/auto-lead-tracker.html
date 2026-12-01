@@ -37,10 +37,10 @@ $('campaignStatus').textContent='Campanii în baza de date: '+(camp??'date indis
 }catch(e){$('message').textContent='Eroare de încărcare: '+e.message}}
 
 async function loadCandidates(){const box=$('candidateList');box.textContent='Se încarcă...';try{
- const {data,error}=await db.from('valmex_auto_tracker_preparation_queue').select('id,visitor_id,segment_key,segment_score,prepared_at,queue_status').eq('queue_status','prepared').order('prepared_at',{ascending:false}).limit(100);
+ const {data,error}=await db.from('valmex_auto_tracker_preparation_queue').select('id,visitor_id,segment_key,segment_score,planned_at,queue_status').eq('queue_status','prepared').order('planned_at',{ascending:false}).limit(100);
  if(error)throw error;if(!data?.length){box.textContent='Nu există candidați pregătiți momentan.';return}
  box.innerHTML='';for(const c of data){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0';
- const dt=new Date(c.prepared_at).toLocaleString('ro-MD',{timeZone:'Europe/Chisinau'});
+ const dt=new Date(c.planned_at).toLocaleString('ro-MD',{timeZone:'Europe/Chisinau'});
  card.innerHTML='<b>'+c.segment_key+'</b> · Scor '+c.segment_score+'<div style="color:var(--muted);margin:6px 0">Pregătit: '+dt+' · Status: '+c.queue_status+'</div><div style="font-size:12px;color:var(--muted)">ID vizitator: '+c.visitor_id+'</div><button data-id="'+c.id+'" style="margin-top:10px">Marchează revizuit</button>';
  card.querySelector('button').onclick=async()=>{const {error:u}=await db.from('valmex_auto_tracker_preparation_queue').update({queue_status:'reviewed'}).eq('id',c.id);if(u)alert('Actualizare nereușită: '+u.message);else loadCandidates()};box.appendChild(card)}
  }catch(e){box.textContent='Nu s-a putut încărca lista: '+e.message}}
