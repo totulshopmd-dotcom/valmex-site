@@ -12,7 +12,9 @@
 <div class="card"><small>Campanii</small><div class="metric" id="campaigns">—</div><span class="status">Draft / active</span></div>
 <div class="card"><small>Expedieri înregistrate</small><div class="metric" id="sends">—</div><span class="status">Istoric</span></div>
 </section>
-<nav class="tabs"><a href="#segments">Segmente</a><a href="#tracker">Auto Tracker</a><a href="#library">Bibliotecă</a><a href="#timer">Timer & reguli</a><a href="#campaigns">Campanii</a><a href="#history">Istoric</a><a href="#settings">Setări</a></nav>
+<nav class="tabs"><a href="#prepared">Candidați pregătiți</a><a href="#segments">Segmente</a><a href="#tracker">Auto Tracker</a><a href="#library">Bibliotecă</a><a href="#timer">Timer & reguli</a><a href="#campaigns">Campanii</a><a href="#history">Istoric</a><a href="#settings">Setări</a></nav>
+<section class="panel" id="prepared" style="margin-top:14px"><h2>Candidați pregătiți</h2><p>Vizitatorii eligibili sunt afișați aici pentru verificare. Această listă nu expediază notificări.</p><button id="loadCandidates">Actualizează lista</button><div id="candidateList" style="margin-top:14px">Lista nu a fost încă încărcată.</div></section>
+
 <section class="panel" id="segments"><h2>Segmente de interes</h2><div class="segment-grid">
 <div class="segment"><strong>🏠 Acoperiș</strong><span>Materiale, la cheie, renovare, calculator</span></div><div class="segment"><strong>💳 Acoperiș + rate</strong><span>Interes explicit pentru finanțare</span></div><div class="segment"><strong>🏡 Fațadă</strong><span>Finisaje și renovare exterioară</span></div><div class="segment"><strong>💳 Fațadă + rate</strong><span>Interes pentru finanțare</span></div><div class="segment"><strong>🎨 Fațadă AMK</strong><span>Modele, texturi și exemple</span></div><div class="segment"><strong>🚪 Garduri și porți</strong><span>Garduri și acces exterior</span></div><div class="segment"><strong>🧱 Pavaje</strong><span>Curte și suprafețe pavate</span></div><div class="segment"><strong>🏘️ Exterior complet</strong><span>Interese multiple de exterior</span></div><div class="segment"><strong>🌐 General</strong><span>Interes nedetectat — Push general</span></div>
 </div></section>
@@ -30,5 +32,15 @@ $('message').textContent='Acces administrator confirmat.';
 async function count(table){const {count,error}=await db.from(table).select('*',{count:'exact',head:true});return error?'—':count??0}
 const [subs,vis,camp,sends]=await Promise.all([count('valmex_native_push_subscriptions'),count('valmex_auto_tracker_visitors'),count('valmex_auto_tracker_campaigns'),count('valmex_auto_tracker_send_history')]);$('subscribers').textContent=subs;$('visitors').textContent=vis;$('campaigns').textContent=camp;$('sends').textContent=sends;
 }catch(e){$('message').textContent='Eroare de încărcare: '+e.message}}
+
+async function loadCandidates(){const box=$('candidateList');box.textContent='Se încarcă...';try{
+ const {data,error}=await db.from('valmex_auto_tracker_preparation_queue').select('id,visitor_id,segment_key,segment_score,prepared_at,queue_status').eq('queue_status','prepared').order('prepared_at',{ascending:false}).limit(100);
+ if(error)throw error;if(!data?.length){box.textContent='Nu există candidați pregătiți momentan.';return}
+ box.innerHTML='';for(const c of data){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0';
+ const dt=new Date(c.prepared_at).toLocaleString('ro-MD',{timeZone:'Europe/Chisinau'});
+ card.innerHTML='<b>'+c.segment_key+'</b> · Scor '+c.segment_score+'<div style="color:var(--muted);margin:6px 0">Pregătit: '+dt+' · Status: '+c.queue_status+'</div><div style="font-size:12px;color:var(--muted)">ID vizitator: '+c.visitor_id+'</div><button data-id="'+c.id+'" style="margin-top:10px">Marchează revizuit</button>';
+ card.querySelector('button').onclick=async()=>{const {error:u}=await db.from('valmex_auto_tracker_preparation_queue').update({queue_status:'reviewed'}).eq('id',c.id);if(u)alert('Actualizare nereușită: '+u.message);else loadCandidates()};box.appendChild(card)}
+ }catch(e){box.textContent='Nu s-a putut încărca lista: '+e.message}}
+$('loadCandidates').onclick=loadCandidates;
 $('refresh').onclick=init;init();
 </script><script src="components/persistent-nav.js?v=20261201-autotracker"></script></body></html>
