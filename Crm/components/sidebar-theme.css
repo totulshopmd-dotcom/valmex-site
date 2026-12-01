@@ -168,3 +168,6 @@ body.vm-nav-fixed-trigger main{padding-top:64px!important}
 
 /* Global cleanup: remove redundant back-arrow controls from shared sidebar navigation. */
 #sidebar.side .nav .back,#sidebar.side .nav .nav-back,#sidebar.side .nav .sidebar-back,#sidebar.side .nav [data-back],.vm-nav .back,.vm-nav .nav-back,.vm-nav .sidebar-back,.vm-nav [data-back],#vm-globalbar nav .back,#vm-globalbar nav .nav-back,#vm-globalbar nav [data-back],.crm-sidebar-back,.sidebar-back-link{display:none!important}
+
+/* Prevent legacy page header link pseudo-icons from leaking into the shared sidebar nav. */
+#vm-globalbar nav a:before,#vm-globalbar nav a:after{content:none!important;display:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important;background:none!important;mask:none!important}
