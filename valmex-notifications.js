@@ -14,7 +14,7 @@ async function start(prompt){if(running||done||!consent())return;running=true;tr
  var r=await fetch(URL+'/functions/v1/'+FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),origin:location.origin,visitor_key:key})});
  if(!r.ok)throw new Error('subscription endpoint returned '+r.status);var result=await r.json();if(result&&result.ok){done=true;if(!result.linked)console.warn('VALMEX Push: subscription saved, visitor linkage pending.')}else throw new Error('unexpected subscription response');
  }catch(e){console.warn('VALMEX native Push initialization failed; will retry when page becomes active.',e)}finally{running=false}}
-document.addEventListener('valmex:consent-accepted',function(){start(true)});
+document.addEventListener('valmex:consent-accepted',function(){start(false)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&'Notification'in window&&Notification.permission==='granted')start(false)});
 window.addEventListener('focus',function(){if('Notification'in window&&Notification.permission==='granted')start(false)});
 function init(){if(consent()&&Notification.permission==='granted')start(false)}
