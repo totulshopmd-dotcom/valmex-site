@@ -165,3 +165,6 @@ body.vm-nav-fixed-trigger main{padding-top:64px!important}
 #sidebar.side .nav a:hover .nav-ico,.vm-nav a:hover .vm-ico,#vm-globalbar nav a:hover .navicon{
   background:#ffffff16!important;color:#fff!important;border-color:#ffffff20!important
 }
+
+/* Global cleanup: remove redundant back-arrow controls from shared sidebar navigation. */
+#sidebar.side .nav .back,#sidebar.side .nav .nav-back,#sidebar.side .nav .sidebar-back,#sidebar.side .nav [data-back],.vm-nav .back,.vm-nav .nav-back,.vm-nav .sidebar-back,.vm-nav [data-back],#vm-globalbar nav .back,#vm-globalbar nav .nav-back,#vm-globalbar nav [data-back],.crm-sidebar-back,.sidebar-back-link{display:none!important}
