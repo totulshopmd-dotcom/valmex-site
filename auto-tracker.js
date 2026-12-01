@@ -23,5 +23,6 @@ document.addEventListener("click",e=>{if(!accepted())return;const t=e.target.clo
  else if(/chat/.test(s))ev="chat_start";
  if(ev)send(ev,seg);
 });
+document.addEventListener("submit",e=>{if(!accepted())return;const f=e.target;if(!(f instanceof HTMLFormElement))return;send("lead_submit",segForPath());},true);
 start();
 })();
