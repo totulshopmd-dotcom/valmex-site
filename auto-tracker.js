@@ -12,8 +12,8 @@ const segForPath=()=>{const p=location.pathname.toLowerCase();
  if(/proiect|project/.test(p))return "exterior_complet";return "general"};
 const eventForPath=()=>location.pathname.toLowerCase().includes("calculator")?"calculator_use":(/proiect|project/i.test(location.pathname)?"project_view":"page_view");
 const getKey=()=>{let k=localStorage.getItem(KEY);if(!k){k=crypto.randomUUID();localStorage.setItem(KEY,k)}return k};
-function send(event,segment){if(!accepted())return;fetch("https://qejnbbzhpvfjeqzwotwt.supabase.co/functions/v1/valmex-auto-tracker-event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({visitor_key:getKey(),event_key:event,segment_key:segment||segForPath(),consent:true,source_url:location.href,path:location.pathname})}).catch(()=>{})}
-function start(){if(!accepted())return;send(eventForPath(),segForPath());}
+function send(event,segment){if(!accepted())return;fetch("https://qejnbbzhpvfjeqzwotwt.supabase.co/functions/v1/valmex-auto-tracker-event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({visitor_key:getKey(),event_key:event,segment_key:segment||segForPath(),consent:true,source_url:location.href,path:location.pathname,referrer:document.referrer||null}),keepalive:true}).catch(()=>{})}
+function start(){if(!accepted())return;send(eventForPath(),segForPath());try{const k=getKey(),seen=localStorage.getItem("valmex_auto_tracker_seen_v1");if(seen){send("repeat_visit",segForPath());}localStorage.setItem("valmex_auto_tracker_seen_v1",String(Date.now()));}catch(_){} }
 document.addEventListener("valmex:consent-accepted",start);
 document.addEventListener("click",e=>{if(!accepted())return;const t=e.target.closest("a,button");if(!t)return;const s=(t.innerText+" "+t.getAttribute("href")+" "+t.id+" "+t.className).toLowerCase();let ev=null,seg=segForPath();
  if(/rate|finant|microinvest|credit/.test(s)){ev="finance_view";if(/fatad/.test(s))seg="fatada_rate";else if(/acoper/.test(s))seg="acoperis_rate";}
