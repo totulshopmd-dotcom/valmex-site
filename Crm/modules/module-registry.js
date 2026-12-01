@@ -26,4 +26,38 @@
     { id:'settings', title:'Configurări', href:'setari.html', group:'Administrare', desc:'Configurări generale ale platformei.' },
     { id:'audit', title:'Jurnal de audit', href:'audit.html', group:'Administrare', desc:'Istoricul acțiunilor importante.' }
   ];
+
+  // One SVG icon source for every CRM sidebar renderer (Dashboard, App Shell, legacy pages).
+  const iconMarkup = {
+    dashboard: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="3.5" width="7" height="4.5" rx="1.3"/><rect x="13.5" y="10.5" width="7" height="10" rx="1.3"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.3"/>',
+    clients: '<path d="M16 20.5v-1.7a3.8 3.8 0 0 0-3.8-3.8H7.8A3.8 3.8 0 0 0 4 18.8v1.7"/><circle cx="10" cy="7.5" r="3.7"/><path d="M16.5 4.2a3.8 3.8 0 0 1 0 7.2M18 15.2a3.8 3.8 0 0 1 2 3.4v1.9"/>',
+    'lead-tracker': '<path d="M4 19.5V5.8"/><path d="M4 19.5h16"/><path d="m7.5 15 3.2-3.3 2.7 2.1 4.8-6"/><path d="M15.5 7.8h2.7v2.7"/>',
+    calculator: '<rect x="5" y="2.8" width="14" height="18.4" rx="2"/><path d="M8.2 6.3h7.6"/><path d="M8.3 10.4h.1M12 10.4h.1M15.7 10.4h.1M8.3 14.1h.1M12 14.1h.1M15.7 14.1h.1M8.3 17.8h.1M12 17.8h3.8"/>',
+    'auto-tracker': '<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="4.8"/><path d="M12 1.8v3M22.2 12h-3M12 22.2v-3M1.8 12h3"/><path d="m12 12 5.4-5.4"/>',
+    'native-push': '<path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7.5-2.5 9h17C20.5 16.5 18 16 18 9Z"/><path d="M10 21h4"/>',
+    projects: '<path d="M3 7.5h7l2 2H21v9.7a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 19.2Z"/><path d="M3 7.5V5.8A1.8 1.8 0 0 1 4.8 4h4.7l2 2H19a2 2 0 0 1 2 2v1.5"/>',
+    'project-file': '<path d="M6 2.8h8l4.5 4.5v13.9H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 2.8v4.8h4.5M8 12h8M8 15.7h8M8 19.2h5"/>',
+    quotations: '<path d="M6 2.8h8l4.5 4.5v13.9H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 2.8v4.8h4.5M8 12h6M8 16l2.2 2.2L15.5 13"/>',
+    chat: '<path d="M20.5 11.5a7.8 7.8 0 0 1-8 7.5 8.8 8.8 0 0 1-3.4-.7L4 20l1.2-4.1a7.2 7.2 0 0 1-1-3.9A7.8 7.8 0 0 1 12.5 4a7.8 7.8 0 0 1 8 7.5Z"/><path d="M8.5 11.5h8M8.5 14.5h5"/>',
+    forms: '<rect x="5" y="4.2" width="14" height="17" rx="2"/><path d="M9 4.2V3.4A1.4 1.4 0 0 1 10.4 2h3.2A1.4 1.4 0 0 1 15 3.4v.8M8.5 10h7M8.5 13.7h7M8.5 17.4h4.5"/>',
+    tasks: '<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/>',
+    timesheet: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5v5.8l3.8 2.2"/>',
+    employees: '<path d="M15.8 20.5v-1.7a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5v1.7"/><circle cx="9.7" cy="7.5" r="3.5"/><path d="M17 4.5a3.5 3.5 0 0 1 0 6.8M17.5 15.5a3.7 3.7 0 0 1 3 3.6v1.4"/>',
+    documents: '<path d="M7 3h8l4 4v13.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20.5v-16A1.5 1.5 0 0 1 7.5 3Z"/><path d="M15 3v4h4M9 11h6M9 14.5h6M9 18h4"/>',
+    contracts: '<path d="M6.5 3h8l4 4v8"/><path d="M14.5 3v4h4M6.5 3A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h6"/><path d="m14.5 18.5 5.2-5.2 2 2-5.2 5.2-2.8.8Z"/>',
+    materials: '<path d="m12 2.8 8.5 4.5v9.4L12 21.2l-8.5-4.5V7.3Z"/><path d="m3.8 7.5 8.2 4.4 8.2-4.4M12 12v9M8 5l8.2 4.4"/>',
+    finance: '<rect x="3" y="5.5" width="18" height="14" rx="2"/><path d="M3.5 9.5h17M15 14.5h3.5M6.5 3.5h11"/>',
+    warranties: '<path d="m12 2.5 8 3v5.7c0 5.1-3.4 8.5-8 10.3-4.6-1.8-8-5.2-8-10.3V5.5Z"/><path d="m8.5 12.2 2.3 2.3 4.8-5"/>',
+    interventions: '<path d="M14.2 6.1a5 5 0 0 0-6.4 6.4L3 17.3a2.1 2.1 0 0 0 3 3l4.8-4.8a5 5 0 0 0 6.4-6.4l-3 3-3.1-3.1Z"/><path d="m16.8 4.1 3.1 3.1"/>',
+    reports: '<path d="M3.5 20.5V4M3.5 20.5h17"/><rect x="7" y="12" width="2.8" height="5.5" rx=".5"/><rect x="12" y="8.5" width="2.8" height="9" rx=".5"/><rect x="17" y="5.5" width="2.8" height="12" rx=".5"/>',
+    cms: '<rect x="3" y="4" width="18" height="15" rx="2"/><path d="M3 8h18M8 21h8M12 19v2M7 6h.1M10 6h.1"/>',
+    settings: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+    audit: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/>'
+  };
+  w.VALMEX_ICON_SVG = function (id) {
+    const key = String(id || '');
+    const inner = iconMarkup[key] || '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>';
+    return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">' + inner + '</svg>';
+  };
+
 })(window);
