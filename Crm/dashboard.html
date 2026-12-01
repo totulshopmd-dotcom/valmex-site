@@ -210,8 +210,7 @@ $("removeAvatar").addEventListener("click",async()=>{
 function recentDate(v){if(!v)return "Dată indisponibilă";const d=new Date(v);return isNaN(d.getTime())?"Dată indisponibilă":d.toLocaleString("ro-RO",{dateStyle:"short",timeStyle:"short"});}
 async function loadQuoteSummary(){
  const host=$("quoteSummary");if(!host)return;
- const {data,error}=await db.from("quotations").select("status").limit(500);
- if(error){host.innerHTML='<div class="recent-empty">Analiza ofertelor nu poate fi încărcată.</div>';return;}
+ let data;try{data=await dashboardFetchAll(()=>db.from("quotations").select("status"));}catch(error){host.innerHTML='<div class="recent-empty">Analiza ofertelor nu poate fi încărcată: '+escapeTrash(error.message||error)+'</div>';return;}
  const statuses=(data||[]).map(x=>x.status||"Fără status"),counts={};statuses.forEach(s=>counts[s]=(counts[s]||0)+1);
  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]),total=statuses.length,max=Math.max(1,...entries.map(x=>x[1]));
  if(!entries.length){host.innerHTML='<div class="recent-empty">Nu există oferte înregistrate.</div>';return;}
