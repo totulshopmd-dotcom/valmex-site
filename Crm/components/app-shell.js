@@ -52,6 +52,9 @@
       if(canAccessModule&&config.id==='materials' && w.VALMEX_MATERIAL_CATALOG){
         await w.VALMEX_MATERIAL_CATALOG.mount(d.querySelector('.vm-content'),ctx);
       }
+      if(canAccessModule&&config.id==='audit' && w.VALMEX_AUDIT_MODULE){
+        await w.VALMEX_AUDIT_MODULE.mount(ctx);
+      }
     }catch(e){root.innerHTML=`<div style="padding:30px;color:#a00">Nu s-a putut încărca modulul: ${escapeHtml(e.message||e)}</div>`}
   }
   function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
