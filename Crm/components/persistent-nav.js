@@ -28,8 +28,15 @@ async function start(){
       const {count,error}=await db.from("crm_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null).in("event_type",types);
       return error?null:(count||0);
     };
+    const countUnreadChatMessages=async()=>{
+      try{const {data:{session}}=await db.auth.getSession();if(!session?.access_token)return null;
+       const response=await fetch("https://qejnbbzhpvfjeqzwotwt.supabase.co/functions/v1/valmex-chat-api",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"staff_inbox",status:""})});
+       if(!response.ok)return null;const payload=await response.json();if(payload.error)return null;
+       return (payload.conversations||[]).reduce((sum,item)=>sum+Math.max(0,Number(item.staff_unread_count)||0),0);
+      }catch(_){return null}
+    };
     const {count:leadCount,error:leadError}=await db.from("lead_events").select("id",{count:"exact",head:true}).eq("status","nou");
-    const counts=await Promise.all([countFor(["chat"]),countFor(["offer","followup"])]);
+    const counts=await Promise.all([countUnreadChatMessages(),countFor(["offer","followup"])]);
     const targets=[{href:"chat.html",count:counts[0]},{href:"oferte.html",count:counts[1]},{href:"lead-tracker.html",count:leadError?null:(leadCount||0)}];
     targets.forEach(({href,count})=>{
       const a=nav.querySelector('a[href="'+href+'"]');if(!a)return;
