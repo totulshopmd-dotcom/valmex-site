@@ -28,7 +28,7 @@
   function isAdmin(profile) { return ADMIN_ROLES.includes(String(profile?.role || '').toLowerCase()); }
   function canSeeModule(moduleId, profile) {
     if (!profile || profile.active !== true) return false;
-    if (isAdmin(profile)) return true;
+    if (isAdmin(profile)) return true;\n    if (moduleId === 'personal-settings') return true;
     const required = MODULE_PERMISSION[moduleId];
     return Boolean(required && profile.permissions instanceof Set && (Array.isArray(required) ? required.some(key => profile.permissions.has(key)) : profile.permissions.has(required)));
   }
