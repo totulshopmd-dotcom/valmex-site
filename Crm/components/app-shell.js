@@ -44,7 +44,8 @@
       
       if(canAccessModule&&config.id==='personal-settings' && w.VALMEX_PERSONAL_SETTINGS){
         await w.VALMEX_PERSONAL_SETTINGS.mount(ctx);
-      }\n      if(canAccessModule&&config.id==='finance' && w.VALMEX_FINANCE){
+      }
+      if(canAccessModule&&config.id==='finance' && w.VALMEX_FINANCE){
         await w.VALMEX_FINANCE.mount(d.querySelector('.vm-content'),ctx);
       }
       if(canAccessModule&&config.id==='materials' && w.VALMEX_MATERIAL_CATALOG){
