@@ -680,6 +680,58 @@ Deno.serve(async (req) => {
       return reply(200, { success: true, intakes: result });
     }
 
+    if (action === "staff_update_offer_intake_data") {
+      const intakeId = String(body.intake_id || "");
+      if (!intakeId) return reply(400, { error: "Lipsește solicitarea." });
+      const { data: intake, error: readError } = await admin.from("chat_offer_intakes")
+        .select("id,conversation_id,created_by,extracted_data,status").eq("id", intakeId).maybeSingle();
+      if (readError || !intake) return reply(404, { error: "Solicitarea nu a fost găsită." });
+      const { data: conversation } = await admin.from("chat_conversations")
+        .select("assigned_to").eq("id", intake.conversation_id).maybeSingle();
+      const isAdmin = ["admin","administrator"].includes(String(staff.role || "").toLowerCase());
+      if (!isAdmin && intake.created_by !== staff.id && conversation?.assigned_to && conversation.assigned_to !== staff.id)
+        return reply(403, { error: "Nu ai acces la această solicitare." });
+      const input = body.extracted_data && typeof body.extracted_data === "object" ? body.extracted_data : {};
+      const old = intake.extracted_data || {};
+      const cleanText = (key: string, max = 180) => {
+        const value = input[key];
+        if (value === null || value === "") return null;
+        if (typeof value !== "string" && typeof value !== "number") throw new Error("Câmp invalid: " + key);
+        const result = String(value).trim();
+        if (result.length > max) throw new Error("Valoarea este prea lungă: " + key);
+        return result || null;
+      };
+      const cleanNumber = (key: string, min: number, max: number) => {
+        const value = input[key];
+        if (value === null || value === "") return null;
+        const number = Number(value);
+        if (!Number.isFinite(number) || number < min || number > max) throw new Error("Valoare numerică invalidă: " + key);
+        return number;
+      };
+      const name = cleanText("client_name", 120);
+      const phone = cleanText("phone", 40);
+      const email = cleanText("email", 160);
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Adresa de email nu este validă.");
+      const materialsRaw = input.materials;
+      const materials = Array.isArray(materialsRaw) ? materialsRaw.map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 20)
+        : typeof materialsRaw === "string" ? materialsRaw.split(",").map((x: string) => x.trim()).filter(Boolean).slice(0, 20) : [];
+      const updatedData = {
+        ...old, client_name: name, phone, email, locality: cleanText("locality", 120),
+        work_type: cleanText("work_type", 100), dimensions: cleanText("dimensions", 100),
+        slopes: cleanNumber("slopes", 1, 4), pitch_degrees: cleanNumber("pitch_degrees", 1, 80),
+        eave_m: cleanNumber("eave_m", 0, 5), area: cleanText("area", 60),
+        requested_area: cleanText("requested_area", 60), materials,
+        budget: cleanText("budget", 100), estimated_price_m2: cleanNumber("estimated_price_m2", 0, 10000000),
+        estimated_total_mdl: cleanNumber("estimated_total_mdl", 0, 1000000000),
+        manually_verified_at: new Date().toISOString(), manually_verified_by: staff.id
+      };
+      const { data: updated, error: updateError } = await admin.from("chat_offer_intakes")
+        .update({ extracted_data: updatedData, updated_at: new Date().toISOString() })
+        .eq("id", intakeId).select("*").single();
+      if (updateError) throw updateError;
+      return reply(200, { success: true, intake: updated });
+    }
+
     if (action === "staff_update_offer_intake_status") {
       const intakeId = String(body.intake_id || "");
       const nextStatus = String(body.status || "");
