@@ -659,6 +659,26 @@ Deno.serve(async (req) => {
       return reply(200, { success: true, intakes: result });
     }
 
+    if (action === "staff_update_offer_intake_status") {
+      const intakeId = String(body.intake_id || "");
+      const nextStatus = String(body.status || "");
+      if (!intakeId || !["de_verificat","in_pregatire","arhivata"].includes(nextStatus))
+        return reply(400, { error: "Starea solicitării nu este validă." });
+      const { data: intake, error: readError } = await admin.from("chat_offer_intakes")
+        .select("id,conversation_id,created_by").eq("id", intakeId).maybeSingle();
+      if (readError || !intake) return reply(404, { error: "Solicitarea nu a fost găsită." });
+      const { data: conversation } = await admin.from("chat_conversations")
+        .select("assigned_to").eq("id", intake.conversation_id).maybeSingle();
+      const isAdmin = ["admin","administrator"].includes(String(staff.role || "").toLowerCase());
+      if (!isAdmin && intake.created_by !== staff.id && conversation?.assigned_to && conversation.assigned_to !== staff.id)
+        return reply(403, { error: "Nu ai acces la această solicitare." });
+      const { data: updated, error: updateError } = await admin.from("chat_offer_intakes")
+        .update({ status: nextStatus, updated_at: new Date().toISOString() })
+        .eq("id", intakeId).select("*").single();
+      if (updateError) throw updateError;
+      return reply(200, { success: true, intake: updated });
+    }
+
     if (action === "staff_get_report") {
       const id = String(body.conversation_id || "");
       const { data, error } = await admin.from("chat_ai_reports")
