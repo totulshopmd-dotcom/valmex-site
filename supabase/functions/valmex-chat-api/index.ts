@@ -174,18 +174,27 @@ async function createRoofOfferPdf(conversationId: string, estimate: any) {
 }
 
 async function fetchGeminiWithRetry(url: string, init: RequestInit): Promise<Response> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const maxAttempts = 3;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const response = await fetch(url, init);
     if (response.ok) return response;
     const detail = await response.text();
-    console.error("Gemini API error", response.status, detail.slice(0, 500));
-    if (attempt === 0 && [429, 500, 503].includes(response.status)) {
-      await new Promise(resolve => setTimeout(resolve, 1200));
-      continue;
+    console.error("Gemini API error", response.status, detail.slice(0, 700));
+    if (![429, 500, 503].includes(response.status) || attempt === maxAttempts - 1) {
+      throw new Error("Gemini nu a putut genera răspunsul (HTTP " + response.status + "). Verifică limita de utilizare și disponibilitatea modelului.");
     }
-    throw new Error("Gemini nu a putut genera răspunsul (HTTP " + response.status + ").");
+    let waitMs = 1500 * Math.pow(2, attempt);
+    const retryAfter = Number(response.headers.get("Retry-After"));
+    if (Number.isFinite(retryAfter) && retryAfter > 0) waitMs = retryAfter * 1000;
+    try {
+      const payload = JSON.parse(detail);
+      const retryInfo = (payload?.error?.details || []).find((x: any) => String(x?.["@type"] || "").includes("RetryInfo"));
+      const match = String(retryInfo?.retryDelay || "").match(/^(\d+(?:\.\d+)?)s$/);
+      if (match) waitMs = Number(match[1]) * 1000;
+    } catch (_) { /* Use bounded exponential backoff when no retry hint is supplied. */ }
+    await new Promise(resolve => setTimeout(resolve, Math.min(30000, Math.max(1000, waitMs))));
   }
-  throw new Error("Gemini nu a răspuns după reîncercare.");
+  throw new Error("Gemini nu a răspuns după reîncercări.");
 }
 
 async function generateGeminiReply(conversationId: string): Promise<{ text: string; attachmentPath?: string } | null> {
@@ -619,10 +628,10 @@ TRANSCRIPT:
 ${transcriptText}
 `;
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 25000);
+      const timeout = setTimeout(() => controller.abort(), 90000);
       let result: any;
       try {
-        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        const response = await fetchGeminiWithRetry("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
           method: "POST", signal: controller.signal,
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify({
@@ -630,11 +639,6 @@ ${transcriptText}
             generationConfig: { temperature: 0.1, maxOutputTokens: 900, responseMimeType: "application/json" }
           })
         });
-        if (!response.ok) {
-          const detail = await response.text();
-          console.error("Gemini report error", response.status, detail.slice(0, 500));
-          throw new Error("Gemini nu a putut genera raportul (HTTP " + response.status + ").");
-        }
         result = await response.json();
       } finally {
         clearTimeout(timeout);
