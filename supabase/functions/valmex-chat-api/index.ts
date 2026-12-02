@@ -596,13 +596,14 @@ Deno.serve(async (req) => {
       const area = findMatch([/(?:suprafața|suprafata|aria)[^\n]{0,25}(\d+(?:[.,]\d+)?\s*(?:m²|m2|metri pătrați|metri patrati))/i]);
       const locality = findMatch([/(?:localitatea|localitate|satul|sat|orașul|orasul|or\.)\s*(?:este|:|din)?\s*([A-ZĂÂÎȘȚ][\p{L}ăâîșțĂÂÎȘȚ -]{1,45})/iu,/(?:sunt din|locuiesc în|locuiesc in)\s+([A-ZĂÂÎȘȚ][\p{L}ăâîșțĂÂÎȘȚ -]{1,45})/iu]);
       const normalized = transcript.toLocaleLowerCase("ro");
-      const workType = [
+      const workTypes: Array<[RegExp,string]> = [
         [/acoperiș|acoperis|țiglă|tigla|șarpantă|sarpanta/i,"Acoperiș"],
         [/fațadă|fatada|amk|decorativ/i,"Fațadă"],
         [/pavaj|pavaje/i,"Pavaje"],
         [/gard|porți|porti/i,"Gard / Porți"],
         [/renovare|renovări|renovari/i,"Renovare"]
-      ].find(([pattern]) => pattern.test(transcript))?.[1] || null;
+      ];
+      const workType = workTypes.find(([pattern]) => pattern.test(transcript))?.[1] || null;
       const materials = ["țiglă metalică","tigla metalica","AMK","tablă","tabla","pavaj","lemn","țiglă ceramică","tigla ceramica"]
         .filter(x => normalized.includes(x.toLocaleLowerCase("ro")));
       const budget = findMatch([/(?:buget|cost|preț|pret|suma|sumă)[^\n]{0,25}(\d[\d .]*(?:lei|mdl|euro|€))/i,/(\d[\d .]*(?:lei|mdl|euro|€))/i]);
