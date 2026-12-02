@@ -40,4 +40,4 @@ if(id){let upd=db.from("tasks").update(payload).eq("id",id);const {error}=await 
 close();msg("Sarcina a fost salvată.");await init()}catch(err){msg("Salvare eșuată: "+err.message)}finally{$("save").disabled=false}}
 async function removeTask(id){if(!manager)return;if(!confirm("Ștergi definitiv această sarcină?"))return;const {error}=await db.from("tasks").delete().eq("id",id);if(error)msg("Ștergere eșuată: "+error.message);else{msg("Sarcina a fost ștearsă.");await init()}}
 $("add").onclick=()=>openTask();$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=init;$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=render;db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});init();
-</script><script src="components/reminders.js?v=20261202-r3"></script><script src="components/persistent-nav.js?v=20261201-icons2"></script></body></html>
+</script><script src="components/reminders.js?v=20261202-r3"></script><script src="components/persistent-nav.js?v=20261202-unread2"></script></body></html>
