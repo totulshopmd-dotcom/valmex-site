@@ -589,10 +589,10 @@ Deno.serve(async (req) => {
       const { data: estimateMessages, error: estimateError } = await admin.from("chat_messages")
         .select("id,body,created_at").eq("conversation_id", id)
         .eq("sender_type", "system").eq("visibility", "internal")
-        .like("body", "__VALMEX_ESTIMATE__%").order("created_at", { ascending: false }).limit(1);
+        .order("created_at", { ascending: false }).limit(50);
       if (estimateError) throw estimateError;
       let estimate: any = null;
-      const estimateRaw = String(estimateMessages?.[0]?.body || "");
+      const estimateRaw = String((estimateMessages || []).find((m: any) => String(m.body || "").startsWith("__VALMEX_ESTIMATE__"))?.body || "");
       if (estimateRaw.startsWith("__VALMEX_ESTIMATE__")) {
         try { estimate = JSON.parse(estimateRaw.slice("__VALMEX_ESTIMATE__".length)); } catch { estimate = null; }
       }
