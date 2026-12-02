@@ -26,7 +26,7 @@ const switchStyle=d.createElement('style');switchStyle.textContent='.vms-switch{
   if(['image/jpeg','image/png','image/webp'].indexOf(file.type)<0){avatarStatus.textContent='Format neacceptat. Folosește JPG, PNG sau WebP.';return;}
   if(file.size>3*1024*1024){avatarStatus.textContent='Fotografia depășește limita de 3 MB.';return;}
   btn.disabled=true;avatarStatus.textContent='Se încarcă și se salvează fotografia…';
-  let uploadedPath=null;
+  let uploadedPath=null,profileSaved=false;
   try{
    const {data:{session},error:sessionError}=await db.auth.getSession();
    if(sessionError||!session)throw new Error('Sesiunea a expirat. Autentifică-te din nou.');
@@ -36,6 +36,7 @@ const switchStyle=d.createElement('style');switchStyle.textContent='.vms-switch{
    if(uploadError)throw uploadError;
    const {error:updateError}=await db.rpc('set_my_avatar_path',{p_path:uploadedPath});
    if(updateError)throw updateError;
+   profileSaved=true;
    const {data:verified,error:verifyError}=await db.from('profiles').select('avatar_path').eq('id',user.id).single();
    if(verifyError)throw verifyError;
    if(verified?.avatar_path!==uploadedPath)throw new Error('Baza de date nu a confirmat salvarea fotografiei.');
@@ -52,7 +53,7 @@ const switchStyle=d.createElement('style');switchStyle.textContent='.vms-switch{
    }
    if(profileRow)profileRow.avatar_path=uploadedPath;
   }catch(e){
-   if(uploadedPath){const {error:cleanupError}=await db.storage.from('valmex-profile-photos').remove([uploadedPath]);if(cleanupError)console.warn('Fișierul încărcat temporar nu a putut fi șters:',cleanupError.message);}
+   if(uploadedPath&&!profileSaved){const {error:cleanupError}=await db.storage.from('valmex-profile-photos').remove([uploadedPath]);if(cleanupError)console.warn('Fișierul încărcat temporar nu a putut fi șters:',cleanupError.message);}
    avatarStatus.textContent='Fotografia nu a putut fi salvată: '+(e.message||String(e));
   }finally{btn.disabled=false;avatarInput.value='';}
  });
