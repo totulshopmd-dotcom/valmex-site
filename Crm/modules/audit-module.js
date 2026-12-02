@@ -86,8 +86,8 @@ function mount(ctx){
    metaKeys.forEach(k=>{
     if(JSON.stringify(aObj[k])!==JSON.stringify(bObj[k]))metaRows.push({index:i+1,key:k,old:aObj[k],now:bObj[k]});
    });
-   if(a===null&&b!==null)metaRows.push({index:i+1,key:'Bloc nou',old:null,now:b});
-   if(a!==null&&b===null)metaRows.push({index:i+1,key:'Bloc eliminat',old:a,now:null});
+   if(a===null&&b!==null&&metaKeys.length===0)metaRows.push({index:i+1,key:'Bloc nou',old:null,now:b});
+   if(a!==null&&b===null&&metaKeys.length===0)metaRows.push({index:i+1,key:'Bloc eliminat',old:a,now:null});
   }
   const metaDiffHtml=metaRows.length?'<section class="audit-tech"><h3>Modificări în metadatele interne</h3><div class="audit-change-list"><div class="audit-change-head"><span>Bloc / câmp</span><span>Valoare anterioară</span><span>Valoare nouă</span></div>'+metaRows.map(r=>'<div class="audit-change-row"><strong>Bloc '+r.index+' · '+esc(r.key)+'</strong>'+valueCell(r.old)+valueCell(r.now)+'</div>').join('')+'</div></section>':'';
   if(x.operation==='DELETE'){
