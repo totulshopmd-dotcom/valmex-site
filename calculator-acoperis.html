@@ -1800,7 +1800,7 @@ function lastCfgOrDefault() { return lastCfg; }
         phone: leadPhone,
         locality: leadLocality,
         service: buildRoofProductLabel(),
-        details: { configuration: saved, dimensions: { length: state.length, width: state.width }, roof_type: state.type, variant: state.variant, color: state.colorName, calculated_area_m2: round1(computeMontajArea(state.length, state.width)), estimated_price: fmtMDL(computeEstimatedPrice()) }
+        details: { calculator: "roof", configuration: saved, dimensions: { length: state.length, width: state.width }, roof_type: state.type, variant: state.variant, color: state.colorName, calculated_area_m2: round1(computeMontajArea(state.length, state.width)), estimated_total_mdl: Math.round(computeEstimatedPrice()), price_per_m2_mdl: Math.round(computeEstimatedPrice()/computeMontajArea(state.length, state.width)), estimated_price: fmtMDL(computeEstimatedPrice()) }
       }, "leadStatus");
       if (!accepted) throw new Error("Solicitarea nu a fost confirmată de server.");
       leadSubmitted = true;
