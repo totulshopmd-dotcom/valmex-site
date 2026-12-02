@@ -18,7 +18,7 @@
   var calcCard = button.closest('.calc-card');
   if (calcCard) calcCard.insertBefore(visual, calcCard.querySelector('.calc-grid'));
   var visualStyle = document.createElement('style');
-  visualStyle.textContent = '.vmx-house-builder{margin:16px 0 20px;padding:16px;border:1px solid #e2e5e9;border-radius:14px;background:linear-gradient(145deg,#f9fafb,#edf0f3);color:#172033}.vmx-house-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.vmx-house-head b{display:block;font-size:16px}.vmx-house-head small,.vmx-house-note{display:block;color:#687386;font-size:12px;margin-top:3px}.vmx-house-head>span{font-size:10px;letter-spacing:.8px;color:#e30613;font-weight:800}.vmx-house-stage{height:330px;position:relative;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 38%,#fff 0,#edf1f4 65%,#e5e9ed 100%);touch-action:pan-y}.vmx-house-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}.vmx-house-canvas:active{cursor:grabbing}.vmx-3d-loading{position:absolute;inset:0;display:grid;place-items:center;color:#687386;font-size:13px;pointer-events:none}.vmx-house-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:12px}.vmx-decor-check{display:flex;align-items:center;gap:7px;font-size:12px}.vmx-decor-check input{accent-color:#e30613;width:17px;height:17px}.vmx-swatches{display:flex;gap:8px}.vmx-swatches button{width:27px;height:27px;border-radius:50%;border:2px solid #fff;background:var(--sw);box-shadow:0 0 0 1px #cbd0d8;cursor:pointer}.vmx-swatches button.active{box-shadow:0 0 0 2px #e30613}.vmx-3d-reset{margin-left:auto;border:1px solid #d6dbe1;background:#fff;border-radius:8px;padding:8px 11px;font-size:12px;cursor:pointer}.vmx-house-note{margin-bottom:0;font-size:11px}@media(max-width:600px){.vmx-house-builder{padding:11px}.vmx-house-stage{height:260px}.vmx-house-head b{font-size:14px}.vmx-house-head small{font-size:10px}.vmx-house-head>span{font-size:8px}.vmx-house-controls{gap:10px}.vmx-3d-reset{margin-left:0}}';
+  visualStyle.textContent = '.vmx-house-builder{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:16px 0 20px;padding:16px;border:1px solid #e2e5e9;border-radius:14px;background:linear-gradient(145deg,#f9fafb,#edf0f3);color:#172033}.vmx-house-stage{width:100%;min-width:0;box-sizing:border-box}.vmx-house-canvas{width:100%!important;max-width:100%;}.vmx-house-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.vmx-house-head b{display:block;font-size:16px}.vmx-house-head small,.vmx-house-note{display:block;color:#687386;font-size:12px;margin-top:3px}.vmx-house-head>span{font-size:10px;letter-spacing:.8px;color:#e30613;font-weight:800}.vmx-house-stage{height:330px;position:relative;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 38%,#fff 0,#edf1f4 65%,#e5e9ed 100%);touch-action:pan-y}.vmx-house-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}.vmx-house-canvas:active{cursor:grabbing}.vmx-3d-loading{position:absolute;inset:0;display:grid;place-items:center;color:#687386;font-size:13px;pointer-events:none}.vmx-house-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:12px}.vmx-decor-check{display:flex;align-items:center;gap:7px;font-size:12px}.vmx-decor-check input{accent-color:#e30613;width:17px;height:17px}.vmx-swatches{display:flex;gap:8px}.vmx-swatches button{width:27px;height:27px;border-radius:50%;border:2px solid #fff;background:var(--sw);box-shadow:0 0 0 1px #cbd0d8;cursor:pointer}.vmx-swatches button.active{box-shadow:0 0 0 2px #e30613}.vmx-3d-reset{margin-left:auto;border:1px solid #d6dbe1;background:#fff;border-radius:8px;padding:8px 11px;font-size:12px;cursor:pointer}.vmx-house-note{margin-bottom:0;font-size:11px}@media(max-width:600px){.vmx-house-builder{padding:11px}.vmx-house-stage{height:260px}.vmx-house-head b{font-size:14px}.vmx-house-head small{font-size:10px}.vmx-house-head>span{font-size:8px}.vmx-house-controls{gap:10px}.vmx-3d-reset{margin-left:0}}';
   document.head.appendChild(visualStyle);
   function loadThree() {
     if (window.THREE) { initThree(); return; }
@@ -82,20 +82,31 @@
       var houseBounds=new THREE.Box3().setFromObject(root);
       var houseCenter=houseBounds.getCenter(new THREE.Vector3());
       var houseSize=houseBounds.getSize(new THREE.Vector3());
-      var houseRadius=houseSize.length()*.5;
-      var cameraDistance=Math.max(12,houseRadius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*1.22);
-      camera.position.copy(houseCenter).add(new THREE.Vector3(1,.48,1.45).normalize().multiplyScalar(cameraDistance));
-      camera.lookAt(houseCenter);
-      camera.near=.1;camera.far=cameraDistance*8;camera.updateProjectionMatrix();
+      var cameraDirection=new THREE.Vector3(1,.48,1.45).normalize();
+      var cameraDistance=12;
+      function fitCamera(){
+        var w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight),aspect=w/h;
+        camera.aspect=aspect;
+        var vFov=THREE.MathUtils.degToRad(camera.fov);
+        var hFov=2*Math.atan(Math.tan(vFov/2)*aspect);
+        var fitHeight=(houseSize.y*.5)/Math.tan(vFov/2);
+        var fitWidth=(houseSize.x*.5)/Math.tan(hFov/2);
+        var fitDepth=(houseSize.z*.5)/Math.tan(hFov/2);
+        cameraDistance=Math.max(fitHeight,fitWidth,fitDepth)*1.45;
+        camera.position.copy(houseCenter).add(cameraDirection.clone().multiplyScalar(cameraDistance));
+        camera.lookAt(houseCenter);
+        camera.near=.1;camera.far=cameraDistance*10;camera.updateProjectionMatrix();
+      }
+      fitCamera();
       root.rotation.y=-.42;
       var down=false,lastX=0,lastY=0,rotX=0,rotY=-.42;
       canvas.addEventListener('pointerdown',function(e){down=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
       canvas.addEventListener('pointermove',function(e){if(!down)return;rotY+=(e.clientX-lastX)*.009;rotX=Math.max(-.35,Math.min(.35,rotX+(e.clientY-lastY)*.004));root.rotation.y=rotY;root.rotation.x=rotX;lastX=e.clientX;lastY=e.clientY;});
       canvas.addEventListener('pointerup',function(){down=false;});canvas.addEventListener('pointercancel',function(){down=false;});
-      visual.querySelector('.vmx-3d-reset').addEventListener('click',function(){rotY=-.42;rotX=0;root.rotation.set(0,-.42,0);camera.position.copy(houseCenter).add(new THREE.Vector3(1,.48,1.45).normalize().multiplyScalar(cameraDistance));camera.lookAt(houseCenter);});
+      visual.querySelector('.vmx-3d-reset').addEventListener('click',function(){rotY=-.42;rotX=0;root.rotation.set(0,-.42,0);fitCamera();});
       visual.querySelector('#vmxHasDecor').addEventListener('change',function(){hasDecor=this.checked;decorGroup.visible=hasDecor;});
       visual.querySelectorAll('[data-color]').forEach(function(btn){btn.addEventListener('click',function(){houseColor=this.dataset.color;wallMat.color.set(houseColor);sideMat.color.set(houseColor);visual.querySelectorAll('[data-color]').forEach(function(b){b.classList.toggle('active',b===btn);});});});
-      function resize(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+      function resize(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);fitCamera();}
       if(window.ResizeObserver){new ResizeObserver(resize).observe(stage);}else{window.addEventListener('resize',resize);}
       resize();
       var animate=function(){requestAnimationFrame(animate);renderer.render(scene,camera);};animate();
