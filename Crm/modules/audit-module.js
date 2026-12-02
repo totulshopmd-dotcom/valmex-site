@@ -2,7 +2,7 @@
 'use strict';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>v?new Date(v).toLocaleString('ro-RO',{dateStyle:'short',timeStyle:'short'}):'—';
-const labelOp=v=>({INSERT:'Adăugare',UPDATE:'Modificare',DELETE:'Ștergere'}[v]||v||'—');
+const labelOp=v=>({INSERT:'Adăugare',UPDATE:'Modificare',DELETE:'Ștergere',EXPORT:'Export'}[v]||v||'—');
 const titleTable=v=>({clients:'Clienți',projects:'Proiecte',quotations:'Oferte',quotation_items:'Poziții ofertă',chat_messages:'Mesaje chat',chat_conversations:'Conversații chat',chat_attachments:'Atașamente chat',documents:'Documente',contracts:'Contracte',payments:'Plăți',tasks:'Sarcini',work_sessions:'Pontaj',warranties:'Garanții',interventions:'Intervenții',project_materials:'Materiale proiect'}[v]||v||'—');
 function mount(ctx){
  const host=d.querySelector('.vm-content'); if(!host)return;
@@ -18,7 +18,7 @@ function mount(ctx){
    <div class="audit-filters">
     <input id="auditSearch" placeholder="Caută în tabel sau ID înregistrare">
     <select id="auditTable"><option value="">Toate modulele</option></select>
-    <select id="auditOp"><option value="">Toate acțiunile</option><option value="INSERT">Adăugări</option><option value="UPDATE">Modificări</option><option value="DELETE">Ștergeri</option></select>
+    <select id="auditOp"><option value="">Toate acțiunile</option><option value="INSERT">Adăugări</option><option value="UPDATE">Modificări</option><option value="DELETE">Ștergeri</option><option value="EXPORT">Exporturi</option></select>
     <input id="auditFrom" type="date" aria-label="De la">
     <input id="auditTo" type="date" aria-label="Până la">
    </div>
