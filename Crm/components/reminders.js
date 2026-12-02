@@ -156,6 +156,28 @@
   if(error){modal.querySelector('#vmx-reminder-error').textContent='Actualizarea a eșuat: '+error.message;return}await loadExisting();
  }
  function close(){if(modal)modal.style.display='none';activeContext=null}
+ function reminderKindLabel(row){
+  const map={follow_up:'Reamintire de urmărire',employee_message:'Mesaj pentru angajat',task:'Sarcină',project:'Proiect',offer:'Ofertă',client:'Client',form:'Formular'};
+  const type=String(row.source_type||row.entity_type||'').toLowerCase();
+  return map[row.reminder_kind]||map[type]||'Reamintire CRM';
+ }
+ async function showOpenedReminder(reminderId){
+  if(!reminderId||!db||!userId)return;
+  const {data:r,error}=await db.from('crm_reminders').select('id,title,message,due_at,status,reminder_kind,entity_type,source_type,target_url,project_id,quotation_id,client_id').eq('id',reminderId).maybeSingle();
+  if(error||!r)return;
+  let panel=d.getElementById('vmx-opened-reminder');
+  if(!panel){
+   panel=d.createElement('aside');panel.id='vmx-opened-reminder';
+   panel.style.cssText='position:fixed;z-index:100400;left:14px;right:14px;bottom:14px;max-width:680px;margin:auto;background:#fff;color:#1c2430;border:1px solid #e1e5eb;border-left:5px solid #e30613;border-radius:13px;padding:15px 52px 15px 16px;box-shadow:0 12px 38px #0003;font:14px/1.45 Arial,sans-serif';
+   d.body.appendChild(panel);
+  }
+  const due=r.due_at?new Date(r.due_at).toLocaleString('ro-RO'):'';
+  panel.innerHTML='<button type="button" aria-label="Închide reamintirea" id="vmx-opened-reminder-close" style="position:absolute;right:10px;top:10px;width:34px;height:34px;border:0;border-radius:50%;background:#f0f1f3;color:#263244;font-size:22px;cursor:pointer">×</button><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#e30613;text-transform:uppercase">'+esc(reminderKindLabel(r))+'</div><div style="font-weight:800;font-size:16px;margin:4px 0 6px">'+esc(r.title||'Reamintire VALMEX')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.message||'')+'</div><div style="font-size:12px;color:#667085;margin-top:8px">'+esc(due)+(r.status==='completed'?' · Efectuată':r.status==='cancelled'?' · Anulată':' · În așteptare')+'</div>';
+  panel.querySelector('#vmx-opened-reminder-close').addEventListener('click',()=>{
+   panel.remove();
+   try{const u=new URL(location.href);u.searchParams.delete('crm_reminder');history.replaceState({},'',u.pathname+u.search+u.hash)}catch{}
+  });
+ }
  function init(options){
   db=options?.db||w.VALMEX_DB||w.supabaseDb||null;userId=options?.userId||null;
   if(!db||!userId)return false;
@@ -165,6 +187,8 @@
    e.preventDefault();const ds=btn.dataset;
    open({entityType:ds.entityType,sourceType:ds.sourceType,entityId:ds.entityId,clientId:ds.clientId,projectId:ds.projectId,quotationId:ds.quotationId,leadEventId:ds.leadEventId,assignedTo:ds.assignedTo,targetUrl:ds.targetUrl,entityLabel:ds.entityLabel,recordLabel:ds.recordLabel}).catch(err=>{alert(err.message||String(err))});
   });
+  const openedId=new URLSearchParams(location.search).get('crm_reminder');
+  if(openedId)showOpenedReminder(openedId).catch(err=>console.warn('Nu s-a putut afișa reamintirea deschisă:',err));
   return true;
  }
  w.VALMEX_REMINDERS=Object.freeze({init,open});
