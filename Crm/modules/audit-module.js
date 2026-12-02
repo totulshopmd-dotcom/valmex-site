@@ -59,12 +59,11 @@ function mount(ctx){
   const metadata={old:[],now:[]};
   const cleanValue=(key,value,side)=>{
    if(key==='notes'&&typeof value==='string'){
-    const cleaned=value.replace(/\[\[VMXFU:([\s\S]*?)\]\]/g,(full,raw)=>{
+    return value.replace(/\[\[VMXFU:([\s\S]*?)\]\]/g,(full,raw)=>{
      let parsed=raw;try{parsed=JSON.parse(raw)}catch(e){}
      metadata[side].push(parsed);
      return '';
     }).replace(/\\n/g,'\n').trim();
-    return cleaned;
    }
    return value;
   };
@@ -75,20 +74,31 @@ function mount(ctx){
   });
   const keys=[...new Set([...Object.keys(old),...Object.keys(now)])].filter(k=>k!=='id');
   const valueCell=v=>'<div class="audit-value">'+esc(pretty(v))+'</div>';
-  let diffHtml='';
+  const changedRows=keys.filter(k=>JSON.stringify(oldClean[k])!==JSON.stringify(nowClean[k]));
+  const rows=changedRows.map(k=>({key:k,old:oldClean[k],now:nowClean[k]}));
+  let diffHtml=rows.length?'<div class="audit-change-list"><div class="audit-change-head"><span>Câmp modificat</span><span>Valoare anterioară</span><span>Valoare nouă</span></div>'+rows.map(r=>'<div class="audit-change-row"><strong>'+esc(r.key)+'</strong>'+valueCell(r.old)+valueCell(r.now)+'</div>').join('')+'</div>':'';
+  const metaRows=[];
+  const maxMeta=Math.max(metadata.old.length,metadata.now.length);
+  for(let i=0;i<maxMeta;i++){
+   const a=metadata.old[i]??null,b=metadata.now[i]??null;
+   const aObj=a&&typeof a==='object'?a:{valoare:a},bObj=b&&typeof b==='object'?b:{valoare:b};
+   const metaKeys=[...new Set([...Object.keys(aObj),...Object.keys(bObj)])];
+   metaKeys.forEach(k=>{
+    if(JSON.stringify(aObj[k])!==JSON.stringify(bObj[k]))metaRows.push({index:i+1,key:k,old:aObj[k],now:bObj[k]});
+   });
+   if(a===null&&b!==null)metaRows.push({index:i+1,key:'Bloc nou',old:null,now:b});
+   if(a!==null&&b===null)metaRows.push({index:i+1,key:'Bloc eliminat',old:a,now:null});
+  }
+  const metaDiffHtml=metaRows.length?'<section class="audit-tech"><h3>Modificări în metadatele interne</h3><div class="audit-change-list"><div class="audit-change-head"><span>Bloc / câmp</span><span>Valoare anterioară</span><span>Valoare nouă</span></div>'+metaRows.map(r=>'<div class="audit-change-row"><strong>Bloc '+r.index+' · '+esc(r.key)+'</strong>'+valueCell(r.old)+valueCell(r.now)+'</div>').join('')+'</div></section>':'';
   if(x.operation==='DELETE'){
    diffHtml='<div class="audit-event-note delete"><strong>Înregistrare ștearsă</strong><span>Jurnalul păstrează datele existente imediat înainte de ștergere.</span></div><div class="audit-change-list"><div class="audit-change-head"><span>Câmpul înregistrării</span><span>Valoare păstrată în jurnal</span><span>Stare</span></div>'+keys.map(k=>'<div class="audit-change-row"><strong>'+esc(k)+'</strong>'+valueCell(oldClean[k])+'<div class="audit-value audit-removed">Eliminat prin ștergerea înregistrării</div></div>').join('')+'</div>';
   }else if(x.operation==='INSERT'){
    diffHtml='<div class="audit-event-note insert"><strong>Înregistrare adăugată</strong><span>Jurnalul păstrează datele înregistrării la momentul creării.</span></div><div class="audit-change-list"><div class="audit-change-head"><span>Câmpul înregistrării</span><span>Valoare inițială</span><span>Stare</span></div>'+keys.map(k=>'<div class="audit-change-row"><strong>'+esc(k)+'</strong>'+valueCell(nowClean[k])+'<div class="audit-value audit-added">Adăugat</div></div>').join('')+'</div>';
-  }else{
-   const diffs=keys.filter(k=>JSON.stringify(oldClean[k])!==JSON.stringify(nowClean[k]));
-   const rows=diffs.map(k=>({key:k,old:oldClean[k],now:nowClean[k]}));
-   diffHtml=rows.length?'<div class="audit-change-list"><div class="audit-change-head"><span>Câmp modificat</span><span>Valoare anterioară</span><span>Valoare nouă</span></div>'+rows.map(r=>'<div class="audit-change-row"><strong>'+esc(r.key)+'</strong>'+valueCell(r.old)+valueCell(r.now)+'</div>').join('')+'</div>':'<div class="audit-empty">Nu au fost detectate modificări ale datelor vizibile. Metadatele tehnice pot fi consultate separat mai jos.</div>';
+  }else if(!rows.length&&!metaRows.length){
+   diffHtml='<div class="audit-empty">Operațiunea UPDATE a fost înregistrată, dar nu există diferențe detectabile în valorile comparate. Verifică datele tehnice complete.</div>';
   }
-  const hasMeta=metadata.old.length||metadata.now.length;
-  const meta=hasMeta?'<section class="audit-tech"><h3>Metadate tehnice interne</h3><div class="audit-raw-grid"><div><b>Înainte</b><pre class="audit-json">'+esc(metadata.old.length?metadata.old.map(pretty).join('\n\n'):'—')+'</pre></div><div><b>După</b><pre class="audit-json">'+esc(metadata.now.length?metadata.now.map(pretty).join('\n\n'):'—')+'</pre></div></div></section>':'';
   const rawOld=JSON.stringify(x.old_data,null,2)||'—',rawNew=JSON.stringify(x.new_data,null,2)||'—';
-  $('auditDetailBody').innerHTML='<div class="audit-meta-grid"><div class="audit-stat"><small>Data și ora</small><strong>'+esc(fmt(x.changed_at))+'</strong></div><div class="audit-stat"><small>Acțiune</small><strong>'+esc(labelOp(x.operation))+'</strong></div><div class="audit-stat"><small>Autor</small><strong>'+esc(x.actor_id?(actorNames[x.actor_id]||x.actor_id):'Neautentificat / automatizare')+'</strong></div></div><p class="audit-record-meta">Modul: <b>'+esc(titleTable(x.table_name))+'</b> · Tabel: <b>'+esc(x.table_name)+'</b><br>ID înregistrare: <b>'+esc(x.record_id)+'</b></p><h3 class="audit-section-title">'+(x.operation==='DELETE'?'Datele înregistrării șterse':x.operation==='INSERT'?'Datele înregistrării adăugate':'Modificări înregistrate')+'</h3>'+diffHtml+meta+'<details class="audit-raw"><summary>Vezi datele tehnice complete (JSON)</summary><div class="audit-raw-grid"><div><b>Înainte</b><pre class="audit-json">'+esc(rawOld)+'</pre></div><div><b>După</b><pre class="audit-json">'+esc(rawNew)+'</pre></div></div></details>';
+  $('auditDetailBody').innerHTML='<div class="audit-meta-grid"><div class="audit-stat"><small>Data și ora</small><strong>'+esc(fmt(x.changed_at))+'</strong></div><div class="audit-stat"><small>Acțiune</small><strong>'+esc(labelOp(x.operation))+'</strong></div><div class="audit-stat"><small>Autor</small><strong>'+esc(x.actor_id?(actorNames[x.actor_id]||x.actor_id):'Neautentificat / automatizare')+'</strong></div></div><p class="audit-record-meta">Modul: <b>'+esc(titleTable(x.table_name))+'</b> · Tabel: <b>'+esc(x.table_name)+'</b><br>ID înregistrare: <b>'+esc(x.record_id)+'</b></p><h3 class="audit-section-title">'+(x.operation==='DELETE'?'Datele înregistrării șterse':x.operation==='INSERT'?'Datele înregistrării adăugate':'Modificări înregistrate')+'</h3>'+diffHtml+metaDiffHtml+'<details class="audit-raw"><summary>Vezi datele tehnice complete (JSON)</summary><div class="audit-raw-grid"><div><b>Înainte</b><pre class="audit-json">'+esc(rawOld)+'</pre></div><div><b>După</b><pre class="audit-json">'+esc(rawNew)+'</pre></div></div></details>';
   $('auditDetail').classList.add('open');
  }
  function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
