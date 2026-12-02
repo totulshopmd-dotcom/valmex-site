@@ -587,14 +587,15 @@ Deno.serve(async (req) => {
         .order("created_at", { ascending: true }).limit(500);
       if (messageError) throw messageError;
       const visitorMessages = (messages || []).filter((m: any) => m.sender_type === "visitor" && m.message_type !== "attachment" && m.body);
-      const transcript = visitorMessages.map((m: any) => String(m.body)).join("\\n");
+      const transcript = visitorMessages.map((m: any) => String(m.body)).join("\n");
       const findMatch = (patterns: RegExp[]) => {
         for (const pattern of patterns) { const match = transcript.match(pattern); if (match?.[1]) return match[1].trim(); }
         return null;
       };
-      const dimensions = findMatch([/(?:dimensiun(?:e|i)|casa|casă|acoperiș|acoperis)[^\\n]{0,35}(\\d+(?:[.,]\\d+)?\\s*[x×]\\s*\\d+(?:[.,]\\d+)?\\s*(?:m|metri)?)/i,/(\\d+(?:[.,]\\d+)?\\s*[x×]\\s*\\d+(?:[.,]\\d+)?\\s*m)/i]);
-      const area = findMatch([/(?:suprafața|suprafata|aria)[^\\n]{0,25}(\\d+(?:[.,]\\d+)?\\s*(?:m²|m2|metri pătrați|metri patrati))/i]);
-      const locality = findMatch([/(?:localitatea|localitate|satul|sat|orașul|orasul|or\.)\\s*(?:este|:|din)?\\s*([A-ZĂÂÎȘȚ][\\p{L}ăâîșțĂÂÎȘȚ -]{1,45})/iu,/(?:sunt din|locuiesc în|locuiesc in)\\s+([A-ZĂÂÎȘȚ][\\p{L}ăâîșțĂÂÎȘȚ -]{1,45})/iu]);
+      const dimensions = findMatch([/(?:dimensiun(?:e|i)|casa|casă|acoperiș|acoperis)[^\n]{0,35}(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:m|metri)?)/i,/(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*m)/i]);
+      const area = findMatch([/(?:suprafața|suprafata|aria)[^\n]{0,25}(\d+(?:[.,]\d+)?\s*(?:m²|m2|metri pătrați|metri patrati))/i]);
+      const locality = findMatch([/(?:localitatea|localitate|satul|sat|orașul|orasul|or\.)\s*(?:este|:|din)?\s*([A-ZĂÂÎȘȚ][\p{L}ăâîșțĂÂÎȘȚ -]{1,45})/iu,/(?:sunt din|locuiesc în|locuiesc in)\s+([A-ZĂÂÎȘȚ][\p{L}ăâîșțĂÂÎȘȚ -]{1,45})/iu]);
+      const normalized = transcript.toLocaleLowerCase("ro");
       const workType = [
         [/acoperiș|acoperis|țiglă|tigla|șarpantă|sarpanta/i,"Acoperiș"],
         [/fațadă|fatada|amk|decorativ/i,"Fațadă"],
@@ -602,7 +603,62 @@ Deno.serve(async (req) => {
         [/gard|porți|porti/i,"Gard / Porți"],
         [/renovare|renovări|renovari/i,"Renovare"]
       ].find(([pattern]) => pattern.test(transcript))?.[1] || null;
-      const materials = ["țiglă metalică","tigla metalica","AMK","tablă","tabla","pavaj","lemn","țiglă ceramică","tigla ceramica"].filter(x => new RegExp(x.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\    if (action === "staff_get_report") {"),"i").test(transcript));
+      const materials = ["țiglă metalică","tigla metalica","AMK","tablă","tabla","pavaj","lemn","țiglă ceramică","tigla ceramica"]
+        .filter(x => normalized.includes(x.toLocaleLowerCase("ro")));
+      const budget = findMatch([/(?:buget|cost|preț|pret|suma|sumă)[^\n]{0,25}(\d[\d .]*(?:lei|mdl|euro|€))/i,/(\d[\d .]*(?:lei|mdl|euro|€))/i]);
+      const phone = conversation.visitor_phone || findMatch([/(\+?373[\s()-]*\d{2}[\s()-]*\d{3}[\s()-]*\d{3})/,/(\+?\d[\d ()-]{7,}\d)/]);
+      const attachments = (messages || []).filter((m: any) => m.message_type === "attachment" && m.body).map((m: any) => ({
+        message_id: m.id, path: String(m.body), filename: String(m.body).split("/").pop() || "document",
+        created_at: m.created_at
+      }));
+      const extracted = {
+        client_name: conversation.visitor_name || findMatch([/(?:mă numesc|ma numesc|numele meu este|sunt)\s+([A-ZĂÂÎȘȚ][\p{L}ăâîșțĂÂÎȘȚ -]{2,60})/iu]),
+        phone, email: conversation.visitor_email || findMatch([/([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i]),
+        locality, work_type: workType, dimensions, area, materials: [...new Set(materials)], budget,
+        source: "Chat VALMEX", transcript_excerpt: transcript.slice(0, 12000)
+      };
+      const { data: intake, error: insertError } = await admin.from("chat_offer_intakes").insert({
+        conversation_id: id, extracted_data: extracted,
+        source_message_ids: (messages || []).map((m: any) => m.id),
+        attachments, created_by: staff.id
+      }).select("*").single();
+      if (insertError) {
+        if (insertError.code === "23505") {
+          const { data: duplicate } = await admin.from("chat_offer_intakes").select("*").eq("conversation_id", id).maybeSingle();
+          if (duplicate) return reply(200, { success: true, intake: duplicate, duplicate: true });
+        }
+        throw insertError;
+      }
+      return reply(200, { success: true, intake });
+    }
+
+    if (action === "staff_list_offer_intakes") {
+      const isAdmin = ["admin","administrator"].includes(String(staff.role || "").toLowerCase());
+      const { data: intakes, error } = await admin.from("chat_offer_intakes").select("*")
+        .neq("status", "arhivata").order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      const ids = (intakes || []).map((x: any) => x.conversation_id);
+      const { data: conversations, error: convError } = ids.length ? await admin.from("chat_conversations")
+        .select("id,visitor_name,visitor_phone,visitor_email,assigned_to,status,last_message_at")
+        .in("id", ids) : { data: [], error: null };
+      if (convError) throw convError;
+      const convMap = new Map((conversations || []).map((x: any) => [x.id, x]));
+      const visible = (intakes || []).filter((x: any) => {
+        const conv: any = convMap.get(x.conversation_id);
+        return isAdmin || x.created_by === staff.id || !conv?.assigned_to || conv.assigned_to === staff.id;
+      });
+      const result = await Promise.all(visible.map(async (x: any) => {
+        const conv: any = convMap.get(x.conversation_id);
+        const files = await Promise.all((Array.isArray(x.attachments) ? x.attachments : []).map(async (f: any) => {
+          const { data } = await admin.storage.from("valmex-chat").createSignedUrl(String(f.path || ""), 3600, { download: String(f.filename || "document") });
+          return { ...f, url: data?.signedUrl || null };
+        }));
+        return { ...x, conversation: conv || null, attachments: files };
+      }));
+      return reply(200, { success: true, intakes: result });
+    }
+
+    if (action === "staff_get_report") {"),"i").test(transcript));
       const budget = findMatch([/(?:buget|cost|preț|pret|suma|sumă)[^\\n]{0,25}(\\d[\\d .]*(?:lei|mdl|euro|€))/i,/(\\d[\\d .]*(?:lei|mdl|euro|€))/i]);
       const phone = conversation.visitor_phone || findMatch([/(\\+?373[\\s()-]*\\d{2}[\\s()-]*\\d{3}[\\s()-]*\\d{3})/,/(\\+?\\d[\\d ()-]{7,}\\d)/]);
       const attachments = (messages || []).filter((m: any) => m.message_type === "attachment" && m.body).map((m: any) => ({
