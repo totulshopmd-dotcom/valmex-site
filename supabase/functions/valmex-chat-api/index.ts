@@ -733,8 +733,17 @@ Deno.serve(async (req) => {
     }
 
     if (action === "staff_convert_offer_intake") {
-      if (!["administrator","admin","vanzari","responsabil_santier"].includes(String(staff.role || "").toLowerCase()))
-        return reply(403, { error: "Rolul contului nu permite crearea ofertelor din solicitări." });
+      const scopedClient = createClient(url, publishableKey, {
+        global: { headers: { Authorization: req.headers.get("authorization") || "" } },
+        auth: { persistSession: false, autoRefreshToken: false }
+      });
+      const [quotePermission, projectPermission] = await Promise.all([
+        scopedClient.rpc("has_crm_permission", { p_permission_key: "quotes.create" }),
+        scopedClient.rpc("has_crm_permission", { p_permission_key: "projects.view" })
+      ]);
+      if (quotePermission.error || projectPermission.error) throw new Error("Permisiunile CRM nu au putut fi verificate.");
+      if (!quotePermission.data || !projectPermission.data)
+        return reply(403, { error: "Contul nu are permisiunile necesare pentru creare ofertă și proiect." });
       const intakeId = String(body.intake_id || "");
       if (!intakeId) return reply(400, { error: "Lipsește solicitarea." });
       const { data: intake, error: intakeError } = await admin.from("chat_offer_intakes")
