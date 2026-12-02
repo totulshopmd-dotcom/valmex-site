@@ -579,8 +579,27 @@ Deno.serve(async (req) => {
       if (conversationError || !conversation) return reply(404, { error: "Conversația nu a fost găsită." });
       if (!isAdmin && conversation.assigned_to && conversation.assigned_to !== staff.id)
         return reply(403, { error: "Conversația este atribuită altui operator." });
-      const { data: existing } = await admin.from("chat_offer_intakes").select("*").eq("conversation_id", id).maybeSingle();
-      if (existing) return reply(200, { success: true, intake: existing, duplicate: true });
+      const { data: existing, error: existingError } = await admin.from("chat_offer_intakes").select("*").eq("conversation_id", id).maybeSingle();
+      if (existingError) throw existingError;
+      if (existing) {
+        if (existing.status === "convertita" && existing.extracted_data?.converted_quotation_id) {
+          const { data: linkedQuote, error: quoteError } = await admin.from("quotations")
+            .select("id").eq("id", existing.extracted_data.converted_quotation_id).maybeSingle();
+          if (quoteError) throw quoteError;
+          if (!linkedQuote) {
+            const restoredData = { ...(existing.extracted_data || {}) };
+            delete restoredData.converted_quotation_id;
+            delete restoredData.converted_at;
+            delete restoredData.converted_by;
+            const { data: restored, error: restoreError } = await admin.from("chat_offer_intakes")
+              .update({ status: "in_pregatire", extracted_data: restoredData, updated_at: new Date().toISOString() })
+              .eq("id", existing.id).select("*").single();
+            if (restoreError) throw restoreError;
+            return reply(200, { success: true, intake: restored, restored_after_deleted_offer: true });
+          }
+        }
+        return reply(200, { success: true, intake: existing, duplicate: true });
+      }
       const { data: messages, error: messageError } = await admin.from("chat_messages")
         .select("id,sender_type,visibility,message_type,body,created_at")
         .eq("conversation_id", id).eq("visibility", "public").is("deleted_at", null)
