@@ -2,7 +2,6 @@
   'use strict';
   w.VALMEX_MODULES = [
     { id:'dashboard', title:'Dashboard central', href:'dashboard.html', group:'General', desc:'Indicatori operaționali și acces rapid.' },
-    { id:'personal-settings', title:'Setări personale', href:'setari-personale.html', group:'Contul meu', desc:'Preferințe și notificări pentru contul autentificat.' },
     { id:'clients', title:'Clienți și solicitări', href:'clienti.html', group:'Comercial', desc:'Registru unic, contacte și istoric.' },
     { id:'lead-tracker', title:'Solicitări website', href:'lead-tracker.html', group:'Comercial', desc:'Registrul central pentru solicitări și lead-uri.' },
     { id:'auto-tracker', title:'Auto Lead Tracker', href:'auto-lead-tracker.html', group:'Marketing', desc:'Segmentare și remarketing Web Push.' },
@@ -24,7 +23,8 @@
     { id:'native-push', title:'Notificări website', href:'native-push-admin.html', group:'Marketing', desc:'Expedierea manuală a notificărilor către abonații website-ului.' },
     { id:'cms', title:'CMS Website', href:'admin.html', group:'Administrare', desc:'Conținut, SEO, imagini și publicare.' },
     { id:'settings', title:'Configurări', href:'setari.html', group:'Administrare', desc:'Configurări generale ale platformei.' },
-    { id:'audit', title:'Jurnal de audit', href:'audit.html', group:'Administrare', desc:'Istoricul acțiunilor importante.' }
+    { id:'audit', title:'Jurnal de audit', href:'audit.html', group:'Administrare', desc:'Istoricul acțiunilor importante.' },
+    { id:'personal-settings', title:'Setări personale', href:'setari-personale.html', group:'Contul meu', desc:'Preferințe și notificări pentru contul autentificat.' }
   ];
 
   // One SVG icon source for every CRM sidebar renderer (Dashboard, App Shell, legacy pages).
@@ -52,6 +52,7 @@
     reports: '<path d="M3.5 20.5V4M3.5 20.5h17"/><rect x="7" y="12" width="2.8" height="5.5" rx=".5"/><rect x="12" y="8.5" width="2.8" height="9" rx=".5"/><rect x="17" y="5.5" width="2.8" height="12" rx=".5"/>',
     cms: '<rect x="3" y="4" width="18" height="15" rx="2"/><path d="M3 8h18M8 21h8M12 19v2M7 6h.1M10 6h.1"/>',
     settings: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+    'personal-settings': '<circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0M19.5 4.5v4M17.5 6.5h4M19.5 16v4M17.5 18h4' />
     audit: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/>'
   };
   w.VALMEX_ICON_SVG = function (id) {
