@@ -55,14 +55,14 @@ async function persistCrmNotifications(ids: string[], eventType: string, title: 
   } catch (e) { console.error("VALMEX notification feed insert failed (non-blocking):", e); }
 }
 
-async function notifyVisitorChatMessage(message: string, conversationId: string, messageId: string) {
+async function notifyVisitorChatMessage(message: string, conversationId: string, messageId: string, onlyRecipientIds?: string[]) {
   return await sendValmexFcm(
     admin,
     "chat",
     "Mesaj nou în chat VALMEX",
     message.slice(0, 160),
     "https://valmex.md/Crm/chat.html?conversation_id=" + encodeURIComponent(conversationId),
-    { conversation_id: conversationId, message_id: messageId }
+    { conversation_id: conversationId, message_id: messageId }, onlyRecipientIds
   );
 }
 
@@ -452,9 +452,12 @@ Deno.serve(async (req) => {
       }
       await admin.from("chat_conversations").update(conversationPatch).eq("id", conversation.id);
       const notificationRecipients = conversation.assigned_to ? [conversation.assigned_to] : await (async () => {
-        const { data: admins, error: adminReadError } = await admin.from("profiles").select("id").eq("active", true).eq("role", "administrator");
-        if (adminReadError) { console.error("VALMEX notification recipients lookup failed:", adminReadError); return []; }
-        return (admins || []).map((r: any) => r.id).filter(Boolean);
+        const [{ data: admins, error: adminReadError }, { data: permitted, error: permissionError }] = await Promise.all([
+          admin.from("profiles").select("id").eq("active", true).in("role", ["admin", "administrator"]),
+          admin.from("crm_push_permissions").select("employee_id").eq("event_type", "chat").eq("enabled", true)
+        ]);
+        if (adminReadError || permissionError) { console.error("VALMEX chat notification recipients lookup failed:", adminReadError || permissionError); return []; }
+        return [...new Set([...(admins || []).map((r: any) => r.id), ...(permitted || []).map((r: any) => r.employee_id)].filter(Boolean))];
       })();
       await persistCrmNotifications(notificationRecipients, "chat", "Mesaj nou în chat VALMEX",
         (conversation.visitor_name || "Vizitator") + ": " + text.slice(0, 160),
@@ -464,10 +467,10 @@ Deno.serve(async (req) => {
         /\\b(consultant|operator)\\b.{0,25}\\b(va rog|te rog|acum|uman|real)\\b/.test(normalizedRequest);
       let escalatedToHuman = false;
       if (explicitHumanRequest && conversation.response_mode !== "human") {
-        const escalationText = "Solicitarea dvs. de a discuta cu un consultant a fost transmisă către VALMEX. Asistentul automat este oprit până când un consultant preia conversația.";
+        const escalationText = "Solicitarea dvs. de a discuta cu un consultant a fost transmisă către VALMEX. Un angajat va putea prelua discuția; asistentul automat poate continua până la intervenția acestuia.";
         const { error: escalationError } = await admin.from("chat_conversations").update({
-          response_mode: "human", status: "escaladat", taken_over_by: null, taken_over_at: null,
-          last_message_at: new Date().toISOString(), last_message_preview: "Clientul solicită un consultant"
+          status: "escaladat", last_message_at: new Date().toISOString(),
+          last_message_preview: "Clientul solicită un consultant"
         }).eq("id", conversation.id);
         if (escalationError) throw escalationError;
         const { data: escalationNotice, error: escalationMessageError } = await admin.from("chat_messages").insert({
@@ -483,7 +486,8 @@ Deno.serve(async (req) => {
       }
       const background = (globalThis as any).EdgeRuntime;
       const pushTask = notifyVisitorChatMessage(
-        explicitHumanRequest ? "Clientul solicită preluarea de către un consultant." : text, conversation.id, data.id)
+        explicitHumanRequest ? "Clientul solicită preluarea de către un consultant." : text,
+        conversation.id, data.id, conversation.assigned_to ? [conversation.assigned_to] : undefined)
         .catch((pushError) => console.error("VALMEX visitor chat push failed:", pushError));
       if (background?.waitUntil) background.waitUntil(pushTask);
       else await pushTask;
@@ -549,6 +553,7 @@ Deno.serve(async (req) => {
         .order("last_message_at", { ascending: false, nullsFirst: false }).limit(500);
       if (status) query = query.eq("status", status);
       if (body.mine === true) query = query.eq("assigned_to", staff.id);
+      else if (!["admin", "administrator"].includes(String(staff.role || "").toLowerCase())) query = query.or("assigned_to.is.null,assigned_to.eq." + staff.id);
       const { data, error } = await query;
       if (error) throw error;
       return reply(200, { success: true, conversations: data });
@@ -775,9 +780,12 @@ ${transcriptText}
           .eq("id", to).eq("active", true).maybeSingle();
         if (!target) return reply(400, { error: "Operatorul selectat nu este activ." });
       }
-      const { data: old } = await admin.from("chat_conversations").select("assigned_to").eq("id", id).single();
+      const { data: old } = await admin.from("chat_conversations").select("assigned_to,status").eq("id", id).single();
+      const isAdmin = ["admin", "administrator"].includes(String(staff.role || "").toLowerCase());
+      if (!isAdmin && to !== staff.id && !(to === null && old?.assigned_to === staff.id)) return reply(403, { error: "Angajatul poate prelua doar conversațiile nealocate și poate elibera doar conversația proprie." });
+      if (!isAdmin && old?.assigned_to && old.assigned_to !== staff.id) return reply(409, { error: "Conversația este deja atribuită altui angajat." });
       const { error } = await admin.from("chat_conversations").update({
-        assigned_to: to, status: to ? "alocat" : "nealocat"
+        assigned_to: to, status: to ? (old?.status === "escaladat" ? "escaladat" : "alocat") : "nealocat"
       }).eq("id", id);
       if (error) throw error;
       await admin.from("chat_assignment_history").insert({
@@ -796,19 +804,14 @@ ${transcriptText}
       const { data: old, error: readError } = await admin.from("chat_conversations")
         .select("id,response_mode,assigned_to,status").eq("id", id).maybeSingle();
       if (readError || !old) return reply(404, { error: "Conversația nu a fost găsită." });
+      const isAdmin = ["admin", "administrator"].includes(String(staff.role || "").toLowerCase());
+      if (!isAdmin && old.assigned_to !== staff.id) return reply(403, { error: "Atribuie-ți conversația înainte de a modifica modul AI." });
       const now = new Date().toISOString();
       const patch = next === "human"
-        ? { response_mode: "human", taken_over_by: staff.id, taken_over_at: now, assigned_to: staff.id, status: "in_lucru" }
+        ? { response_mode: "human", taken_over_by: staff.id, taken_over_at: now, status: "in_lucru" }
         : { response_mode: "ai", taken_over_by: null, taken_over_at: null };
       const { error: updateError } = await admin.from("chat_conversations").update(patch).eq("id", id);
       if (updateError) throw updateError;
-      if (next === "human" && old.assigned_to !== staff.id) {
-        const { error: assignmentError } = await admin.from("chat_assignment_history").insert({
-          conversation_id: id, assigned_from: old.assigned_to || null,
-          assigned_to: staff.id, changed_by: staff.id, note: "Alocare automată la preluarea conversației."
-        });
-        if (assignmentError) throw assignmentError;
-      }
       const systemText = next === "human"
         ? "Un consultant VALMEX a preluat conversația. Puteți continua aici."
         : "Asistentul VALMEX a fost reactivat. Consultantul poate interveni în continuare.";
