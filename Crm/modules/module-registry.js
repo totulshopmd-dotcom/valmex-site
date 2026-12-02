@@ -1,7 +1,7 @@
 (function (w) {
   'use strict';
   w.VALMEX_MODULES = [
-    { id:'dashboard', title:'Dashboard central', href:'dashboard.html', group:'General', desc:'Indicatori operaționali și acces rapid.' },
+    { id:'dashboard', title:'Dashboard central', href:'dashboard.html', group:'General', desc:'Indicatori operaționali și acces rapid.' },\n    { id:'personal-settings', title:'Setări personale', href:'setari-personale.html', group:'Contul meu', desc:'Preferințe și notificări pentru contul autentificat.' },
     { id:'clients', title:'Clienți și solicitări', href:'clienti.html', group:'Comercial', desc:'Registru unic, contacte și istoric.' },
     { id:'lead-tracker', title:'Solicitări website', href:'lead-tracker.html', group:'Comercial', desc:'Registrul central pentru solicitări și lead-uri.' },
     { id:'auto-tracker', title:'Auto Lead Tracker', href:'auto-lead-tracker.html', group:'Marketing', desc:'Segmentare și remarketing Web Push.' },
