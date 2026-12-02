@@ -732,6 +732,72 @@ Deno.serve(async (req) => {
       return reply(200, { success: true, intake: updated });
     }
 
+    if (action === "staff_convert_offer_intake") {
+      if (!["administrator","admin","vanzari","responsabil_santier"].includes(String(staff.role || "").toLowerCase()))
+        return reply(403, { error: "Rolul contului nu permite crearea ofertelor din solicitări." });
+      const intakeId = String(body.intake_id || "");
+      if (!intakeId) return reply(400, { error: "Lipsește solicitarea." });
+      const { data: intake, error: intakeError } = await admin.from("chat_offer_intakes")
+        .select("id,conversation_id,created_by,extracted_data,attachments,status")
+        .eq("id", intakeId).maybeSingle();
+      if (intakeError || !intake) return reply(404, { error: "Solicitarea nu a fost găsită." });
+      const { data: conversation } = await admin.from("chat_conversations")
+        .select("assigned_to").eq("id", intake.conversation_id).maybeSingle();
+      const isAdmin = ["admin","administrator"].includes(String(staff.role || "").toLowerCase());
+      if (!isAdmin && intake.created_by !== staff.id && conversation?.assigned_to && conversation.assigned_to !== staff.id)
+        return reply(403, { error: "Nu ai acces la această solicitare." });
+      const { data: converted, error: convertError } = await admin.rpc("valmex_convert_chat_intake_to_offer", {
+        p_intake_id: intakeId, p_staff_id: staff.id
+      });
+      if (convertError) throw convertError;
+      let pdfAttached = false, pdfWarning = null;
+      const data = intake.extracted_data || {};
+      const attachment = (Array.isArray(intake.attachments) ? intake.attachments : [])
+        .find((item: any) => String(item.filename || "").toLowerCase().endsWith(".pdf") &&
+          String(item.path || "").startsWith("chat-offers/" + intake.conversation_id + "/"));
+      if (attachment && converted.client_id && converted.project_id && converted.quotation_code) {
+        const fileName = converted.quotation_code + "-oferta-client.pdf";
+        const targetPath = "clients/" + converted.client_id + "/projects/" + converted.project_id + "/" + fileName;
+        const { data: existingDoc, error: docReadError } = await admin.from("documents")
+          .select("id").eq("project_id", converted.project_id).eq("file_name", fileName).maybeSingle();
+        if (docReadError) throw docReadError;
+        if (existingDoc) {
+          pdfAttached = true;
+        } else {
+          const { data: pdfBlob, error: downloadError } = await admin.storage.from("valmex-chat").download(String(attachment.path));
+          if (downloadError || !pdfBlob) {
+            pdfWarning = "Oferta a fost creată, dar PDF-ul din chat nu a putut fi preluat.";
+            console.error("Chat offer PDF download failed", downloadError);
+          } else {
+            const { error: uploadError } = await admin.storage.from("valmex-clienti").upload(targetPath, pdfBlob, {
+              contentType: "application/pdf", upsert: false
+            });
+            if (uploadError) {
+              pdfWarning = "Oferta a fost creată, dar PDF-ul nu a putut fi copiat în arhiva ofertelor.";
+              console.error("Chat offer PDF copy failed", uploadError);
+            } else {
+              const { error: insertDocError } = await admin.from("documents").insert({
+                client_id: converted.client_id, project_id: converted.project_id,
+                file_name: fileName, storage_path: targetPath, category: "oferta",
+                uploaded_by: staff.id
+              });
+              if (insertDocError) {
+                pdfWarning = "Oferta a fost creată, dar înregistrarea PDF-ului în arhivă a eșuat.";
+                console.error("Chat offer document registration failed", insertDocError);
+                await admin.storage.from("valmex-clienti").remove([targetPath]);
+              } else {
+                pdfAttached = true;
+              }
+            }
+          }
+        }
+      }
+      return reply(200, {
+        success: true, ...converted, pdf_attached: pdfAttached, pdf_warning: pdfWarning,
+        has_estimate: Number(data.estimated_total_mdl || 0) > 0
+      });
+    }
+
     if (action === "staff_update_offer_intake_status") {
       const intakeId = String(body.intake_id || "");
       const nextStatus = String(body.status || "");
