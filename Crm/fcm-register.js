@@ -61,5 +61,5 @@ async function activate(){
 }
 function init(){showActivationPopup();restoreButtonState();if(w.VALMEX_DB?.auth){w.VALMEX_DB.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')removeTokenRecord();});}}
 async function removeTokenRecord(){try{if(!CONFIG?.webConfig||!CONFIG?.vapidKey||!w.firebase?.messaging)return;const m=w.firebase.messaging();const token=await m.getToken({vapidKey:CONFIG.vapidKey});if(token)await w.VALMEX_DB.from('crm_fcm_devices').delete().eq('fcm_token',token);}catch(e){console.warn('FCM token cleanup',e)}}
-if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init);else init();
+w.VALMEX_FCM=Object.freeze({activate,status:async function(){return {permission:('Notification'in w)?Notification.permission:'unsupported',configured:isConfigured()}}});\nif(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init);else init();
 })(window,document);
