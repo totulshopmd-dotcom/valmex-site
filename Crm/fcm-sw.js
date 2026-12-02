@@ -1,7 +1,15 @@
 /* VALMEX CRM notification clicks: prioritize the requested CRM destination, not a generic dashboard window. */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = event.notification.data?.url || '/Crm/dashboard.html';
+  const notificationData = event.notification.data || {};
+  let target = notificationData.url || '/Crm/dashboard.html';
+  if (notificationData.reminder_id) {
+    try {
+      const destination = new URL(target, self.location.origin);
+      destination.searchParams.set('crm_reminder', notificationData.reminder_id);
+      target = destination.href;
+    } catch (_) {}
+  }
   event.waitUntil((async () => {
     const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     const chatWindow = windows.find(win => (win.url || '').includes('/Crm/chat.html'));
@@ -32,7 +40,7 @@ messaging.onBackgroundMessage((payload) => {
     badge: '/Crm/notification-icon.svg?v=20261201',
     tag: payload?.data?.tag || 'valmex-crm',
     renotify: false,
-    data: { url: payload?.data?.url || '/Crm/dashboard.html' }
+    data: { url: payload?.data?.url || '/Crm/dashboard.html', reminder_id: payload?.data?.reminder_id || '' }
   };
   return self.registration.showNotification(title, options);
 });
