@@ -157,9 +157,10 @@
  }
  function close(){if(modal)modal.style.display='none';activeContext=null}
  function reminderKindLabel(row){
-  const map={follow_up:'Reamintire de urmărire',employee_message:'Mesaj pentru angajat',task:'Sarcină',project:'Proiect',offer:'Ofertă',client:'Client',form:'Formular'};
-  const type=String(row.source_type||row.entity_type||'').toLowerCase();
-  return map[row.reminder_kind]||map[type]||'Reamintire CRM';
+  const map={client:'Client',offer:'Ofertă',quotation:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină'};
+  const type=String(row.entity_type||row.source_type||'').toLowerCase();
+  const label=map[type]||map[String(row.source_type||'').toLowerCase()]||'CRM';
+  return row.reminder_kind==='employee_message'?'Mesaj pentru angajat · '+label:'Reamintire pentru '+label.toLowerCase();
  }
  async function showOpenedReminder(reminderId){
   if(!reminderId||!db||!userId)return;
