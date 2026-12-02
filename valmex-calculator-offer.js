@@ -7,29 +7,49 @@
   var result = document.getElementById(kind === 'facade' ? 'facadeCalcResult' : 'amkCalcResult');
   var oldOffer = document.querySelector('.calc-card .openLeadModal');
   if (oldOffer) oldOffer.hidden = true;
-  var captured = null, lead = null;
+  var captured = null, lead = null, houseAngle = 0, houseColor = '#d9d4ca', hasDecor = false;
   var panel = document.createElement('section');
   panel.id = 'valmexCalculatorOffer';
   panel.style.cssText = 'display:none;margin-top:20px;padding:20px;border:1px solid #ddd;border-radius:14px;background:#fff;color:#222';
   result.insertAdjacentElement('afterend', panel);
-
+  var visual = document.createElement('section');
+  visual.className = 'vmx-house-builder';
+  visual.innerHTML = '<div class="vmx-house-head"><div><b>Previzualizează fațada</b><small>Rotește modelul și schimbă finisajul</small></div><span>VIZUALIZARE 3D</span></div><div class="vmx-house-stage"><div class="vmx-house-model"><svg viewBox="0 0 440 330" role="img" aria-label="Model ilustrativ 3D al unei case cu fațadă"><defs><linearGradient id="vmxFront" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4f0e8"/><stop offset="1" stop-color="#d8d0c4"/></linearGradient><linearGradient id="vmxSide" x1="0" x2="1"><stop stop-color="#b9b0a4"/><stop offset="1" stop-color="#92897f"/></linearGradient><linearGradient id="vmxRoof" x1="0" x2="1"><stop stop-color="#555b65"/><stop offset="1" stop-color="#252b34"/></linearGradient></defs><ellipse cx="220" cy="292" rx="160" ry="18" fill="#18202b" opacity=".12"/><g class="vmx-house-shape"><polygon points="100,130 265,130 265,278 100,278" fill="url(#vmxFront)" stroke="#8e887f" stroke-width="2"/><polygon points="265,130 360,91 360,239 265,278" fill="url(#vmxSide)" stroke="#777168" stroke-width="2"/><polygon points="78,132 180,48 285,132 265,146 180,82 100,146" fill="url(#vmxRoof)" stroke="#202630" stroke-width="2"/><polygon points="180,48 275,83 383,107 285,132" fill="#424955" stroke="#202630" stroke-width="2"/><path d="M180 48 180 82M285 132 383 107" stroke="#818995" stroke-width="2"/><rect x="122" y="165" width="42" height="52" rx="2" fill="#8eabb7" stroke="#f7f5ef" stroke-width="5"/><path d="M143 165v52M122 191h42" stroke="#e9eef0" stroke-width="3"/><rect x="194" y="165" width="42" height="52" rx="2" fill="#8eabb7" stroke="#f7f5ef" stroke-width="5"/><path d="M215 165v52M194 191h42" stroke="#e9eef0" stroke-width="3"/><rect x="155" y="225" width="48" height="53" rx="2" fill="#6e5949" stroke="#f7f5ef" stroke-width="4"/><circle cx="192" cy="252" r="2.5" fill="#e9d8a8"/><rect x="294" y="161" width="37" height="48" fill="#7896a3" stroke="#e7e3dc" stroke-width="4"/><path d="M312 161v48M294 185h37" stroke="#e7e3dc" stroke-width="2"/><path class="vmx-decor" d="M100 151h165M100 222h165M100 278h165M265 151l95-39M265 222l95-39M265 278l95-39" fill="none" stroke="#fff" stroke-width="5" opacity=".9"/><path d="M100 130 180 82 265 130" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/></g></svg></div></div><div class="vmx-house-controls"><label>Unghi de vizualizare<input id="vmxHouseAngle" type="range" min="-18" max="18" value="0"></label><label class="vmx-decor-check"><input id="vmxHasDecor" type="checkbox"> Include elemente decorative</label><div class="vmx-swatches" aria-label="Alege nuanța fațadei"><button type="button" data-color="#d9d4ca" style="--sw:#d9d4ca" aria-label="Bej deschis" class="active"></button><button type="button" data-color="#c5c8c5" style="--sw:#c5c8c5" aria-label="Gri deschis"></button><button type="button" data-color="#d2b99b" style="--sw:#d2b99b" aria-label="Nisipiu"></button><button type="button" data-color="#aeb9ad" style="--sw:#aeb9ad" aria-label="Verde gri"></button><button type="button" data-color="#b9a9a0" style="--sw:#b9a9a0" aria-label="Taupe"></button></div></div><p class="vmx-house-note">Model ilustrativ pentru alegerea aspectului. Nu reprezintă proiectul exact al locuinței.</p>';
+  var calcCard = button.closest('.calc-card');
+  if (calcCard) calcCard.insertBefore(visual, calcCard.querySelector('.calc-grid'));
+  var visualStyle = document.createElement('style');
+  visualStyle.textContent = '.vmx-house-builder{margin:18px 0 22px;padding:16px;border:1px solid #e5e7eb;border-radius:16px;background:linear-gradient(145deg,#f7f8fa,#edf0f4);color:#172033}.vmx-house-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.vmx-house-head b{display:block;font-size:17px}.vmx-house-head small,.vmx-house-note{display:block;color:#687386;font-size:12px;margin-top:4px}.vmx-house-head>span{font-size:10px;letter-spacing:1px;color:#e30613;font-weight:800}.vmx-house-stage{height:245px;display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:900px}.vmx-house-model{width:min(100%,410px);transform:rotateY(0deg);transition:transform .25s ease;transform-style:preserve-3d}.vmx-house-model svg{display:block;width:100%;height:auto;max-height:245px}.vmx-house-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.vmx-house-controls>label:first-child{display:flex;align-items:center;gap:10px;flex:1;min-width:180px;font-size:12px}.vmx-house-controls input[type=range]{width:120px;accent-color:#e30613}.vmx-decor-check{display:flex;align-items:center;gap:7px;font-size:12px}.vmx-decor-check input{accent-color:#e30613}.vmx-swatches{display:flex;gap:7px}.vmx-swatches button{width:25px;height:25px;border-radius:50%;border:2px solid #fff;background:var(--sw);box-shadow:0 0 0 1px #cbd0d8;cursor:pointer}.vmx-swatches button.active{box-shadow:0 0 0 2px #e30613}.vmx-house-note{margin-bottom:0}@media(max-width:600px){.vmx-house-stage{height:205px}.vmx-house-model svg{max-height:205px}.vmx-house-controls{gap:12px}.vmx-house-controls>label:first-child{width:100%}}';
+  document.head.appendChild(visualStyle);
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function money(v) { return Math.round(v).toLocaleString('ro-RO') + ' lei'; }
+  function priceRange() {
+    var key = kind === 'facade' ? 'facade' : 'amk';
+    var cfg = window.VALMEX_CMS && window.VALMEX_CMS.priceRanges && window.VALMEX_CMS.priceRanges[key];
+    var min = Number(cfg && cfg.min), max = Number(cfg && cfg.max);
+    if (!(min > 0)) min = kind === 'facade' ? 850 : 1400;
+    if (!(max >= min)) max = kind === 'facade' ? 1250 : 1600;
+    return {min:min,max:max};
+  }
+  function setHouseAngle(v) { houseAngle=Number(v)||0;var m=visual.querySelector('.vmx-house-model');if(m)m.style.transform='rotateY('+houseAngle+'deg)'; }
+  visual.querySelector('#vmxHouseAngle').addEventListener('input',function(){setHouseAngle(this.value)});
+  visual.querySelector('#vmxHasDecor').addEventListener('change',function(){hasDecor=this.checked;visual.querySelector('.vmx-decor').style.display=hasDecor?'':'none'});
+  visual.querySelectorAll('[data-color]').forEach(function(b){b.addEventListener('click',function(){houseColor=this.dataset.color;visual.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('active',x===this));visual.querySelector('.vmx-house-shape > polygon:first-child').setAttribute('fill',houseColor)})});
   function snapshot() {
     var area = Number(document.getElementById(kind === 'facade' ? 'facadeArea' : 'amkArea').value);
     if (!(area > 0)) return null;
+    var range=priceRange();
     if (kind === 'facade') {
       var type = document.getElementById('facadeType').value;
       var windows = Number(document.getElementById('facadeWindows').value) || 0;
       var net = Math.max(0, area - windows * 1.5);
-      var pricePer = Number(window.VALMEX_CMS && window.VALMEX_CMS.prices && window.VALMEX_CMS.prices.facade);
       return { service:'Fațadă decorativă', area:area, netArea:net, type:type, windows:windows,
-        adhesive:Math.ceil(net*5), mesh:Math.ceil(net*1.1), primer:Math.ceil(net*.3),
-        pricePer:pricePer > 0 ? pricePer : null, total:pricePer > 0 ? Math.ceil(net*pricePer) : null };
+        decorativeElements:hasDecor, adhesive:Math.ceil(net*5), mesh:Math.ceil(net*1.1), primer:Math.ceil(net*.3),
+        priceMin:range.min, priceMax:range.max, totalMin:Math.ceil(net*range.min), totalMax:Math.ceil(net*range.max), color:houseColor };
     }
     var model = document.getElementById('amkModel').value;
-    return { service:'Fațadă AMK', area:area, model:model, panels:Math.ceil(area/.36),
-      adhesive:Math.ceil(area*4), screws:Math.ceil(area*12), total:null };
+    return { service:'Fațadă AMK', area:area, model:model, decorativeElements:hasDecor, panels:Math.ceil(area/.36),
+      adhesive:Math.ceil(area*4), screws:Math.ceil(area*12), priceMin:range.min, priceMax:range.max,
+      totalMin:Math.ceil(area*range.min), totalMax:Math.ceil(area*range.max), color:houseColor };
   }
   function summaryRows(d) {
     var rows = kind === 'facade' ? [
