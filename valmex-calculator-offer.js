@@ -62,7 +62,7 @@
     window.VALMEX_LEAD_TRACKER.submit({
       source: kind === 'facade' ? 'facade_calculator' : 'amk_calculator',
       name:lead.name, phone:lead.phone, locality:lead.locality, service:'VALMEX | Calculator '+captured.service,
-      details:{ calculator:kind, input:captured, estimate:summaryRows(captured) }
+      details:{ calculator:kind, work_type:captured.service, area_m2:captured.area, net_area_m2:captured.netArea||captured.area, total_mdl:captured.total, price_per_m2_mdl:captured.total&&captured.netArea?Math.round(captured.total/captured.netArea):null, input:captured, estimate:summaryRows(captured) }
     }, 'valmexCalcLeadStatus').then(function(ok) {
       if (!ok) { submit.disabled=false; submit.textContent='Reîncearcă înregistrarea'; return; }
       form.hidden=true;
