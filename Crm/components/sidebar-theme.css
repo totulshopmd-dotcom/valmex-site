@@ -49,16 +49,16 @@
 #sidebar.side .nav-ico,.vm-nav .vm-ico,#vm-globalbar nav .navicon{
   box-sizing:border-box!important;width:38px!important;height:38px!important;min-width:38px!important;
   flex:0 0 38px!important;display:grid!important;place-items:center!important;
-  border-radius:11px!important;background:#ffffff0b!important;border:1px solid #ffffff0c!important;
-  color:#b8c3d2!important;font-size:16px!important;transition:background .16s ease,color .16s ease,border-color .16s ease!important
+  border-radius:12px!important;background:linear-gradient(145deg,#ffffff14,#ffffff06)!important;border:1px solid #ffffff18!important;
+  color:#d0d8e4!important;font-size:17px!important;transition:background .16s ease,color .16s ease,border-color .16s ease!important
 }
 #sidebar.side .nav-ico svg,.vm-nav .vm-ico svg,#vm-globalbar nav .navicon svg{
-  display:block!important;width:17px!important;height:17px!important
+  display:block!important;width:21px!important;height:21px!important
 }
 #sidebar.side .nav a.active .nav-ico,#sidebar.side .nav button.active .nav-ico,
 .vm-nav a.active .vm-ico,#vm-globalbar nav a.active .navicon{
   background:var(--crm-sidebar-red)!important;border-color:var(--crm-sidebar-red)!important;color:#fff!important;
-  box-shadow:0 4px 12px #e3061335!important
+  box-shadow:0 4px 14px #e3061345!important
 }
 #sidebar.side .sidefoot,.vm-sidefoot,#vm-globalbar .sidefoot{
   display:block!important;margin-top:auto!important;padding:14px 10px 4px!important;
