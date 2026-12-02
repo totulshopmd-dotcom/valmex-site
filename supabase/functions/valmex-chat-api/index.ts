@@ -586,6 +586,16 @@ Deno.serve(async (req) => {
         .eq("conversation_id", id).eq("visibility", "public").is("deleted_at", null)
         .order("created_at", { ascending: true }).limit(500);
       if (messageError) throw messageError;
+      const { data: estimateMessages, error: estimateError } = await admin.from("chat_messages")
+        .select("id,body,created_at").eq("conversation_id", id)
+        .eq("sender_type", "system").eq("visibility", "internal")
+        .like("body", "__VALMEX_ESTIMATE__%").order("created_at", { ascending: false }).limit(1);
+      if (estimateError) throw estimateError;
+      let estimate: any = null;
+      const estimateRaw = String(estimateMessages?.[0]?.body || "");
+      if (estimateRaw.startsWith("__VALMEX_ESTIMATE__")) {
+        try { estimate = JSON.parse(estimateRaw.slice("__VALMEX_ESTIMATE__".length)); } catch { estimate = null; }
+      }
       const visitorMessages = (messages || []).filter((m: any) => m.sender_type === "visitor" && m.message_type !== "attachment" && m.body);
       const transcript = visitorMessages.map((m: any) => String(m.body)).join("\n");
       const findMatch = (patterns: RegExp[]) => {
@@ -593,7 +603,9 @@ Deno.serve(async (req) => {
         return null;
       };
       const dimensions = findMatch([/(?:dimensiun(?:e|i)|casa|casă|acoperiș|acoperis)[^\n]{0,35}(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:m|metri)?)/i,/(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*m)/i]);
-      const area = findMatch([/(?:suprafața|suprafata|aria)[^\n]{0,25}(\d+(?:[.,]\d+)?\s*(?:m²|m2|metri pătrați|metri patrati))/i]);
+      const requestedArea = findMatch([/(?:suprafața|suprafata|aria)[^\n]{0,25}(\d+(?:[.,]\d+)?\s*(?:m²|m2|metri pătrați|metri patrati))/i]);
+      const areaValue = Number(estimate?.area_m2 || 0);
+      const area = areaValue > 0 ? areaValue.toFixed(2) + " m²" : requestedArea;
       const locality = findMatch([/(?:localitatea|localitate|satul|sat|orașul|orasul|or\.)\s*(?:este|:|din)?\s*([A-ZĂÂÎȘȚ][\p{L}ăâîșțĂÂÎȘȚ -]{1,45})/iu,/(?:sunt din|locuiesc în|locuiesc in)\s+([A-ZĂÂÎȘȚ][\p{L}ăâîșțĂÂÎȘȚ -]{1,45})/iu]);
       const normalized = transcript.toLocaleLowerCase("ro");
       const workTypes: Array<[RegExp,string]> = [
@@ -604,7 +616,7 @@ Deno.serve(async (req) => {
         [/renovare|renovări|renovari/i,"Renovare"]
       ];
       const workType = workTypes.find(([pattern]) => pattern.test(transcript))?.[1] || null;
-      const materials = ["țiglă metalică","tigla metalica","AMK","tablă","tabla","pavaj","lemn","țiglă ceramică","tigla ceramica"]
+      const materials = ["țiglă metalică","tigla metalica","țiglă","tigla","tablă","tabla","AMK","pavaj","lemn","țiglă ceramică","tigla ceramica"]
         .filter(x => normalized.includes(x.toLocaleLowerCase("ro")));
       const budget = findMatch([/(?:buget|cost|preț|pret|suma|sumă)[^\n]{0,25}(\d[\d .]*(?:lei|mdl|euro|€))/i,/(\d[\d .]*(?:lei|mdl|euro|€))/i]);
       const phone = conversation.visitor_phone || findMatch([/(\+?373[\s()-]*\d{2}[\s()-]*\d{3}[\s()-]*\d{3})/,/(\+?\d[\d ()-]{7,}\d)/]);
@@ -615,7 +627,16 @@ Deno.serve(async (req) => {
       const extracted = {
         client_name: conversation.visitor_name || findMatch([/(?:mă numesc|ma numesc|numele meu este|sunt)\s+([A-ZĂÂÎȘȚ][\p{L}ăâîșțĂÂÎȘȚ -]{2,60})/iu]),
         phone, email: conversation.visitor_email || findMatch([/([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i]),
-        locality, work_type: workType, dimensions, area, materials: [...new Set(materials)], budget,
+        locality: String(estimate?.locality || "").trim() || locality,
+        work_type: workType,
+        dimensions: estimate?.length_m && estimate?.width_m ? String(estimate.length_m) + " × " + String(estimate.width_m) + " m" : dimensions,
+        slopes: Number(estimate?.slopes || 0) || null,
+        pitch_degrees: Number(estimate?.pitch_degrees || 0) || null,
+        eave_m: Number(estimate?.eave_m || 0) || null,
+        area, requested_area: requestedArea,
+        materials: [...new Set(materials)], budget,
+        estimated_price_m2: Number(estimate?.price_m2 || 0) || null,
+        estimated_total_mdl: Number(estimate?.total_mdl || 0) || null,
         source: "Chat VALMEX", transcript_excerpt: transcript.slice(0, 12000)
       };
       const { data: intake, error: insertError } = await admin.from("chat_offer_intakes").insert({
