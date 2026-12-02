@@ -61,7 +61,7 @@ function mount(ctx){
   const technical=[];
   const cleanValue=(key,value)=>{
    if(key==='notes'&&typeof value==='string'){
-    const match=value.match(/\\[\\[VMXFU:([\\s\\S]*?)\\]\\]/);
+    const match=value.match(/\[\[VMXFU:([\s\S]*?)\]\]/);
     if(match){let parsed=match[1];try{parsed=JSON.parse(parsed)}catch(e){}technical.push(parsed);return value.replace(match[0],'').replace(/\\\\n/g,'\\n').trim()}
    }
    return value;
