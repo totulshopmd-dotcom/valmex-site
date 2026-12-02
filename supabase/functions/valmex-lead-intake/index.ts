@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
       source === "website_form" || source === "contact_form" ? "form" : "lead";
     const notificationTitle = pushCategory === "form" ? "Formular nou VALMEX" : "Solicitare nouă VALMEX";
     const notificationUrl = pushCategory === "form"
-      ? "https://valmex.md/Crm/formulare.html"
+      ? "https://valmex.md/Crm/lead-tracker.html"
       : "https://valmex.md/Crm/lead-tracker.html";
     try {
       const [{ data: admins, error: recipientError }, { data: enabledRecipients, error: permissionError }] = await Promise.all([
