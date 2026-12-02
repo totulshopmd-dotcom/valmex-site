@@ -1,0 +1,26 @@
+/* VALMEX CRM – shared operational table and action styling */
+.crm-tablebox,.tablebox,.table-wrap,.tablewrap{background:#fff;border:1px solid #e5e8ed;border-radius:13px;overflow:auto;box-shadow:0 2px 8px #17203306}
+.crm-tablebox table,.tablebox table,.table-wrap table,.tablewrap table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px}
+.crm-tablebox th,.tablebox th,.table-wrap th,.tablewrap th{background:#f8f9fb;color:#687080;font-size:11px;font-weight:800;letter-spacing:.35px;text-transform:uppercase;padding:15px 13px;border-bottom:1px solid #e8ebef;text-align:left;line-height:1.35}
+.crm-tablebox td,.tablebox td,.table-wrap td,.tablewrap td{padding:15px 13px;border-bottom:1px solid #edf0f3;font-size:13px;line-height:1.4;vertical-align:middle;color:#303640}
+.crm-tablebox tbody tr:last-child td,.tablebox tbody tr:last-child td,.table-wrap tbody tr:last-child td,.tablewrap tbody tr:last-child td{border-bottom:0}
+.crm-tablebox tbody tr:hover,.tablebox tbody tr:hover,.table-wrap tbody tr:hover,.tablewrap tbody tr:hover{background:#fafbfc}
+.crm-tablebox .actions,.tablebox .actions,.table-wrap .actions,.tablewrap .actions{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap;min-width:150px}
+button.action,.action{min-height:34px;padding:7px 11px;border:1px solid #dfe3e8;border-radius:8px;background:#fff;color:#333;font-size:12px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+button.action:hover,.action:hover{border-color:#c5cbd3;background:#f7f8fa}
+button.action[data-delete],button.action.delete-action{border-color:#e5b9bd;color:#b4232d}
+button.action[data-delete]:hover,button.action.delete-action:hover{background:#fff4f4;border-color:#e30613}
+button.btn.primary,button.btn.red,button.primary{background:#e30613;color:#fff;border-color:#e30613}
+.toolbar,.tools{align-items:center}
+.toolbar,.tools{background:#fff;border:1px solid #e5e8ed;border-radius:13px;padding:13px;gap:9px}
+.toolbar button,.tools button{min-height:40px}
+.lead,.quote,.panel,.card{border-radius:13px}
+.lead,.quote{border:1px solid #e5e8ed;box-shadow:0 2px 8px #17203306}
+.lead .actions,.quote .actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+#clientRows td:last-child{min-width:190px}
+#clientRows td:last-child .action{margin:2px}
+#rows td:last-child{min-width:160px}
+#employees td:last-child{min-width:210px}
+#employees td:last-child .action{margin:2px}
+.empty{text-align:center!important;color:#818895!important;padding:28px!important}
+@media(max-width:760px){.crm-tablebox,.tablebox,.table-wrap,.tablewrap{border-radius:10px}.crm-tablebox th,.tablebox th,.table-wrap th,.tablewrap th{padding:12px 10px}.crm-tablebox td,.tablebox td,.table-wrap td,.tablewrap td{padding:12px 10px}.toolbar,.tools{padding:10px}.lead{grid-template-columns:1fr!important}.lead .actions,.quote .actions{justify-content:flex-start}}
