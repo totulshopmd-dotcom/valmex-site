@@ -72,7 +72,17 @@ export async function sendValmexFcm(
     .select("id").eq("active", true).in("id", [...candidateIds]);
   if (profileError) throw new Error("FCM active-recipient lookup failed: " + profileError.message);
   const allowedRecipientIds = (activeProfiles || []).map((row: any) => row.id);
-  const recipientIds = onlyRecipientIds ? allowedRecipientIds.filter((id: string) => onlyRecipientIds.includes(id)) : allowedRecipientIds;
+  const scopedIds = onlyRecipientIds ? allowedRecipientIds.filter((id: string) => onlyRecipientIds.includes(id)) : allowedRecipientIds;
+  if (!scopedIds.length) return { sent: 0, failed: 0, recipients: 0, devices: 0 };
+  const preferenceCategory = category === "form" ? "lead" : category;
+  const { data: preferences, error: preferenceError } = await admin.from("crm_notification_preferences")
+    .select("user_id,chat,lead,offer,followup,task,project,push_enabled").in("user_id", scopedIds);
+  if (preferenceError) throw new Error("FCM notification preference lookup failed: " + preferenceError.message);
+  const preferenceMap = new Map((preferences || []).map((p: any) => [p.user_id, p]));
+  const recipientIds = scopedIds.filter((id: string) => {
+    const pref: any = preferenceMap.get(id);
+    return !pref || (pref.push_enabled !== false && (pref[preferenceCategory] !== false));
+  });
   if (!recipientIds.length) return { sent: 0, failed: 0, recipients: 0, devices: 0 };
 
   const { data: devices, error: deviceError } = await admin.from("crm_fcm_devices")
