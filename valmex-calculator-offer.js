@@ -52,21 +52,22 @@
       totalMin:Math.ceil(area*range.min), totalMax:Math.ceil(area*range.max), color:houseColor };
   }
   function summaryRows(d) {
-    var rows = kind === 'facade' ? [
-      ['Tip lucrare',d.type],['Suprafață introdusă',d.area+' m²'],['Suprafață netă estimată',d.netArea.toFixed(1)+' m²'],
-      ['Adeziv',d.adhesive+' kg'],['Plasă de armare',d.mesh+' m²'],['Grund',d.primer+' L'],
-      ['Preț estimativ',d.total ? 'de la '+money(d.total) : 'Se confirmă prin ofertă']
+    var decorative=d.decorativeElements?'Da':'Nu';
+    return kind === 'facade' ? [
+      ['Serviciu','Fațadă decorativă'],['Finisaj',d.type],['Suprafață introdusă',d.area+' m²'],['Suprafață netă estimată',d.netArea.toFixed(1)+' m²'],
+      ['Elemente decorative',decorative],['Adeziv',d.adhesive+' kg'],['Plasă de armare',d.mesh+' m²'],['Grund',d.primer+' L'],
+      ['Preț estimativ',d.priceMin+'–'+d.priceMax+' lei/m²'],['Cost estimativ total',money(d.totalMin)+' – '+money(d.totalMax)]
     ] : [
-      ['Model',d.model],['Suprafață',d.area+' m²'],['Panouri AMK',d.panels+' buc.'],
-      ['Adeziv',d.adhesive+' kg'],['Dibluri',d.screws+' buc.'],['Preț', 'Se confirmă prin ofertă']
+      ['Serviciu','Fațadă AMK'],['Model',d.model],['Suprafață',d.area+' m²'],['Elemente decorative',decorative],
+      ['Panouri AMK',d.panels+' buc.'],['Adeziv',d.adhesive+' kg'],['Dibluri',d.screws+' buc.'],
+      ['Preț estimativ',d.priceMin+'–'+d.priceMax+' lei/m²'],['Cost estimativ total',money(d.totalMin)+' – '+money(d.totalMax)]
     ];
-    return rows;
   }
   function render() {
     captured = snapshot();
     if (!captured) return;
     var rows = summaryRows(captured);
-    result.insertAdjacentHTML('beforeend','<p class="valmex-estimate-note" style="margin-top:12px;color:#555">Estimarea cantităților este orientativă. Oferta finală se confirmă după verificarea proiectului.</p>');
+    result.insertAdjacentHTML('beforeend','<p class="valmex-estimate-note" style="margin-top:12px;color:#555">Estimarea cantităților și intervalul de preț sunt orientative. Prețul final se confirmă după evaluarea proiectului.</p>');
     panel.style.display = 'block';
     panel.innerHTML = '<h3 style="margin:0 0 8px">Primește oferta pentru proiectul tău</h3><p>Calculul este gata. Introdu datele de contact pentru a înregistra solicitarea și a pregăti oferta PDF.</p><form id="valmexCalcLead" autocomplete="on"><label style="display:block;margin:10px 0 4px">Nume și prenume *</label><input name="name" required autocomplete="name" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px"><label style="display:block;margin:10px 0 4px">Telefon *</label><input name="phone" type="tel" required autocomplete="tel" placeholder="06X XXX XXX" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px"><label style="display:block;margin:10px 0 4px">Localitate *</label><input name="locality" required style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px"><button type="submit" style="margin-top:14px;padding:13px 20px;background:#e30613;color:#fff;border:0;border-radius:8px;font-weight:700">Înregistrează și pregătește oferta</button><p id="valmexCalcLeadStatus" role="status" style="margin-top:10px"></p></form><button id="valmexCalcPdf" type="button" hidden style="margin-top:12px;padding:13px 20px;background:#222;color:#fff;border:0;border-radius:8px;font-weight:700">Descarcă oferta PDF</button><p id="valmexCalcAfter" hidden style="margin-top:10px">Solicitarea a fost înregistrată. Un consultant VALMEX va reveni pentru discutarea ofertei.</p>';
     document.getElementById('valmexCalcLead').addEventListener('submit', submitLead);
