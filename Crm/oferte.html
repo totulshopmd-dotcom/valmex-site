@@ -100,9 +100,40 @@ async function previewOffer(q){
  try{const file=await getOfferPdf(q);const url=URL.createObjectURL(file);tab.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),120000);}
  catch(err){tab.close();alert(err.message||'PDF-ul ofertei nu este disponibil în arhivă.');}
 }
-async function sendOffer(q,channel){const c=q.client||{},phone=(c.phone||'').trim(),digits=phone.replace(/\D/g,''),message='Bună ziua'+(c.first_name?' '+c.first_name:'')+'!\n\nVă transmitem oferta VALMEX '+(q.quotation_code||'')+' pentru '+(q.title||'lucrarea solicitată')+'. Valoarea totală este '+money(q.total)+'.\n\nPDF-ul ofertei este atașat. Dacă aveți întrebări sau doriți să discutăm detaliile, vă stăm la dispoziție.\n\nVALMEX\n+373 780 26212\nwww.valmex.md';if(!phone)throw new Error('Telefonul clientului lipsește.');let file;try{file=await getOfferPdf(q);}catch(err){alert(err.message+' Mesajul nu va fi trimis fără PDF.');return;}if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({title:'Oferta VALMEX '+q.quotation_code,text:message,files:[file]});return;}catch(err){if(err.name==='AbortError')return;}}const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);if(channel==='wa')window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(message+'\n\nPDF: atașează fișierul descărcat.'),'_blank');else window.open('viber://chat?number='+encodeURIComponent(phone),'_blank');alert('PDF-ul a fost descărcat. Atașează fișierul PDF în conversația deschisă.');}
+function normalizeClientPhone(raw){
+ const original=String(raw||'').trim();if(!original)return '';
+ let digits=original.replace(/\D/g,'');
+ if(original.startsWith('00'))digits=digits.replace(/^00/,'');
+ if(digits.startsWith('0'))digits='373'+digits.slice(1);
+ else if(digits.length===8)digits='373'+digits;
+ if(!/^373\d{8}$/.test(digits))throw new Error('Numărul clientului nu este în format internațional valid. Verifică telefonul în fișa clientului.');
+ return digits;
+}
+async function sendOffer(q,channel){
+ const c=q.client||{},digits=normalizeClientPhone(c.phone),phone='+ '+digits,message='Bună ziua'+(c.first_name?' '+c.first_name:'')+'!\n\nVă transmitem oferta VALMEX '+(q.quotation_code||'')+' pentru '+(q.title||'lucrarea solicitată')+'. Valoarea totală este '+money(q.total)+'.\n\nPDF-ul ofertei este atașat. Dacă aveți întrebări sau doriți să discutăm detaliile, vă stăm la dispoziție.\n\nVALMEX\n+373 780 26212\nwww.valmex.md';
+ if(!['wa','viber'].includes(channel))throw new Error('Metoda de contact nu este recunoscută.');
+ const target=channel==='wa'
+  ?'https://wa.me/'+digits+'?text='+encodeURIComponent(message+'\n\nPDF: atașează fișierul descărcat.')
+  :'viber://chat?number='+encodeURIComponent('+'+digits);
+ // Deschide destinația în aceeași interacțiune cu butonul, înainte de operațiile asincrone.
+ const chatWindow=window.open(target,'_blank');
+ if(!chatWindow){
+  if(channel==='wa')location.href=target;
+  else throw new Error('Browserul a blocat deschiderea Viber. Permite ferestrele pop-up și încearcă din nou.');
+ }
+ let file;
+ try{file=await getOfferPdf(q);}
+ catch(err){
+  alert('Conversația a fost deschisă, dar PDF-ul nu a putut fi descărcat: '+err.message);
+  return;
+ }
+ const url=URL.createObjectURL(file),a=document.createElement('a');
+ a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ alert((channel==='wa'?'WhatsApp':'Viber')+' a fost deschis pentru '+(c.first_name||'client')+'. PDF-ul a fost descărcat separat; atașează-l în conversație înainte de trimitere.');
+}
 document.getElementById('list').addEventListener('click',async ev=>{const b=ev.target.closest('[data-offer-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();const q=records.find(x=>x.id===b.dataset.id);if(!q)return;const phone=(q.client?.phone||'').trim();if(b.dataset.offerAction==='edit'){offerEditModal(q);return;}if(b.dataset.offerAction==='preview'){await previewOffer(q);return;}if(b.dataset.offerAction==='call'){if(!phone){alert('Telefonul clientului lipsește.');return;}location.href='tel:'+phone;return;}if(b.dataset.offerAction==='wa'||b.dataset.offerAction==='viber'){try{await sendOffer(q,b.dataset.offerAction);}catch(err){alert(err.message||String(err));}return;}if(b.dataset.offerAction==='delete'){if(!confirm('Ștergi oferta '+(q.quotation_code||'')+'? Pozițiile asociate vor fi șterse.'))return;b.disabled=true;try{const x=await db.from('quotation_items').delete().eq('quotation_id',q.id);if(x.error)throw x.error;const y=await db.from('quotations').delete().eq('id',q.id);if(y.error)throw y.error;records.splice(records.indexOf(q),1);render();alert('Oferta a fost ștearsă.');}catch(err){b.disabled=false;alert('Eroare: '+(err.message||err));}return;}if(b.dataset.offerAction==='remind'){window.VALMEX_REMINDERS.open({entityType:'offer',sourceType:'quotation',entityId:q.id,clientId:q.client_id,projectId:q.project_id,targetUrl:'https://valmex.md/Crm/oferte.html?quote='+encodeURIComponent(q.id),entityLabel:'Ofertă',recordLabel:(q.quotation_code||q.title)+' · '+(q.client?.first_name||'')}).catch(e=>alert(e.message||e));}});
 document.getElementById('list').addEventListener('click',ev=>{const b=ev.target.closest('[data-project]');if(!b)return;const q=records.find(x=>x.id===b.dataset.project);if(q?.project_id){location.href='fisa-proiect.html?id='+encodeURIComponent(q.project_id);return;}if(!q)return;if(!confirm('Creezi proiectul din această ofertă?'))return;b.disabled=true;b.textContent='Se creează...';db.rpc('valmex_convert_quotation_to_project',{p_quotation_id:q.id}).then(({data,error})=>{if(error)throw error;const next=new URLSearchParams({id:data.project_id});if(Number(data.unlinked_measurements)>0)next.set('unlinked_measurements',String(data.unlinked_measurements));if(Number(data.documents_attached)>0)next.set('documents_attached',String(data.documents_attached));location.href='fisa-proiect.html?'+next.toString();}).catch(e=>{b.disabled=false;b.textContent='Transformă oferta în proiect';alert('Conversia a eșuat: '+(e.message||e));});});document.getElementById('search').addEventListener('input',render);document.getElementById('status').addEventListener('change',render);render();const quoteParam=new URLSearchParams(location.search).get('quote');if(quoteParam){const target=document.querySelector('[data-quote-id="'+quoteParam+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'start'});target.style.borderColor='#e30613';target.style.boxShadow='0 0 0 3px rgba(227,6,19,.12)';}}
 }catch(e){root.innerHTML='<div class="wrap err">Registrul nu a putut fi încărcat: '+esc(e.message||e)+'</div>'}})();
-</script><script src="components/persistent-nav.js?v=20261202-offeractions1"></script>
+</script><script src="components/persistent-nav.js?v=20261202-offeractions2"></script>
 </body></html>
