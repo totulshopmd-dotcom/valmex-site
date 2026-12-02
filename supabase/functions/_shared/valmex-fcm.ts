@@ -46,7 +46,8 @@ export async function sendValmexFcm(
   title: string,
   body: string,
   targetUrl: string,
-  data: Record<string, unknown> = {}
+  data: Record<string, unknown> = {},
+  onlyRecipientIds?: string[]
 ): Promise<{ sent: number; failed: number; recipients: number; devices: number }> {
   if (!PUSH_CATEGORIES.has(category)) throw new Error("Invalid VALMEX FCM category.");
   const firebaseRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON");
@@ -70,7 +71,8 @@ export async function sendValmexFcm(
   const { data: activeProfiles, error: profileError } = await admin.from("profiles")
     .select("id").eq("active", true).in("id", [...candidateIds]);
   if (profileError) throw new Error("FCM active-recipient lookup failed: " + profileError.message);
-  const recipientIds = (activeProfiles || []).map((row: any) => row.id);
+  const allowedRecipientIds = (activeProfiles || []).map((row: any) => row.id);
+  const recipientIds = onlyRecipientIds ? allowedRecipientIds.filter((id: string) => onlyRecipientIds.includes(id)) : allowedRecipientIds;
   if (!recipientIds.length) return { sent: 0, failed: 0, recipients: 0, devices: 0 };
 
   const { data: devices, error: deviceError } = await admin.from("crm_fcm_devices")
