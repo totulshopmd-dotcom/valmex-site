@@ -778,7 +778,7 @@ Deno.serve(async (req) => {
             } else {
               const { error: insertDocError } = await admin.from("documents").insert({
                 client_id: converted.client_id, project_id: converted.project_id,
-                file_name: fileName, storage_path: targetPath, category: "oferta",
+                file_name: fileName, storage_path: targetPath, category: "oferta_client",
                 uploaded_by: staff.id
               });
               if (insertDocError) {
