@@ -21,7 +21,7 @@ h1{font-size:25px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted)}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d8d8d8;border-radius:8px;background:#fff;color:#222;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--red)}
 .tablebox{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}.table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:920px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid #eee;font-size:13px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;min-width:980px;table-layout:fixed}th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #eee;font-size:13px;vertical-align:middle;overflow-wrap:anywhere}th:last-child,td:last-child{width:178px}td:last-child{overflow:visible}
 th{background:#fafafa;color:#666;font-size:11px;text-transform:uppercase;letter-spacing:.4px}tr:last-child td{border-bottom:0}
 .code{font-weight:700;color:var(--red);white-space:nowrap}.name{font-weight:700}.small{color:#777;font-size:12px;margin-top:4px}
 .status{display:inline-block;padding:5px 8px;border-radius:20px;background:#f0f0f0;color:#555;font-size:11px}
@@ -29,6 +29,18 @@ th{background:#fafafa;color:#666;font-size:11px;text-transform:uppercase;letter-
 .action{border:1px solid #ddd;background:#fff;border-radius:7px;padding:7px 10px;font-size:12px}
 .open-file{display:inline-block;background:#171717;color:#fff;border:1px solid #171717;border-radius:7px;padding:8px 11px;font-size:12px;text-decoration:none;white-space:nowrap;margin-right:5px}
 .open-file:hover{background:var(--red);border-color:var(--red)}
+.project-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:150px}
+.project-actions .open-file{grid-column:1/-1;display:flex;align-items:center;justify-content:center;margin:0;min-height:34px;font-weight:700}
+.project-actions .action{width:100%;min-height:32px;padding:6px 7px;white-space:nowrap}
+.project-actions .delete-action{grid-column:1/-1}
+.project-code-cell{font-weight:800;color:var(--red);white-space:nowrap}
+.project-title-cell{font-weight:700;line-height:1.35}
+.project-meta{display:block;color:#7b8491;font-size:11px;margin-top:5px;line-height:1.35}
+.project-client{font-weight:700;line-height:1.35}
+.project-address{line-height:1.4}
+.status{white-space:nowrap}
+@media(max-width:1050px){table{min-width:940px}th,td{padding:12px 9px;font-size:12px}th:last-child,td:last-child{width:166px}}
+@media(max-width:650px){.project-actions{min-width:145px}.table-scroll{border-radius:12px}th,td{padding:11px 8px}}
 #feedback{min-height:22px;margin:12px 2px;color:#555;font-size:13px}.empty{padding:35px;text-align:center;color:#777;font-size:14px}
 .overlay{display:none;position:fixed;inset:0;background:#0008;z-index:20;padding:16px;overflow:auto}.overlay.show{display:flex;align-items:center;justify-content:center}
 .modal{width:100%;max-width:700px;background:#fff;border-radius:14px;padding:22px;box-shadow:0 20px 60px #0003;margin:auto}.confirm-modal{max-width:420px}.confirm-modal p{color:#555;line-height:1.5;margin:10px 0 22px}.confirm-actions{display:flex;justify-content:flex-end;gap:9px}.danger{background:#e30613;color:#fff;border:0}
@@ -61,7 +73,7 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
     <button class="btn secondary" id="refreshBtn">Reîncarcă</button>
   </div>
   <div class="tablebox"><div class="table-scroll"><table>
-    <thead><tr><th>Cod proiect</th><th>Proiect</th><th>Client</th><th>Lucrare</th><th>Localitate / adresă</th><th>Responsabil</th><th>Perioadă estimată</th><th>Status</th><th>Acțiuni</th></tr></thead>
+    <thead><tr><th style="width:112px">Cod</th><th style="width:185px">Proiect</th><th style="width:155px">Client</th><th style="width:145px">Localitate / adresă</th><th style="width:112px">Responsabil</th><th style="width:132px">Perioadă</th><th style="width:108px">Status</th><th style="width:178px">Acțiuni</th></tr></thead>
     <tbody id="projectRows"><tr><td colspan="9" class="empty">Se încarcă proiectele...</td></tr></tbody>
   </table></div></div>
   <div id="feedback" role="status" aria-live="polite"></div>
@@ -151,20 +163,19 @@ function renderProjects(){
   const c=clients.find(x=>x.id===p.client_id),m=profiles.find(x=>x.id===p.manager_id);
   const period=(p.estimated_start||p.estimated_end)?`${dateText(p.estimated_start)} – ${dateText(p.estimated_end)}`:"—";
   return `<tr>
-<td class="code">${escapeHtml(p.project_code)}</td>
-<td><div class="name">${escapeHtml(p.title)}</div><div class="small">${escapeHtml(p.work_type||"Lucrare nespecificată")}</div></td>
-<td><div class="name">${escapeHtml(c?`${c.first_name} ${c.last_name}`:"Client indisponibil")}</div><div class="small">${escapeHtml(c?.client_code||"")}</div></td>
-<td>${escapeHtml(p.work_type||"—")}</td>
-<td>${escapeHtml(p.address||c?.locality||"—")}</td>
+<td class="project-code-cell">${escapeHtml(p.project_code)}</td>
+<td><div class="project-title-cell">${escapeHtml(p.title)}</div><span class="project-meta">${escapeHtml(p.work_type||"Lucrare nespecificată")}</span></td>
+<td><div class="project-client">${escapeHtml(c?`${c.first_name} ${c.last_name}`:"Client indisponibil")}</div><span class="project-meta">${escapeHtml(c?.client_code||"")}</span></td>
+<td class="project-address">${escapeHtml(p.address||c?.locality||"—")}</td>
 <td>${escapeHtml(m?.full_name||"—")}</td>
 <td>${escapeHtml(period)}</td>
 <td><span class="status ${escapeHtml(p.status)}">${escapeHtml(statusNames[p.status]||p.status)}</span></td>
-<td>
+<td><div class="project-actions">
 <a class="open-file" href="fisa-proiect.html?id=${encodeURIComponent(p.id)}">Deschide fișa</a>
 <button class="action" type="button" data-vmx-reminder data-entity-type="project" data-source-type="project" data-entity-id="${escapeHtml(p.id)}" data-client-id="${escapeHtml(p.client_id)}" data-project-id="${escapeHtml(p.id)}" data-target-url="https://valmex.md/Crm/fisa-proiect.html?id=${encodeURIComponent(p.id)}" data-entity-label="Proiect" data-record-label="${escapeHtml(p.project_code+" · "+p.title)}">＋ Reamintire</button>
 ${canEdit?`<button class="action" data-edit="${escapeHtml(p.id)}">Editează</button>`:""}
-${canDelete?`<button class="action" data-delete="${escapeHtml(p.id)}" style="border-color:#e30613;color:#b0000b">Șterge</button>`:""}
-</td>
+${canDelete?`<button class="action delete-action" data-delete="${escapeHtml(p.id)}" style="border-color:#e30613;color:#b0000b">Șterge</button>`:""}
+</div></td>
 </tr>`;
  }).join("");
  $("projectRows").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProject(b.dataset.edit)));
