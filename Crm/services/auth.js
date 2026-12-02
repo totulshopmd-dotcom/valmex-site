@@ -7,7 +7,7 @@
     const { data: { session }, error } = await db.auth.getSession();
     if (error || !session) { w.location.replace('index.html'); return null; }
     const { data: profile, error: profileError } = await db.from('profiles')
-      .select('id,full_name,role,active').eq('id', session.user.id).maybeSingle();
+      .select('id,full_name,role,active,avatar_path').eq('id', session.user.id).maybeSingle();
     if (profileError || !profile || profile.active !== true || !profile.role) {
       await db.auth.signOut(); w.location.replace('index.html'); return null;
     }
