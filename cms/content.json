@@ -149,5 +149,15 @@
       "facade": "",
       "button": ""
     }
+  },
+  "priceRanges": {
+    "facade": {
+      "min": 850,
+      "max": 1250
+    },
+    "amk": {
+      "min": 1400,
+      "max": 1600
+    }
   }
 }
