@@ -28,12 +28,9 @@ async function start(){
       const {count,error}=await db.from("crm_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null).in("event_type",types);
       return error?null:(count||0);
     };
-    const [{count:formCount,error:formError},{count:leadCount,error:leadError}]=await Promise.all([
-      db.from("lead_events").select("id",{count:"exact",head:true}).in("source",["website_form","contact_form"]).eq("status","nou"),
-      db.from("lead_events").select("id",{count:"exact",head:true}).eq("status","nou")
-    ]);
+    const {count:leadCount,error:leadError}=await db.from("lead_events").select("id",{count:"exact",head:true}).eq("status","nou");
     const counts=await Promise.all([countFor(["chat"]),countFor(["offer","followup"])]);
-    const targets=[{href:"chat.html",count:counts[0]},{href:"oferte.html",count:counts[1]},{href:"formulare.html",count:formError?null:(formCount||0)},{href:"lead-tracker.html",count:leadError?null:(leadCount||0)}];
+    const targets=[{href:"chat.html",count:counts[0]},{href:"oferte.html",count:counts[1]},{href:"lead-tracker.html",count:leadError?null:(leadCount||0)}];
     targets.forEach(({href,count})=>{
       const a=nav.querySelector('a[href="'+href+'"]');if(!a)return;
       let badge=a.querySelector(".vm-unread-badge");
