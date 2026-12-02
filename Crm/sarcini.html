@@ -18,7 +18,7 @@ let user,profile,tasks=[],profiles=[],projects=[],clients=[],manager=false;
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
 function msg(s){$("feedback").textContent=s}
 async function pages(table,select,filters=[]){let arr=[],start=0,size=500;while(true){let q=db.from(table).select(select);filters.forEach(([method,args])=>q=q[method](...args));q=q.order("created_at",{ascending:false}).range(start,start+size-1);const {data,error}=await q;if(error)throw error;arr.push(...data);if(!data||data.length<size)break;start+=size}return arr}
-async function init(){const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace("index.html");return}user=session.user;const {data:p,error:pe}=await db.from("profiles").select("id,full_name,role,active").eq("id",user.id).maybeSingle();if(pe||!p||!p.active){location.replace("index.html");return}profile=p;manager=["administrator","responsabil_santier"].includes(p.role);
+async function init(){const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace("index.html");return}user=session.user;const {data:p,error:pe}=await db.from("profiles").select("id,full_name,role,active").eq("id",user.id).maybeSingle();if(pe||!p||!p.active){location.replace("index.html");return}profile=p;manager=["administrator","responsabil_santier"].includes(p.role);if(window.VALMEX_REMINDERS)window.VALMEX_REMINDERS.init({db,userId:user.id});
 try{profiles=(await db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name")).data||[];
 projects=await pages("projects","id,project_code,title,client_id,status,deleted_at",[["is",["deleted_at",null]]]);
 clients=await pages("clients","id,client_code,first_name,last_name,locality");
@@ -39,4 +39,4 @@ if(id){let upd=db.from("tasks").update(payload).eq("id",id);const {error}=await 
 close();msg("Sarcina a fost salvată.");await init()}catch(err){msg("Salvare eșuată: "+err.message)}finally{$("save").disabled=false}}
 async function removeTask(id){if(!manager)return;if(!confirm("Ștergi definitiv această sarcină?"))return;const {error}=await db.from("tasks").delete().eq("id",id);if(error)msg("Ștergere eșuată: "+error.message);else{msg("Sarcina a fost ștearsă.");await init()}}
 $("add").onclick=()=>openTask();$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=init;$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=render;db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});init();
-</script><script src="components/persistent-nav.js?v=20261201-icons2"></script></body></html>
+</script><script src="components/reminders.js?v=20261202-r2"></script><script src="components/persistent-nav.js?v=20261201-icons2"></script></body></html>
