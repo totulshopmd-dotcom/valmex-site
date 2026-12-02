@@ -65,5 +65,5 @@ load().catch(e=>$('message').textContent='Eroare: '+e.message);
 // Actualizare live a registrului după inserări/modificări lead_events (debounce).
 let liveRefreshTimer=null;const liveChannel=db.channel('vmlive-tracker-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'lead_events'},()=>{clearTimeout(liveRefreshTimer);liveRefreshTimer=setTimeout(()=>load().catch(e=>$('message').textContent='Eroare sincronizare: '+e.message),450)}).subscribe(status=>{window.__VMX_TRACKER_LIVE_STATUS=status});
 window.addEventListener('beforeunload',()=>{clearTimeout(liveRefreshTimer);db.removeChannel(liveChannel)});
-</script><script src="components/persistent-nav.js?v=20261201-icons2"></script>
+</script><script src="components/persistent-nav.js?v=20261202-unread2"></script>
 </body></html>
