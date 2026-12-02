@@ -33,7 +33,7 @@
     var THREE=window.THREE, canvas=visual.querySelector('.vmx-house-canvas'), stage=visual.querySelector('.vmx-house-stage');
     try {
       var scene=new THREE.Scene(); scene.background=new THREE.Color('#edf1f4');
-      var camera=new THREE.PerspectiveCamera(34,1,.1,100); camera.position.set(6.5,4.8,8.5);
+      var camera=new THREE.PerspectiveCamera(34,1,.1,100);
       var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
       renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
@@ -79,12 +79,20 @@
       box(.16,2.6,.22,decorMat,2.18,1.75,1.72,decorGroup);
       decorGroup.visible=false;
       var ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#dfe4e8',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
+      var houseBounds=new THREE.Box3().setFromObject(root);
+      var houseCenter=houseBounds.getCenter(new THREE.Vector3());
+      var houseSize=houseBounds.getSize(new THREE.Vector3());
+      var houseRadius=houseSize.length()*.5;
+      var cameraDistance=Math.max(12,houseRadius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*1.22);
+      camera.position.copy(houseCenter).add(new THREE.Vector3(1,.48,1.45).normalize().multiplyScalar(cameraDistance));
+      camera.lookAt(houseCenter);
+      camera.near=.1;camera.far=cameraDistance*8;camera.updateProjectionMatrix();
       root.rotation.y=-.42;
       var down=false,lastX=0,lastY=0,rotX=0,rotY=-.42;
       canvas.addEventListener('pointerdown',function(e){down=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
       canvas.addEventListener('pointermove',function(e){if(!down)return;rotY+=(e.clientX-lastX)*.009;rotX=Math.max(-.35,Math.min(.35,rotX+(e.clientY-lastY)*.004));root.rotation.y=rotY;root.rotation.x=rotX;lastX=e.clientX;lastY=e.clientY;});
       canvas.addEventListener('pointerup',function(){down=false;});canvas.addEventListener('pointercancel',function(){down=false;});
-      visual.querySelector('.vmx-3d-reset').addEventListener('click',function(){rotY=-.42;rotX=0;root.rotation.set(0,-.42,0);});
+      visual.querySelector('.vmx-3d-reset').addEventListener('click',function(){rotY=-.42;rotX=0;root.rotation.set(0,-.42,0);camera.position.copy(houseCenter).add(new THREE.Vector3(1,.48,1.45).normalize().multiplyScalar(cameraDistance));camera.lookAt(houseCenter);});
       visual.querySelector('#vmxHasDecor').addEventListener('change',function(){hasDecor=this.checked;decorGroup.visible=hasDecor;});
       visual.querySelectorAll('[data-color]').forEach(function(btn){btn.addEventListener('click',function(){houseColor=this.dataset.color;wallMat.color.set(houseColor);sideMat.color.set(houseColor);visual.querySelectorAll('[data-color]').forEach(function(b){b.classList.toggle('active',b===btn);});});});
       function resize(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
