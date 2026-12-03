@@ -1,6 +1,6 @@
 {
-  "name": "Valmex.md - Acoperișuri & Fațade Premium",
-  "short_name": "Valmex",
+  "name": "Valmex.md – Acoperișuri și fațade",
+  "short_name": "VALMEX",
   "description": "Montaj profesional acoperișuri metalice, fațade decorative și panouri AMK în Moldova.",
   "start_url": "/",
   "display": "standalone",
@@ -8,14 +8,10 @@
   "theme_color": "#e30613",
   "icons": [
     {
-      "src": "android-chrome-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "android-chrome-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "/favicon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
