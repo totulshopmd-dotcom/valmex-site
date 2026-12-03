@@ -25,7 +25,7 @@
     { id:'interventions', title:'Intervenții', href:'interventii.html', group:'Service', desc:'Solicitări și lucrări după finalizare.' },
 
     // MARKETING
-    { id:'auto-tracker', title:'Auto Lead Tracker', href:'auto-lead-tracker.html', group:'Marketing', desc:'Segmentare și remarketing Web Push.' },
+    { id:'auto-tracker', title:'Auto Lead Tracker', href:'auto-lead-tracker.html?v=20261203-diagnostic2', group:'Marketing', desc:'Segmentare și remarketing Web Push.' },
     { id:'native-push', title:'Notificări website', href:'native-push-admin.html', group:'Marketing', desc:'Expedierea manuală a notificărilor către abonații website-ului.' },
 
     // MANAGEMENT
