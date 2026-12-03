@@ -87,7 +87,7 @@ Deno.serve(async(req)=>{
   const atomic=await claimRes.json();
   if(!atomic.ok)return respond(409,{ok:false,attempt_id:a.id,blocked:true,blockers:[atomic.reason||"atomic_claim_blocked"],real_push_sent:false});
   webpush.setVapidDetails("mailto:Valmex.md@gmail.com",Deno.env.get("VAPID_PUBLIC_KEY"),Deno.env.get("VAPID_PRIVATE_KEY"));
-  const payload=JSON.stringify({title:a.message_title,body:a.message_body,image:a.asset_url||"https://valmex.md/android-chrome-192x192.png",icon:"https://valmex.md/images/logo/file_00000000fc0071f49163a60f6883bf9b.png?v=20261203-brand1",badge:"https://valmex.md/favicon-96x96.png",url:a.target_url||"https://valmex.md/",actions:[{action:"open",title:"Vezi proiectul"}]});
+  const payload=JSON.stringify({title:a.message_title,body:a.message_body,image:a.asset_url||"https://valmex.md/android-chrome-192x192.png",icon:"https://valmex.md/images/logo/file_00000000fc0071f49163a60f6883bf9b.png?v=20261203-brand1",badge:"https://valmex.md/favicon-96x96.png",url:a.target_url||"https://valmex.md/",attempt_id:a.id,actions:[{action:"open",title:"Vezi proiectul"}]});
   try{
    await webpush.sendNotification(s.subscription,payload);
    const sentAt=new Date().toISOString();
