@@ -50,7 +50,7 @@ async function loadGitHubLibrary(){
  try{
   const res=await fetch('https://api.github.com/repos/totulshopmd-dotcom/valmex-site/contents/images/push-notifications?ref=main',{headers:{Accept:'application/vnd.github+json'}});
   if(!res.ok)throw new Error('GitHub a răspuns cu HTTP '+res.status);
-  const files=(await res.json()).filter(x=>x.type==='file'&&/\\.(png|jpe?g|webp)$/i.test(x.name));
+  const files=(await res.json()).filter(x=>x.type==='file'&&/\.(png|jpe?g|webp)$/i.test(x.name));
   if(!files.length){status.textContent='Nu există imagini în folder.';return}
   let loaded=0,failed=0;
   for(const file of files){
