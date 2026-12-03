@@ -3,9 +3,13 @@
 <title>VALMEX — Auto Lead Tracker</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js"></script>
 <style>
 :root{--red:#e30613;--ink:#172033;--muted:#687386;--line:#e4e9f0;--bg:#f4f6f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}header{background:#171d29;color:#fff;padding:20px}header h1{margin:0;font-size:24px}header p{margin:8px 0 0;color:#c5ccd7}main{max-width:1250px;margin:auto;padding:22px 16px 50px}.notice{background:#fff4f4;border:1px solid #f3c3c7;color:#81202a;padding:13px 15px;border-radius:12px;margin-bottom:18px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.card small{color:var(--muted)}.metric{font-size:28px;font-weight:800;margin:8px 0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tabs a{padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700}.tabs a:hover{border-color:var(--red);color:var(--red)}.panel h2{margin:0 0 12px}.segment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.segment{border:1px solid var(--line);border-radius:12px;padding:13px}.segment strong{display:block;margin-bottom:5px}.segment span{font-size:12px;color:var(--muted)}.status{display:inline-block;background:#f1f3f6;border-radius:20px;padding:5px 9px;font-size:12px}.red{color:var(--red)}button{background:var(--red);color:white;border:0;border-radius:9px;padding:10px 13px;font-weight:700;cursor:pointer}#message{color:var(--muted);margin:14px 0}ul{padding-left:20px;line-height:1.7}.disabled{opacity:.6}.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}.asset-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.asset-card img{display:block;width:100%;height:135px;object-fit:cover;background:#f1f3f6}.asset-meta{padding:10px}.asset-meta strong{display:block;overflow-wrap:anywhere}.asset-meta small{display:block;color:var(--muted);margin-top:5px}.asset-meta a{display:inline-block;margin-top:8px;color:var(--red);font-weight:700;text-decoration:none}@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.segment-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){header{padding:16px}main{padding:16px 12px}.cards,.segment-grid{grid-template-columns:1fr}.metric{font-size:25px}}
+
+.push-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0}.push-toolbar .primary{background:var(--red);color:#fff}.push-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.push-form label,.rule-grid label{display:flex;flex-direction:column;gap:6px;font-weight:700;color:var(--ink)}.push-form input,.push-form select,.push-form textarea,.rule-grid input,.rule-grid select{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}.push-form textarea{min-height:90px;resize:vertical}.push-form .wide,.rule-grid .wide{grid-column:1/-1}.push-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.push-actions button.secondary{background:#eef1f5;color:var(--ink)}.push-preview{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:12px}.push-preview img{width:112px;height:84px;object-fit:cover;border-radius:8px;background:#f1f3f6}.push-preview small{color:var(--muted)}.rule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.campaign-row{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;display:grid;grid-template-columns:1fr auto;gap:8px}.campaign-row small{display:block;color:var(--muted);margin-top:5px}.push-hint{font-size:12px;color:var(--muted);margin-top:8px}@media(max-width:650px){.push-form,.rule-grid{grid-template-columns:1fr}.push-form .wide,.rule-grid .wide{grid-column:auto}.campaign-row{grid-template-columns:1fr}}
 </style></head><body><header><h1>VALMEX <span style="color:#e30613">Auto Lead Tracker</span></h1><p>Segmentare, automatizare și remarketing Web Push</p></header><main>
 <div class="notice" id="liveNotice"><b>Stare live Auto Tracker:</b> se verifică setările și programarea din Supabase.</div>
 <div id="message">Verificare acces...</div>
+
+<section class="panel push-toolbar" id="pushQuickTest"><div><h2 style="margin:0 0 5px">Administrare notificări Push</h2><span style="color:var(--muted)">Creează mesaje, încarcă imagini, configurează linkuri și testează livrarea pe un singur dispozitiv.</span></div><button class="primary" id="jumpToComposer">＋ Creează Push</button></section>
 <section class="cards">
 <div class="card"><small>Abonați activi</small><div class="metric" id="subscribers">—</div><span class="status">Web Push</span></div>
 <div class="card"><small>Vizitatori tracker</small><div class="metric" id="visitors">—</div><span class="status">Identificare anonimizată</span></div>
@@ -13,6 +17,21 @@
 <div class="card"><small>Expedieri înregistrate</small><div class="metric" id="sends">—</div><span class="status">Istoric</span></div>
 </section>
 <nav class="tabs"><a href="#prepared">Candidați pregătiți</a><a href="#segments">Segmente</a><a href="#tracker">Auto Tracker</a><a href="#library">Bibliotecă</a><a href="#timer">Timer & reguli</a><a href="#campaigns">Campanii</a><a href="#history">Istoric</a><a href="#settings">Setări</a></nav>
+
+<section class="panel" id="composer" style="margin-top:14px"><h2>Creare notificare Push</h2><div class="push-form">
+<label>Denumire campanie<input id="pushName" maxlength="100" placeholder="Ex. Fațade decorative – decembrie"></label>
+<label>Categorie<select id="pushSegment"><option value="acoperis">Acoperișuri</option><option value="fatada">Fațade decorative</option><option value="amk">Fațade AMK</option><option value="general">General</option><option value="acoperis_rate">Acoperișuri – rate</option><option value="fatada_rate">Fațade – rate</option></select></label>
+<label>Titlul notificării<input id="pushTitle" maxlength="60" placeholder="Ex. Transformă exteriorul casei"></label>
+<label>Link de destinație<input id="pushUrl" type="url" value="https://valmex.md/" placeholder="https://valmex.md/..."></label>
+<label class="wide">Textul notificării<textarea id="pushBody" maxlength="180" placeholder="Text scurt, clar, potrivit imaginii și categoriei."></textarea></label>
+<label>Încarcă imagine (JPG, PNG, WebP)<input id="pushImageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Sau URL imagine<input id="pushImageUrl" type="url" placeholder="https://valmex.md/images/..."></label>
+<label>Programare campanie (opțional)<input id="pushSchedule" type="datetime-local"></label>
+<label>Mod<select id="pushMode"><option value="manual">Manual</option><option value="automatic">Automat</option></select></label>
+</div><div class="push-preview"><img id="pushPreviewImg" alt="Previzualizare imagine"><div><b id="pushPreviewTitle">Titlul notificării</b><p id="pushPreviewBody" style="margin:5px 0">Textul notificării va apărea aici.</p><small id="pushPreviewUrl">https://valmex.md/</small></div></div>
+<div class="push-actions"><button id="saveCampaign">Salvează campania</button><button class="secondary" id="clearComposer" type="button">Curăță formularul</button></div><p class="push-hint">Salvarea creează o campanie în Supabase. Programarea este păstrată în fișa campaniei; trimiterea automată la data selectată necesită un proces de programare separat.</p><div id="campaignMessage" role="status" style="margin-top:10px"></div></section>
+<section class="panel" id="testSend" style="margin-top:14px"><h2>Trimite notificare de test</h2><p>Testul se expediază numai către dispozitivul selectat, nu către toți abonații.</p><div class="push-form"><label class="wide">Dispozitiv abonat<select id="testSubscription"><option value="">Se încarcă dispozitivele...</option></select></label><label>Titlu test<input id="testTitle" maxlength="60" value="VALMEX · Test notificare"></label><label>Link test<input id="testUrl" type="url" value="https://valmex.md/"></label><label class="wide">Mesaj test<textarea id="testBody" maxlength="180">Verificare notificări VALMEX. Dacă ai primit acest mesaj, livrarea funcționează.</textarea></label></div><div class="push-actions"><button id="sendTestPush">Trimite test</button></div><p id="testMessage" role="status"></p></section>
+<section class="panel" id="campaignList" style="margin-top:14px"><h2>Campanii salvate</h2><div id="campaignRows">Se încarcă...</div></section>
 <section class="panel" id="prepared" style="margin-top:14px"><h2>Candidați pregătiți</h2><p>Vizitatorii eligibili sunt afișați aici pentru verificare. Această listă nu expediază notificări.</p><button id="loadCandidates">Actualizează lista</button><div id="candidateList" style="margin-top:14px">Lista nu a fost încă încărcată.</div></section>
 
 <section class="panel" id="segments"><h2>Segmente de interes</h2><div class="segment-grid">
@@ -20,7 +39,18 @@
 </div></section>
 <section class="panel" id="tracker" style="margin-top:14px"><h2>Auto Tracker</h2><ul><li>Reevaluarea segmentului după fiecare semnal de activitate.</li><li>Respectarea consimțământului și a limitei de frecvență.</li><li>Oprirea mesajelor când apare o solicitare activă sau vizitatorul revine.</li><li>Verificarea abonamentului și a ferestrei de trimitere înainte de expediere.</li></ul><span class="status" id="motorStatus">Se verifică statusul motorului...</span></section>
 <section class="panel" id="library" style="margin-top:14px"><h2>Bibliotecă GitHub</h2><p>Imaginile sunt încărcate direct din folderul public al repository-ului VALMEX. Linkurile și încărcarea fiecărei imagini sunt verificate în browser.</p><span class="status" id="libraryStatus">Se conectează la GitHub...</span><div class="asset-grid" id="assetGrid"></div></section>
-<section class="panel" id="timer" style="margin-top:14px"><h2>Timer & reguli de trimitere</h2><ul><li>Întârziere propusă: 2–6 ore după activitate.</li><li>Interval principal: 17:30–20:30 (Chișinău).</li><li>Interval secundar: 10:00–12:00.</li><li>Limită inițială: maximum 2 Push pe săptămână.</li><li>Cooldown: 48 ore.</li><li>În afara intervalului: reprogramare la următoarea fereastră permisă.</li></ul><p id="liveRules">Regulile sunt încărcate din baza de date.</p></section>
+
+<section class="panel" id="timer" style="margin-top:14px"><h2>Orar și reguli de trimitere</h2><p>Modificările de mai jos se salvează în setările Auto Tracker din Supabase.</p><div class="rule-grid">
+<label class="wide">Automatizare<select id="ruleEnabled"><option value="true">Activată</option><option value="false">Dezactivată</option></select></label>
+<label>Fus orar<input id="ruleTimezone" value="Europe/Chisinau" readonly></label>
+<label>Întârziere minimă (ore)<input id="ruleDelayMin" type="number" min="0" max="168" value="2"></label>
+<label>Întârziere maximă (ore)<input id="ruleDelayMax" type="number" min="0" max="168" value="6"></label>
+<label>Interval principal<input id="rulePrimary" type="text" placeholder="17:30-20:30" value="17:30-20:30"></label>
+<label>Interval secundar<input id="ruleSecondary" type="text" placeholder="10:00-12:00" value="10:00-12:00"></label>
+<label>Maximum Push / săptămână<input id="ruleMaxWeek" type="number" min="0" max="20" value="2"></label>
+<label>Cooldown (ore)<input id="ruleCooldown" type="number" min="0" max="720" value="48"></label>
+</div><div class="push-actions"><button id="saveRules">Salvează orarul și regulile</button></div><p id="rulesMessage" role="status"></p></section>
+<section class="panel" id="timerLegacy" style="margin-top:14px"><h2>Timer & reguli de trimitere</h2><ul><li>Întârziere propusă: 2–6 ore după activitate.</li><li>Interval principal: 17:30–20:30 (Chișinău).</li><li>Interval secundar: 10:00–12:00.</li><li>Limită inițială: maximum 2 Push pe săptămână.</li><li>Cooldown: 48 ore.</li><li>În afara intervalului: reprogramare la următoarea fereastră permisă.</li></ul><p id="liveRules">Regulile sunt încărcate din baza de date.</p></section>
 <section class="panel" id="campaigns" style="margin-top:14px"><h2>Campanii</h2><p id="campaignStatus">Status campanii: încărcare...</p><span class="status">Date sincronizate din Supabase</span></section>
 <section class="panel" id="history" style="margin-top:14px"><h2>Istoric</h2><p>În acest compartiment vor fi afișate campaniile, destinatarii pseudonimizati, statusul expedierii și clicurile înregistrate.</p><span class="status">Istoric încă gol</span></section>
 <section class="panel" id="settings" style="margin-top:14px"><h2>Setări de bază</h2><p id="settingsStatus">Setările automatizării sunt încărcate din Supabase.</p><button id="refresh">Reîncarcă statistici</button></section>
@@ -35,6 +65,76 @@ const {data:rulesRow,error:rulesError}=await db.from('valmex_auto_tracker_settin
 if(rulesError||!rulesRow){$('liveNotice').innerHTML='<b>Sincronizare incompletă:</b> nu s-au putut încărca setările live.';}else{const r=rulesRow.setting_value||{};$('motorStatus').textContent=r.enabled?'Motor automat: activ (DB)':'Motor automat: dezactivat (DB)';$('liveRules').textContent='Reguli active din DB: '+(r.delay_hours_min??'?')+'–'+(r.delay_hours_max??'?')+' ore; '+(r.primary_window||'?')+'; '+(r.secondary_window||'?')+'; max. '+(r.max_push_week??'?')+'/săptămână; cooldown '+(r.cooldown_hours??'?')+' ore.';$('settingsStatus').textContent=r.enabled?'Automatizarea este activată în baza de date. Sender-ul poate avea separat un blocaj de configurare.':'Automatizarea este OFF în baza de date.';$('liveNotice').innerHTML='<b>Stare DB:</b> automatizarea '+(r.enabled?'este activată':'este dezactivată')+'. Starea sender-ului se verifică separat.';}
 $('campaignStatus').textContent='Campanii în baza de date: '+(stats?.campaigns??0)+'.';
 }catch(e){$('message').textContent='Eroare de încărcare: '+e.message}}
+
+
+async function requireAdminSession(){const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error('Sesiunea a expirat. Autentifică-te din nou.');return session}
+async function loadPushManager(){
+ try{
+  const {data:subs,error}=await db.from('valmex_native_push_subscriptions').select('id,endpoint,created_at').eq('active',true).order('created_at',{ascending:false});
+  const sel=$('testSubscription');sel.innerHTML='';
+  if(error)throw error;
+  if(!subs?.length){sel.innerHTML='<option value="">Nu există dispozitive active</option>'}
+  else{subs.forEach((s,i)=>{const o=document.createElement('option');o.value=s.id;o.textContent='Dispozitiv '+(i+1)+' · '+String(s.endpoint||'').slice(0,48)+'…';sel.append(o)})}
+ }catch(e){$('testSubscription').innerHTML='<option value="">Eroare: '+e.message+'</option>'}
+ try{
+  const {data,error}=await db.from('valmex_auto_tracker_campaigns').select('id,name,segment_key,mode,status,title,body,target_url,asset_url,scheduled_at,created_at').order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  const box=$('campaignRows');box.innerHTML='';
+  if(!data?.length){box.textContent='Nu există campanii salvate.';return}
+  data.forEach(row=>{const el=document.createElement('div');el.className='campaign-row';const info=document.createElement('div');const title=document.createElement('b');title.textContent=row.name+' · '+row.segment_key;const meta=document.createElement('small');meta.textContent=(row.status||'draft')+' · '+(row.mode||'manual')+(row.scheduled_at?' · Programat: '+new Date(row.scheduled_at).toLocaleString('ro-MD',{timeZone:'Europe/Chisinau'}):'');info.append(title,meta);const actions=document.createElement('div');const edit=document.createElement('button');edit.className='secondary';edit.textContent='Încarcă';edit.onclick=()=>{ $('pushName').value=row.name||'';$('pushSegment').value=row.segment_key||'general';$('pushTitle').value=row.title||'';$('pushBody').value=row.body||'';$('pushUrl').value=row.target_url||'https://valmex.md/';$('pushImageUrl').value=row.asset_url||'';$('pushMode').value=row.mode||'manual';$('pushSchedule').value=row.scheduled_at?new Date(new Date(row.scheduled_at).getTime()-new Date(row.scheduled_at).getTimezoneOffset()*60000).toISOString().slice(0,16):'';updatePushPreview();$('composer').scrollIntoView({behavior:'smooth'});};actions.append(edit);el.append(info,actions);box.append(el)})
+ }catch(e){$('campaignRows').textContent='Nu s-au putut încărca campaniile: '+e.message}
+}
+function updatePushPreview(){ $('pushPreviewTitle').textContent=$('pushTitle').value||'Titlul notificării';$('pushPreviewBody').textContent=$('pushBody').value||'Textul notificării va apărea aici.';$('pushPreviewUrl').textContent=$('pushUrl').value||'https://valmex.md/';const src=$('pushImageUrl').value;if(src)$('pushPreviewImg').src=src;}
+['pushTitle','pushBody','pushUrl','pushImageUrl'].forEach(id=>$(id).addEventListener('input',updatePushPreview));
+$('pushImageFile').addEventListener('change',()=>{const file=$('pushImageFile').files[0];if(!file)return;if(file.size>5*1024*1024){$('campaignMessage').textContent='Imaginea depășește limita de 5 MB.';$('pushImageFile').value='';return;}const local=URL.createObjectURL(file);$('pushPreviewImg').src=local;});
+$('jumpToComposer').onclick=()=>$('composer').scrollIntoView({behavior:'smooth'});
+$('clearComposer').onclick=()=>{['pushName','pushTitle','pushBody','pushImageUrl','pushSchedule'].forEach(id=>$(id).value='');$('pushUrl').value='https://valmex.md/';$('pushMode').value='manual';$('pushImageFile').value='';updatePushPreview();};
+$('saveCampaign').onclick=async()=>{
+ const btn=$('saveCampaign');btn.disabled=true;$('campaignMessage').textContent='Se salvează...';
+ try{
+  await requireAdminSession();
+  const name=$('pushName').value.trim(),title=$('pushTitle').value.trim(),body=$('pushBody').value.trim(),target=$('pushUrl').value.trim();
+  if(!name||!title||!body||!target)throw new Error('Completează denumirea, titlul, textul și linkul.');
+  const parsed=new URL(target);if(!['https:'].includes(parsed.protocol))throw new Error('Linkul trebuie să folosească HTTPS.');
+  let asset=$('pushImageUrl').value.trim(),file=$('pushImageFile').files[0];
+  if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('Formatul imaginii trebuie să fie JPG, PNG sau WebP.');const ext=file.name.split('.').pop().toLowerCase(),path='campaigns/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const up=await db.storage.from('valmex-auto-tracker-assets').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;asset=db.storage.from('valmex-auto-tracker-assets').getPublicUrl(path).data.publicUrl;}
+  const scheduled=$('pushSchedule').value?new Date($('pushSchedule').value).toISOString():null;
+  const payload={name,segment_key:$('pushSegment').value,mode:$('pushMode').value,status:'draft',title,body,target_url:target,asset_url:asset||null,scheduled_at:scheduled,updated_at:new Date().toISOString()};
+  const {error}=await db.from('valmex_auto_tracker_campaigns').insert(payload);if(error)throw error;
+  if(asset){const {error:ae}=await db.from('valmex_auto_tracker_assets').upsert({segment_key:payload.segment_key,asset_url:asset,asset_kind:'image',label:name,active:true},{onConflict:'segment_key,asset_url'});if(ae)throw ae;}
+  $('campaignMessage').textContent='Campania a fost salvată ca draft. Pentru trimitere de test, selectează un dispozitiv mai jos.';
+  await loadPushManager();
+ }catch(e){$('campaignMessage').textContent='Eroare: '+e.message}
+ finally{btn.disabled=false}
+};
+$('sendTestPush').onclick=async()=>{
+ const btn=$('sendTestPush');btn.disabled=true;$('testMessage').textContent='Se trimite testul către dispozitivul selectat...';
+ try{
+  const session=await requireAdminSession(),id=$('testSubscription').value;if(!id)throw new Error('Selectează un dispozitiv activ.');
+  const title=$('testTitle').value.trim(),body=$('testBody').value.trim(),url=$('testUrl').value.trim();if(!title||!body)throw new Error('Completează titlul și textul testului.');
+  if(new URL(url).protocol!=='https:')throw new Error('Linkul trebuie să folosească HTTPS.');
+  const {data,error}=await db.functions.invoke('valmex-native-push-test',{body:{subscription_id:id,title,body,url,image:$('pushImageUrl').value||undefined}});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Livrarea nu a fost confirmată.');
+  $('testMessage').textContent=data.message||'Test trimis cu succes.';
+ }catch(e){$('testMessage').textContent='Test nereușit: '+e.message}
+ finally{btn.disabled=false}
+};
+$('saveRules').onclick=async()=>{
+ const btn=$('saveRules');btn.disabled=true;$('rulesMessage').textContent='Se salvează orarul...';
+ try{
+  await requireAdminSession();
+  const min=Number($('ruleDelayMin').value),max=Number($('ruleDelayMax').value),week=Number($('ruleMaxWeek').value),cool=Number($('ruleCooldown').value);
+  const validTime=v=>/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(v);
+  if(min<0||max<min||week<0||cool<0||!validTime($('rulePrimary').value)||!validTime($('ruleSecondary').value))throw new Error('Verifică intervalele orare și valorile numerice.');
+  const setting_value={enabled:$('ruleEnabled').value==='true',timezone:'Europe/Chisinau',delay_hours_min:min,delay_hours_max:max,primary_window:$('rulePrimary').value,secondary_window:$('ruleSecondary').value,max_push_week:week,cooldown_hours:cool};
+  const {error}=await db.from('valmex_auto_tracker_settings').upsert({setting_key:'rules',setting_value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});if(error)throw error;
+  $('rulesMessage').textContent='Orarul și regulile au fost salvate.';
+  $('liveRules').textContent='Reguli active din DB: '+min+'–'+max+' ore; '+setting_value.primary_window+'; '+setting_value.secondary_window+'; max. '+week+'/săptămână; cooldown '+cool+' ore.';
+  $('motorStatus').textContent=setting_value.enabled?'Motor automat: activ (DB)':'Motor automat: dezactivat (DB)';
+ }catch(e){$('rulesMessage').textContent='Eroare: '+e.message}
+ finally{btn.disabled=false}
+};
+async function loadRuleForm(){const {data,error}=await db.from('valmex_auto_tracker_settings').select('setting_value').eq('setting_key','rules').maybeSingle();if(error||!data)return;const r=data.setting_value||{};$('ruleEnabled').value=String(r.enabled!==false);$('ruleTimezone').value=r.timezone||'Europe/Chisinau';$('ruleDelayMin').value=r.delay_hours_min??2;$('ruleDelayMax').value=r.delay_hours_max??6;$('rulePrimary').value=r.primary_window||'17:30-20:30';$('ruleSecondary').value=r.secondary_window||'10:00-12:00';$('ruleMaxWeek').value=r.max_push_week??2;$('ruleCooldown').value=r.cooldown_hours??48;}
 
 async function loadCandidates(){const box=$('candidateList');box.textContent='Se încarcă...';try{
  const {data,error}=await db.from('valmex_auto_tracker_preparation_queue').select('id,visitor_id,segment_key,segment_score,planned_at,queue_status').eq('queue_status','prepared').order('planned_at',{ascending:false}).limit(100);
@@ -68,5 +168,5 @@ async function loadGitHubLibrary(){
  }catch(e){status.textContent='Conectare eșuată: '+e.message}
 }
 $('loadCandidates').onclick=loadCandidates;
-$('refresh').onclick=init;init();loadGitHubLibrary();
+$('refresh').onclick=init;init().then(()=>{loadPushManager();loadRuleForm()});loadGitHubLibrary();
 </script><script src="components/persistent-nav.js?v=20261202-unread2"></script></body></html>
