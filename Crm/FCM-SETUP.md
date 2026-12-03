@@ -1,6 +1,6 @@
 # VALMEX — Arhitectura notificărilor
 
-Documentația descrie implementarea verificată la 3 decembrie 2026. Codul activ nu mai folosește OneSignal.
+Documentația descrie implementarea verificată la 3 decembrie 2026. Website-ul folosește Web Push nativ, iar CRM folosește FCM.
 
 ## 1. Notificări pentru vizitatorii website-ului
 
