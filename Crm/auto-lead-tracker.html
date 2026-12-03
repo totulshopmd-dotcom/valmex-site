@@ -194,14 +194,32 @@ $('saveRules').onclick=async()=>{
 };
 async function loadRuleForm(){const {data,error}=await db.from('valmex_auto_tracker_settings').select('setting_value').eq('setting_key','rules').maybeSingle();if(error||!data)return;const r=data.setting_value||{};$('ruleEnabled').value=String(r.enabled!==false);$('ruleTimezone').value=r.timezone||'Europe/Chisinau';$('ruleDelayMin').value=r.delay_hours_min??2;$('ruleDelayMax').value=r.delay_hours_max??6;$('rulePrimary').value=r.primary_window||'17:30-20:30';$('ruleSecondary').value=r.secondary_window||'10:00-12:00';$('ruleMaxWeek').value=r.max_push_week??2;$('ruleCooldown').value=r.cooldown_hours??48;}
 
-async function loadCandidates(){const box=$('candidateList');box.textContent='Se încarcă...';try{
- const {data,error}=await db.from('valmex_auto_tracker_preparation_queue').select('id,visitor_id,segment_key,segment_score,planned_at,queue_status').eq('queue_status','prepared').order('planned_at',{ascending:false}).limit(100);
- if(error)throw error;if(!data?.length){box.textContent='Nu există candidați pregătiți momentan.';return}
- box.innerHTML='';for(const c of data){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0';
- const dt=new Date(c.planned_at).toLocaleString('ro-MD',{timeZone:'Europe/Chisinau'});
- card.innerHTML='<b>'+c.segment_key+'</b> · Scor '+c.segment_score+'<div style="color:var(--muted);margin:6px 0">Pregătit: '+dt+' · Status: '+c.queue_status+'</div><div style="font-size:12px;color:var(--muted)">ID vizitator: '+c.visitor_id+'</div><button data-id="'+c.id+'" style="margin-top:10px">Marchează revizuit</button>';
- card.querySelector('button').onclick=async()=>{const {error:u}=await db.from('valmex_auto_tracker_preparation_queue').update({queue_status:'reviewed'}).eq('id',c.id);if(u)alert('Actualizare nereușită: '+u.message);else loadCandidates()};box.appendChild(card)}
- }catch(e){box.textContent='Nu s-a putut încărca lista: '+e.message}}
+async function loadCandidates(){
+ const box=$('candidateList');box.textContent='Se încarcă...';
+ try{
+  const {data,error}=await db.from('valmex_auto_tracker_preparation_queue').select('id,visitor_id,segment_key,segment_score,planned_at,queue_status').eq('queue_status','prepared').order('planned_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!data?.length){box.textContent='Nu există candidați pregătiți momentan.';return;}
+  box.replaceChildren();
+  data.forEach(c=>{
+   const card=document.createElement('article');
+   card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;display:grid;gap:7px;';
+   const title=document.createElement('strong');title.textContent=(c.segment_key||'general')+' · Scor '+String(c.segment_score??0);
+   const details=document.createElement('small');details.style.color='var(--muted)';
+   const dt=c.planned_at?new Date(c.planned_at):null;
+   details.textContent='Planificat: '+(dt&&!Number.isNaN(dt.getTime())?dt.toLocaleString('ro-MD',{timeZone:'Europe/Chisinau'}):'nespecificat')+' · Status: '+(c.queue_status||'necunoscut');
+   const visitor=document.createElement('small');visitor.style.color='var(--muted');visitor.textContent='Vizitator ·••••'+String(c.visitor_id||'').slice(-6);
+   const btn=document.createElement('button');btn.type='button';btn.textContent='Marchează revizuit';
+   btn.addEventListener('click',async()=>{
+    btn.disabled=true;btn.textContent='Se actualizează…';
+    const {error:updateError}=await db.from('valmex_auto_tracker_preparation_queue').update({queue_status:'reviewed'}).eq('id',c.id);
+    if(updateError){btn.disabled=false;btn.textContent='Marchează revizuit';return;}
+    await loadCandidates();
+   });
+   card.append(title,details,visitor,btn);box.append(card);
+  });
+ }catch(e){box.textContent='Nu s-a putut încărca lista: '+(e?.message||String(e));}
+}
 async function loadGitHubLibrary(){
  const grid=$('assetGrid'),status=$('libraryStatus');
  status.textContent='Se verifică fișierele din GitHub...';grid.innerHTML='';
