@@ -8,6 +8,7 @@ Documentația descrie implementarea verificată la 3 decembrie 2026. Website-ul 
 - Service Worker: `/native-push/sw.js`, scope `/native-push/`.
 - Abonamente: `valmex_native_push_subscriptions`.
 - Înregistrare abonament: Edge Function `valmex-native-push-subscribe`.
+- După acceptarea consimțământului site-ului, `valmex-notifications.js` afișează o singură invitație discretă; permisiunea browserului este cerută numai după apăsarea butonului de activare.
 - Expediere generală către toți abonații activi: `valmex-native-push-send`, disponibilă doar administratorilor CRM autentificați.
 - Test individual pentru un abonament: `valmex-native-push-test`.
 - Administrația de pe pagina CRM indică numărul abonaților activi și cere confirmare explicită înainte de trimiterea către întreaga audiență.
@@ -22,6 +23,7 @@ Auto Lead Tracker este un flux separat de notificările interne CRM, dar folose�
 - Regulile sunt păstrate în `valmex_auto_tracker_settings`: intervale, fus orar, întârziere, cooldown și limită săptămânală.
 - Cron-ul `valmex-auto-tracker-reevaluate` rulează la fiecare 15 minute și pregătește candidații. Nu cheamă sender-ul.
 - Expedierea automată nu este programată. Sender-ul are verificări suplimentare și un feature flag separat; nu trebuie conectat la Cron fără testarea controlată și aprobarea administratorului.
+- La expedierea Auto Tracker, payload-ul conține un ID tehnic de încercare; `valmex-auto-tracker-click` actualizează `clicked_at` în istoricul acelei notificări, fără să expună datele vizitatorului.
 - Campaniile din interfață se salvează ca draft. Câmpul de dată nu programează expedierea.
 
 ## 3. Notificări interne CRM
