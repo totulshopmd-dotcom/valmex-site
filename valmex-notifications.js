@@ -6,6 +6,23 @@ var VAPID='BNaLaim8jLCDYNnQ5ykaloCAQH0PdguayJUd079eUp4YemStN7O-CT0zZlxPwISWFgUlR
 var URL='https://qejnbbzhpvfjeqzwotwt.supabase.co',FN='valmex-native-push-subscribe',running=false,done=false,inviteTimer=null;
 function read(key){try{return localStorage.getItem(key)}catch(_){return null}}
 function write(key,value){try{localStorage.setItem(key,value)}catch(_){}}
+function visitorKey(){
+ var existing=read(VISITOR);
+ if(/^[a-f0-9-]{36}$/i.test(existing||''))return existing;
+ var generated='';
+ try{
+  if(window.crypto&&typeof window.crypto.randomUUID==='function')generated=window.crypto.randomUUID();
+  else if(window.crypto&&typeof window.crypto.getRandomValues==='function'){
+   var bytes=new Uint8Array(16);window.crypto.getRandomValues(bytes);
+   bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+   var hex=Array.from(bytes,function(x){return x.toString(16).padStart(2,'0')}).join('');
+   generated=hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+  }
+ }catch(_){}
+ if(!/^[a-f0-9-]{36}$/i.test(generated))throw new Error('Nu s-a putut genera identificatorul vizitatorului.');
+ write(VISITOR,generated);
+ return generated;
+}
 function consent(){return read(KEY)==='accepted'&&read(PUSH)==='accepted'}
 async function revokePublicSubscription(){
  try{
@@ -72,7 +89,8 @@ async function start(prompt){
   var reg=await navigator.serviceWorker.register('/native-push/sw.js?v=20261203-click2',{scope:'/native-push/'});await reg.update();
   var sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(VAPID)});
-  var key=read(VISITOR)||'';
+  // Create the tracker key before subscribing so the first Push registration is linked reliably.
+  var key=visitorKey();
   var response=await fetch(URL+'/functions/v1/'+FN,{
    method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({subscription:sub.toJSON(),origin:location.origin,visitor_key:key})
