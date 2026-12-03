@@ -5,7 +5,7 @@ self.addEventListener('push',event=>{
  const options={
   body:data.body||'Notificare VALMEX',
   icon:data.icon||'/favicon-96x96.png',
-  badge:data.badge||'/favicon-96x96.png',
+  badge:data.badge||'/native-push/notification-badge.svg?v=20261203-roofbadge1',
   image:data.image,
   tag:data.tag||data.attempt_id||'valmex-web-push',
   renotify:false,
