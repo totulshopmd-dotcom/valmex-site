@@ -98,27 +98,47 @@ $('saveCampaign').onclick=async()=>{
  finally{btn.disabled=false}
 };
 
+function withTimeout(promise,label,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' a depășit '+(ms/1000)+' secunde.')),ms))]);}
 async function loadTrackerTestDevices(){
- const select=$('testDevice'),status=$('trackerTestStatus');
- select.innerHTML='<option value="">Se încarcă dispozitivele...</option>';
+ const select=$('testDevice'),status=$('trackerTestStatus'),button=$('refreshTestDevices');
+ if(!select||!status)return;
+ select.innerHTML='<option value="">Se verifică sesiunea...</option>';
+ status.textContent='Pasul 1/3: verificarea sesiunii CRM...';
+ if(button)button.disabled=true;
  try{
-  const {data:visitors,error}=await db.from('valmex_auto_tracker_visitors').select('id,visitor_key,subscription_id,last_activity_at').eq('status','active').eq('push_consent',true).not('consent_at','is',null).not('subscription_id','is',null).order('last_activity_at',{ascending:false}).limit(200);
-  if(error)throw error;
-  const rows=visitors||[],subscriptionIds=[...new Set(rows.map(v=>v.subscription_id).filter(Boolean))],visitorIds=rows.map(v=>v.id).filter(Boolean);
-  if(!subscriptionIds.length){select.innerHTML='<option value="">Nu există dispozitive eligibile</option>';status.textContent='Nu există vizitatori activi cu acord Push și abonament asociat.';return;}
-  const [{data:subs,error:subError},{data:segments,error:segmentError}]=await Promise.all([
-   db.from('valmex_native_push_subscriptions').select('id').eq('active',true).in('id',subscriptionIds),
-   db.from('valmex_auto_tracker_segments').select('visitor_id,segment_key,score').eq('active',true).in('visitor_id',visitorIds)
-  ]);
-  if(subError)throw subError;if(segmentError)throw segmentError;
-  const active=new Set((subs||[]).map(x=>x.id)),best=new Map();
-  (segments||[]).forEach(x=>{const old=best.get(x.visitor_id);if(!old||Number(x.score)>Number(old.score))best.set(x.visitor_id,x);});
-  const unique=new Map();rows.forEach(v=>{if(active.has(v.subscription_id)&&!unique.has(v.subscription_id))unique.set(v.subscription_id,v);});
-  select.innerHTML='';const first=document.createElement('option');first.value='';first.textContent='Selectează un dispozitiv';select.append(first);
-  [...unique.values()].forEach(v=>{const o=document.createElement('option');o.value=v.subscription_id;o.textContent='Vizitator '+String(v.visitor_key||'').slice(-6)+' · '+(best.get(v.id)?.segment_key||'general');select.append(o);});
-  if(!unique.size){select.innerHTML='<option value="">Nu există dispozitive active eligibile</option>';status.textContent='Abonamentele asociate vizitatorilor nu mai sunt active.';}
-  else status.textContent=unique.size+' dispozitiv(e) active cu acord Push. Testul se trimite numai dispozitivului selectat.';
- }catch(e){select.innerHTML='<option value="">Lista nu este disponibilă</option>';status.textContent='Nu s-au putut încărca dispozitivele: '+e.message;}
+  if(!db)throw new Error('Clientul Supabase nu este inițializat.');
+  const auth=await withTimeout(db.auth.getSession(),'Verificarea sesiunii');
+  const session=auth?.data?.session;
+  if(auth?.error||!session)throw new Error('Sesiune CRM absentă sau expirată. Ieși și autentifică-te din nou.');
+  status.textContent='Pasul 2/3: citirea vizitatorilor cu acord Push...';
+  const result=await withTimeout(db.from('valmex_auto_tracker_visitors')
+   .select('id,visitor_key,subscription_id,last_activity_at')
+   .eq('status','active').eq('push_consent',true)
+   .not('consent_at','is',null).not('subscription_id','is',null)
+   .order('last_activity_at',{ascending:false}).limit(200),'Citirea vizitatorilor');
+  if(result.error)throw new Error('Tabel vizitatori: '+result.error.message);
+  const rows=result.data||[],ids=[...new Set(rows.map(v=>v.subscription_id).filter(Boolean))];
+  if(!ids.length){select.innerHTML='<option value="">Nu există dispozitive eligibile</option>';status.textContent='Interogarea a reușit: nu au fost găsiți vizitatori cu acord și abonament asociat.';return;}
+  status.textContent='Pasul 3/3: verificarea '+ids.length+' abonament(e) asociat(e)...';
+  const subResult=await withTimeout(db.from('valmex_native_push_subscriptions')
+   .select('id').eq('active',true).in('id',ids),'Citirea abonamentelor');
+  if(subResult.error)throw new Error('Tabel abonamente: '+subResult.error.message);
+  const active=new Set((subResult.data||[]).map(x=>x.id)),unique=new Map();
+  rows.forEach(v=>{if(active.has(v.subscription_id)&&!unique.has(v.subscription_id))unique.set(v.subscription_id,v);});
+  select.replaceChildren();
+  const first=document.createElement('option');first.value='';first.textContent='Selectează un dispozitiv';select.append(first);
+  [...unique.values()].forEach((v,index)=>{
+   const o=document.createElement('option');o.value=v.subscription_id;
+   o.textContent='Dispozitiv '+(index+1)+' · Vizitator '+String(v.visitor_key||'').slice(-6);
+   select.append(o);
+  });
+  if(!unique.size){select.innerHTML='<option value="">Nu există abonamente active asociate</option>';status.textContent='Au fost găsiți vizitatori, dar abonamentele asociate sunt inactive.';}
+  else status.textContent='Încărcare reușită: '+unique.size+' dispozitive active. Selectează unul pentru test.';
+ }catch(e){
+  select.innerHTML='<option value="">Eroare la încărcarea dispozitivelor</option>';
+  status.textContent='Eroare concretă: '+(e?.message||String(e));
+  console.error('VALMEX test devices:',e);
+ }finally{if(button)button.disabled=false;}
 }
 async function loadSendHistory(){
  const status=$('sendHistoryStatus'),box=$('sendHistoryRows');status.textContent='Se încarcă istoricul...';box.replaceChildren();
