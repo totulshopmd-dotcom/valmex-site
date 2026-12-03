@@ -1,5 +1,4 @@
--- Sync the live Auto Tracker scheduling functions to source control.
--- Uses the configured time zone, delay values, and sending windows consistently.
+-- Sync settings-driven Auto Tracker scheduling and delivery-guard functions.
 CREATE OR REPLACE FUNCTION public.valmex_auto_tracker_delivery_guard(p_limit integer DEFAULT 20)
  RETURNS TABLE(queue_id uuid, visitor_id uuid, segment_key text, planned_at timestamp with time zone, message_title text, guard_status text, blockers text[])
  LANGUAGE plpgsql
@@ -81,8 +80,7 @@ BEGIN
     RETURN NEXT;
   END LOOP;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.valmex_auto_tracker_eligibility_candidates()
  RETURNS TABLE(visitor_id uuid, visitor_key text, segment_key text, segment_score integer, last_activity_at timestamp with time zone, subscription_id uuid, eligibility_reason text, eligible_now boolean)
@@ -167,8 +165,7 @@ SELECT c.visitor_id,c.visitor_key,c.segment_key,c.segment_score,c.last_activity_
        c.subscription_id,c.eligibility_reason,
        (c.eligibility_reason='eligible_preparation_only') AS eligible_now
 FROM candidates c;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.valmex_auto_tracker_plan_time(p_now timestamp with time zone DEFAULT now())
  RETURNS timestamp with time zone
@@ -229,8 +226,7 @@ BEGIN
 
   RETURN candidate AT TIME ZONE tz;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.valmex_auto_tracker_plan_time(p_visitor uuid, p_activity timestamp with time zone, p_now timestamp with time zone DEFAULT now())
  RETURNS timestamp with time zone
@@ -264,8 +260,7 @@ BEGIN
 
   RETURN public.valmex_auto_tracker_plan_time(target_local AT TIME ZONE tz);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.valmex_auto_tracker_test_preview(p_limit integer DEFAULT 20)
  RETURNS TABLE(queue_id uuid, visitor_id uuid, segment_key text, segment_score integer, visitor_status text, push_consent boolean, subscription_active boolean, message_id uuid, message_title text, blockers text[])
@@ -352,7 +347,7 @@ BEGIN
              OR
              (x.planned_at AT TIME ZONE x.timezone_name)::time BETWEEN
                CASE
-                 WHEN coalesce(x.setting_value->>'secondary_window','') ~ '^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-9][0-9]$'
+                 WHEN coalesce(x.setting_value->>'secondary_window','') ~ '^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$'
                   AND split_part(x.setting_value->>'secondary_window','-',1)::time < split_part(x.setting_value->>'secondary_window','-',2)::time
                    THEN split_part(x.setting_value->>'secondary_window','-',1)::time ELSE time '10:00' END
                AND
@@ -364,8 +359,7 @@ BEGIN
          ],NULL)
   FROM chosen x;
 END;
-$function$
-
+$function$;
 
 REVOKE ALL ON FUNCTION public.valmex_auto_tracker_eligibility_candidates() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.valmex_auto_tracker_eligibility_candidates() TO service_role;
