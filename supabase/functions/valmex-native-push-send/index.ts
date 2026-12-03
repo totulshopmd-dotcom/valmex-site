@@ -31,7 +31,7 @@ Deno.serve(async(req:Request)=>{
     const body=String(input.body||"Descoperă soluțiile VALMEX pentru casa ta.").trim();
     if(!title||title.length>60||!body||body.length>180)return json({error:"Titlul trebuie să aibă 1–60 caractere, iar mesajul 1–180 caractere."},400,cors);
     const target=publicUrl(input.url,"https://valmex.md/",true);
-    const image=publicUrl(input.image,"https://valmex.md/android-chrome-192x192.png");
+    const image=publicUrl(input.image,"https://valmex.md/images/push-notifications/push-general.webp",true);
     const icon="https://valmex.md/images/logo/file_00000000fc0071f49163a60f6883bf9b.png?v=20261203-brand1";
     const badge="https://valmex.md/favicon-96x96.png";
     const pub=Deno.env.get("VAPID_PUBLIC_KEY"),priv=Deno.env.get("VAPID_PRIVATE_KEY");
