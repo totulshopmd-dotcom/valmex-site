@@ -22,7 +22,7 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 /* CRM Firebase worker uses the dedicated /Crm/ scope. */
-importScripts('/Crm/fcm-config.js?v=20261203-brand1');
+importScripts('/Crm/fcm-config.js?v=20261203-roofbadge1');
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js');
 
@@ -34,7 +34,7 @@ firebase.initializeApp(config.webConfig);
 const messaging = firebase.messaging();
 
 const VALMEX_NOTIFICATION_ICON = 'https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon';
-const VALMEX_NOTIFICATION_BADGE = 'https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon';
+const VALMEX_NOTIFICATION_BADGE = 'https://valmex.md/native-push/notification-badge.svg?v=20261203-roofbadge1';
 
 messaging.onBackgroundMessage((payload) => {
   const data = payload?.data || {};
