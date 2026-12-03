@@ -1,4 +1,4 @@
-/* VALMEX CRM FCM client registration — isolated from OneSignal.
+/* VALMEX CRM FCM client registration.
    Configure window.VALMEX_FCM_CONFIG in a private/public Firebase config file with
    webConfig and vapidKey before enabling registration. Firebase web config is public. */
 (function(w,d){
