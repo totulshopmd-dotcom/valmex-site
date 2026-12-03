@@ -32,7 +32,7 @@ async function restoreButtonState(){
  if(!isConfigured()||!w.VALMEX_DB||!('Notification' in w)||Notification.permission!=='granted')return;
  try{
   await addFirebase();if(!w.firebase.apps.length)w.firebase.initializeApp(CONFIG.webConfig);
-  const sw=await navigator.serviceWorker.register('/Crm/fcm-sw.js',{scope:'/Crm/'});
+  const sw=await navigator.serviceWorker.register('/Crm/fcm-sw.js?v=20261203-brand1',{scope:'/Crm/'});
   const token=await w.firebase.messaging().getToken({vapidKey:CONFIG.vapidKey,serviceWorkerRegistration:sw});if(!token)return;
   const {data:{user},error:userError}=await w.VALMEX_DB.auth.getUser();if(userError||!user?.id)return;
   const {data,error}=await w.VALMEX_DB.from('crm_fcm_devices').select('id,active').eq('user_id',user.id).eq('fcm_token',token).maybeSingle();
@@ -47,7 +47,7 @@ async function activate(){
   const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Permisiunea pentru notificări nu a fost acordată.');
   await addFirebase();if(!w.firebase.apps.length)w.firebase.initializeApp(CONFIG.webConfig);
   const messaging=w.firebase.messaging();
-  const sw=await navigator.serviceWorker.register('/Crm/fcm-sw.js',{scope:'/Crm/'});
+  const sw=await navigator.serviceWorker.register('/Crm/fcm-sw.js?v=20261203-brand1',{scope:'/Crm/'});
   const token=await messaging.getToken({vapidKey:CONFIG.vapidKey,serviceWorkerRegistration:sw});
   if(!token)throw Error('Firebase nu a returnat tokenul dispozitivului.');
   const {data:{user},error:userError}=await w.VALMEX_DB.auth.getUser();if(userError||!user?.id)throw Error('Sesiunea CRM nu este validă.');
