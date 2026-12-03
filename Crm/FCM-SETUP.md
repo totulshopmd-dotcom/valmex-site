@@ -8,7 +8,9 @@ Documentația descrie implementarea verificată la 3 decembrie 2026. Website-ul 
 - Service Worker: `/native-push/sw.js`, scope `/native-push/`.
 - Abonamente: `valmex_native_push_subscriptions`.
 - Înregistrare abonament: Edge Function `valmex-native-push-subscribe`.
-- După acceptarea consimțământului site-ului, `valmex-notifications.js` afișează o singură invitație discretă; permisiunea browserului este cerută numai după apăsarea butonului de activare.
+- După acceptarea consimțământului site-ului, `valmex-notifications.js` creează mai întâi identificatorul Auto Tracker și afișează o singură invitație discretă; permisiunea browserului este cerută numai după apăsarea butonului de activare.
+- La refuzul sau retragerea consimțământului, `valmex-notifications.js` dezabonează browserul și apelează `valmex-native-push-unsubscribe`, care marchează abonamentul inactiv în Supabase.
+- Pagina veche `/native-push/` redirecționează către site; abonarea nu mai poate ocoli fluxul unificat de consimțământ.
 - Expediere generală către toți abonații activi: `valmex-native-push-send`, disponibilă doar administratorilor CRM autentificați.
 - Test individual pentru un abonament: `valmex-native-push-test`.
 - Administrația de pe pagina CRM indică numărul abonaților activi și cere confirmare explicită înainte de trimiterea către întreaga audiență.
