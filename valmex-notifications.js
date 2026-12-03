@@ -69,7 +69,7 @@ async function start(prompt){
   var permission=Notification.permission;
   if(permission==='default'&&prompt)permission=await Notification.requestPermission();
   if(permission!=='granted')return false;
-  var reg=await navigator.serviceWorker.register('/native-push/sw.js',{scope:'/native-push/'});await reg.update();
+  var reg=await navigator.serviceWorker.register('/native-push/sw.js?v=20261203-click2',{scope:'/native-push/'});await reg.update();
   var sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(VAPID)});
   var key=read(VISITOR)||'';
