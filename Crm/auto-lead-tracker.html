@@ -244,5 +244,7 @@ async function loadGitHubLibrary(){
  }catch(e){status.textContent='Conectare eșuată: '+e.message}
 }
 $('loadCandidates').onclick=loadCandidates;
-$('refresh').onclick=()=>init().then(()=>{loadPushManager();loadRuleForm();loadTrackerTestDevices();loadSendHistory()});init().then(()=>{loadPushManager();loadRuleForm();loadTrackerTestDevices();loadSendHistory()});loadGitHubLibrary();
+$('refresh').onclick=()=>{init();loadPushManager();loadRuleForm();loadTrackerTestDevices();loadSendHistory()};
+// Încărcările independente pornesc separat: un RPC de statistici lent nu mai blochează lista dispozitivelor.
+init();loadPushManager();loadRuleForm();loadTrackerTestDevices();loadSendHistory();loadGitHubLibrary();
 </script><script src="components/persistent-nav.js?v=20261202-unread2"></script></body></html>
