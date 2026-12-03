@@ -9,7 +9,7 @@
 <div class="notice" id="liveNotice"><b>Stare live Auto Tracker:</b> se verifică setările și programarea din Supabase.</div>
 <div id="message">Verificare acces...</div>
 
-<section class="panel push-toolbar" id="pushQuickTest"><div><h2 style="margin:0 0 5px">Administrare notificări Push</h2><span style="color:var(--muted)">Creează mesaje, încarcă imagini, configurează linkuri și testează livrarea pe un singur dispozitiv.</span></div><div class="push-actions"><button class="secondary" id="jumpToTest" type="button">Trimite test</button><button class="primary" id="jumpToComposer" type="button">＋ Creează Push</button></div></section>
+<section class="panel push-toolbar" id="pushQuickTest"><div><h2 style="margin:0 0 5px">Administrare notificări Push</h2><span style="color:var(--muted)">Creează mesaje, încarcă imagini, configurează linkuri și testează livrarea pe un singur dispozitiv.</span></div><div id="trackerTestStatus" role="status" style="margin-top:12px"></div></section>
 <section class="cards">
 <div class="card"><small>Abonați activi</small><div class="metric" id="subscribers">—</div><span class="status">Web Push</span></div>
 <div class="card"><small>Vizitatori tracker</small><div class="metric" id="visitors">—</div><span class="status">Identificare anonimizată</span></div>
@@ -28,7 +28,7 @@
 <label>Mod<select id="pushMode"><option value="manual">Manual</option><option value="automatic">Automat</option></select></label>
 </div><div class="push-preview"><img id="pushPreviewImg" alt="Previzualizare imagine"><div><b id="pushPreviewTitle">Titlul notificării</b><p id="pushPreviewBody" style="margin:5px 0">Textul notificării va apărea aici.</p><small id="pushPreviewUrl">https://valmex.md/</small></div></div>
 <div class="push-actions"><button id="saveCampaign">Salvează campania</button><button class="secondary" id="clearComposer" type="button">Curăță formularul</button></div><p class="push-hint">Salvarea creează o campanie în Supabase. Programarea este păstrată în fișa campaniei; trimiterea automată la data selectată necesită un proces de programare separat.</p><div id="campaignMessage" role="status" style="margin-top:10px"></div></section></details>
-<details class="fold" id="fold-testSend"><summary>⇧ Trimite notificare de test<span class="fold-hint">Deschide</span></summary><section class="panel" id="testSend" style="margin-top:14px"><h2>Trimite notificare de test</h2><p>Testul se expediază numai către dispozitivul selectat, nu către toți abonații.</p><div class="push-form"><label class="wide">Dispozitiv abonat<select id="testSubscription"><option value="">Se încarcă dispozitivele...</option></select></label><label>Titlu test<input id="testTitle" maxlength="60" value="VALMEX · Test notificare"></label><label>Link test<input id="testUrl" type="url" value="https://valmex.md/"></label><label class="wide">Mesaj test<textarea id="testBody" maxlength="180">Verificare notificări VALMEX. Dacă ai primit acest mesaj, livrarea funcționează.</textarea></label></div><div class="push-actions"><button id="sendTestPush">Trimite test</button></div><p id="testMessage" role="status"></p></section></details>
+
 <details class="fold" id="fold-campaignList"><summary>Campanii salvate<span class="fold-hint">Deschide</span></summary><section class="panel" id="campaignList" style="margin-top:14px"><h2>Campanii salvate</h2><p id="campaignStatus">Se sincronizează campaniile...</p><div id="campaignRows">Se încarcă...</div></section></details>
 <details class="fold" id="fold-prepared"><summary>Candidați pregătiți<span class="fold-hint">Deschide</span></summary><section class="panel" id="prepared" style="margin-top:14px"><h2>Candidați pregătiți</h2><p>Vizitatorii eligibili sunt afișați aici pentru verificare. Această listă nu expediază notificări.</p><button id="loadCandidates">Actualizează lista</button><div id="candidateList" style="margin-top:14px">Lista nu a fost încă încărcată.</div></section></details>
 
@@ -66,13 +66,6 @@ setText('campaignStatus','Campanii în baza de date: '+(stats?.campaigns??0)+'.'
 async function requireAdminSession(){const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error('Sesiunea a expirat. Autentifică-te din nou.');return session}
 async function loadPushManager(){
  try{
-  const {data:subs,error}=await db.from('valmex_native_push_subscriptions').select('id,endpoint,created_at').eq('active',true).order('created_at',{ascending:false});
-  const sel=$('testSubscription');sel.innerHTML='';
-  if(error)throw error;
-  if(!subs?.length){sel.innerHTML='<option value="">Nu există dispozitive active</option>'}
-  else{subs.forEach((s,i)=>{const o=document.createElement('option');o.value=s.id;o.textContent='Dispozitiv '+(i+1)+' · '+String(s.endpoint||'').slice(0,48)+'…';sel.append(o)})}
- }catch(e){$('testSubscription').innerHTML='<option value="">Eroare: '+e.message+'</option>'}
- try{
   const {data,error}=await db.from('valmex_auto_tracker_campaigns').select('id,name,segment_key,mode,status,title,body,target_url,asset_url,scheduled_at,created_at').order('created_at',{ascending:false}).limit(30);
   if(error)throw error;
   const box=$('campaignRows');box.innerHTML='';
@@ -83,7 +76,7 @@ async function loadPushManager(){
 function updatePushPreview(){ $('pushPreviewTitle').textContent=$('pushTitle').value||'Titlul notificării';$('pushPreviewBody').textContent=$('pushBody').value||'Textul notificării va apărea aici.';$('pushPreviewUrl').textContent=$('pushUrl').value||'https://valmex.md/';const src=$('pushImageUrl').value;if(src)$('pushPreviewImg').src=src;}
 ['pushTitle','pushBody','pushUrl','pushImageUrl'].forEach(id=>$(id).addEventListener('input',updatePushPreview));
 $('pushImageFile').addEventListener('change',()=>{const file=$('pushImageFile').files[0];if(!file)return;if(file.size>5*1024*1024){$('campaignMessage').textContent='Imaginea depășește limita de 5 MB.';$('pushImageFile').value='';return;}const local=URL.createObjectURL(file);$('pushPreviewImg').src=local;});
-$('jumpToComposer').onclick=()=>$('composer').scrollIntoView({behavior:'smooth'});$('jumpToTest').onclick=()=>$('testSend').scrollIntoView({behavior:'smooth'});
+
 $('clearComposer').onclick=()=>{['pushName','pushTitle','pushBody','pushImageUrl','pushSchedule'].forEach(id=>$(id).value='');$('pushUrl').value='https://valmex.md/';$('pushMode').value='manual';$('pushImageFile').value='';updatePushPreview();};
 $('saveCampaign').onclick=async()=>{
  const btn=$('saveCampaign');btn.disabled=true;$('campaignMessage').textContent='Se salvează...';
@@ -103,18 +96,20 @@ $('saveCampaign').onclick=async()=>{
  }catch(e){$('campaignMessage').textContent='Eroare: '+e.message}
  finally{btn.disabled=false}
 };
-$('sendTestPush').onclick=async()=>{
- const btn=$('sendTestPush');btn.disabled=true;$('testMessage').textContent='Se trimite testul către dispozitivul selectat...';
+$('sendTrackerTest').onclick=async()=>{
+ const btn=$('sendTrackerTest'),status=$('trackerTestStatus');
+ if(!confirm('Se va trimite o notificare de TEST tuturor vizitatorilor activi din Auto Tracker care au acceptat notificările Push. Continui?'))return;
+ btn.disabled=true;status.textContent='Se verifică destinatarii și se trimit notificările...';
  try{
-  const session=await requireAdminSession(),id=$('testSubscription').value;if(!id)throw new Error('Selectează un dispozitiv activ.');
-  const title=$('testTitle').value.trim(),body=$('testBody').value.trim(),url=$('testUrl').value.trim();if(!title||!body)throw new Error('Completează titlul și textul testului.');
-  if(new URL(url).protocol!=='https:')throw new Error('Linkul trebuie să folosească HTTPS.');
-  const {data,error}=await db.functions.invoke('valmex-native-push-test',{body:{subscription_id:id,title,body,url,image:$('pushImageUrl').value||undefined}});
-  if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Livrarea nu a fost confirmată.');
-  $('testMessage').textContent=data.message||'Test trimis cu succes.';
- }catch(e){$('testMessage').textContent='Test nereușit: '+e.message}
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError||!session)throw new Error('Sesiunea a expirat. Autentifică-te din nou.');
+  const {data,error}=await db.functions.invoke('valmex-auto-tracker-test-broadcast',{body:{title:'VALMEX · Test notificări',body:'Acesta este un test tehnic al notificărilor VALMEX. Nu este necesară nicio acțiune.',url:'https://valmex.md/'}});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Trimiterea testului nu a fost confirmată.');
+  status.textContent=data.eligible===0?data.message:'Rezultat test: '+data.sent+' trimise · '+data.failed+' nereușite · '+data.expired+' abonamente expirate.';
+ }catch(e){status.textContent='Test nereușit: '+e.message}
  finally{btn.disabled=false}
 };
+
 $('saveRules').onclick=async()=>{
  const btn=$('saveRules');btn.disabled=true;$('rulesMessage').textContent='Se salvează orarul...';
  try{
