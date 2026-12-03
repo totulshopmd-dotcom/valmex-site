@@ -40,8 +40,8 @@ Deno.serve(async(req:Request)=>{
     webpush.setVapidDetails("mailto:Valmex.md@gmail.com",pub,priv);
     const payload=JSON.stringify({
       title,body,image:image.href,
-      icon:"https://valmex.md/images/logo/Logo%20Valmex%20principal.png?v=20261203-logo-main",
-      badge:"https://valmex.md/favicon-96x96.png",
+      icon:"https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon",
+      badge:"https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon",
       url:target.href,actions:[{action:"open",title:"Deschide VALMEX"}]
     });
     try{
