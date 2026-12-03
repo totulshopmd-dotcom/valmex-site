@@ -9,7 +9,7 @@
 <div class="notice" id="liveNotice"><b>Stare live Auto Tracker:</b> se verifică setările și programarea din Supabase.</div>
 <div id="message">Verificare acces...</div>
 
-<section class="panel push-toolbar" id="pushQuickTest"><div><h2 style="margin:0 0 5px">Administrare notificări Push</h2><span style="color:var(--muted)">Creează mesaje, încarcă imagini, configurează linkuri și testează livrarea pe un singur dispozitiv.</span></div><button class="primary" id="jumpToComposer">＋ Creează Push</button></section>
+<section class="panel push-toolbar" id="pushQuickTest"><div><h2 style="margin:0 0 5px">Administrare notificări Push</h2><span style="color:var(--muted)">Creează mesaje, încarcă imagini, configurează linkuri și testează livrarea pe un singur dispozitiv.</span></div><div class="push-actions"><button class="secondary" id="jumpToTest" type="button">Trimite test</button><button class="primary" id="jumpToComposer" type="button">＋ Creează Push</button></div></section>
 <section class="cards">
 <div class="card"><small>Abonați activi</small><div class="metric" id="subscribers">—</div><span class="status">Web Push</span></div>
 <div class="card"><small>Vizitatori tracker</small><div class="metric" id="visitors">—</div><span class="status">Identificare anonimizată</span></div>
@@ -50,7 +50,6 @@
 <label>Maximum Push / săptămână<input id="ruleMaxWeek" type="number" min="0" max="20" value="2"></label>
 <label>Cooldown (ore)<input id="ruleCooldown" type="number" min="0" max="720" value="48"></label>
 </div><div class="push-actions"><button id="saveRules">Salvează orarul și regulile</button></div><p id="rulesMessage" role="status"></p></section>
-<section class="panel" id="timerLegacy" style="margin-top:14px"><h2>Timer & reguli de trimitere</h2><ul><li>Întârziere propusă: 2–6 ore după activitate.</li><li>Interval principal: 17:30–20:30 (Chișinău).</li><li>Interval secundar: 10:00–12:00.</li><li>Limită inițială: maximum 2 Push pe săptămână.</li><li>Cooldown: 48 ore.</li><li>În afara intervalului: reprogramare la următoarea fereastră permisă.</li></ul><p id="liveRules">Regulile sunt încărcate din baza de date.</p></section>
 <section class="panel" id="campaigns" style="margin-top:14px"><h2>Campanii</h2><p id="campaignStatus">Status campanii: încărcare...</p><span class="status">Date sincronizate din Supabase</span></section>
 <section class="panel" id="history" style="margin-top:14px"><h2>Istoric</h2><p>În acest compartiment vor fi afișate campaniile, destinatarii pseudonimizati, statusul expedierii și clicurile înregistrate.</p><span class="status">Istoric încă gol</span></section>
 <section class="panel" id="settings" style="margin-top:14px"><h2>Setări de bază</h2><p id="settingsStatus">Setările automatizării sunt încărcate din Supabase.</p><button id="refresh">Reîncarcă statistici</button></section>
@@ -87,7 +86,7 @@ async function loadPushManager(){
 function updatePushPreview(){ $('pushPreviewTitle').textContent=$('pushTitle').value||'Titlul notificării';$('pushPreviewBody').textContent=$('pushBody').value||'Textul notificării va apărea aici.';$('pushPreviewUrl').textContent=$('pushUrl').value||'https://valmex.md/';const src=$('pushImageUrl').value;if(src)$('pushPreviewImg').src=src;}
 ['pushTitle','pushBody','pushUrl','pushImageUrl'].forEach(id=>$(id).addEventListener('input',updatePushPreview));
 $('pushImageFile').addEventListener('change',()=>{const file=$('pushImageFile').files[0];if(!file)return;if(file.size>5*1024*1024){$('campaignMessage').textContent='Imaginea depășește limita de 5 MB.';$('pushImageFile').value='';return;}const local=URL.createObjectURL(file);$('pushPreviewImg').src=local;});
-$('jumpToComposer').onclick=()=>$('composer').scrollIntoView({behavior:'smooth'});
+$('jumpToComposer').onclick=()=>$('composer').scrollIntoView({behavior:'smooth'});$('jumpToTest').onclick=()=>$('testSend').scrollIntoView({behavior:'smooth'});
 $('clearComposer').onclick=()=>{['pushName','pushTitle','pushBody','pushImageUrl','pushSchedule'].forEach(id=>$(id).value='');$('pushUrl').value='https://valmex.md/';$('pushMode').value='manual';$('pushImageFile').value='';updatePushPreview();};
 $('saveCampaign').onclick=async()=>{
  const btn=$('saveCampaign');btn.disabled=true;$('campaignMessage').textContent='Se salvează...';
