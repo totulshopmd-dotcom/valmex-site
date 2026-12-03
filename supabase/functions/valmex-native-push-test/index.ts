@@ -26,7 +26,7 @@ Deno.serve(async(req:Request)=>{
     if(!title||title.length>60||!body||body.length>180)return json({error:"Titlul trebuie să aibă 1–60 caractere, iar mesajul 1–180 caractere."},400);
     const target=new URL(String(input.url||"https://valmex.md/"));
     if(target.protocol!=="https:"||!["valmex.md","www.valmex.md"].includes(target.hostname))return json({error:"Linkul de destinație trebuie să fie pe valmex.md și să folosească HTTPS."},400);
-    const image=new URL(String(input.image||"https://valmex.md/android-chrome-192x192.png"));
+    const image=new URL(String(input.image||"https://valmex.md/images/push-notifications/push-general.webp"));
     if(image.protocol!=="https:")return json({error:"Imaginea trebuie să folosească HTTPS."},400);
 
     const db=await fetch(url+"/rest/v1/valmex_native_push_subscriptions?id=eq."+encodeURIComponent(id)+"&active=eq.true&select=id,subscription",{headers:{apikey:key,Authorization:"Bearer "+key}});
