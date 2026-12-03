@@ -33,7 +33,7 @@ Deno.serve(async(req:Request)=>{
     const target=publicUrl(input.url,"https://valmex.md/",true);
     const image=publicUrl(input.image,"https://valmex.md/images/push-notifications/push-general.webp",true);
     const icon="https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon";
-    const badge="https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon";
+    const badge="https://valmex.md/native-push/notification-badge.svg?v=20261203-roofbadge1";
     const pub=Deno.env.get("VAPID_PUBLIC_KEY"),priv=Deno.env.get("VAPID_PRIVATE_KEY");
     if(!pub||!priv)throw new Error("Cheile VAPID nu sunt configurate.");
     webpush.setVapidDetails("mailto:Valmex.md@gmail.com",pub,priv);
