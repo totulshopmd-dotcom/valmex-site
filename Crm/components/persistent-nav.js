@@ -7,7 +7,7 @@ function loadCss(href){return new Promise((resolve,reject)=>{if(d.getElementById
 async function start(){
  try{
   await loadCss('components/sidebar-theme.css?v=20261202-icons2');
-  await load('services/supabase.js');await load('services/auth.js');await load('services/permissions.js');await load('modules/module-registry.js?v=20261202-icons2');await load('components/internal-toast-feed.js');
+  await load('services/supabase.js');await load('services/auth.js');await load('services/permissions.js');await load('modules/module-registry.js?v=20261203-autotracker1');await load('components/internal-toast-feed.js');
   if(!w.VALMEX_AUTH||!w.VALMEX_PERMISSIONS||!Array.isArray(w.VALMEX_MODULES))throw new Error('Dependințe navigare lipsă.');
   const ctx=await w.VALMEX_AUTH.requireSession();if(!ctx)return;const profile=ctx.profile;
   const modules=w.VALMEX_MODULES.filter(m=>m.id==='dashboard'||w.VALMEX_PERMISSIONS.canSeeModule(m.id,profile));
