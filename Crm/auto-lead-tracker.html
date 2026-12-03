@@ -228,7 +228,7 @@ async function loadCandidates(){
    const details=document.createElement('small');details.style.color='var(--muted)';
    const dt=c.planned_at?new Date(c.planned_at):null;
    details.textContent='Planificat: '+(dt&&!Number.isNaN(dt.getTime())?dt.toLocaleString('ro-MD',{timeZone:'Europe/Chisinau'}):'nespecificat')+' · Status: '+(c.queue_status||'necunoscut');
-   const visitor=document.createElement('small');visitor.style.color='var(--muted');visitor.textContent='Vizitator ·••••'+String(c.visitor_id||'').slice(-6);
+   const visitor=document.createElement('small');visitor.style.color='var(--muted)';visitor.textContent='Vizitator ·••••'+String(c.visitor_id||'').slice(-6);
    const btn=document.createElement('button');btn.type='button';btn.textContent='Marchează revizuit';
    btn.addEventListener('click',async()=>{
     btn.disabled=true;btn.textContent='Se actualizează…';
@@ -267,4 +267,4 @@ $('loadCandidates').onclick=loadCandidates;
 $('refresh').onclick=()=>{init();loadPushManager();loadRuleForm();loadTrackerTestDevices();loadSendHistory()};
 // Încărcările independente pornesc separat: un RPC de statistici lent nu mai blochează lista dispozitivelor.
 init();loadPushManager();loadRuleForm();loadTrackerTestDevices();loadSendHistory();loadGitHubLibrary();
-</script><script src="components/persistent-nav.js?v=20261202-unread2"></script></body></html>
+</script><script src="components/persistent-nav.js?v=20261203-cachefix1"></script></body></html>
