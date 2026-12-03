@@ -32,8 +32,8 @@ Deno.serve(async(req:Request)=>{
     if(!title||title.length>60||!body||body.length>180)return json({error:"Titlul trebuie să aibă 1–60 caractere, iar mesajul 1–180 caractere."},400,cors);
     const target=publicUrl(input.url,"https://valmex.md/",true);
     const image=publicUrl(input.image,"https://valmex.md/images/push-notifications/push-general.webp",true);
-    const icon="https://valmex.md/images/logo/Logo%20Valmex%20principal.png?v=20261203-logo-main";
-    const badge="https://valmex.md/favicon-96x96.png";
+    const icon="https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon";
+    const badge="https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon";
     const pub=Deno.env.get("VAPID_PUBLIC_KEY"),priv=Deno.env.get("VAPID_PRIVATE_KEY");
     if(!pub||!priv)throw new Error("Cheile VAPID nu sunt configurate.");
     webpush.setVapidDetails("mailto:Valmex.md@gmail.com",pub,priv);
