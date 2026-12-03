@@ -15,14 +15,24 @@ Deno.serve(async(req)=>{
  if(!/^[a-f0-9-]{36}$/i.test(key)||!allowed.has(event)||!segment||b.consent!==true)return new Response(JSON.stringify({error:"invalid"}),{status:400,headers});
  const rest=(path:string,method:string,body?:unknown)=>fetch(URL+"/rest/v1/"+path,{method,headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=representation"},body:body?JSON.stringify(body):undefined});
  const now=new Date();
+ if(event==="lead_submit"){
+ const converted=await fetch(URL+"/rest/v1/rpc/valmex_auto_tracker_convert_visitor",{
+  method:"POST",
+  headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},
+  body:JSON.stringify({
+   p_visitor_key:key,
+   p_segment_key:segment,
+   p_source_url:String(b.source_url||"").slice(0,500),
+   p_path:String(b.path||"").slice(0,200)
+  })
+ });
+ if(!converted.ok)throw new Error("atomic lead conversion failed");
+ const result=await converted.json();
+ return new Response(JSON.stringify({ok:true,converted:true,visitor_id:result.visitor_id}),{headers});
+ }
  const vr=await rest("valmex_auto_tracker_visitors?visitor_key=eq."+encodeURIComponent(key),"GET");if(!vr.ok)throw new Error("visitor lookup failed");const vd=await vr.json();let visitor=vd?.[0];
  if(!visitor){const cr=await rest("valmex_auto_tracker_visitors","POST",{visitor_key:key,push_consent:false,consent_at:now.toISOString(),status:"active"});if(!cr.ok)throw new Error("visitor creation failed");const c=await cr.json();visitor=c?.[0];}
  if(!visitor?.id)throw new Error("visitor creation failed");
- if(event==="lead_submit"){
- const er=await rest("valmex_auto_tracker_events","POST",{visitor_id:visitor.id,visitor_key:key,event_key:event,segment_key:segment,source_url:String(b.source_url||"").slice(0,500),metadata:{path:String(b.path||"").slice(0,200)},occurred_at:now.toISOString()});if(!er.ok)throw new Error("lead event insert failed");
- const upd=await rest("valmex_auto_tracker_visitors?id=eq."+visitor.id,"PATCH",{status:"converted",last_activity_at:now.toISOString(),updated_at:now.toISOString()});if(!upd.ok)throw new Error("visitor conversion update failed");
- return new Response(JSON.stringify({ok:true,converted:true}),{headers});
- }
  if(visitor.status==="converted"||visitor.status==="excluded")return new Response(JSON.stringify({ok:true,excluded:true}),{headers});
  const cutoff=new Date(now.getTime()-cooldown[event]*60000).toISOString();
  const recent=await rest("valmex_auto_tracker_events?visitor_key=eq."+encodeURIComponent(key)+"&event_key=eq."+encodeURIComponent(event)+"&segment_key=eq."+encodeURIComponent(segment)+"&occurred_at=gte."+encodeURIComponent(cutoff)+"&select=id&limit=1","GET");
