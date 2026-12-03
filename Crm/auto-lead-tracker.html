@@ -121,7 +121,20 @@ $('sendTrackerTest').onclick=async()=>{
    $('pushImageUrl').value=asset;updatePushPreview();
   }
   if(!asset)asset='https://valmex.md/images/push-notifications/'+(images[$('pushSegment').value]||images.general);
-  const {data,error}=await db.functions.invoke('valmex-auto-tracker-test-broadcast',{body:{title,body,url:target,image:asset,icon:'https://valmex.md/android-chrome-192x192.png'}});
+  // Android crops notification images to a wide card. Create a 2:1 letterboxed copy so the full photo remains visible.
+  const sourceImage=await new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Imaginea publicitară nu poate fi încărcată pentru adaptare.'));im.src=asset;});
+  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=600;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,1200,600);
+  const scale=Math.min(1160/sourceImage.naturalWidth,560/sourceImage.naturalHeight);
+  const w=Math.round(sourceImage.naturalWidth*scale),h=Math.round(sourceImage.naturalHeight*scale);
+  ctx.drawImage(sourceImage,Math.round((1200-w)/2),Math.round((600-h)/2),w,h);
+  const safeBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.88));
+  if(!safeBlob)throw new Error('Nu s-a putut pregăti imaginea pentru notificare.');
+  const safePath='campaigns/push-wide-'+Date.now()+'.webp';
+  const safeUpload=await db.storage.from('valmex-auto-tracker-assets').upload(safePath,safeBlob,{contentType:'image/webp',upsert:false});
+  if(safeUpload.error)throw safeUpload.error;
+  const notificationImage=db.storage.from('valmex-auto-tracker-assets').getPublicUrl(safePath).data.publicUrl;
+  const {data,error}=await db.functions.invoke('valmex-auto-tracker-test-broadcast',{body:{title,body,url:target,image:notificationImage,icon:'https://valmex.md/favicon-96x96.png'}});
   if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Trimiterea testului nu a fost confirmată.');
   status.textContent=data.eligible===0?data.message:'Test: '+data.sent+' trimise · '+data.failed+' nereușite · '+data.expired+' expirate. Imagine, logo și link incluse.';
  }catch(e){status.textContent='Test nereușit: '+e.message}
