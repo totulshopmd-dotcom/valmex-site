@@ -1,12 +1,15 @@
-/* VALMEX native Web Push: consent-gated, idempotent initialization with retry. */
+/* VALMEX native Web Push: consent-gated, user-activated, idempotent registration. */
 (function(){'use strict';
 var PUSH='valmexPushConsentV2',KEY='valmexCookieConsentV2',VISITOR='valmex_auto_tracker_visitor_v1';
+var INVITE='valmexNativePushInviteSeenV1';
 var VAPID='BNaLaim8jLCDYNnQ5ykaloCAQH0PdguayJUd079eUp4YemStN7O-CT0zZlxPwISWFgUlRfwsuWoXogJ5kCoFnbg';
-var URL='https://qejnbbzhpvfjeqzwotwt.supabase.co',FN='valmex-native-push-subscribe',running=false,done=false;
-// Retirează doar vechiul service worker OneSignal; nu atinge Web Push nativ sau FCM CRM.
+var URL='https://qejnbbzhpvfjeqzwotwt.supabase.co',FN='valmex-native-push-subscribe',running=false,done=false,inviteTimer=null;
+function read(key){try{return localStorage.getItem(key)}catch(_){return null}}
+function write(key,value){try{localStorage.setItem(key,value)}catch(_){}}
+function consent(){return read(KEY)==='accepted'&&read(PUSH)==='accepted'}
 async function removeLegacyPush(){
  try{
-  if(!('serviceWorker' in navigator))return;
+  if(!('serviceWorker'in navigator))return;
   var registrations=await navigator.serviceWorker.getRegistrations();
   for(var registration of registrations){
    var workers=[registration.active,registration.waiting,registration.installing].filter(Boolean);
@@ -17,21 +20,72 @@ async function removeLegacyPush(){
   }
  }catch(e){console.warn('VALMEX legacy push cleanup:',e)}
 }
-removeLegacyPush();
 function bytes(s){var pad='='.repeat((4-s.length%4)%4),raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
-function consent(){try{return localStorage.getItem(KEY)==='accepted'&&localStorage.getItem(PUSH)==='accepted'}catch(_){return false}}
-async function start(prompt){if(running||done||!consent())return;running=true;try{
- if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)||Notification.permission==='denied')return;
- var permission=Notification.permission;if(permission==='default'&&prompt)permission=await Notification.requestPermission();if(permission!=='granted')return;
- var reg=await navigator.serviceWorker.register('/native-push/sw.js',{scope:'/native-push/'});await reg.update();
- var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(VAPID)});
- var key='';try{key=localStorage.getItem(VISITOR)||''}catch(_){}
- var r=await fetch(URL+'/functions/v1/'+FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),origin:location.origin,visitor_key:key})});
- if(!r.ok)throw new Error('subscription endpoint returned '+r.status);var result=await r.json();if(result&&result.ok){done=true;if(!result.linked)console.warn('VALMEX Push: subscription saved, visitor linkage pending.')}else throw new Error('unexpected subscription response');
- }catch(e){console.warn('VALMEX native Push initialization failed; will retry when page becomes active.',e)}finally{running=false}}
-document.addEventListener('valmex:consent-accepted',function(){start(false)});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&'Notification'in window&&Notification.permission==='granted')start(false)});
-window.addEventListener('focus',function(){if('Notification'in window&&Notification.permission==='granted')start(false)});
-function init(){if(consent()&&Notification.permission==='granted')start(false)}
+function showInvite(){
+ if(!consent()||done||!('Notification'in window)||Notification.permission!=='default'||read(INVITE)==='1'||document.getElementById('valmex-native-push-invite'))return;
+ var box=document.createElement('aside');box.id='valmex-native-push-invite';box.setAttribute('role','region');box.setAttribute('aria-label','Notificări VALMEX');
+ box.innerHTML='<div class="vnp-copy"><strong>Notificări VALMEX</strong><span>Primește informații utile despre proiectele și serviciile care te interesează.</span><small class="vnp-status" aria-live="polite"></small></div><div class="vnp-actions"><button type="button" class="vnp-later">Mai târziu</button><button type="button" class="vnp-enable">Activează</button></div>';
+ var style=document.createElement('style');style.id='valmex-native-push-invite-style';
+ style.textContent='#valmex-native-push-invite{position:fixed;right:16px;bottom:16px;z-index:99990;display:flex;align-items:center;gap:14px;width:min(430px,calc(100vw - 24px));padding:15px 16px;background:#fff;color:#18202b;border:1px solid #e3e7ed;border-left:4px solid #e30613;border-radius:13px;box-shadow:0 12px 36px #10182724;font:13px/1.45 Arial,system-ui,sans-serif}#valmex-native-push-invite .vnp-copy{min-width:0;flex:1;display:grid;gap:4px}#valmex-native-push-invite .vnp-copy strong{font-size:14px}#valmex-native-push-invite .vnp-copy span{color:#596273}#valmex-native-push-invite .vnp-status{color:#8a2930;min-height:0}#valmex-native-push-invite .vnp-actions{display:flex;gap:7px;flex-wrap:wrap}#valmex-native-push-invite button{border-radius:8px;padding:9px 11px;font:700 12px Arial,system-ui,sans-serif;cursor:pointer}#valmex-native-push-invite .vnp-later{border:1px solid #dce1e8;background:#fff;color:#384152}#valmex-native-push-invite .vnp-enable{border:1px solid #e30613;background:#e30613;color:#fff}#valmex-native-push-invite button:disabled{opacity:.6;cursor:wait}@media(max-width:560px){#valmex-native-push-invite{left:12px;right:12px;bottom:12px;width:auto;align-items:flex-start;flex-direction:column;gap:11px}#valmex-native-push-invite .vnp-actions{width:100%}#valmex-native-push-invite button{flex:1}}@media(prefers-reduced-motion:reduce){#valmex-native-push-invite{transition:none}}';
+ document.head.appendChild(style);document.body.appendChild(box);
+ var later=box.querySelector('.vnp-later'),enable=box.querySelector('.vnp-enable'),status=box.querySelector('.vnp-status');
+ later.addEventListener('click',function(){write(INVITE,'1');box.remove();style.remove()});
+ enable.addEventListener('click',async function(){
+  enable.disabled=true;later.disabled=true;status.textContent='Se activează notificările…';
+  var ok=await start(true);
+  if(ok){write(INVITE,'1');box.remove();style.remove();return;}
+  if('Notification'in window&&Notification.permission==='denied'){
+   status.textContent='Permisiunea este blocată în browser. O poți schimba din setările site-ului.';
+   write(INVITE,'1');later.disabled=false;enable.disabled=true;return;
+  }
+  status.textContent='Nu am putut finaliza activarea. Verifică conexiunea și încearcă din nou.';
+  enable.disabled=false;later.disabled=false;
+ });
+}
+async function start(prompt){
+ if(running||done||!consent())return false;
+ running=true;
+ try{
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)||Notification.permission==='denied')return false;
+  var permission=Notification.permission;
+  if(permission==='default'&&prompt)permission=await Notification.requestPermission();
+  if(permission!=='granted')return false;
+  var reg=await navigator.serviceWorker.register('/native-push/sw.js',{scope:'/native-push/'});await reg.update();
+  var sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(VAPID)});
+  var key=read(VISITOR)||'';
+  var response=await fetch(URL+'/functions/v1/'+FN,{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({subscription:sub.toJSON(),origin:location.origin,visitor_key:key})
+  });
+  if(!response.ok)throw new Error('subscription endpoint returned '+response.status);
+  var result=await response.json();
+  if(!result||!result.ok)throw new Error('unexpected subscription response');
+  done=true;
+  if(!result.linked)console.warn('VALMEX Push: subscription saved, visitor linkage pending.');
+  return true;
+ }catch(e){console.warn('VALMEX native Push initialization failed; it can be retried from the notification prompt.',e);return false;}
+ finally{running=false}
+}
+function scheduleInvite(){if(inviteTimer)clearTimeout(inviteTimer);if(consent())inviteTimer=setTimeout(showInvite,8000);}
+document.addEventListener('valmex:consent-accepted',function(){scheduleInvite();});
+document.addEventListener('valmex:consent-rejected',function(){if(inviteTimer)clearTimeout(inviteTimer);});
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden)return;
+ if('Notification'in window&&Notification.permission==='granted')start(false);
+ else scheduleInvite();
+});
+window.addEventListener('focus',function(){
+ if('Notification'in window&&Notification.permission==='granted')start(false);
+ else scheduleInvite();
+});
+function init(){
+ removeLegacyPush();
+ if(!('Notification'in window))return;
+ if(consent()){
+  if(Notification.permission==='granted')start(false);
+  else scheduleInvite();
+ }
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
