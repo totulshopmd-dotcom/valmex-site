@@ -41,7 +41,7 @@ Deno.serve(async(req:Request)=>{
     const payload=JSON.stringify({
       title,body,image:image.href,
       icon:"https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon",
-      badge:"https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon",
+      badge:"https://valmex.md/native-push/notification-badge.svg?v=20261203-roofbadge1",
       url:target.href,actions:[{action:"open",title:"Deschide VALMEX"}]
     });
     try{
