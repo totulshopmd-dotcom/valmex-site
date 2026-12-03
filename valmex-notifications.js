@@ -7,6 +7,25 @@ var URL='https://qejnbbzhpvfjeqzwotwt.supabase.co',FN='valmex-native-push-subscr
 function read(key){try{return localStorage.getItem(key)}catch(_){return null}}
 function write(key,value){try{localStorage.setItem(key,value)}catch(_){}}
 function consent(){return read(KEY)==='accepted'&&read(PUSH)==='accepted'}
+async function revokePublicSubscription(){
+ try{
+  if(!('serviceWorker'in navigator))return;
+  const registration=await navigator.serviceWorker.getRegistration('/native-push/');
+  if(!registration)return;
+  const subscription=await registration.pushManager.getSubscription();
+  if(!subscription)return;
+  const endpoint=subscription.endpoint;
+  try{
+   const response=await fetch(URL+'/functions/v1/valmex-native-push-unsubscribe',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({endpoint})
+   });
+   if(!response.ok)console.warn('VALMEX Web Push server unsubscribe returned',response.status);
+  }catch(error){console.warn('VALMEX Web Push server unsubscribe failed:',error);}
+  try{await subscription.unsubscribe();}catch(error){console.warn('VALMEX browser unsubscribe failed:',error);}
+  done=false;
+ }catch(error){console.warn('VALMEX consent withdrawal cleanup failed:',error);}
+}
 async function removeLegacyPush(){
  try{
   if(!('serviceWorker'in navigator))return;
@@ -69,7 +88,7 @@ async function start(prompt){
 }
 function scheduleInvite(){if(inviteTimer)clearTimeout(inviteTimer);if(consent())inviteTimer=setTimeout(showInvite,8000);}
 document.addEventListener('valmex:consent-accepted',function(){scheduleInvite();});
-document.addEventListener('valmex:consent-rejected',function(){if(inviteTimer)clearTimeout(inviteTimer);});
+document.addEventListener('valmex:consent-rejected',function(){if(inviteTimer)clearTimeout(inviteTimer);revokePublicSubscription();});
 document.addEventListener('visibilitychange',function(){
  if(document.hidden)return;
  if('Notification'in window&&Notification.permission==='granted')start(false);
@@ -85,6 +104,9 @@ function init(){
  if(consent()){
   if(Notification.permission==='granted')start(false);
   else scheduleInvite();
+ }else{
+  // If consent was cleared or refused, do not leave an older server-side subscription active.
+  revokePublicSubscription();
  }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
