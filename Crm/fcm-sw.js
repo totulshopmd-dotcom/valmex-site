@@ -36,8 +36,8 @@ messaging.onBackgroundMessage((payload) => {
   const title = payload?.data?.title || payload?.notification?.title || 'VALMEX CRM';
   const options = {
     body: payload?.data?.body || payload?.notification?.body || 'Notificare CRM',
-    icon: '/Crm/notification-icon.svg?v=20261201',
-    badge: '/Crm/notification-icon.svg?v=20261201',
+    icon: '/Crm/notification-icon.svg?v=20261203',
+    badge: '/Crm/notification-icon.svg?v=20261203',
     tag: payload?.data?.tag || 'valmex-crm',
     renotify: false,
     data: { url: payload?.data?.url || '/Crm/dashboard.html', reminder_id: payload?.data?.reminder_id || '' }
