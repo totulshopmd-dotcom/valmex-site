@@ -21,7 +21,7 @@ self.addEventListener('notificationclick', (event) => {
   })());
 });
 
-/* CRM Firebase worker remains isolated from the public-site OneSignal worker. */
+/* CRM Firebase worker uses the dedicated /Crm/ scope. */
 importScripts('/Crm/fcm-config.js?v=20261203-brand1');
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js');
