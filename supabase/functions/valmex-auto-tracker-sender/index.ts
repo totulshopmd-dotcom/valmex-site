@@ -46,6 +46,32 @@ Deno.serve(async(req)=>{
   if(setting.enabled!==true)blockers.push("automation_disabled");
   if(!q||q.queue_status!=="prepared")blockers.push("queue_not_prepared");
   if(!q||!q.planned_at||new Date(q.planned_at)>new Date())blockers.push("not_due");
+  const parseWindow=(value,fallback)=>{
+   const m=String(value||"").match(/^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/);
+   if(!m)return fallback;
+   const start=Number(m[1])*60+Number(m[2]),end=Number(m[3])*60+Number(m[4]);
+   return end>start?{start,end}:fallback;
+  };
+  const tz=String(setting.timezone||"Europe/Chisinau");
+  const windows=[
+   parseWindow(setting.primary_window,{start:17*60+30,end:20*60+30}),
+   parseWindow(setting.secondary_window,{start:10*60,end:12*60})
+  ];
+  const localParts=(date)=>{
+   let timeZone=tz;
+   try{new Intl.DateTimeFormat("en",{timeZone}).format(date);}catch(_){timeZone="Europe/Chisinau";}
+   const parts=new Intl.DateTimeFormat("en-GB",{timeZone,hour:"2-digit",minute:"2-digit",year:"numeric",month:"2-digit",day:"2-digit",hourCycle:"h23"}).formatToParts(date);
+   const out={};for(const part of parts)if(part.type!=="literal")out[part.type]=part.value;
+   return {minute:Number(out.hour)*60+Number(out.minute),date:out.year+"-"+out.month+"-"+out.day};
+  };
+  const isInWindow=local=>windows.some(w=>local.minute>=w.start&&local.minute<=w.end);
+  const nowLocal=localParts(new Date());
+  if(!isInWindow(nowLocal))blockers.push("current_sending_window_closed");
+  if(q?.planned_at){
+   const plannedLocal=localParts(new Date(q.planned_at));
+   if(!isInWindow(plannedLocal))blockers.push("planned_time_outside_window");
+   if(plannedLocal.date<nowLocal.date)blockers.push("plan_expired");
+  }
   if(v&&q&&v.last_activity_at&&new Date(v.last_activity_at)>new Date(q.prepared_at))blockers.push("visitor_activity_changed");
   if(!v||v.push_consent!==true||!v.consent_at)blockers.push("consent_missing");
   if(!v||v.status!=="active")blockers.push("visitor_inactive");
@@ -61,7 +87,7 @@ Deno.serve(async(req)=>{
   const atomic=await claimRes.json();
   if(!atomic.ok)return respond(409,{ok:false,attempt_id:a.id,blocked:true,blockers:[atomic.reason||"atomic_claim_blocked"],real_push_sent:false});
   webpush.setVapidDetails("mailto:Valmex.md@gmail.com",Deno.env.get("VAPID_PUBLIC_KEY"),Deno.env.get("VAPID_PRIVATE_KEY"));
-  const payload=JSON.stringify({title:a.message_title,body:a.message_body,image:a.asset_url||"https://valmex.md/android-chrome-192x192.png",url:a.target_url||"https://valmex.md/",actions:[{action:"open",title:"Vezi proiectul"}]});
+  const payload=JSON.stringify({title:a.message_title,body:a.message_body,image:a.asset_url||"https://valmex.md/android-chrome-192x192.png",icon:"https://valmex.md/images/logo/file_00000000fc0071f49163a60f6883bf9b.png?v=20261203-brand1",badge:"https://valmex.md/favicon-96x96.png",url:a.target_url||"https://valmex.md/",actions:[{action:"open",title:"Vezi proiectul"}]});
   try{
    await webpush.sendNotification(s.subscription,payload);
    const sentAt=new Date().toISOString();
