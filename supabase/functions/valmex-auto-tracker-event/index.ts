@@ -28,7 +28,7 @@ Deno.serve(async(req)=>{
  });
  if(!converted.ok)throw new Error("atomic lead conversion failed");
  const result=await converted.json();
- return new Response(JSON.stringify({ok:true,converted:true,visitor_id:result.visitor_id}),{headers});
+ return new Response(JSON.stringify({ok:true,converted:true}),{headers});
  }
  const vr=await rest("valmex_auto_tracker_visitors?visitor_key=eq."+encodeURIComponent(key),"GET");if(!vr.ok)throw new Error("visitor lookup failed");const vd=await vr.json();let visitor=vd?.[0];
  if(!visitor){const cr=await rest("valmex_auto_tracker_visitors","POST",{visitor_key:key,push_consent:false,consent_at:now.toISOString(),status:"active"});if(!cr.ok)throw new Error("visitor creation failed");const c=await cr.json();visitor=c?.[0];}
