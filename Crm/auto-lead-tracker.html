@@ -98,14 +98,32 @@ $('saveCampaign').onclick=async()=>{
 };
 $('sendTrackerTest').onclick=async()=>{
  const btn=$('sendTrackerTest'),status=$('trackerTestStatus');
- if(!confirm('Se va trimite o notificare de TEST tuturor vizitatorilor activi din Auto Tracker care au acceptat notificările Push. Continui?'))return;
- btn.disabled=true;status.textContent='Se verifică destinatarii și se trimit notificările...';
+ if(!confirm('Se va trimite un TEST tuturor vizitatorilor activi din Auto Tracker care au acceptat notificările Push. Va folosi imaginea, linkul și textul din formularul Push. Continui?'))return;
+ btn.disabled=true;status.textContent='Se pregătește imaginea, logoul și linkul...';
  try{
+  await requireAdminSession();
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError||!session)throw new Error('Sesiunea a expirat. Autentifică-te din nou.');
-  const {data,error}=await db.functions.invoke('valmex-auto-tracker-test-broadcast',{body:{title:'VALMEX · Test notificări',body:'Acesta este un test tehnic al notificărilor VALMEX. Nu este necesară nicio acțiune.',url:'https://valmex.md/'}});
+  const titleInput=$('pushTitle').value.trim(),bodyInput=$('pushBody').value.trim();
+  const title=(titleInput?'TEST · '+titleInput:'VALMEX · TEST NOTIFICARE').slice(0,60);
+  const body=('TEST: '+(bodyInput||'Verificăm afișarea logoului VALMEX, a imaginii publicitare și deschiderea linkului.')).slice(0,180);
+  const target=$('pushUrl').value.trim()||'https://valmex.md/';
+  if(new URL(target).protocol!=='https:')throw new Error('Linkul publicitar trebuie să folosească HTTPS.');
+  const images={acoperis:'push-acoperis.png',fatada:'push-fatada.Webp',amk:'push-amk.Webp',general:'push-general.webp',acoperis_rate:'push-acoperis-rate.png',fatada_rate:'push-fatada-rate.Webp'};
+  let asset=$('pushImageUrl').value.trim();
+  const file=$('pushImageFile').files[0];
+  if(file){
+   if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('Imaginea trebuie să fie JPG, PNG sau WebP.');
+   const ext=file.name.split('.').pop().toLowerCase(),path='campaigns/test-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+   const up=await db.storage.from('valmex-auto-tracker-assets').upload(path,file,{contentType:file.type,upsert:false});
+   if(up.error)throw up.error;
+   asset=db.storage.from('valmex-auto-tracker-assets').getPublicUrl(path).data.publicUrl;
+   $('pushImageUrl').value=asset;updatePushPreview();
+  }
+  if(!asset)asset='https://valmex.md/images/push-notifications/'+(images[$('pushSegment').value]||images.general);
+  const {data,error}=await db.functions.invoke('valmex-auto-tracker-test-broadcast',{body:{title,body,url:target,image:asset,icon:'https://valmex.md/android-chrome-192x192.png'}});
   if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Trimiterea testului nu a fost confirmată.');
-  status.textContent=data.eligible===0?data.message:'Rezultat test: '+data.sent+' trimise · '+data.failed+' nereușite · '+data.expired+' abonamente expirate.';
+  status.textContent=data.eligible===0?data.message:'Test: '+data.sent+' trimise · '+data.failed+' nereușite · '+data.expired+' expirate. Imagine, logo și link incluse.';
  }catch(e){status.textContent='Test nereușit: '+e.message}
  finally{btn.disabled=false}
 };
