@@ -50,7 +50,8 @@ Deno.serve(async(req)=>{
  const service=JSON.parse(firebaseService);const token=await accessToken(service);
  let sent=0,failed=0;
  for(const device of devices||[]){
-  const response=await fetch("https://fcm.googleapis.com/v1/projects/"+encodeURIComponent(service.project_id)+"/messages:send",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({message:{token:device.fcm_token,notification:{title,body:message},data:{title,body:message,url,category},webpush:{notification:{title,body:message,icon:"/android-chrome-192x192.png"},fcmOptions:{link:url}}}})});
+  const data={title,body:message,url,category,tag:category+":"+Date.now()};
+  const response=await fetch("https://fcm.googleapis.com/v1/projects/"+encodeURIComponent(service.project_id)+"/messages:send",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({message:{token:device.fcm_token,data,webpush:{headers:{Urgency:"high"},fcmOptions:{link:url}}}})});
   if(response.ok)sent++;else {failed++;const txt=await response.text();if(response.status===404||response.status===410)await admin.from("crm_fcm_devices").update({active:false}).eq("fcm_token",device.fcm_token);}
  }
  return json({sent,failed,recipients:ids.length,devices:devices?.length||0});
