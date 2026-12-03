@@ -1,5 +1,5 @@
 // Shared VALMEX CRM FCM sender. Server-side only; never expose the service account to clients.
-const PUSH_CATEGORIES = new Set(["chat", "lead", "offer", "form", "task", "project", "system"]);
+const PUSH_CATEGORIES = new Set(["chat", "lead", "offer", "form", "task", "project", "system", "followup"]);
 
 function base64Url(bytes: Uint8Array): string {
   let binary = "";
