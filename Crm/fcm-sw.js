@@ -33,8 +33,8 @@ if (!config?.webConfig?.apiKey || !config?.webConfig?.projectId || !config?.webC
 firebase.initializeApp(config.webConfig);
 const messaging = firebase.messaging();
 
-const VALMEX_NOTIFICATION_ICON = 'https://valmex.md/images/logo/file_00000000fc0071f49163a60f6883bf9b.png?v=20261203-brand1';
-const VALMEX_NOTIFICATION_BADGE = '/Crm/notification-icon.svg?v=20261203-brand1';
+const VALMEX_NOTIFICATION_ICON = 'https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon';
+const VALMEX_NOTIFICATION_BADGE = 'https://valmex.md/favicon-96x96.png?v=20261203-pwa-icon';
 
 messaging.onBackgroundMessage((payload) => {
   const data = payload?.data || {};
