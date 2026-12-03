@@ -31,8 +31,8 @@ document.getElementById('send').addEventListener('click',async()=>{
   status.textContent='Se expediază către '+count+' abonați...';
   const res=await fetch('https://qejnbbzhpvfjeqzwotwt.supabase.co/functions/v1/valmex-native-push-send',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov'},body:JSON.stringify(payload)});
   const data=await res.json();if(!res.ok)throw Error(data.error||data.message||'Răspuns '+res.status);
-  const sent=(data.results||[]).filter(x=>x.ok).length,failed=(data.results||[]).filter(x=>!x.ok).length;
-  status.className='status ok';status.textContent='Expediere încheiată.\nDestinatari activi la verificare: '+count+'\nTrimise: '+sent+'\nEșuate: '+failed+'.';
+  const sent=Number(data.sent||0),failed=Number(data.failed||0),expired=Number(data.expired||0);
+  status.className='status ok';status.textContent='Expediere încheiată.\nDestinatari activi la verificare: '+Number(data.eligible||count)+'\nTrimise: '+sent+'\nEșuate: '+failed+'\nAbonamente expirate: '+expired+'.';
  }catch(e){status.className='status err';status.textContent='Expedierea nu a reușit: '+e.message;}
  finally{btn.disabled=false;}
 });
