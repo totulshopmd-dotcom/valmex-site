@@ -749,7 +749,7 @@ function makeSinglePdf(kind,shouldPrint=true){
  ${row('Învelitoare',state.tile)}${row('Tip lucrare',state.type==='turnkey'?'Acoperiș la cheie':state.type==='install'?'Montare acoperiș':'Doar materiale')}${row('Tarif',money(state.price)+'/m²')}${row('Valoare lucrare',money(c.roofSale))}
  ${state.beam==='yes'?row('Centură beton armat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei/m³ = '+money(c.beamCost)):row('Centură beton armat','Nu este inclusă')}
   ${state.masonry==='yes'?row('Zidărie pereți',fmt(c.masonryArea)+' m² · '+fmt(c.masonryVolume)+' m³ · '+c.blockCount+' blocuri'):''}
-  ${state.fronton==='yes'?row('Două frontoane – '+(state.frontonMaterial==='sheet'?'tablă cutată':'zidărie'),fmt(c.frontonArea)+' m² · '+money(state.frontonMaterial==='sheet'?c.frontonSheetSale:c.frontonMasonryCost)):''}
+  ${state.fronton==='yes'?row((Number(state.slopes)===3?'Un fronton – ':'Două frontoane – ')+(state.frontonMaterial==='sheet'?'tablă cutată':'zidărie'),fmt(c.frontonArea)+' m² · '+money(state.frontonMaterial==='sheet'?c.frontonSheetSale:c.frontonMasonryCost)):''}
   ${state.masonry==='yes'&&Number(state.blockPrice)>0?row('Blocuri ('+c.blockCount+' buc. × '+money(state.blockPrice)+')',money(c.blockCost)):''}
   ${state.masonry==='yes'&&Number(state.masonryLaborRate)>0?row('Manoperă zidărie ('+fmt(state.masonryLaborRate)+' lei/m³)',money(c.masonryLaborCost)):''}
   ${state.masonry==='yes'?row('Volum zidărie',fmt(c.masonryVolume)+' m³')+row('Cost total zidărie',money(c.masonryCost)):''}
