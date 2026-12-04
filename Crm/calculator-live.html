@@ -247,7 +247,7 @@ function finalView(){
   <button onclick="makeSinglePdf('client')">Exportă oferta client · PDF</button>
   <button class="secondary" id="internalToggle">Calcul intern</button>
  </div>
- <div class="actions" style="margin-top:10px"><button class="secondary" id="addProject" style="background:#222;color:#fff">Adaugă alt proiect</button><button id="finishPackage">Finalizează oferta comună</button><button class="secondary" id="newOffer">Ofertă nouă</button></div><div class="actions" style="margin-top:10px"><button class="secondary" id="newOffer">Începe ofertă nouă</button></div><div id="internalPanel" class="panel hidden"></div>
+ <div class="actions" style="margin-top:10px"><button class="secondary" id="addProject" style="background:#222;color:#fff">Adaugă alt proiect</button><button id="finishPackage">Finalizează oferta comună</button></div><div class="actions" style="margin-top:10px"><button class="secondary" id="newOffer">Începe ofertă nouă</button></div><div id="internalPanel" class="panel hidden"></div>
  <p class="note">Poți adăuga mai multe case pentru același client. La final, PDF-ul comun va conține câte o fișă completă pentru fiecare proiect și o listă centralizată a materialelor, fără prețuri.</p>`;
  $('internalToggle').onclick=()=>{
    const panel=$('internalPanel');
