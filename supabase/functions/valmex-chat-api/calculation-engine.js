@@ -14,12 +14,21 @@
   function area(state) {
     const g = roofGeometry(state);
     if (!g) return 0;
-    if (Number(state.slopes) === 2) return 2 * Math.max(g.L, g.W) * g.slopeDepth;
+    const longSide = Math.max(g.L, g.W), shortSide = Math.min(g.L, g.W);
+    const slopeDepth = shortSide / 2 / Math.cos(g.pitch);
+    if (Number(state.slopes) === 1) return longSide * shortSide / Math.cos(g.pitch);
+    if (Number(state.slopes) === 2) return 2 * longSide * slopeDepth;
+    if (Number(state.slopes) === 3) {
+      // Fronton la capătul din față; capătul opus este închis printr-o apă triunghiulară.
+      const ridge = Math.max(0, longSide - shortSide / 2);
+      const sidePlanes = 2 * ((longSide + ridge) / 2) * slopeDepth;
+      const rearPlane = shortSide * slopeDepth / 2;
+      return sidePlanes + rearPlane;
+    }
     if (Number(state.slopes) === 4) {
-      const longSide = Math.max(g.L, g.W), shortSide = Math.min(g.L, g.W);
       const ridge = Math.max(0, longSide - shortSide);
-      const trapezoids = 2 * ((longSide + ridge) / 2) * g.slopeDepth;
-      const triangles = 2 * (shortSide * g.slopeDepth / 2);
+      const trapezoids = 2 * ((longSide + ridge) / 2) * slopeDepth;
+      const triangles = 2 * (shortSide * slopeDepth / 2);
       return trapezoids + triangles;
     }
     return 0;
@@ -30,12 +39,25 @@
     const longSide = Math.max(g.L, g.W), shortSide = Math.min(g.L, g.W);
     const sectionRafter = .05 * .15, sectionCounter = .05 * .03, sectionBatten = .10 * .03;
     let rafterLengthTotal = 0, counterLengthTotal = 0, battenLengthTotal = 0;
-    if (Number(state.slopes) === 2) {
+    if (Number(state.slopes) === 1) {
+      const pairs = Math.ceil(longSide / .8) + 1;
+      rafterLengthTotal = pairs * (shortSide / Math.cos(g.pitch));
+      counterLengthTotal = rafterLengthTotal;
+      const rows = Math.ceil((shortSide / Math.cos(g.pitch)) / .30) + 1;
+      battenLengthTotal = rows * longSide;
+    } else if (Number(state.slopes) === 2) {
       const pairs = Math.ceil(longSide / .8) + 1;
       rafterLengthTotal = pairs * 2 * g.slopeDepth;
       counterLengthTotal = rafterLengthTotal;
       const rows = Math.ceil(g.slopeDepth / .30) + 1;
       battenLengthTotal = rows * 2 * longSide;
+    } else if (Number(state.slopes) === 3) {
+      const ridge = Math.max(0, longSide - shortSide / 2);
+      const sidePairs = Math.ceil(longSide / .8) + 1;
+      const rearHip = Math.sqrt((shortSide / 2) ** 2 + (shortSide / 2) ** 2 + (g.halfSpan * Math.tan(g.pitch)) ** 2);
+      rafterLengthTotal = sidePairs * 2 * g.slopeDepth + rearHip * 2;
+      counterLengthTotal = rafterLengthTotal;
+      battenLengthTotal = A / .30;
     } else if (Number(state.slopes) === 4) {
       const ridge = Math.max(0, longSide - shortSide);
       const commonPairs = Math.ceil(ridge / .8) + 1;
@@ -82,7 +104,8 @@
       masonryPerimeter * masonryHeightM;
     const masonryArea = Math.max(0, masonryGrossArea - Math.max(0, Number(state.openingsArea) || 0));
     const g = roofGeometry(state);
-    const frontonGrossArea = Number(state.slopes) === 2 && g ? 2 * g.halfSpan * g.rise : 0;
+    const frontonCount = Number(state.slopes) === 2 ? 2 : (Number(state.slopes) === 3 ? 1 : 0);
+    const frontonGrossArea = g ? frontonCount * g.halfSpan * g.rise : 0;
     const frontonArea = state.fronton === "yes" ? Math.max(0, frontonGrossArea - Math.max(0, Number(state.frontonOpeningsArea) || 0)) : 0;
     const frontonSheetArea = state.fronton === "yes" && state.frontonMaterial === "sheet" ? frontonArea : 0;
     const frontonSheetSale = frontonSheetArea * Number(state.price || 0);
