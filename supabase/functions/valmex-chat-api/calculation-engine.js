@@ -134,12 +134,13 @@
     const baseWorkSale = state.type === "turnkey" ? roofSale : (state.type === "install" ? A * Number(state.price || 0) : A * Number(state.price || 0));
     const extraTotal = (Array.isArray(state.extraItems) ? state.extraItems : []).reduce((sum, it) => sum + Math.max(0, Number(it.price) || 0), 0);
     const sale = baseWorkSale + frontonSheetSale + frontonMasonryCost + beamCost + masonryCost + slabCost + extraTotal;
-    const commission = state.payment === "installments" ? sale * commissions(state, settings) / 100 : 0;
+    const firstPayment = state.payment === "installments" ? Math.max(0, Number(state.firstPayment) || 0) : 0;
+    const financedPrincipal = Math.max(0, sale - firstPayment);
+    const commission = state.payment === "installments" ? financedPrincipal * commissions(state, settings) / 100 : 0;
     const known = tile + accessories + (roofIncluded ? labor : state.type === "install" ? A * settings.laborCost : 0) +
       consumables + woodCost + beamCost + blockCost + masonryLaborCost + frontonSheetMaterialCost + frontonSheetAccessoriesCost + frontonSheetLaborCost + frontonBlockCost + frontonMasonryLaborCost + concreteCost + slabExtras +
       (state.payer === "valmex" ? commission : 0);
     const clientTotal = sale + (state.payment === "installments" && state.payer === "client" ? commission : 0);
-    const firstPayment = state.payment === "installments" ? Math.max(0, Number(state.firstPayment) || 0) : 0;
     const financedBalance = Math.max(0, clientTotal - firstPayment);
     const monthlyBase = state.payment === "installments" && Number(state.months) > 0 ?
       Math.floor((financedBalance / Number(state.months)) * 100) / 100 : 0;
