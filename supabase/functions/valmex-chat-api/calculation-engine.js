@@ -75,11 +75,25 @@
     const masonryHeightM = Math.max(0, Number(state.masonryHeightCm) || 0) / 100;
     const masonrySegments = Array.isArray(state.masonrySegments) ? state.masonrySegments : [];
     const masonryGrossArea = state.masonry !== "yes" ? 0 :
-      masonryType === "fronton" ? Math.max(0, Number(state.width) || 0) * masonryHeightM :
       masonryType === "custom" ? masonrySegments.reduce((sum, segment) =>
         sum + Math.max(0, Number(segment.length) || 0) * Math.max(0, Number(segment.heightCm) || 0) / 100, 0) :
       masonryPerimeter * masonryHeightM;
     const masonryArea = Math.max(0, masonryGrossArea - Math.max(0, Number(state.openingsArea) || 0));
+    const g = roofGeometry(state);
+    const frontonGrossArea = Number(state.slopes) === 2 && g ? 2 * g.halfSpan * g.rise : 0;
+    const frontonArea = state.fronton === "yes" ? Math.max(0, frontonGrossArea - Math.max(0, Number(state.frontonOpeningsArea) || 0)) : 0;
+    const frontonSheetArea = state.fronton === "yes" && state.frontonMaterial === "sheet" ? frontonArea : 0;
+    const frontonSheetSale = frontonSheetArea * Number(state.price || 0);
+    const frontonSheetMaterialCost = frontonSheetArea * Number(settings.tileCost || 0);
+    const frontonSheetAccessoriesCost = frontonSheetMaterialCost * Number(settings.accessoriesPercent || 0) / 100;
+    const frontonSheetLaborCost = frontonSheetArea * Number(settings.laborCost || 0);
+    const frontonMasonryArea = state.fronton === "yes" && state.frontonMaterial === "masonry" ? frontonArea : 0;
+    const frontonMasonryVolume = frontonMasonryArea * blockThickness;
+    const frontonTheoreticalBlocks = blockFaceArea > 0 ? Math.ceil(frontonMasonryArea / blockFaceArea) : 0;
+    const frontonBlockCount = frontonMasonryArea > 0 ? Math.ceil(frontonTheoreticalBlocks * (1 + Number(settings.blockWastePercent || 0) / 100)) : 0;
+    const frontonBlockCost = frontonBlockCount * Math.max(0, Number(state.blockPrice) || 0);
+    const frontonMasonryLaborCost = frontonMasonryVolume * Math.max(0, Number(state.masonryLaborRate) || 0);
+    const frontonMasonryCost = frontonBlockCost + frontonMasonryLaborCost;
     const blockFaceArea = (Number(settings.blockLengthCm) / 100) * (Number(settings.blockHeightCm) / 100);
     const blockThickness = Number(settings.blockThicknessCm) / 100;
     const masonryVolume = masonryArea * blockThickness;
@@ -95,10 +109,10 @@
     const slabCost = state.slab === "yes" ? concreteCost + slabExtras : 0;
     const baseWorkSale = state.type === "turnkey" ? roofSale : (state.type === "install" ? A * Number(state.price || 0) : A * Number(state.price || 0));
     const extraTotal = (Array.isArray(state.extraItems) ? state.extraItems : []).reduce((sum, it) => sum + Math.max(0, Number(it.price) || 0), 0);
-    const sale = baseWorkSale + beamCost + masonryCost + slabCost + extraTotal;
+    const sale = baseWorkSale + frontonSheetSale + frontonMasonryCost + beamCost + masonryCost + slabCost + extraTotal;
     const commission = state.payment === "installments" ? sale * commissions(state, settings) / 100 : 0;
     const known = tile + accessories + (roofIncluded ? labor : state.type === "install" ? A * settings.laborCost : 0) +
-      consumables + woodCost + beamCost + blockCost + masonryLaborCost + concreteCost + slabExtras +
+      consumables + woodCost + beamCost + blockCost + masonryLaborCost + frontonSheetMaterialCost + frontonSheetAccessoriesCost + frontonSheetLaborCost + frontonBlockCost + frontonMasonryLaborCost + concreteCost + slabExtras +
       (state.payer === "valmex" ? commission : 0);
     const clientTotal = sale + (state.payment === "installments" && state.payer === "client" ? commission : 0);
     const firstPayment = state.payment === "installments" ? Math.max(0, Number(state.firstPayment) || 0) : 0;
@@ -110,7 +124,10 @@
     return { A, roofSale, sale, extraTotal, tile, accessories, labor, consumables, woodVol, woodCost,
       beamVol, beamCost, commission, known, clientTotal, remaining: sale - known, beamPerimeter,
       masonryPerimeter, masonryGrossArea, masonryArea, masonryVolume, theoreticalBlocks, blockCount,
-      blockCost, masonryLaborCost, masonryCost, slabArea, slabVolume, concreteCost, slabExtras,
+      blockCost, masonryLaborCost, masonryCost, frontonGrossArea, frontonArea, frontonSheetArea, frontonSheetSale,
+      frontonSheetMaterialCost, frontonSheetAccessoriesCost, frontonSheetLaborCost, frontonMasonryArea,
+      frontonMasonryVolume, frontonBlockCount, frontonBlockCost, frontonMasonryLaborCost, frontonMasonryCost,
+      slabArea, slabVolume, concreteCost, slabExtras,
       slabCost, firstPayment, financedBalance, monthlyBase, lastMonthly };
   }
   root.VALMEX_CALC = Object.freeze({ roofGeometry, area, wood, commissions, costs });
