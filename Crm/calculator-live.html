@@ -723,13 +723,16 @@ async function makeClientPdfBlob(){
    styles.textContent='.pdf-sheet{font-family:Arial,Helvetica,sans-serif!important;color:#171717!important;background:#fff!important}.pdf-sheet h1{font-size:22px!important;line-height:1.25!important;letter-spacing:.2px!important;color:#171717!important}.pdf-sheet h2{font-size:16px!important;color:#171717!important}.pdf-sheet .summary{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:14px 0!important}.pdf-sheet .sumrow{display:flex!important;justify-content:space-between!important;gap:18px!important;padding:10px 2px!important;border-bottom:1px solid #e5e7eb!important;font-size:12px!important;line-height:1.4!important}.pdf-sheet .sumrow strong{text-align:right!important;max-width:58%!important}.pdf-sheet table{width:100%!important;border-collapse:collapse!important;font-size:10px!important}.pdf-sheet th,.pdf-sheet td{border:1px solid #d8dce2!important;padding:7px!important;text-align:left!important;vertical-align:top!important}.pdf-sheet th{background:#f3f4f6!important;font-weight:700!important}.pdf-sheet p{line-height:1.45!important}.pdf-sheet small{color:#555!important}';
    wrap.replaceChildren(styles,clone);
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const canvas=await html2canvas(wrap,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(794,wrap.scrollWidth),windowHeight:Math.max(1123,wrap.scrollHeight)});
+   // Randare la rezoluție înaltă: 3 pixeli pentru fiecare pixel CSS.
+   // PNG păstrează muchiile textului și liniile tabelelor fără artefactele JPEG.
+   const canvas=await html2canvas(wrap,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(794,wrap.scrollWidth),windowHeight:Math.max(1123,wrap.scrollHeight),imageTimeout:15000});
    if(!canvas||canvas.width<300||canvas.height<300)throw new Error('Pagina '+(i+1)+' nu a putut fi randată pentru PDF.');
-   const imageData=canvas.toDataURL('image/jpeg',0.96);
+   const imageData=canvas.toDataURL('image/png');
    if(!imageData||imageData.length<1000)throw new Error('Pagina '+(i+1)+' este goală.');
    if(i>0)pdf.addPage();
    const ratio=Math.min(contentWidth/canvas.width,contentHeight/canvas.height),imageWidth=canvas.width*ratio,imageHeight=canvas.height*ratio;
-   pdf.addImage(imageData,'JPEG',(pageWidth-imageWidth)/2,(pageHeight-imageHeight)/2,imageWidth,imageHeight,undefined,'FAST');
+   pdf.addImage(imageData,'PNG',(pageWidth-imageWidth)/2,(pageHeight-imageHeight)/2,imageWidth,imageHeight,undefined,'SLOW');
+   canvas.width=1;canvas.height=1;
   }
   const blob=pdf.output('blob');
   if(!blob||blob.size<1000)throw new Error('PDF-ul generat nu conține date suficiente.');
