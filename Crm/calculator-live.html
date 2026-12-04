@@ -198,7 +198,7 @@ function render(){
  const stepOptions=s.key==='months'||s.customMonths?null:s.key==='price'?(state.type==='turnkey'?tariffs.map(v=>[String(v),Number(v).toLocaleString('ro-RO')+' lei/m²']).concat([['custom','Introduc alt tarif']]):[['custom',state.type==='install'?'Introduc tariful de montare (lei/m²)':'Introduc tariful materialelor (lei/m²)']]):s.opts;
  let question=s.q;if(s.key==='price')question=state.type==='turnkey'?'Care este tariful pentru acoperișul la cheie?':state.type==='install'?'Care este tariful de vânzare pentru montare (lei/m²)?':'Care este tariful de vânzare pentru materiale (lei/m²)?';
  let html=`<div class="stepcount">ÎNTREBAREA ${index+1} DIN ${steps.length}</div><h1>${question}</h1>${s.hint?`<p class="hint">${s.hint}</p>`:''}`;
- if(s.customMonths){const promo=Number(state.promoMonths)||4;const max=promo===4?48:60;const options=[...new Set([promo,...Array.from({length:max-promo+1},(_,i)=>promo+i).filter(v=>v===12||v===18||v===24||v===30||v===36||v===42||v===48||v===54||v===60)])].filter(v=>v>=promo&&v<=max).sort((a,b)=>a-b);if(!options.includes(Number(state.months)))state.months=options[0];html+=`<div class="field full"><label>Durata totală (luni)</label><select id="financeMonths">${options.map(v=>`<option value="${v}" ${Number(state.months)===v?'selected':''}>${v} luni</option>`).join('')}</select></div><p class="hint">Limita pentru oferta selectată: ${promo===4?'4–48':' '+promo+'–60'} luni.</p>`;}
+ if(s.customMonths){const promo=Number(state.promoMonths)||4;const max=promo===4?48:60;const options=[4,6,10,12,18,24,30,36,42,48,54,60].filter(v=>v>=promo&&v<=max);if(!options.includes(Number(state.months)))state.months=options[0];html+=`<div class="field full"><label>Durata totală (luni)</label><select id="financeMonths">${options.map(v=>`<option value="${v}" ${Number(state.months)===v?'selected':''}>${v} luni</option>`).join('')}</select></div><p class="hint">Limita pentru oferta selectată: ${promo===4?'4–48':' '+promo+'–60'} luni.</p>`;}
  if(stepOptions){
   html+='<div class="options">';
   stepOptions.forEach(([v,label])=>html+=`<button class="option" data-value="${v}">${label}</button>`);
@@ -231,7 +231,7 @@ function render(){
    ${row('Plată',state.payment==='cash'?'Integrală':`Promo 0% ${state.promoMonths} luni · credit total ${state.months} luni`)}
    ${state.payment==='installments'&&state.payer==='client'?row('Comision intermediere suportat de VALMEX',commissions()+'% · '+money(c.commission)):''}
 ${state.payment==='installments'&&state.payer==='client'?row('Total achitat de client',money(c.clientTotal)):''}
-   ${state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row('Rată lunară către compania de finanțare',money(c.monthlyBase))+row('Ultima rată',money(c.lastMonthly)):''}
+   ${state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row('Rată lunară orientativă fără dobânda Microinvest',money(c.monthlyBase))+row('Ultima rată',money(c.lastMonthly)):''}
   </div><button class="option" id="finishOffer" style="background:#e30613;color:white;text-align:center;border:0;margin-bottom:90px">Finalizează oferta</button>`;
  }
  $('screen').innerHTML=(offerProjects.length?'<div class="panel" style="margin:0 0 14px"><strong>Ofertă cu mai multe obiecte</strong><p class="note" style="margin:5px 0 0">Proiecte finalizate: '+offerProjects.length+'. Acum completezi proiectul '+(offerProjects.length+1)+'.</p></div>':'')+html;
@@ -274,7 +274,7 @@ function finalView(){
  $('screen').classList.add('hidden');$('result').classList.remove('hidden');$('bar').style.width='100%';
  $('nav').classList.add('hidden');
  $('result').innerHTML=`<div class="stepcount">OFERTARE FINALIZATĂ</div><h1>Oferta este pregătită.</h1>
- <div class="summary">${row('Suprafață estimată',fmt(c.A)+' m²')}${row('Valoare acoperiș',money(c.roofSale))}${state.beam==='yes'?row('Centură beton armat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei = '+money(c.beamCost)):''}${row('Valoare totală ofertă',money(c.sale))}${row('Total achitat de client',money(c.clientTotal))}${state.payment==='installments'&&state.payer==='client'?row('Comision intermediere suportat de VALMEX',commissions()+'% · '+money(c.commission)):''}${state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row(state.months+' rate către compania de finanțare',money(c.monthlyBase)+' / lună · ultima '+money(c.lastMonthly)):''}</div>
+ <div class="summary">${row('Suprafață estimată',fmt(c.A)+' m²')}${row('Valoare acoperiș',money(c.roofSale))}${state.beam==='yes'?row('Centură beton armat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei = '+money(c.beamCost)):''}${row('Valoare totală ofertă',money(c.sale))}${row('Total achitat de client',money(c.clientTotal))}${state.payment==='installments'&&state.payer==='client'?row('Comision intermediere suportat de VALMEX',commissions()+'% · '+money(c.commission)):''}${state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row(state.months+' rate – estimare fără dobânda Microinvest',money(c.monthlyBase)+' / lună · ultima '+money(c.lastMonthly)):''}</div>
  <div class="actions">
   <button onclick="makeSinglePdf('client')">Exportă oferta client · PDF</button>
   <button class="secondary" id="internalToggle">Calcul intern</button>
@@ -764,7 +764,7 @@ function makeSinglePdf(kind,shouldPrint=true){
  ${row('Valoare totală ofertă',money(c.sale))}
  ${kind==='client'?row('Total achitat de client',money(c.clientTotal)):''}
  ${kind==='client'&&state.payment==='installments'&&state.payer==='client'?row('Comision finanțare',money(c.commission)):''}
- ${kind==='client'&&state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row('Numărul ratelor lunare',String(state.months))+row('Rate lunare către compania de finanțare',money(c.monthlyBase)+' · ultima rată '+money(c.lastMonthly)):''}
+ ${kind==='client'&&state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row('Numărul ratelor lunare',String(state.months))+row('Rate lunare orientative fără dobânda Microinvest',money(c.monthlyBase)+' · ultima rată '+money(c.lastMonthly)):''}
  </div>${Number(state.slopes)===4?'<p>Acoperiș în 4 ape: calcul geometric separat pentru două versante trapezoidale și două triunghiulare. Suprafața poate coincide cu cea a unui acoperiș în 2 ape la aceeași amprentă și aceeași înclinație. Cantitățile de lemn sunt estimative și trebuie verificate la măsurători.</p>':''}`;
  if(kind==='internal'){
   body+='<h2>Structura costurilor interne</h2><div class="summary">';
