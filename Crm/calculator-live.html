@@ -162,7 +162,7 @@ const steps=[
  {key:'tile',q:'Ce tip de învelitoare alegem?',opts:[['Kvadro 0,45 mm','Țiglă metalică Kvadro 0,45 mm'],['other','Alt model / se stabilește ulterior']]},
  {key:'price',q:'Care este tariful de vânzare?',opts:settings.roofTariffs.map(v=>[String(v),Number(v).toLocaleString('ro-RO')+' lei/m²']).concat([['custom','Introduc alt tarif']])},
  {key:'payment',q:'Cum achită clientul?',opts:[['cash','Plată integrală'],['installments','Plată în rate']]},
- {key:'promoMonths',q:'Ce perioadă promoțională 0% alegem?',hint:'Comisionul de intermediere este suportat de VALMEX și se calculează intern.',opts:[['4','0% – 4 luni'],['6','0% – 6 luni'],['10','0% – 10 luni'],['12','0% – 12 luni']]},
+ {key:'promoMonths',q:'Ce perioadă promoțională 0% alegem?',hint:'Dobândă 0% în perioada promoțională. Din luna următoare expirării promoției se aplică dobânda de 41,5% din soldul zilnic. Comisionul de intermediere este suportat de VALMEX.',opts:[['4','0% – 4 luni'],['6','0% – 6 luni'],['10','0% – 10 luni'],['12','0% – 12 luni']]},
  {key:'months',q:'Care este durata totală a creditului?',hint:'Alege durata totală. Calculatorul limitează automat termenul conform ofertei Microinvest selectate.',customMonths:true},
   {key:'firstPaymentChoice',q:'Clientul achită un avans către VALMEX?',opts:[['no','Nu'],['yes','Da']]},
   {key:'firstPayment',q:'Care este suma avansului?',hint:'Introdu suma avansului achitat direct către VALMEX, în lei.',input:'number',placeholder:'Suma în lei'},
