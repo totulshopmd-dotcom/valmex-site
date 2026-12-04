@@ -5,8 +5,9 @@
     const W = Number(state.width) + 2 * Number(state.eave);
     const pitch = Number(state.pitch) * Math.PI / 180;
     if (!L || !W || !Number.isFinite(pitch) || Math.cos(pitch) <= 0) return null;
-    const halfSpan = Math.min(L, W) / 2;
-    const ridgeLength = Math.max(0, Math.max(L, W) - Math.min(L, W));
+    const isHip = Number(state.slopes) === 4;
+    const halfSpan = (isHip ? Math.min(L, W) : W) / 2;
+    const ridgeLength = isHip ? Math.max(0, Math.max(L, W) - Math.min(L, W)) : Math.max(0, L - W);
     const slopeDepth = halfSpan / Math.cos(pitch);
     const rise = halfSpan * Math.tan(pitch);
     return { L, W, pitch, halfSpan, ridgeLength, slopeDepth, rise };
@@ -14,14 +15,14 @@
   function area(state) {
     const g = roofGeometry(state);
     if (!g) return 0;
-    const longSide = Math.max(g.L, g.W), shortSide = Math.min(g.L, g.W);
+    const longSide = g.L, shortSide = g.W;
     const slopeDepth = shortSide / 2 / Math.cos(g.pitch);
     if (Number(state.slopes) === 1) return longSide * shortSide / Math.cos(g.pitch);
-    if (Number(state.slopes) === 2) return 2 * longSide * slopeDepth;
+    if (Number(state.slopes) === 2) return 2 * g.L * slopeDepth;
     if (Number(state.slopes) === 3) {
       // Fronton la capătul din față; capătul opus este închis printr-o apă triunghiulară.
-      const ridge = Math.max(0, longSide - shortSide / 2);
-      const sidePlanes = 2 * ((longSide + ridge) / 2) * slopeDepth;
+      const ridge = Math.max(0, g.L - g.W / 2);
+      const sidePlanes = 2 * ((g.L + ridge) / 2) * slopeDepth;
       const rearPlane = shortSide * slopeDepth / 2;
       return sidePlanes + rearPlane;
     }
@@ -36,7 +37,7 @@
   function wood(state) {
     const g = roofGeometry(state), A = area(state);
     if (!g) return { rafters: 0, counter: 0, battens: 0, total: 0 };
-    const longSide = Math.max(g.L, g.W), shortSide = Math.min(g.L, g.W);
+    const longSide = Number(state.slopes) === 4 ? Math.max(g.L, g.W) : g.L, shortSide = Number(state.slopes) === 4 ? Math.min(g.L, g.W) : g.W;
     const sectionRafter = .05 * .15, sectionCounter = .05 * .03, sectionBatten = .10 * .03;
     let rafterLengthTotal = 0, counterLengthTotal = 0, battenLengthTotal = 0;
     if (Number(state.slopes) === 1) {
