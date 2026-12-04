@@ -79,7 +79,7 @@
       rafterLengthTotal, counterLengthTotal, battenLengthTotal };
   }
   function commissions(state, settings) {
-    return Number(settings.commission[state.promoMonths || state.months]) || 0;
+    const months = Number(state.months) || 0;\n    const key = months <= 6 ? 6 : months <= 10 ? 10 : 12;\n    return Number(settings.commission[key]) || 0;
   }
   function costs(state, settings) {
     const A = area(state), woodVol = wood(state);
