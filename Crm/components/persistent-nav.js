@@ -25,8 +25,9 @@ async function start(){
     const db=w.VALMEX_DB;if(!db)return;
     const {data:{user},error:authError}=await db.auth.getUser();if(authError||!user?.id)return;
     const countFor=async(types)=>{
-      const {count,error}=await db.from("crm_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null).in("event_type",types);
-      return error?null:(count||0);
+      const {data,error}=await db.from("crm_notifications").select("id").is("read_at",null).in("event_type",types);
+      if(error){console.warn("Unread notification query failed:",error);return null;}
+      return Array.isArray(data)?data.length:0;
     };
     const countUnreadChatMessages=async()=>{
       try{const {data:{session}}=await db.auth.getSession();if(!session?.access_token)return null;
