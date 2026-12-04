@@ -12,6 +12,8 @@
     return { L, W, pitch, halfSpan, ridgeLength, slopeDepth, rise };
   }
   function area(state) {
+    const blockFaceArea = (Number(settings.blockLengthCm) / 100) * (Number(settings.blockHeightCm) / 100);
+    const blockThickness = Number(settings.blockThicknessCm) / 100;
     const g = roofGeometry(state);
     if (!g) return 0;
     if (Number(state.slopes) === 2) return 2 * Math.max(g.L, g.W) * g.slopeDepth;
@@ -94,8 +96,6 @@
     const frontonBlockCost = frontonBlockCount * Math.max(0, Number(state.blockPrice) || 0);
     const frontonMasonryLaborCost = frontonMasonryVolume * Math.max(0, Number(state.masonryLaborRate) || 0);
     const frontonMasonryCost = frontonBlockCost + frontonMasonryLaborCost;
-    const blockFaceArea = (Number(settings.blockLengthCm) / 100) * (Number(settings.blockHeightCm) / 100);
-    const blockThickness = Number(settings.blockThicknessCm) / 100;
     const masonryVolume = masonryArea * blockThickness;
     const theoreticalBlocks = blockFaceArea > 0 ? Math.ceil(masonryArea / blockFaceArea) : 0;
     const blockCount = state.masonry === "yes" ? Math.ceil(theoreticalBlocks * (1 + Number(settings.blockWastePercent) / 100)) : 0;
