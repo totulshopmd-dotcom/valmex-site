@@ -83,7 +83,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 <script>
 const $=id=>document.getElementById(id);
 const SETTINGS_KEY='valmex_live_settings_v2';
-const DEFAULT_SETTINGS={roofTariffs:[1250,1350,1450,1600],tileCost:136,accessoriesPercent:35,laborCost:300,consumables:10000,woodCostPerM3:6800,beamCostPerM3:4000,beamWidth:0.2,beamHeight:0.2,blockLengthCm:40,blockHeightCm:20,blockThicknessCm:20,blockWastePercent:0,masonryLaborPerM3:1600,commission:{3:5,4:6,6:8,10:13.5,12:15.5,18:20,24:25}};
+const DEFAULT_SETTINGS={roofTariffs:[1250,1350,1450,1600],tileCost:136,accessoriesPercent:35,laborCost:300,consumables:10000,woodCostPerM3:6800,beamCostPerM3:4000,beamWidth:0.2,beamHeight:0.2,blockLengthCm:40,blockHeightCm:20,blockThicknessCm:20,blockWastePercent:0,masonryLaborPerM3:1600,concretePriceDefault:4000,pumpCostDefault:0,slabOtherCostDefault:0,commission:{3:5,4:6,10:13.5,12:15.5,18:20,24:25}};
 function loadSettings(){
  const fallback={...DEFAULT_SETTINGS,roofTariffs:[...DEFAULT_SETTINGS.roofTariffs],commission:{...DEFAULT_SETTINGS.commission}};
  try{
@@ -558,8 +558,8 @@ function renderSettings(){
  Object.entries(settings.commission).forEach(([k,v])=>h+=`<div class="field"><label>${k} luni</label><input type="number" min="0" step="any" id="commission_${k}" value="${v}"></div>`);
  h+='</div><div class="actions" style="margin-top:14px"><button id="saveSettings">Salvează setările</button><button class="secondary" id="resetSettings">Restabilește valorile inițiale</button></div><p class="note">Atenție: setările sunt locale dispozitivului și browserului. Pentru sincronizare între utilizatori va fi necesară conectarea la o bază de date.</p>';
  p.innerHTML=h;p.classList.remove('hidden');$('closeSettings').onclick=()=>p.classList.add('hidden');
- $('saveSettings').onclick=()=>{const candidate={...settings,roofTariffs:settings.roofTariffs.map((_,i)=>Number($('tariff_'+i).value)),commission:{...settings.commission}};if(candidate.roofTariffs.some(x=>!Number.isFinite(x)||x<=0)||new Set(candidate.roofTariffs).size!==candidate.roofTariffs.length)return alert('Tarifele trebuie să fie pozitive și diferite.');for(const [k] of fields){const raw=$('setting_'+k).value;if(raw.trim()==='')return alert('Completează câmpul: '+k);const n=Number(raw);if(!Number.isFinite(n)||n<0||(['blockLengthCm','blockHeightCm','blockThicknessCm'].includes(k)&&n===0))return alert('Valoare invalidă: '+k);candidate[k]=n;}for(const k of Object.keys(candidate.commission)){const raw=$('commission_'+k).value;if(raw.trim()==='')return alert('Completează comisionul pentru '+k+' luni.');const n=Number(raw);if(!Number.isFinite(n)||n<0)return alert('Comision invalid pentru '+k+' luni.');candidate.commission[k]=n;}try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(candidate));const check=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');if(!check||JSON.stringify(check)!==JSON.stringify(candidate))throw new Error('Verificarea salvării a eșuat.');settings=candidate;state.beamWidth=settings.beamWidth;state.beamHeight=settings.beamHeight;alert('Setările au fost salvate și verificate în acest browser.');p.classList.add('hidden');}catch(e){console.error('VALMEX settings save:',e);alert('Salvarea a eșuat. Browserul nu a confirmat scrierea setărilor.');}}
- $('resetSettings').onclick=()=>{if(!confirm('Restabilești toate valorile inițiale?'))return;settings={...DEFAULT_SETTINGS,roofTariffs:[...DEFAULT_SETTINGS.roofTariffs],commission:{...DEFAULT_SETTINGS.commission}};saveSettings();renderSettings();};
+ $('saveSettings').onclick=async()=>{const btn=$('saveSettings');if(btn.disabled)return;btn.disabled=true;btn.textContent='Se salvează…';try{if(!crmAccess.admin)throw new Error('Doar administratorul poate modifica tarifele centrale.');const candidate={...settings,roofTariffs:settings.roofTariffs.map((_,i)=>Number($('tariff_'+i).value)),commission:{...settings.commission}};if(candidate.roofTariffs.some(x=>!Number.isFinite(x)||x<=0)||new Set(candidate.roofTariffs).size!==candidate.roofTariffs.length)throw new Error('Tarifele trebuie să fie pozitive și diferite.');for(const [k] of fields){const raw=$('setting_'+k).value;if(raw.trim()==='')throw new Error('Completează câmpul: '+k);const n=Number(raw);if(!Number.isFinite(n)||n<0||(['blockLengthCm','blockHeightCm','blockThicknessCm'].includes(k)&&n===0))throw new Error('Valoare invalidă: '+k);candidate[k]=n;}for(const k of Object.keys(candidate.commission)){const raw=$('commission_'+k).value;if(raw.trim()==='')throw new Error('Completează comisionul pentru '+k+' luni.');const n=Number(raw);if(!Number.isFinite(n)||n<0)throw new Error('Comision invalid pentru '+k+' luni.');candidate.commission[k]=n;}await saveCentralCalculatorSettings(candidate);settings=candidate;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(candidate));}catch(_){}state.beamWidth=settings.beamWidth;state.beamHeight=settings.beamHeight;state.masonryLaborRate=settings.masonryLaborPerM3;state.concretePrice=settings.concretePriceDefault;state.pumpCost=settings.pumpCostDefault;state.slabOtherCost=settings.slabOtherCostDefault;alert('Tarifele și costurile au fost salvate în Supabase și verificate. Toate conturile vor prelua valorile centrale.');p.classList.add('hidden');}catch(e){console.error('VALMEX central calculator settings:',e);alert('Salvarea centrală a eșuat: '+(e.message||e));}finally{btn.disabled=false;btn.textContent='Salvează setările';}}
+ $('resetSettings').onclick=async()=>{if(!crmAccess.admin)return alert('Doar administratorul poate modifica tarifele centrale.');if(!confirm('Restabilești valorile inițiale pentru toate conturile?'))return;const defaults={...DEFAULT_SETTINGS,roofTariffs:[...DEFAULT_SETTINGS.roofTariffs],commission:{...DEFAULT_SETTINGS.commission}};try{await saveCentralCalculatorSettings(defaults);settings=defaults;state.beamWidth=settings.beamWidth;state.beamHeight=settings.beamHeight;state.masonryLaborRate=settings.masonryLaborPerM3;state.concretePrice=settings.concretePriceDefault;state.pumpCost=settings.pumpCostDefault;state.slabOtherCost=settings.slabOtherCostDefault;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));renderSettings();alert('Valorile inițiale au fost restabilite în Supabase pentru toate conturile.');}catch(e){alert('Restabilirea centrală a eșuat: '+(e.message||e));}};
 }
 
 // Integrare CRM VALMEX – folosește aceeași sesiune Supabase ca modulele CRM.
@@ -587,30 +587,53 @@ async function initializeCrmAccess(){
   crmAccess.internalCosts=keys.has('quotes.internal_costs');
   crmAccess.internalProfit=keys.has('quotes.internal_profit');
  }
- // Încarcă tarifele configurate în catalogul central; fără chei asociate, păstrează setările existente.
- const {data:central,error:centralError}=await crmDb.from('material_catalog').select('calculator_key,unit_price,client_price,internal_price').eq('active',true).not('calculator_key','is',null);
- if(!centralError&&Array.isArray(central)&&central.length){
-  const map=new Map(central.map(x=>[String(x.calculator_key||''),x]));
-  const internal=k=>Number(map.get(k)?.internal_price??map.get(k)?.unit_price??0);
-  const client=k=>Number(map.get(k)?.client_price??0);
-  if(map.has('tile_cost'))settings.tileCost=internal('tile_cost');
-  if(map.has('accessories_percent'))settings.accessoriesPercent=internal('accessories_percent');
-  if(map.has('labor_cost'))settings.laborCost=internal('labor_cost');
-  if(map.has('consumables'))settings.consumables=internal('consumables');
-  if(map.has('wood_cost_per_m3'))settings.woodCostPerM3=internal('wood_cost_per_m3');
-  if(map.has('beam_cost_per_m3'))settings.beamCostPerM3=internal('beam_cost_per_m3');
-  if(map.has('block_price')&&internal('block_price')>0)state.blockPrice=internal('block_price');
-  if(map.has('masonry_labor')&&internal('masonry_labor')>0)state.masonryLaborRate=internal('masonry_labor');
-  if(map.has('concrete_price')&&internal('concrete_price')>0)state.concretePrice=internal('concrete_price');
-  if(map.has('pump_cost')&&internal('pump_cost')>0)state.pumpCost=internal('pump_cost');
-  if(map.has('slab_extra_cost')&&internal('slab_extra_cost')>0)state.slabOtherCost=internal('slab_extra_cost');
-  ['roof_tariff_1','roof_tariff_2','roof_tariff_3','roof_tariff_4'].forEach((key,i)=>{if(map.has(key)&&client(key)>0)settings.roofTariffs[i]=client(key)});
-  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){console.warn('Nu s-au putut salva tarifele centrale local',e);}
- }
+ // Sursa unică pentru Calculator LIVE: configurația centrală din Supabase, separată pe acces public și intern.
+ await loadCentralCalculatorSettings();
  crmAccess.ready=true;
  const settingsButton=$('settingsBtn');
- if(settingsButton&&!crmAccess.internalCosts)settingsButton.classList.add('hidden');
+ if(settingsButton&&!crmAccess.admin)settingsButton.classList.add('hidden');
  if(!crmAccess.calculator)throw new Error('Contul nu are permisiunea Calculator LIVE (calculator.access). Solicită acces administratorului.');
+}
+async function saveCentralCalculatorSettings(candidate){
+ if(!crmDb||!crmAccess.admin)throw new Error('Doar administratorul poate modifica tarifele centrale.');
+ const {data:{user},error:authError}=await crmDb.auth.getUser();
+ if(authError||!user?.id)throw new Error('Sesiunea administratorului nu este validă.');
+ const {roofTariffs,...internalValues}=candidate;
+ const rows=[
+  {setting_key:'roof_pricing',scope:'public',setting_value:{roofTariffs},updated_at:new Date().toISOString(),updated_by:user.id},
+  {setting_key:'internal_costs',scope:'internal',setting_value:internalValues,updated_at:new Date().toISOString(),updated_by:user.id}
+ ];
+ const {error}=await crmDb.from('calculator_settings').upsert(rows,{onConflict:'setting_key,scope'});
+ if(error)throw error;
+ const {data:verified,error:verifyError}=await crmDb.from('calculator_settings').select('setting_key,scope,setting_value').in('setting_key',['roof_pricing','internal_costs']);
+ if(verifyError)throw verifyError;
+ const byKey=new Map((verified||[]).map(x=>[x.setting_key,x]));
+ const publicSaved=byKey.get('roof_pricing')?.setting_value;
+ const internalSaved=byKey.get('internal_costs')?.setting_value;
+ if(!publicSaved||!internalSaved||JSON.stringify(publicSaved.roofTariffs)!==JSON.stringify(roofTariffs))throw new Error('Verificarea tarifelor publice în baza de date a eșuat.');
+ for(const [key,value] of Object.entries(internalValues)){if(JSON.stringify(internalSaved[key])!==JSON.stringify(value))throw new Error('Verificarea costului intern '+key+' a eșuat.');}
+}
+async function loadCentralCalculatorSettings(){
+ const {data,error}=await crmDb.from('calculator_settings').select('setting_key,scope,setting_value').in('setting_key',['roof_pricing','internal_costs']);
+ if(error)throw new Error('Nu s-au putut încărca tarifele centrale: '+error.message);
+ const byKey=new Map((data||[]).map(x=>[x.setting_key,x]));
+ const publicValues=byKey.get('roof_pricing')?.setting_value;
+ if(!publicValues||!Array.isArray(publicValues.roofTariffs)||publicValues.roofTariffs.length!==4)throw new Error('Tarifele centrale pentru acoperiș lipsesc sau sunt incomplete.');
+ settings.roofTariffs=publicValues.roofTariffs.map(Number);
+ const internalValues=byKey.get('internal_costs')?.setting_value;
+ if(internalValues){
+  for(const [key,value] of Object.entries(internalValues)){
+   if(key==='commission'&&value&&typeof value==='object')settings.commission={...settings.commission,...value};
+   else if(key in DEFAULT_SETTINGS&&key!=='roofTariffs'&&Number.isFinite(Number(value)))settings[key]=Number(value);
+  }
+  if(Number.isFinite(Number(internalValues.blockPrice)))state.blockPrice=Number(internalValues.blockPrice);
+ }
+ state.beamWidth=settings.beamWidth;state.beamHeight=settings.beamHeight;
+ state.masonryLaborRate=settings.masonryLaborPerM3;
+ state.concretePrice=settings.concretePriceDefault;
+ state.pumpCost=settings.pumpCostDefault;
+ state.slabOtherCost=settings.slabOtherCostDefault;
+ try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){console.warn('Cache local tarife: ',e);}
 }
 function requireInternalCosts(){if(!crmAccess.ready||!crmAccess.internalCosts){alert('Nu ai permisiunea de a consulta costurile interne VALMEX.');return false;}return true;}
 function requireInternalProfit(){if(!crmAccess.ready||!crmAccess.internalProfit){alert('Nu ai permisiunea de a consulta diferența financiară internă.');return false;}return true;}
