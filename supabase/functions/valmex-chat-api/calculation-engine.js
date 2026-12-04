@@ -12,8 +12,6 @@
     return { L, W, pitch, halfSpan, ridgeLength, slopeDepth, rise };
   }
   function area(state) {
-    const blockFaceArea = (Number(settings.blockLengthCm) / 100) * (Number(settings.blockHeightCm) / 100);
-    const blockThickness = Number(settings.blockThicknessCm) / 100;
     const g = roofGeometry(state);
     if (!g) return 0;
     if (Number(state.slopes) === 2) return 2 * Math.max(g.L, g.W) * g.slopeDepth;
@@ -76,6 +74,8 @@
     const masonryPerimeter = 2 * (Number(state.length) + Number(state.width));
     const masonryHeightM = Math.max(0, Number(state.masonryHeightCm) || 0) / 100;
     const masonrySegments = Array.isArray(state.masonrySegments) ? state.masonrySegments : [];
+    const blockFaceArea = (Number(settings.blockLengthCm) / 100) * (Number(settings.blockHeightCm) / 100);
+    const blockThickness = Number(settings.blockThicknessCm) / 100;
     const masonryGrossArea = state.masonry !== "yes" ? 0 :
       masonryType === "custom" ? masonrySegments.reduce((sum, segment) =>
         sum + Math.max(0, Number(segment.length) || 0) * Math.max(0, Number(segment.heightCm) || 0) / 100, 0) :
