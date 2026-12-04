@@ -36,7 +36,7 @@ async function start(){
       }catch(_){return null}
     };
     const {count:leadCount,error:leadError}=await db.from("lead_events").select("id",{count:"exact",head:true}).eq("status","nou");
-    const counts=await Promise.all([countUnreadChatMessages(),countFor(["offer","followup"])]);
+    const counts=await Promise.all([countUnreadChatMessages(),countFor(["offer"])]);
     const targets=[{href:"chat.html",count:counts[0]},{href:"oferte.html",count:counts[1]},{href:"lead-tracker.html",count:leadError?null:(leadCount||0)}];
     targets.forEach(({href,count})=>{
       const a=nav.querySelector('a[href="'+href+'"]');if(!a)return;
