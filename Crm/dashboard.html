@@ -428,6 +428,47 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  #dashboard-reference-bottom .recent-main small{font-size:8px!important}
  #dashboard-reference-main .analytics-head h2{font-size:13px!important}
 }
+
+/* Tablet/desktop composition pass — proportions, full legend labels, and denser lists. */
+@media(min-width:768px){
+ .content{grid-template-rows:auto minmax(0,.96fr) auto minmax(0,1.04fr)!important;gap:12px!important}
+ #dashboard-reference-main{min-height:0!important}
+ #dashboard-reference-main>.analytics-panel{min-height:0!important}
+ #dashboard-reference-main .dashboard-donut-layout{justify-content:space-between!important;gap:8px!important}
+ #dashboard-reference-main .dashboard-donut{width:clamp(106px,13vh,132px)!important;height:clamp(106px,13vh,132px)!important}
+ #dashboard-reference-main .dashboard-donut-legend{flex:1 1 0!important;min-width:0!important;max-width:none!important;gap:8px!important;overflow:visible!important}
+ #dashboard-reference-main .dashboard-donut-legend li{grid-template-columns:9px minmax(0,1fr) auto auto!important;gap:5px!important;font-size:10px!important}
+ #dashboard-reference-main .dashboard-donut-legend li span{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+ #dashboard-reference-main .dashboard-donut-legend b{font-size:10px!important}
+ #dashboard-reference-main .dashboard-donut-legend small{font-size:9px!important;display:block!important}
+ #dashboard-reference-bottom .recent-row{min-height:42px!important;padding:6px 3px!important}
+ #dashboard-reference-bottom .recent-main b{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #dashboard-reference-bottom .recent-main small{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.3!important}
+ #dashboard-reference-bottom .important-notification .recent-main b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #dashboard-reference-bottom .important-notification .recent-main small{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+ #dashboard-reference-bottom .recent-panel{scrollbar-width:thin}
+}
+@media(min-width:768px) and (max-width:1100px){
+ .content{grid-template-rows:auto minmax(0,.92fr) auto minmax(0,1.08fr)!important;gap:9px!important}
+ #dashboard-reference-main .dashboard-donut{width:clamp(100px,12vh,118px)!important;height:clamp(100px,12vh,118px)!important}
+ #dashboard-reference-main .dashboard-donut-legend{gap:6px!important}
+ #dashboard-reference-main .dashboard-donut-legend li{grid-template-columns:8px minmax(0,1fr) auto!important;font-size:9px!important}
+ #dashboard-reference-main .dashboard-donut-legend li span{font-size:9px!important}
+ #dashboard-reference-main .dashboard-donut-legend small{display:none!important}
+ #dashboard-reference-bottom .recent-main b{font-size:10px!important}
+ #dashboard-reference-bottom .recent-main small{font-size:8px!important}
+}
+@media(min-width:768px) and (max-height:760px){
+ .content{grid-template-rows:auto minmax(0,.9fr) auto minmax(0,1.1fr)!important}
+ #dashboard-reference-main .dashboard-donut{width:clamp(94px,11vh,112px)!important;height:clamp(94px,11vh,112px)!important}
+ #dashboard-reference-main .dashboard-donut-legend{gap:5px!important}
+ #dashboard-reference-bottom .recent-row{min-height:38px!important;padding:4px 2px!important}
+}
+@media(max-width:767px){
+ #dashboard-reference-main .dashboard-donut-layout{flex-wrap:nowrap!important}
+ #dashboard-reference-main .dashboard-donut-legend{max-width:none!important}
+ #dashboard-reference-bottom .recent-row{min-height:48px!important}
+}
 </style>
 </head><body>
 <div class="layout">
@@ -571,7 +612,7 @@ async function loadDashboardChatAlerts(){
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError||!user)throw new Error("Sesiunea CRM nu este disponibilă.");
   const [feedResult,unreadResult]=await Promise.all([
-   db.from("crm_notifications").select("id,event_type,title,body,target_url,created_at,read_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(3),
+   db.from("crm_notifications").select("id,event_type,title,body,target_url,created_at,read_at").eq("recipient_id",user.id).order("read_at",{ascending:true,nullsFirst:true}).order("created_at",{ascending:false}).limit(3),
    db.from("crm_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null)
   ]);
   if(feedResult.error)throw feedResult.error;
