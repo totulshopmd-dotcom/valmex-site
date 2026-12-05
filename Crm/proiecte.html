@@ -192,6 +192,13 @@ async function initialize(){
  if(!canCreate){$("addBtn").disabled=true;$("addBtn").title="Rolul contului nu permite crearea proiectelor.";}
  await Promise.all([loadClients(),loadProfiles()]);
  await loadProjects();
+ const action=new URLSearchParams(location.search).get("action");
+ if(action==="create"||action==="new"){
+  if(["administrator","vanzari","responsabil_santier"].includes(currentProfile.role)){
+   openModal();
+   setTimeout(()=>$("clientId").focus(),0);
+  }else feedback("Rolul contului nu permite crearea unui proiect.");
+ }
 }
 async function loadClients(){
  const rows=[];let from=0;const size=500;
