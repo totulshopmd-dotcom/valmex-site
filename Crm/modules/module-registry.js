@@ -46,6 +46,14 @@
 
   // One SVG icon source for every CRM sidebar renderer (Dashboard, App Shell, legacy pages).
   const iconMarkup = {
+    'activity-client': '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    'activity-project': '<path d="m12 3 9 4.8-9 4.8-9-4.8L12 3Z"/><path d="m3 12 9 4.8 9-4.8M3 16.2l9 4.8 9-4.8"/>',
+    'notification-chat': '<path d="M20.5 11.5a7.8 7.8 0 0 1-8 7.5 8.8 8.8 0 0 1-3.4-.7L4 20l1.2-4.1a7.2 7.2 0 0 1-1-3.9A7.8 7.8 0 0 1 12.5 4a7.8 7.8 0 0 1 8 7.5Z"/><path d="M8.5 11.5h8M8.5 14.5h5"/>',
+    'notification-lead': '<path d="M4 19.5V5.8M4 19.5h16"/><path d="m7.5 15 3.2-3.3 2.7 2.1 4.8-6"/><path d="M15.5 7.8h2.7v2.7"/>',
+    'notification-offer': '<path d="M6 3h8l4.5 4.5v13.7H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4.8h4.5M8 12h8M8 16h5"/>',
+    'notification-followup': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2M18.5 4.8l1.7 2.1-2.4 1.2"/>',
+    'notification-task': '<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/>',
+    'notification-system': '<path d="m12 2.8 8 3v5.7c0 5.1-3.4 8.5-8 10.3-4.6-1.8-8-5.2-8-10.3V5.8Z"/><path d="m8.5 12.2 2.3 2.3 4.8-5"/>',
     dashboard: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="3.5" width="7" height="4.5" rx="1.3"/><rect x="13.5" y="10.5" width="7" height="10" rx="1.3"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.3"/>',
     clients: '<path d="M16 20.5v-1.7a3.8 3.8 0 0 0-3.8-3.8H7.8A3.8 3.8 0 0 0 4 18.8v1.7"/><circle cx="10" cy="7.5" r="3.7"/><path d="M16.5 4.2a3.8 3.8 0 0 1 0 7.2M18 15.2a3.8 3.8 0 0 1 2 3.4v1.9"/>',
     'lead-tracker': '<path d="M4 19.5V5.8"/><path d="M4 19.5h16"/><path d="m7.5 15 3.2-3.3 2.7 2.1 4.8-6"/><path d="M15.5 7.8h2.7v2.7"/>',
