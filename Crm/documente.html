@@ -326,7 +326,8 @@ async function generateContract(e){
  if(start&&end&&end<start){toast("Data finalizării nu poate preceda data începerii.");return}
  const schedule=[...$("contractSchedule").querySelectorAll(".schedule-row")].map(r=>({label:r.querySelector(".schedule-label").value.trim(),amount:Number(r.querySelector(".schedule-amount").value)}));
  if(!schedule.length||schedule.some(x=>!x.label||!Number.isFinite(x.amount)||x.amount<=0)){toast("Completează corect toate tranșele.");return}
- const total=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x)),0);
+ const subtotal=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x)),0);
+ const total=subtotal*(1-Number(activeQuote.discount_percent||0)/100);
  const scheduled=schedule.reduce((s,x)=>s+x.amount,0);
  if(Math.abs(total-scheduled)>0.01){toast("Totalul tranșelor trebuie să coincidă cu oferta acceptată.");return}
  const existing=await db.from("contracts").select("id,contract_code,version,status").eq("project_id",selectedProject.id).order("version",{ascending:false}).limit(1);
