@@ -697,10 +697,9 @@ function crmPayload(){const c=costs(),name=splitClientName(state.clientName),add
  const notes=`Ofertă generată în VALMEX LIVE. Total proiect: ${fmt(c.clientTotal)} lei. ${state.payment==='installments'?`Avans proiect: ${fmt(c.firstPayment)} lei. Sold proiect estimativ: ${fmt(c.financedBalance)} lei. ${state.months} rate; rată lunară estimativă proiect: ${fmt(c.monthlyBase)} lei; ultima ${fmt(c.lastMonthly)} lei. `:'Plată integrală.'}${packageFinance?` PACHET COMUN ${offerProjects.length} PROIECTE: valoare totală ${fmt(packageFinance.totalSale)} lei; avans cumulat ${fmt(packageFinance.totalAdvance)} lei; sold finanțat ${fmt(packageFinance.financedBalance)} lei; comision unic ${fmt(packageFinance.commissionPercent)}% = ${fmt(packageFinance.commission)} lei; achitat de ${packageFinance.payer==='valmex'?'VALMEX':'client'}; ${packageFinance.months} rate de ${fmt(packageFinance.monthlyBase)} lei, ultima ${fmt(packageFinance.lastMonthly)} lei. `:''}`;
  return {p_client:{phone:'+373'+phone.slice(3),first_name:name.first_name,last_name:name.last_name,email:state.clientEmail||null,region:null,locality,address:address||null,work_type:crmWorkType()},p_project:{title:`Proiect ${crmProjectNumber} – ${crmWorkType()} – ${state.clientName}`,work_type:crmWorkType(),address:address||null},p_measurement:{work_type:crmWorkType(),length_m:Number(state.length),width_m:Number(state.width),height_m:state.masonry==='yes'&&state.masonryType!=='custom'?Number(state.masonryHeightCm)/100:null,area_m2:c.A,slope_degrees:Number(state.pitch),technical_details:technical,notes},p_quotation:{title:`Ofertă proiect ${crmProjectNumber} – ${crmWorkType()} – ${state.clientName}`,status:'ciorna',valid_until:null,discount_percent:0,notes,terms:packageFinance?`Finanțare comună pentru ${offerProjects.length} proiecte. Total pachet: ${fmt(packageFinance.totalSale)} lei; avans cumulat: ${fmt(packageFinance.totalAdvance)} lei; sold finanțat: ${fmt(packageFinance.financedBalance)} lei; ${packageFinance.months} rate de ${fmt(packageFinance.monthlyBase)} lei, ultima rată ${fmt(packageFinance.lastMonthly)} lei.`:state.payment==='installments'?`Avans către VALMEX: ${fmt(c.firstPayment)} lei. Sold finanțat: ${fmt(c.financedBalance)} lei în ${state.months} rate către compania de finanțare.`:'Plată integrală.'},p_items:crmItems(c)};
 }
-async function makeClientPdfBlob(){
+async function makePrintdocBlob(){
  if(typeof window.html2canvas!=='function')throw new Error('Biblioteca html2canvas nu s-a încărcat.');
  if(!window.jspdf||typeof window.jspdf.jsPDF!=='function')throw new Error('Biblioteca jsPDF nu s-a încărcat.');
- makePdf('client',false);
  const source=$('printdoc');
  if(!source||!source.innerHTML.trim())throw new Error('Conținutul ofertei PDF este gol.');
  const wrap=document.createElement('div');
@@ -741,7 +740,28 @@ async function makeClientPdfBlob(){
   return blob;
  }finally{wrap.remove();}
 }
+async function makePdfBlob(kind='client'){
+ if(kind==='internal'&&!requireInternalCosts())throw new Error('Accesul la costurile interne nu este permis.');
+ makePdf(kind,false);
+ return makePrintdocBlob();
+}
+async function makeClientPdfBlob(){return makePdfBlob('client');}
 async function uploadClientPdf(result,combinedPdf){const {data:{user},error:userError}=await crmDb.auth.getUser();if(userError||!user)throw new Error('Sesiunea CRM a expirat. Autentifică-te din nou.');const blob=combinedPdf||await makeClientPdfBlob();const path=`clients/${result.client_id}/projects/${result.project_id}/${result.quotation_code}-oferta-client.pdf`;const {error:uploadError}=await crmDb.storage.from('valmex-clienti').upload(path,blob,{contentType:'application/pdf',upsert:true});if(uploadError)throw new Error('Oferta a fost salvată în CRM, dar PDF-ul nu a putut fi încărcat: '+uploadError.message);const {data:existingDoc,error:lookupError}=await crmDb.from('documents').select('id').eq('storage_path',path).limit(1);if(lookupError)throw new Error('PDF-ul a fost încărcat, dar verificarea registrului de documente a eșuat: '+lookupError.message);if(!existingDoc||existingDoc.length===0){const {error:docError}=await crmDb.from('documents').insert({client_id:result.client_id,project_id:result.project_id,file_name:`${result.quotation_code}-oferta-client.pdf`,storage_path:path,category:'oferta_client',uploaded_by:user.id});if(docError)throw new Error('PDF-ul a fost încărcat, dar înregistrarea documentului a eșuat: '+docError.message);}crmPdfUploaded=true;}
+async function uploadInternalPdf(result,internalPdf){
+ const {data:{user},error:userError}=await crmDb.auth.getUser();
+ if(userError||!user)throw new Error('Sesiunea CRM a expirat. Autentifică-te din nou.');
+ if(!crmAccess.internalCosts)throw new Error('Nu ai permisiunea de a atașa calculul intern.');
+ const path=`clients/${result.client_id}/projects/${result.project_id}/${result.quotation_code}-calcul-intern.pdf`;
+ const {error:uploadError}=await crmDb.storage.from('valmex-internal').upload(path,internalPdf,{contentType:'application/pdf',upsert:true});
+ if(uploadError)throw new Error('Calculul intern nu a putut fi încărcat: '+uploadError.message);
+ const {data:existingDoc,error:lookupError}=await crmDb.from('documents').select('id').eq('storage_path',path).eq('category','calcul_intern').limit(1);
+ if(lookupError)throw new Error('Fișierul a fost încărcat, dar verificarea registrului a eșuat: '+lookupError.message);
+ if(!existingDoc||existingDoc.length===0){
+  const {error:docError}=await crmDb.from('documents').insert({client_id:result.client_id,project_id:result.project_id,file_name:`${result.quotation_code}-calcul-intern.pdf`,storage_path:path,category:'calcul_intern',uploaded_by:user.id});
+  if(docError)throw new Error('Fișierul a fost încărcat, dar înregistrarea documentului a eșuat: '+docError.message);
+ }
+ return true;
+}
 async function addToCrm(){
  if(crmSaveBusy)return;
  const button=$('saveToCrm');if(!button)return;
@@ -846,7 +866,11 @@ async function addToCrm(){
   if(!result?.success||!result.client_id||!result.project_id||!result.quotation_id||!result.quotation_code)
    throw new Error('CRM nu a confirmat salvarea unică a ofertei comune.');
   await uploadClientPdf(result,combinedPdf);
-  crmSaveResult={...result,success:true,pdfUploaded:true};
+  if(crmAccess.internalCosts){
+   const internalPdf=await makePdfBlob('internal');
+   await uploadInternalPdf(result,internalPdf);
+  }
+  crmSaveResult={...result,success:true,pdfUploaded:true,internalPdfUploaded:!!crmAccess.internalCosts};
   crmSaveResults=[crmSaveResult];
   crmFeedback('Oferta comună a fost salvată o singură dată în CRM pentru '+offerProjects.length+' proiecte. Un singur cod de ofertă: '+result.quotation_code+'. PDF-ul comun este atașat în arhivă.');
   button.textContent='Oferta comună salvată ✓';button.disabled=true;
@@ -861,6 +885,65 @@ async function addToCrm(){
   Object.assign(state,stateDefaults(),original);
   crmSaveBusy=false;
  }
+}
+
+function archivedInternalHtml(record,quote){
+ const s=record.state||{},c=record.calc||{};
+ const rows=[];
+ const add=(label,value)=>{if(value!==undefined&&value!==null&&value!=='')rows.push(row(label,value));};
+ add('Client',s.clientName||'—');add('Telefon',s.clientPhone||'—');add('Adresă obiectiv',s.clientAddress||'—');
+ add('Data calculului arhivat',record.date?new Date(record.date).toLocaleString('ro-RO'):'—');
+ add('Dimensiuni casă',(s.length||'—')+' × '+(s.width||'—')+' m');
+ add('Configurație acoperiș',(s.slopes||'—')+' ape · '+(s.pitch||'—')+'° · șandrama '+(Number(s.eave||0)*100).toFixed(0)+' cm');
+ add('Suprafață calculată',Number(c.A||0).toLocaleString('ro-RO',{maximumFractionDigits:2})+' m²');
+ add('Tip lucrare',s.type==='turnkey'?'Acoperiș la cheie':s.type==='install'?'Montare acoperiș':'Doar materiale');
+ add('Tarif de vânzare',money(s.price||0)+'/m²');add('Valoare ofertă arhivată',money(c.sale||0));
+ const costs=[];
+ const cost=(label,value)=>{if(value!==undefined&&value!==null&&Number.isFinite(Number(value)))costs.push(row(label,money(value)));};
+ cost('Țiglă metalică',c.tile);cost('Accesorii',c.accessories);
+ if(c.woodVol){add('Căpriori',Number(c.woodVol.rafters||0).toLocaleString('ro-RO',{maximumFractionDigits:3})+' m³');add('Contrașipci',Number(c.woodVol.counter||0).toLocaleString('ro-RO',{maximumFractionDigits:3})+' m³');add('Șipci',Number(c.woodVol.battens||0).toLocaleString('ro-RO',{maximumFractionDigits:3})+' m³');add('Volum total lemn',Number(c.woodVol.total||0).toLocaleString('ro-RO',{maximumFractionDigits:3})+' m³');}
+ cost('Cost lemn',c.woodCost);cost('Manoperă internă',c.labor);cost('Consumabile',c.consumables);
+ cost('Centură beton',c.beamCost);cost('Cost blocuri',c.blockCost);cost('Manoperă zidărie',c.masonryLaborCost);cost('Cost zidărie',c.masonryCost);
+ cost('Cost placare frontoane',c.frontonSheetMaterialCost);cost('Accesorii frontoane',c.frontonSheetAccessoriesCost);cost('Manoperă frontoane',c.frontonSheetLaborCost);cost('Cost zidărie frontoane',c.frontonMasonryCost);
+ cost('Cost planșeu',c.slabCost);cost('Comision finanțare',c.commission);cost('Cheltuieli cunoscute',c.known);
+ if(crmAccess.internalProfit)cost('Diferență înainte de alte cheltuieli',c.remaining);
+ const note='Document generat din valorile salvate în arhiva Calculatorului Live. Calculul nu a fost refăcut cu tarifele actuale.';
+ return '<section class="pdf-sheet"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e30613;padding-bottom:10px"><strong style="font-size:22px"><span style="color:#171717">VAL</span><span style="color:#e30613">MEX</span></strong><strong style="color:#e30613">DOCUMENT INTERN · CONFIDENȚIAL</strong></div><h1 style="text-align:center;margin:18px 0 8px">CALCUL INTERN VALMEX</h1><p><strong>Oferta CRM:</strong> '+esc(quote.quotation_code||'')+'</p><p><strong>Client:</strong> '+esc(s.clientName||'—')+' · '+esc(s.clientPhone||'—')+'</p><div class="summary">'+rows.join('')+'</div><h2>Structura costurilor salvate</h2><div class="summary">'+costs.join('')+'</div><p style="margin-top:18px;padding:10px;border-left:3px solid #e30613;background:#f7f7f7">'+note+'</p><p style="margin-top:24px"><strong>VALMEX</strong> · www.valmex.md · +373 780 26212</p></section>';
+}
+async function createArchivedInternalPdfBlob(record,quote){
+ $('printdoc').innerHTML=archivedInternalHtml(record,quote);
+ return makePrintdocBlob();
+}
+function normalizeInternalMatch(value){
+ return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function normalizeInternalPhone(value){
+ let digits=String(value||'').replace(/\\D/g,'');
+ if(digits.startsWith('00'))digits=digits.slice(2);
+ if(digits.startsWith('0'))digits='373'+digits.slice(1);
+ if(digits.length===8)digits='373'+digits;
+ return digits;
+}
+async function handleInternalArchiveAttach(){
+ const params=new URLSearchParams(location.search),quotationId=params.get('attach_internal_quote');
+ if(!quotationId)return;
+ if(!crmAccess.internalCosts)throw new Error('Contul nu are permisiunea quotes.internal_costs.');
+ const {data:quote,error:quoteError}=await crmDb.from('quotations').select('id,quotation_code,client_id,project_id,clients(first_name,last_name,phone)').eq('id',quotationId).maybeSingle();
+ if(quoteError||!quote)throw new Error('Oferta selectată nu a putut fi identificată.');
+ const client=quote.clients||{},phone=normalizeInternalPhone(client.phone),name=normalizeInternalMatch([client.first_name,client.last_name].filter(Boolean).join(' '));
+ const {data:archives,error:archiveError}=await crmDb.from('valmex_live_archives').select('id,record').order('id',{ascending:false});
+ if(archiveError)throw new Error('Arhiva Calculatorului Live nu poate fi citită: '+archiveError.message);
+ const matches=(archives||[]).filter(item=>{
+  const s=item.record?.state||{};
+  return phone&&normalizeInternalPhone(s.clientPhone)===phone&&name&&normalizeInternalMatch(s.clientName)===name;
+ });
+ if(matches.length!==1)throw new Error(matches.length?'Există mai multe calcule arhivate pentru acest client. Nu am atașat nimic pentru a evita asocierea greșită.':'Nu există un calcul arhivat cu același nume și număr de telefon pentru această ofertă.');
+ const record=matches[0].record;
+ if(!record?.calc||!record?.state)throw new Error('Înregistrarea arhivată nu conține valorile complete ale calculului.');
+ const pdf=await createArchivedInternalPdfBlob(record,quote);
+ await uploadInternalPdf({client_id:quote.client_id,project_id:quote.project_id,quotation_code:quote.quotation_code},pdf);
+ alert('Calculul intern arhivat a fost atașat la oferta '+quote.quotation_code+'.');
+ params.delete('attach_internal_quote');history.replaceState({},'',location.pathname+(params.toString()?'?'+params.toString():''));
 }
 
 $('settingsBtn').onclick=renderSettings;
@@ -1097,7 +1180,7 @@ function showLiveStartupError(err){
 window.addEventListener('error',event=>{if(event.error)showLiveStartupError(event.error);});
 window.addEventListener('unhandledrejection',event=>showLiveStartupError(event.reason));
 try{render();}catch(renderError){showLiveStartupError(renderError);}
-initializeCrmAccess().then(()=>{checkReminders();try{render();}catch(renderError){showLiveStartupError(renderError);}}).catch(showLiveStartupError);
+initializeCrmAccess().then(async()=>{checkReminders();try{render();}catch(renderError){showLiveStartupError(renderError);}try{await handleInternalArchiveAttach();}catch(attachError){alert(attachError.message||String(attachError));}}).catch(showLiveStartupError);
 
 </script>
 <script src="components/persistent-nav.js?v=20261204-offercountfix"></script>
