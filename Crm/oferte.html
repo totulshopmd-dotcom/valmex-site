@@ -111,8 +111,8 @@ const internalArchiveMatchIds=new Set(),internalArchiveAmbiguousIds=new Set();
 if(canInternalCosts&&canLiveCalculator){
  const {data:archiveRows,error:archiveError}=await fetchAllPages(()=>db.from('valmex_live_archives').select('record'));
  if(archiveError)throw new Error('Arhiva calculului intern nu poate fi verificată: '+archiveError.message);
- const normalizePhone=v=>{let d=String(v||'').replace(/\\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='373'+d.slice(1);if(d.length===8)d='373'+d;return d;};
- const normalizeName=v=>String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const normalizePhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='373'+d.slice(1);if(d.length===8)d='373'+d;return d;};
+ const normalizeName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  records.forEach(q=>{
   const phone=normalizePhone(q.client?.phone),name=normalizeName([q.client?.first_name,q.client?.last_name].filter(Boolean).join(' '));
   const matches=(archiveRows||[]).filter(a=>{const s=a.record?.state||{};return phone&&name&&normalizePhone(s.clientPhone)===phone&&normalizeName(s.clientName)===name;});
