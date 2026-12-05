@@ -229,6 +229,66 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  #dashboard-reference-shortcuts .quick-icon{width:34px!important;height:34px!important}
  #dashboard-reference-bottom .recent-panel{max-height:320px!important}
 }
+
+/* Reference header controls and notification feed */
+.header-brand-profile{display:flex!important;align-items:center!important;gap:14px!important}
+.dashboard-reference-title{flex:none!important}
+.dashboard-reference-date{margin-left:auto!important;height:40px;display:flex;align-items:center}
+.dashboard-reference-bell{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid var(--vmx-line);border-radius:11px;background:#fff;color:#303743;text-decoration:none;box-shadow:var(--vmx-shadow)}
+.dashboard-reference-bell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-reference-bell span{position:absolute;right:-5px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--vmx-red);color:white;font-size:10px;font-weight:800;display:grid;place-items:center}
+.dashboard-reference-bell span[hidden]{display:none}
+#dashboard-reference-main #todaySection #refreshToday{display:none!important}
+#dashboard-reference-bottom .important-notification{grid-template-columns:34px minmax(0,1fr) auto!important;min-height:42px}
+#dashboard-reference-bottom .important-notification .recent-icon{width:32px;height:32px}
+#dashboard-reference-bottom .important-notification .recent-main small{font-size:9px;line-height:1.35;white-space:normal}
+#dashboard-reference-bottom .notification-unread{background:#fff0f1!important;color:#b42318!important;font-weight:800}
+@media(min-width:768px) and (max-width:1100px){
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .stat{min-height:66px!important;padding:7px!important;gap:7px!important}
+ .ref-stat-icon{display:none!important}
+ .stat strong{font-size:21px!important;margin:3px 0 1px!important}
+ .stat small{font-size:10px!important}
+ .stat em{font-size:8px!important}
+ #dashboard-reference-main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+ #dashboard-reference-main>.analytics-panel{grid-column:auto!important;min-height:0!important;padding:9px!important}
+ #dashboard-reference-main .section-head h2{font-size:12px!important}
+ #dashboard-reference-main .section-head p{font-size:9px!important}
+ #dashboard-reference-main .section-head .btn{display:none!important}
+ #dashboard-reference-main .pipeline-panel,#dashboard-reference-main #todaySection .recent-panel{padding:8px!important}
+ .dashboard-donut-layout{gap:5px!important}
+ .dashboard-donut{width:clamp(78px,11vh,112px)!important;height:clamp(78px,11vh,112px)!important}
+ .dashboard-donut-legend{min-width:72px!important;gap:5px!important}
+ .dashboard-donut-legend li{font-size:9px!important;grid-template-columns:7px minmax(0,1fr) auto!important}
+ .dashboard-donut-legend small{display:none!important}
+ #dashboard-reference-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+ #dashboard-reference-shortcuts .quick-action{min-height:48px!important;padding:6px!important;gap:5px!important}
+ #dashboard-reference-shortcuts .quick-icon{width:30px!important;height:30px!important}
+ #dashboard-reference-shortcuts .quick-action b{font-size:10px!important}
+ #dashboard-reference-shortcuts .quick-action small{font-size:8px!important}
+ #dashboard-reference-bottom{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
+ #dashboard-reference-bottom .section-head h2{font-size:12px!important}
+ #dashboard-reference-bottom .recent-row{padding:4px 2px!important}
+ #dashboard-reference-bottom .recent-main b{font-size:10px!important}
+ #dashboard-reference-bottom .recent-main small{font-size:8px!important}
+ #dashboard-reference-bottom .recent-tag{font-size:8px!important;padding:3px 5px!important}
+ .dashboard-reference-title strong{font-size:15px!important}
+ .dashboard-reference-title small{font-size:9px!important}
+ .dashboard-reference-date{font-size:9px!important;padding:6px!important}
+ .dashboard-reference-bell{width:32px;height:32px}
+ .header-usercopy{display:none!important}
+}
+@media(max-width:767px){
+ .header-brand-profile{gap:8px!important}
+ .dashboard-reference-title{padding-left:8px!important}
+ .dashboard-reference-title strong{font-size:14px!important}
+ .dashboard-reference-title small{display:none!important}
+ .dashboard-reference-date{display:none!important}
+ .dashboard-reference-bell{width:34px;height:34px}
+ .dashboard-reference-bell svg{width:17px;height:17px}
+ .header-user{margin-left:auto!important}
+ .top-actions{order:-1!important}
+}
 </style>
 </head><body>
 <div class="layout">
@@ -376,14 +436,39 @@ async function loadProjectPipeline(){
  }catch(err){host.innerHTML='<div class="recent-empty">Distribuția proiectelor nu poate fi încărcată: '+escapeTrash(err.message||err)+'</div>';}
 }
 async function loadDashboardChatAlerts(){
- const host=$("chatAlertsList");if(!host)return;host.innerHTML='<div class="recent-empty">Se verifică mesajele...</div>';
- try{const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error("Sesiunea CRM nu este disponibilă.");
- const response=await fetch("https://qejnbbzhpvfjeqzwotwt.supabase.co/functions/v1/valmex-chat-api",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"staff_inbox",status:""})});let data={};try{data=await response.json()}catch{}if(!response.ok||data.error)throw new Error(data.error||"Inbox indisponibil.");
- const rows=(data.conversations||[]).filter(x=>Number(x.staff_unread_count||0)>0||["nou","escaladat"].includes(String(x.status||"").toLowerCase())).sort((a,b)=>new Date(b.last_message_at||b.created_at)-new Date(a.last_message_at||a.created_at)).slice(0,12);
- if(!rows.length){host.innerHTML='<div class="recent-empty">Nu sunt conversații care necesită atenție.</div>';return;}
- host.innerHTML=rows.map(x=>'<a class="recent-row client" href="chat.html?conversation_id='+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit"><span class="recent-icon">✉</span><span class="recent-main"><b>'+escapeTrash(x.visitor_name||"Vizitator")+'</b><small>'+escapeTrash(x.last_message_preview||"Conversație nouă")+' · '+escapeTrash(x.status||"")+'</small></span><span class="recent-tag" style="background:#fff0f0;color:#b42318">'+(Number(x.staff_unread_count||0)>0?"Mesaj nou":"Necesită preluare")+'</span><span class="recent-date">'+(x.last_message_at?new Date(x.last_message_at).toLocaleDateString("ro-RO"):"")+'</span></a>').join("");
- }catch(err){host.innerHTML='<div class="recent-empty">Alertele chat nu au putut fi încărcate: '+escapeTrash(err.message||err)+'</div>';}
+ const host=$("chatAlertsList");if(!host)return;
+ host.innerHTML='<div class="recent-empty">Se încarcă notificările...</div>';
+ try{
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError||!user)throw new Error("Sesiunea CRM nu este disponibilă.");
+  const {data:rows,error}=await db.from("crm_notifications")
+   .select("id,event_type,title,body,target_url,created_at,read_at")
+   .eq("recipient_id",user.id)
+   .order("created_at",{ascending:false})
+   .limit(8);
+  if(error)throw error;
+  const items=rows||[];
+  const unread=items.filter(x=>!x.read_at).length;
+  const badge=document.getElementById("dashboardNotificationBadge");
+  if(badge){badge.textContent=unread?String(unread):"";badge.hidden=!unread;}
+  if(!items.length){host.innerHTML='<div class="recent-empty">Nu există notificări în acest moment.</div>';return;}
+  const icons={chat:"✉",lead:"◎",offer:"▤",followup:"↻",task:"✓",project:"▦",system:"!"};
+  host.innerHTML=items.map(x=>{
+   const rawUrl=String(x.target_url||"notificari.html");
+   const href=/^(https?:\/\/|\/|[A-Za-z0-9_.-]+\.html)/i.test(rawUrl)?rawUrl:"notificari.html";
+   const time=x.created_at?new Date(x.created_at).toLocaleString("ro-RO",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+   return '<a class="recent-row important-notification" href="'+escapeTrash(href)+'" style="text-decoration:none;color:inherit">'
+    +'<span class="recent-icon">'+(icons[x.event_type]||"•")+'</span>'
+    +'<span class="recent-main"><b>'+escapeTrash(x.title||"Notificare VALMEX")+'</b><small>'+escapeTrash(x.body||"")+' · '+escapeTrash(time)+'</small></span>'
+    +'<span class="recent-tag '+(!x.read_at?"notification-unread":"")+'">'+(!x.read_at?"Nouă":"Citită")+'</span>'
+    +'</a>';
+  }).join("");
+ }catch(err){
+  host.innerHTML='<div class="recent-empty">Notificările nu au putut fi încărcate: '+escapeTrash(err.message||err)+'</div>';
+  console.warn("Dashboard notification feed:",err);
+ }
 }
+$("refreshChatAlerts")?.addEventListener("click",loadDashboardChatAlerts);
 $("refreshChatAlerts")?.addEventListener("click",loadDashboardChatAlerts);
 async function loadTodayItems(){
  const host=$("todayItems");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
@@ -568,8 +653,14 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  if(top&&!top.querySelector('.dashboard-reference-date')){
   const date=document.createElement('div');date.className='dashboard-reference-date';
   date.textContent=new Date().toLocaleDateString('ro-RO',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  const user=brandProfile?.querySelector('.header-user');
+  if(user)user.insertAdjacentElement('beforebegin',date);else brandProfile?.append(date);
+  const bell=document.createElement('a');bell.className='dashboard-reference-bell';bell.href='notificari.html';
+  bell.setAttribute('aria-label','Deschide notificările CRM');bell.title='Notificări';
+  bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="dashboardNotificationBadge" hidden></span>';
+  if(user)user.insertAdjacentElement('beforebegin',bell);else brandProfile?.append(bell);
   const actions=top.querySelector('.top-actions');
-  if(actions)actions.insertAdjacentElement('beforebegin',date);else top.append(date);
+  if(actions&&brandProfile)brandProfile.insertAdjacentElement('beforebegin',actions);
  }
 
  // Main three-column band: revenue, real project status, and real due tasks.
@@ -614,6 +705,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const chatDesc=chat.querySelector('.section-head p');
  if(chatDesc)chatDesc.textContent='Mesaje noi și conversații care necesită preluare';
  const refresh=chat.querySelector('#refreshChatAlerts');if(refresh)refresh.hidden=true;
+ const refreshTasks=today.querySelector('#refreshToday');if(refreshTasks)refreshTasks.hidden=true;
 
  // Four genuine navigation shortcuts; no demo actions.
  const actions=[...quick.querySelectorAll('.quick-action')];
