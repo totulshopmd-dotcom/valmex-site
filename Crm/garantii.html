@@ -184,6 +184,7 @@ async function saveWarrantyPdfToProject(w,project,client){
  host.style.cssText="position:fixed;left:-12000px;top:0;width:210mm;background:#fff;z-index:-1";
  const clone=source.cloneNode(true);
  clone.style.cssText="box-sizing:border-box;display:flex;flex-direction:column;width:210mm;min-height:297mm;margin:0;padding:13mm 15mm;border:0;border-radius:0;background:#fff;color:#202124;font-family:Arial,sans-serif;font-size:11pt";
+ const signatures=clone.querySelector(".signature");if(signatures)signatures.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:25mm;margin-top:auto;padding-top:14mm";
  clone.querySelectorAll("canvas").forEach(canvas=>{try{const img=document.createElement("img");img.src=canvas.toDataURL("image/png");img.style.cssText="width:26mm;height:26mm";canvas.replaceWith(img)}catch(e){}});
  host.appendChild(clone);document.body.appendChild(host);
  try{
@@ -228,17 +229,17 @@ async function generate(e){
  if(acceptanceDate>new Date().toISOString().slice(0,10)){toast("Data recepției nu poate fi în viitor.");return}
  const terms=$("terms").value.trim(),coverage=$("coverage").value.trim();
  if(!terms||!coverage){toast("Completează condițiile și lucrările acoperite de garanție.");return}
- const btn=$("generateBtn");btn.disabled=true;btn.textContent="Se înregistrează...";
+ const btn=$("generateBtn");btn.disabled=true;btn.textContent="Se înregistrează...";let issuedWarranty=null;
  try{
   const {data,error}=await db.rpc("valmex_issue_warranty",{p_project_id:selectedProject.id,p_client_id:selectedClient.id,p_contract_id:$("contractId").value||null,p_work_category:category,p_acceptance_date:acceptanceDate,p_acceptance_document_id:null,p_warranty_terms:terms,p_coverage_details:coverage,p_exclusions:$("exclusions").value.trim()||null});
-  if(error)throw error;const saved=data;
+  if(error)throw error;const saved=data;issuedWarranty=saved;
   $("editorOverlay").classList.remove("show");$("printArea").innerHTML=certificateMarkup(saved,selectedProject,selectedClient,profile.full_name);
   if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(saved.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
   await new Promise(resolve=>setTimeout(resolve,150));
   const archived=await saveWarrantyPdfToProject(saved,selectedProject,selectedClient);
   await loadWarranties();
   toast("Certificatul "+saved.warranty_code+" a fost generat, descărcat și arhivat automat în Documente → Garanție.");
- }catch(err){toast("Certificatul nu a fost emis: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Generează certificatul PDF"}
+ }catch(err){toast(issuedWarranty?"Certificatul "+issuedWarranty.warranty_code+" a fost emis, dar PDF-ul nu a putut fi arhivat automat: "+(err.message||String(err)):"Certificatul nu a fost emis: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Generează certificatul PDF"}
 }
 async function openSaved(id){
  const w=warranties.find(x=>x.id===id);if(!w){toast("Certificatul nu a fost găsit.");return}
