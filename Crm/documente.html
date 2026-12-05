@@ -155,7 +155,7 @@ async function loadProjectData(){
  ];
  if(canSeeFinance){requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));requests.push(db.from("contracts").select("id,contract_value,status,version,created_at").eq("project_id",pid).neq("status","anulat").order("version",{ascending:false}).limit(50));}
  const results=await Promise.all(requests);
- if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;if(results[2].error)throw results[2].error;
+ if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;if(results[2].error)throw results[2].error;if(canSeeFinance&&results[3]?.error)throw results[3].error;if(canSeeFinance&&results[4]?.error)throw results[4].error;
  docs=results[0].data||[];warranties=results[1].data||[];quotes=results[2].data||[];payments=canSeeFinance?(results[3]?.data||[]):[];const contractRows=canSeeFinance?(results[4]?.data||[]):[];const signed=contractRows.find(x=>["semnat","executare","executat"].includes(x.status));contractValue=signed?Number(signed.contract_value):null;
  $("projectSummary").innerHTML='<span><b>'+esc(selectedClient.client_code)+'</b> · '+esc(fullName(selectedClient))+'</span><span><b>'+esc(selectedProject.project_code)+'</b> · '+esc(selectedProject.title)+'</span><span>'+esc(selectedProject.address||selectedClient.address||"Adresă necompletată")+'</span>';
  $("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>'+quotes.map(q=>'<option value="'+q.id+'">'+esc(q.quotation_code)+' · v'+q.version+' · '+esc(q.title)+'</option>').join("");
