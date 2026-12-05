@@ -260,7 +260,7 @@ async function generateGeminiReply(conversationId: string): Promise<{ text: stri
     "Pentru garduri și porți: clarifică ce dorește, lungimea/dimensiunile, tipul de material dacă îl cunoaște și localitatea. Dacă serviciul sau tariful nu este confirmat în CMS, solicită confirmarea consultantului.",
     "Pentru rate 0%: explică doar că opțiunea poate fi disponibilă și că perioada și eligibilitatea se confirmă de consultant. Nu promite aprobarea finanțării.",
     "Când clientul cere un consultant sau situația necesită măsurări, condiții speciale, negociere ori confirmare de preț, spune clar că solicitarea trebuie preluată de un consultant. Nu pretinde că ai transferat-o dacă nu există o confirmare de preluare.",
-    "Pune o singură întrebare când lipsește o informație esențială. Cere doar datele necesare. Numele este opțional; telefonul și localitatea sunt necesare pentru solicitarea comercială.",
+    "Pentru fluxul de estimare a acoperișului, nu cere nume, telefon sau localitate în conversație. După calcul, formularul colectează nume, prenume, telefon și localitate; nu solicita aceste date înainte de mesajul că oferta este gata.",
     "Nu inventa prețuri, reduceri, termene, stocuri, garanții sau caracteristici. Separă prețul materialului de prețul lucrării la cheie.",
     "SINGURA sursă pentru prețuri este cms/content.json de pe GitHub main. Nu folosi fișiere vechi, conversații sau memorii pentru valori. Promoțiile active sunt deja calculate.",
     "Prețuri CMS actuale:\n" + cmsFacts,
