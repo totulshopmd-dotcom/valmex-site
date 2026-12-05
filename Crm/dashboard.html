@@ -827,7 +827,7 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 <a class="quick-action" data-dashboard-action="create-client" href="clienti.html?action=create"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M18 8v7M14.5 11.5h7"/></svg></span><span><b>Client nou</b><small>Înregistrare client</small></span></a>
 <a class="quick-action" data-dashboard-action="new-offer" href="calculator-live.html?intent=new-offer"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4.5 4.5v13.7H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4.8h4.5M8 12h8M8 16h5M18.5 15.5v5M16 18h5"/></svg></span><span><b>Ofertă nouă</b><small>Pregătire ofertă</small></span></a>
 <a class="quick-action" data-dashboard-action="create-project" href="proiecte.html?action=create"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 4.8-9 4.8-9-4.8L12 3Z"/><path d="m3 12 9 4.8 9-4.8M3 16.2l9 4.8 9-4.8"/></svg></span><span><b>Proiect</b><small>Gestionare lucrări</small></span></a>
-<a class="quick-action" data-dashboard-action="create-task" href="sarcini.html?action=create"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/></svg></span><span><b>Sarcină</b><small>Planificare activitate</small></span></a>
+<a class="quick-action" data-dashboard-action="report" href="rapoarte.html"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/></svg></span><span><b>Sarcină</b><small>Planificare activitate</small></span></a>
 </section>
 <section class="decision-banner" aria-label="Zone de lucru"><a class="decision-card" href="lead-tracker.html"><span class="decision-icon">◎</span><span><b>Preluare solicitări</b><small>Verifică solicitările website și chat</small></span></a><a class="decision-card" href="oferte.html"><span class="decision-icon">↻</span><span><b>Urmărire oferte</b><small>Revino la clienții care așteaptă răspuns</small></span></a><a class="decision-card" href="sarcini.html"><span class="decision-icon">✓</span><span><b>Control termene</b><small>Verifică sarcinile și activitățile</small></span></a></section><div class="stats">
 <div class="stat"><small>Clienți</small><strong id="clientsCount">—</strong><em>Total înregistrări accesibile</em></div>
@@ -1272,7 +1272,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  if(actions[3]){
   actions[3].href='rapoarte.html';
   const b=actions[3].querySelector('b'),sm=actions[3].querySelector('small'),ic=actions[3].querySelector('.quick-icon');
-  if(b)b.textContent='Raport';if(sm)sm.textContent='Analiză și statistici';
+  if(b)b.textContent='Raport';if(sm)sm.textContent='Analiză și statistici';actions[3].dataset.dashboardAction='report';
  }
  const shortcutIcons=[
   '<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.5-4 3-6 7-6M18 14v6M15 17h6"/></svg>',
