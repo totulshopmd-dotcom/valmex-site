@@ -94,7 +94,7 @@ async function loadBase(){
   db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).limit(3000),
   db.from("contracts").select("id,contract_code,client_id,project_id,title,status,warranty_terms,signing_date,start_date,end_date").limit(3000),
   db.from("profiles").select("id,full_name,role,active").eq("active",true).limit(1000),
- db.from("documents").select("id,project_id,file_name,category,created_at").in("category",["proces_verbal_receptie","protocol_receptie","receptie"]).order("created_at",{ascending:false}).limit(2000)
+ db.from("documents").select("id,project_id,file_name,category,created_at").in("category",["act_receptie","proces_verbal_receptie","protocol_receptie","receptie"]).order("created_at",{ascending:false}).limit(2000)
  ]);
  if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;if(pp.error)throw pp.error;if(docs.error)throw docs.error;
  projects=pr.data||[];clients=cl.data||[];contracts=ct.data||[];profiles=pp.data||[];documents=docs.data||[];
