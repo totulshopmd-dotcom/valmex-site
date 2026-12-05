@@ -38,22 +38,23 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
 </main>
 
 <div class="overlay" id="projectPicker"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><div class="dialoghead"><div><strong id="pickerTitle">Selectează proiectul pentru certificat</strong><div class="muted" style="font-size:12px;margin-top:4px">Datele clientului și ale lucrării se vor prelua automat.</div></div><button class="close" id="closePicker" aria-label="Închide">×</button></div><div class="dialogbody">
- <div class="tabs"><button class="tab active" data-tab="projects">Proiecte finalizate</button><button class="tab" data-tab="clients">Clienți</button></div>
- <input id="pickerSearch" placeholder="Caută proiect, client, cod sau localitate...">
+ <div class="tabs"><button class="tab active" data-tab="clients">Selectare client</button></div>
+ <input id="pickerSearch" placeholder="Caută client după nume, telefon sau cod...">
  <div id="pickerList" style="margin-top:13px"><div class="empty">Se încarcă...</div></div>
  <p class="muted" style="font-size:11px;margin-top:12px">Pentru emiterea certificatului selectează proiectul recepționat. Dacă proiectul nu este finalizat, verifică și actualizează mai întâi starea și documentele recepției.</p>
  </div></section></div>
 
 <div class="overlay" id="editorOverlay"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle"><div class="dialoghead"><div><strong id="editorTitle">Date certificat de garanție</strong><div class="muted" id="selectedProjectLabel" style="font-size:12px;margin-top:4px"></div></div><button class="close" id="closeEditor" aria-label="Închide">×</button></div><div class="dialogbody">
- <div class="notice">Certificatul oficial se emite numai de administrator, pentru un proiect finalizat și recepționat. Sunt obligatorii data recepției și procesul-verbal semnat, încărcat în documentele proiectului. Durata standard configurată este de 5 ani.</div>
+ <div class="notice">Certificatul oficial se emite numai de administrator, pentru un proiect finalizat și recepționat. Sunt obligatorii data recepției și documentul de predare/recepție aplicabil lucrării. Procesul-verbal formal se solicită numai când procedura legală îl impune. Durata prestabilită este de 5 ani.</div>
  <form id="warrantyForm" style="margin-top:16px">
   <div class="grid">
    <div class="field"><label>Client</label><input id="clientName" readonly></div><div class="field"><label>Cod client</label><input id="clientCode" readonly></div>
    <div class="field"><label>Proiect</label><input id="projectName" readonly></div><div class="field"><label>Cod proiect</label><input id="projectCode" readonly></div>
    <div class="field"><label>Telefon</label><input id="clientPhone" readonly></div><div class="field"><label>Adresa lucrării</label><input id="projectAddress" readonly></div>
-   <div class="field"><label>Categoria lucrării *</label><select id="workCategory" required><option value="">Selectează categoria</option><option value="acoperis">Acoperiș</option><option value="fatada_decorativa">Fațadă decorativă</option><option value="fatada_amk">Fațadă AMK</option></select></div>
+   <div class="field"><label>Categoria lucrării *</label><select id="workCategory" required><option value="">Selectează categoria</option><option value="acoperis">Acoperiș</option></select></div>
    <div class="field"><label>Contract asociat</label><select id="contractId"><option value="">Fără contract asociat</option></select></div>
    <div class="field"><label>Data recepției lucrării *</label><input id="acceptanceDate" type="date" required></div>
+   <div class="field full"><label>Document de predare / recepție *</label><select id="acceptanceDocumentId" required><option value="">Selectează documentul din dosarul proiectului</option></select></div>
    <div class="field"><label>Durata garanției</label><input value="5 ani" readonly></div>
    <div class="field"><label>Data expirării</label><input id="endDate" type="date" readonly></div>
    <div class="field full"><label>Condițiile garanției *</label><textarea id="terms" required maxlength="8000" placeholder="Condițiile contractuale și legale aplicabile..."></textarea></div>
@@ -76,7 +77,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage,s
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
-let user=null,profile=null,projects=[],clients=[],contracts=[],profiles=[],documents=[],warranties=[],selectedProject=null,selectedClient=null,pickerTab="projects";
+let user=null,profile=null,projects=[],clients=[],contracts=[],profiles=[],documents=[],warranties=[],selectedProject=null,selectedClient=null,pickerTab="clients";
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4200)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
 async function init(){
@@ -94,7 +95,7 @@ async function loadBase(){
   db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).limit(3000),
   db.from("contracts").select("id,contract_code,client_id,project_id,title,status,warranty_terms,signing_date,start_date,end_date").limit(3000),
   db.from("profiles").select("id,full_name,role,active").eq("active",true).limit(1000),
- db.from("documents").select("id,project_id,file_name,category,created_at").in("category",["act_receptie","proces_verbal_receptie","protocol_receptie","receptie"]).order("created_at",{ascending:false}).limit(2000)
+ db.from("documents").select("id,project_id,file_name,category,created_at").in("category",["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie"]).order("created_at",{ascending:false}).limit(2000)
  ]);
  if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;if(pp.error)throw pp.error;if(docs.error)throw docs.error;
  projects=pr.data||[];clients=cl.data||[];contracts=ct.data||[];profiles=pp.data||[];documents=docs.data||[];
@@ -115,7 +116,7 @@ function renderRows(){
  if(!filtered.length){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu există certificate înregistrate.</td></tr>';return}
  $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Manoperă",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.status)+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Imprimă</button></td></tr>'}).join("");
 }
-function openPicker(){pickerTab="projects";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===pickerTab));$("pickerSearch").value="";renderPicker();$("projectPicker").classList.add("show")}
+function openPicker(){pickerTab="clients";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="clients"));$("pickerSearch").value="";renderPicker();$("projectPicker").classList.add("show")}
 function renderPicker(){
  const q=$("pickerSearch").value.trim().toLocaleLowerCase("ro");
  const host=$("pickerList");
@@ -129,8 +130,8 @@ function renderPicker(){
 }
 function renderClientProjects(clientId){
  const c=clients.find(x=>x.id===clientId);if(!c)return;
- pickerTab="projects";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===pickerTab));
- $("pickerSearch").value=c.client_code;renderPicker();
+ pickerTab="projects";
+ $("pickerSearch").value=c.client_code;
  const found=projects.filter(p=>p.client_id===clientId&&p.status==="finalizat");
  $("pickerList").innerHTML=found.length?found.map(p=>'<button type="button" class="pickrow" data-project="'+esc(p.id)+'" style="width:100%;text-align:left;background:#fff"><span><strong>'+esc(p.project_code)+' · '+esc(p.title)+'</strong><small>'+esc(c.client_code)+' · '+esc(p.address||c.locality||"")+'</small></span><span class="pill">Selectează</span></button>').join(""):'<div class="empty">Acest client nu are proiecte finalizate eligibile pentru emiterea certificatului.</div>';
 }
@@ -147,6 +148,9 @@ function populateEditor(){
  const managerName="";$("projectManager").value=profiles.find(x=>x.id===p.manager_id)?.full_name||"Neatribuit";
  $("issuer").value=profile.full_name;
  $("selectedProjectLabel").textContent=p.project_code+" · "+fullName(c);
+ const acceptanceDocs=documents.filter(x=>x.project_id===p.id&&["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie"].includes(x.category));
+ $("acceptanceDocumentId").innerHTML='<option value="">Selectează documentul de predare / recepție</option>'+acceptanceDocs.map(x=>'<option value="'+esc(x.id)+'">'+esc(({act_predare_primire:"Act de predare-primire",act_receptie:"Act de recepție",proces_verbal_receptie:"Proces-verbal de recepție",protocol_receptie:"Protocol de recepție",receptie:"Document de recepție"})[x.category]||x.category)+' · '+esc(x.file_name)+'</option>').join("");
+ const preferred=acceptanceDocs.find(x=>x.category==="act_predare_primire")||acceptanceDocs[0];if(preferred)$("acceptanceDocumentId").value=preferred.id;
  const matching=contracts.filter(x=>x.project_id===p.id);
  $("contractId").innerHTML='<option value="">Fără contract asociat</option>'+matching.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.contract_code)+' · '+esc(x.title)+'</option>').join("");
  const contract=matching.find(x=>x.status==="semnat")||matching[0];
@@ -224,14 +228,14 @@ function certificateMarkup(w,project,client,issuer){
 }
 async function generate(e){
  e.preventDefault();if(!selectedProject||!selectedClient)return;
- const acceptanceDate=$("acceptanceDate").value,category=$("workCategory").value;
- if(!acceptanceDate||!category){toast("Completează categoria și data recepției.");return}
+ const acceptanceDate=$("acceptanceDate").value,category=$("workCategory").value,acceptanceDocumentId=$("acceptanceDocumentId").value;
+ if(!acceptanceDate||!category||!acceptanceDocumentId){toast("Selectează categoria, data recepției și documentul de predare/recepție.");return}
  if(acceptanceDate>new Date().toISOString().slice(0,10)){toast("Data recepției nu poate fi în viitor.");return}
  const terms=$("terms").value.trim(),coverage=$("coverage").value.trim();
  if(!terms||!coverage){toast("Completează condițiile și lucrările acoperite de garanție.");return}
  const btn=$("generateBtn");btn.disabled=true;btn.textContent="Se înregistrează...";let issuedWarranty=null;
  try{
-  const {data,error}=await db.rpc("valmex_issue_warranty",{p_project_id:selectedProject.id,p_client_id:selectedClient.id,p_contract_id:$("contractId").value||null,p_work_category:category,p_acceptance_date:acceptanceDate,p_acceptance_document_id:null,p_warranty_terms:terms,p_coverage_details:coverage,p_exclusions:$("exclusions").value.trim()||null});
+  const {data,error}=await db.rpc("valmex_issue_warranty",{p_project_id:selectedProject.id,p_client_id:selectedClient.id,p_contract_id:$("contractId").value||null,p_work_category:category,p_acceptance_date:acceptanceDate,p_acceptance_document_id:acceptanceDocumentId,p_warranty_terms:terms,p_coverage_details:coverage,p_exclusions:$("exclusions").value.trim()||null});
   if(error)throw error;const saved=data;issuedWarranty=saved;
   $("editorOverlay").classList.remove("show");$("printArea").innerHTML=certificateMarkup(saved,selectedProject,selectedClient,profile.full_name);
   if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(saved.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
@@ -252,8 +256,8 @@ async function openSaved(id){
 $("createBtn").addEventListener("click",openPicker);$("closePicker").addEventListener("click",()=>$("projectPicker").classList.remove("show"));
 $("closeEditor").addEventListener("click",()=>$("editorOverlay").classList.remove("show"));$("cancelEditor").addEventListener("click",()=>$("editorOverlay").classList.remove("show"));
 $("pickerSearch").addEventListener("input",renderPicker);$("search").addEventListener("input",renderRows);$("reloadBtn").addEventListener("click",async()=>{await loadBase();await loadWarranties()});
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{pickerTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("pickerSearch").value="";renderPicker()}));
-$("pickerList").addEventListener("click",e=>{const p=e.target.closest("[data-project]"),c=e.target.closest("[data-client]");if(p)chooseProject(p.dataset.project);if(c)renderClientProjects(c.dataset.client)});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{pickerTab="clients";document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("pickerSearch").value="";renderPicker()}));
+$("pickerList").addEventListener("click",e=>{const p=e.target.closest("[data-project]"),c=e.target.closest("[data-client]"),back=e.target.closest("[data-back-clients]");if(p)chooseProject(p.dataset.project);if(c)renderClientProjects(c.dataset.client);if(back)openPicker()});
 $("warrantyRows").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openSaved(b.dataset.open)});
 $("warrantyForm").addEventListener("submit",generate);
 $("contractId").addEventListener("change",()=>{const c=contracts.find(x=>x.id===$("contractId").value);if(c?.warranty_terms)$("terms").value=c.warranty_terms});
