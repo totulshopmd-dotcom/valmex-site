@@ -52,7 +52,7 @@
  </nav>
  <section class="view active" id="view-documents">
   <div class="panel"><div class="toolbar"><input id="docSearch" placeholder="Caută după denumire, număr sau categorie..."><button class="btn" id="clearSearch">Resetează</button></div>
-   <div class="tablewrap"><table><thead><tr><th>Document</th><th>Număr</th><th>Data</th><th>Versiune</th><th>Adăugat</th><th></th></tr></thead><tbody id="docRows"><tr><td colspan="6" class="empty">Selectează un proiect.</td></tr></tbody></table></div>
+   <div class="tablewrap"><table><thead><tr><th>Document</th><th>Număr</th><th>Data</th><th>Versiune</th><th>Stare</th><th>Adăugat</th><th></th></tr></thead><tbody id="docRows"><tr><td colspan="6" class="empty">Selectează un proiect.</td></tr></tbody></table></div>
   </div>
  </section>
  <section class="view" id="view-upload">
@@ -149,7 +149,7 @@ function clearProjectData(){docs=[];payments=[];warranties=[];quotes=[];quoteIte
 async function loadProjectData(){
  const pid=selectedProject.id;
  const requests=[
-  db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}).limit(1000),
+  db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,verified_at,verified_by,related_document_id,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}).limit(1000),
   db.from("warranties").select("id,warranty_code,status").eq("project_id",pid).limit(100),
   db.from("quotations").select("id,quotation_code,version,title,status,issue_date,valid_until,terms,notes,is_current").eq("project_id",pid).eq("status","acceptata").order("created_at",{ascending:false})
  ];
@@ -175,6 +175,11 @@ function renderDocs(){
  const rows=docs.filter(d=>[d.file_name,labels[d.category]||d.category,d.document_number,d.metadata?.issuer].join(" ").toLocaleLowerCase("ro").includes(q));
  $("docRows").innerHTML=rows.length?rows.map(d=>'<tr><td><b>'+esc(labels[d.category]||d.category||"Document")+'</b><br><small class="muted">'+esc(d.file_name)+'</small></td><td>'+esc(d.document_number||"—")+'</td><td>'+dateRO(d.document_date)+'</td><td>v'+Number(d.version||1)+'</td><td>'+dateRO(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-open-doc="'+d.id+'">Deschide</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">Nu există documente pentru filtrul selectat.</td></tr>';
  document.querySelectorAll("[data-open-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.openDoc)));
+}
+async function verifyDocument(id){
+ if(!canManageDocs)return;const {error}=await db.from("documents").update({verification_status:"verified",verified_at:new Date().toISOString(),verified_by:profile.id}).eq("id",id).eq("project_id",selectedProject.id);
+ if(error){toast("Documentul nu a putut fi marcat ca verificat: "+error.message);return}
+ const d=docs.find(x=>x.id===id);if(d){d.verification_status="verified";d.verified_at=new Date().toISOString();d.verified_by=profile.id}renderDocs();toast("Documentul a fost marcat ca verificat.");
 }
 async function openDocument(id){
  const d=docs.find(x=>x.id===id);if(!d)return;
@@ -216,7 +221,7 @@ async function saveUpload(e){
    path=selectedClient.id+"/"+selectedProject.id+"/documente/"+crypto.randomUUID()+"_"+safe;
    const {error}=await db.storage.from("valmex-clienti").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;
    const metadata={issuer:$("docIssuer").value.trim()||null,notes:$("docNotes").value.trim()||null,original_name:file.name};
-   const {data,error:de}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:file.name,storage_path:path,category,document_number:$("docNumber").value.trim()||null,document_date:$("docDate").value||null,version:1,metadata,uploaded_by:profile.id}).select("id").single();
+   const {data,error:de}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:file.name,storage_path:path,category,document_number:$("docNumber").value.trim()||null,document_date:$("docDate").value||null,version:1,metadata,verification_status:"uploaded",uploaded_by:profile.id}).select("id").single();
    if(de)throw de;documentId=data.id;
   }
   if(isPayment){
@@ -248,11 +253,13 @@ function quoteLinesHtml(items){
 }
 function projectInfoHtml(){return '<div style="margin-top:25px;padding:14px;background:#f7f7f8;border-radius:8px;line-height:1.7;font-size:12px"><b>Beneficiar:</b> '+esc(fullName(selectedClient))+'<br><b>Telefon:</b> '+esc(selectedClient.phone)+'<br><b>Cod client:</b> '+esc(selectedClient.client_code)+'<br><b>Obiect:</b> '+esc(selectedProject.title)+'<br><b>Adresa:</b> '+esc(selectedProject.address||selectedClient.address||"—")+'<br><b>Cod proiect:</b> '+esc(selectedProject.project_code)+'<br><b>Tip proiect:</b> '+esc(selectedProject.work_type||"Acoperiș")+'</div>'}
 async function archiveGeneratedPdf(category,number,blob,extra={}){
+ const previous=docs.filter(d=>d.category===category).sort((a,b)=>Number(b.version||1)-Number(a.version||1))[0]||null;
+ const version=previous?Number(previous.version||1)+1:1;
  const filename=number+".pdf",path=selectedClient.id+"/"+selectedProject.id+"/documente/"+number+".pdf";
  const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:false});if(up)throw up;
- const {data,error}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version:1,metadata:extra,uploaded_by:profile.id}).select("id").single();
+ const {data,error}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version,related_document_id:previous?.id||null,metadata:{...extra,previous_document_id:previous?.id||null},verification_status:"generated",uploaded_by:profile.id}).select("id").single();
  if(error){await db.storage.from("valmex-clienti").remove([path]);throw error}
- docs.unshift({id:data.id,client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version:1,metadata:extra,created_at:new Date().toISOString()});
+ docs.unshift({id:data.id,client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version,related_document_id:previous?.id||null,metadata:{...extra,previous_document_id:previous?.id||null},verification_status:"generated",created_at:new Date().toISOString()});
  renderStats();renderDocs();
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
