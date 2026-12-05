@@ -304,13 +304,17 @@ async function loadQuoteSummary(){
 }
 async function loadProjectPipeline(){
  const host=$("projectPipeline");if(!host)return;
- const stages=[{key:"planificare",name:"Planificare",class:""},{key:"in_lucru",name:"În lucru",class:""},{key:"finalizat",name:"Finalizat",class:"done"},{key:"suspendat",name:"Suspendat",class:"paused"},{key:"anulat",name:"Anulat",class:"paused"}];
- try{const data=await dashboardFetchAll(()=>db.from("projects").select("status").is("deleted_at",null));const counts=Object.fromEntries(stages.map(s=>[s.key,0]));data.forEach(p=>{if(p.status in counts)counts[p.status]++});
- const total=data.length,max=Math.max(1,...Object.values(counts));
- host.innerHTML=stages.map(s=>'<a class="pipeline-stage '+s.class+'" href="proiecte.html?status='+s.key+'" style="text-decoration:none;color:inherit"><div class="pipeline-stage-head"><span>'+s.name+'</span><span>›</span></div><div class="pipeline-count">'+counts[s.key]+'</div><div class="pipeline-track"><div class="pipeline-fill" style="width:'+Math.round(counts[s.key]/max*100)+'%"></div></div><small>'+ (total?Math.round(counts[s.key]/total*100):0)+'% din total</small></a>').join("");
- }catch(err){host.innerHTML='<div class="recent-empty">Pipeline indisponibil: '+escapeTrash(err.message||err)+'</div>';}
+ const stages=[{key:"planificare",name:"Planificare",color:"#E30613"},{key:"in_lucru",name:"În lucru",color:"#f5a300"},{key:"finalizat",name:"Finalizat",color:"#17a34a"},{key:"suspendat",name:"Suspendat",color:"#9ca3af"},{key:"anulat",name:"Anulat",color:"#64748b"}];
+ try{
+  const data=await dashboardFetchAll(()=>db.from("projects").select("status").is("deleted_at",null));
+  const counts=Object.fromEntries(stages.map(x=>[x.key,0]));
+  data.forEach(p=>{if(Object.prototype.hasOwnProperty.call(counts,p.status))counts[p.status]++;});
+  const total=data.length,circ=2*Math.PI*36;let offset=0;
+  const circles=stages.filter(x=>counts[x.key]>0).map(x=>{const len=counts[x.key]/Math.max(total,1)*circ;const el='<circle cx="50" cy="50" r="36" fill="none" stroke="'+x.color+'" stroke-width="11" stroke-dasharray="'+Math.max(0,len-1)+' '+(circ-len+1)+'" stroke-dashoffset="'+(-offset)+'"/>';offset+=len;return el;}).join("");
+  const legend=stages.map(x=>'<li><i style="--stage-color:'+x.color+'"></i><span>'+x.name+'</span><b>'+counts[x.key]+'</b><small>'+(total?Math.round(counts[x.key]/total*100):0)+'%</small></li>').join("");
+  host.innerHTML='<div class="dashboard-donut-layout"><div class="dashboard-donut"><svg viewBox="0 0 100 100" role="img" aria-label="Distribuția proiectelor">'+circles+'</svg><div><strong>'+total+'</strong><small>Proiecte</small></div></div><ul class="dashboard-donut-legend">'+legend+'</ul></div>';
+ }catch(err){host.innerHTML='<div class="recent-empty">Distribuția proiectelor nu poate fi încărcată: '+escapeTrash(err.message||err)+'</div>';}
 }
-
 async function loadDashboardChatAlerts(){
  const host=$("chatAlertsList");if(!host)return;host.innerHTML='<div class="recent-empty">Se verifică mesajele...</div>';
  try{const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error("Sesiunea CRM nu este disponibilă.");
@@ -472,56 +476,42 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
 @media(max-width:1150px){.dashboard-reference-grid{grid-template-columns:1fr 1fr}.dashboard-reference-grid #todaySection{grid-column:1/-1}.dashboard-reference-grid #todaySection .recent-panel{height:auto}.dashboard-reference-grid #todaySection #todayItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-reference-grid .pipeline-bars{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:760px){.content{padding:15px 12px 28px!important;gap:13px!important}.welcome{min-height:95px;padding:17px!important}.welcome h1{font-size:24px!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.stats .stat{min-height:95px;padding:12px!important}.stats .stat strong{font-size:25px!important}.monthly-kpis{grid-template-columns:1fr 1fr!important}.monthly-kpi{padding:11px!important}.monthly-kpi strong{font-size:18px!important}.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}.quick-action{min-height:68px;padding:10px!important}.dashboard-reference-grid,.dashboard-bottom-grid{grid-template-columns:1fr!important}.dashboard-reference-grid #todaySection{grid-column:auto}.dashboard-reference-grid #todaySection #todayItems{grid-template-columns:1fr}.dashboard-reference-grid .analytics-grid .analytics-panel{min-height:240px}.dashboard-reference-grid .chart-host{height:180px!important}.dashboard-reference-grid .pipeline-bars{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-bottom-grid .recent-panel{max-height:340px;overflow:auto}.header-brand-profile{gap:10px!important}.header-website{display:none!important}}
 </style>
-<script id="valmex-dashboard-reference-layout">
-(()=>{const run=()=>{
- const content=document.querySelector('.content');if(!content||content.dataset.referenceLayout==='v3')return;
- const find=s=>content.querySelector(s);
- const analytics=find('#analyticsSection'),pipeline=find('.pipeline-section'),today=find('#todaySection');
- const recent=find('.recent-section'),chat=find('#dashboardChatAlerts'),deals=find('#activeDealsSection');
- if(analytics&&pipeline&&today){const grid=document.createElement('div');grid.className='dashboard-reference-grid';analytics.insertAdjacentElement('beforebegin',grid);grid.append(analytics,pipeline,today);}
- if(recent&&chat){const grid=document.createElement('div');grid.className='dashboard-bottom-grid';recent.insertAdjacentElement('beforebegin',grid);grid.append(recent,chat);}
- const welcome=find('.welcome');if(welcome){const h=welcome.querySelector('h1');if(h)h.textContent='Dashboard VALMEX';const sub=welcome.querySelector('.muted');if(sub)sub.textContent='Monitorizare activitate, proiecte și rezultate';}
- const stats=find('.stats');if(stats){const labels=['Clienți activi','Proiecte active','Sarcini','Contracte'];stats.querySelectorAll('.stat').forEach((card,i)=>{const small=card.querySelector('small');if(small&&labels[i])small.textContent=labels[i];});}
- const moduleSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));if(moduleSection)moduleSection.hidden=true;
- content.dataset.referenceLayout='v3';
-};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
-})();
-</script>
+<script id="valmex-dashboard-reference-layout">/* Înlocuit de structura completă dashboard-reference-v2. */</script>
 <script id="dashboard-claude-integration-v1">
 (()=> {
  const content=document.querySelector('.content');
- if(!content||content.dataset.claudeLayout==='v1')return;
- const legacyModulesSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));if(legacyModulesSection)legacyModulesSection.hidden=true;
+ if(!content||content.dataset.claudeLayout==='complete-v2')return;
  const pick=s=>content.querySelector(s);
+ const topHeader=document.querySelector('.top');
+ const brandProfile=pick('.header-brand-profile');
+ if(topHeader&&brandProfile&&!pick('.dashboard-heading')){
+  const heading=document.createElement('div');heading.className='dashboard-heading';
+  heading.innerHTML='<h1>Dashboard VALMEX</h1><p>Monitorizare activitate, proiecte și rezultate</p>';
+  const brand=brandProfile.querySelector('.top-brand');
+  if(brand)brand.insertAdjacentElement('afterend',heading);else brandProfile.prepend(heading);
+ }
  const welcome=pick('.welcome'),stats=pick('.stats'),monthly=pick('#monthlyKpis'),quick=pick('.quick-actions');
- const modulesSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));if(modulesSection)modulesSection.hidden=true;
  const analytics=pick('#analyticsSection'),pipeline=pick('.pipeline-section'),today=pick('#todaySection');
  const recent=pick('.recent-section'),chat=pick('#dashboardChatAlerts'),deals=pick('#activeDealsSection'),quotes=pick('#quoteSummarySection');
- if(!welcome||!stats||!analytics||!pipeline||!today||!recent||!chat)return;
- const top=document.createElement('div');top.id='dashboard-reference-top';
+ const clientsPanel=pick('#clientsChart')?.closest('.analytics-panel');
+ if(!stats||!analytics||!pipeline||!today||!recent||!chat)return;
+ if(welcome)welcome.hidden=true;
  const mid=document.createElement('div');mid.id='dashboard-reference-main';
  const bottom=document.createElement('div');bottom.id='dashboard-reference-bottom';
  const secondary=document.createElement('div');secondary.id='dashboard-reference-secondary';
- welcome.insertAdjacentElement('beforebegin',top);
- top.append(welcome,stats);
- if(monthly)top.append(monthly);
- if(quick)top.append(quick);
- analytics.insertAdjacentElement('beforebegin',mid);
+ stats.insertAdjacentElement('afterend',mid);
  mid.append(analytics,pipeline,today);
+ if(quick)mid.insertAdjacentElement('afterend',quick);
  recent.insertAdjacentElement('beforebegin',bottom);
  bottom.append(recent,chat);
- if(deals||quotes){
-  const nodes=[deals,quotes].filter(Boolean);
-  nodes[0].insertAdjacentElement('beforebegin',secondary);
-  nodes.forEach(n=>secondary.append(n));
- }
- const h=welcome.querySelector('h1');if(h)h.textContent='Dashboard VALMEX';
- const sub=welcome.querySelector('.muted');if(sub)sub.textContent='Monitorizare activitate, proiecte și rezultate';
- const labels=['Clienți activi','Proiecte active','Sarcini','Contracte'];
- stats.querySelectorAll('.stat').forEach((card,i)=>{const label=card.querySelector('small');if(label&&labels[i])label.textContent=labels[i]});
- content.dataset.claudeLayout='v1';
- content.dataset.referenceLayout='v3';
+ if(clientsPanel){secondary.append(clientsPanel);}
+ if(deals)secondary.append(deals);
+ if(quotes)secondary.append(quotes);
+ if(secondary.children.length)bottom.insertAdjacentElement('afterend',secondary);
+ if(monthly)stats.insertAdjacentElement('afterend',monthly);
+ const modulesSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));
+ if(modulesSection)modulesSection.hidden=true;
+ content.dataset.claudeLayout='complete-v2';
 })();
 </script>
 <style id="dashboard-claude-cleanup-v1">
@@ -547,6 +537,133 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  #dashboard-reference-main>#todaySection{grid-column:auto!important}
 }
 </style>
+
+<style id="dashboard-reference-complete-v2">
+:root{--vmx-red:#E30613;--vmx-bg:#f4f5f7;--vmx-card:#fff;--vmx-ink:#16181d;--vmx-muted:#6b7280;--vmx-line:#e8eaee;--vmx-blue:#1d6fe0;--vmx-amber:#f5a300;--vmx-green:#17a34a}
+html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
+.main{background:var(--vmx-bg)!important;min-width:0}
+.top{display:flex!important;align-items:center!important;gap:14px!important;min-height:78px!important;padding:12px 24px!important;background:var(--vmx-bg)!important;border-bottom:1px solid var(--vmx-line)!important;box-shadow:none!important}
+.header-brand-profile{display:flex!important;align-items:center!important;gap:14px!important;min-width:0;flex:1}
+.top-brand{font-size:22px!important;font-weight:850!important;letter-spacing:-.7px!important;color:#17191e!important}
+.top-brand span{color:var(--vmx-red)!important}
+.dashboard-heading{padding-left:14px;border-left:1px solid var(--vmx-line);min-width:0}
+.dashboard-heading h1{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin:0;color:var(--vmx-ink)}
+.dashboard-heading p{font-size:13px;color:var(--vmx-muted);margin:4px 0 0}
+.header-website{display:none!important}
+.header-user{margin-left:auto!important}
+.content{display:flex!important;flex-direction:column!important;gap:18px!important;max-width:none!important;padding:0 24px 32px!important;overflow:visible!important}
+.content>*{margin:0!important}
+.welcome{display:none!important}
+.stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin:0!important}
+.stat{position:relative!important;display:flex!important;align-items:center!important;gap:14px!important;min-width:0!important;min-height:112px!important;padding:17px 18px 17px 16px!important;border:1px solid var(--vmx-line)!important;border-left:4px solid var(--stat-color,var(--vmx-red))!important;border-radius:14px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--stat-color,var(--vmx-red)) 7%,#fff),#fff 72%)!important;box-shadow:0 2px 12px rgba(20,22,26,.055)!important}
+.stat:nth-child(1){--stat-color:var(--vmx-red)}.stat:nth-child(2){--stat-color:var(--vmx-blue)}.stat:nth-child(3){--stat-color:var(--vmx-amber)}.stat:nth-child(4){--stat-color:var(--vmx-green)}
+.stat:before{content:"";width:48px;height:48px;flex:none;border-radius:13px;background:color-mix(in srgb,var(--stat-color) 13%,white);display:block}
+.stat:after{content:"";position:absolute;left:31px;top:50%;width:18px;height:18px;transform:translateY(-50%);border:2px solid var(--stat-color);border-radius:5px;opacity:.9}
+.stat small{font-size:13px!important;color:var(--vmx-muted)!important;font-weight:600}
+.stat strong{display:block;font-size:29px!important;line-height:1.15!important;letter-spacing:-.8px!important;color:var(--vmx-ink)!important;margin:5px 0 2px!important}
+.stat em{font-size:11px!important;color:#9298a2!important;font-style:normal}
+.monthly-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;margin:0!important}
+.monthly-kpi{min-width:0;padding:13px 17px!important;border:1px solid var(--vmx-line)!important;border-left:4px solid var(--vmx-red)!important;border-radius:13px!important;background:#fff!important;box-shadow:0 2px 12px rgba(20,22,26,.045)!important}
+.monthly-kpi:nth-child(2){border-left-color:var(--vmx-blue)!important}
+.monthly-kpi small{font-size:12px!important;color:var(--vmx-muted)!important}
+.monthly-kpi strong{display:block;font-size:23px!important;line-height:1.2!important;margin:3px 0!important}
+.monthly-kpi span{font-size:11px!important;color:#9298a2!important}
+#dashboard-reference-main{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr) minmax(250px,.95fr)!important;gap:16px!important;align-items:stretch!important}
+#dashboard-reference-main>.section{margin:0!important;min-width:0!important}
+#analyticsSection{display:block!important;min-width:0!important}
+#analyticsSection .analytics-panel{display:flex!important;flex-direction:column!important;min-height:100%!important;padding:18px!important;border:1px solid var(--vmx-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 14px rgba(20,22,26,.05)!important}
+#analyticsSection .analytics-head h2,.section-head h2{font-size:16px!important;font-weight:800!important;color:#20242c!important}
+#analyticsSection .analytics-head p,.section-head p{font-size:12px!important;color:var(--vmx-muted)!important}
+#analyticsSection .chart-host{height:260px!important;min-height:210px!important;flex:1!important}
+#dashboard-reference-main .pipeline-section,#dashboard-reference-main #todaySection{display:flex!important;flex-direction:column!important;min-width:0!important}
+#dashboard-reference-main .section-head{align-items:flex-start!important;gap:8px!important;margin:0 0 12px!important}
+#dashboard-reference-main .section-head h2{font-size:16px!important}
+#dashboard-reference-main .pipeline-panel,#dashboard-reference-main #todaySection .recent-panel{flex:1!important;min-height:260px!important;padding:16px!important;border:1px solid var(--vmx-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 14px rgba(20,22,26,.05)!important}
+#projectPipeline{height:100%;min-height:220px}
+.dashboard-donut-layout{height:100%;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.dashboard-donut{position:relative;width:clamp(118px,13vw,170px);height:clamp(118px,13vw,170px);flex:none}
+.dashboard-donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dashboard-donut>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dashboard-donut strong{font-size:32px;line-height:1.05;font-weight:850}
+.dashboard-donut small{font-size:12px;color:var(--vmx-muted)}
+.dashboard-donut-legend{list-style:none;padding:0;margin:0;display:grid;gap:10px;min-width:130px;flex:1}
+.dashboard-donut-legend li{display:grid;grid-template-columns:11px minmax(0,1fr) auto auto;gap:7px;align-items:center;font-size:12px}
+.dashboard-donut-legend i{width:10px;height:10px;border-radius:3px;background:var(--stage-color)}
+.dashboard-donut-legend b{font-size:12px}.dashboard-donut-legend small{color:var(--vmx-muted);font-size:11px}
+#todaySection .overview-grid{display:block!important;min-width:0}
+#todaySection .recent-panel{overflow:auto!important}
+#todayItems{display:block!important}
+#todayItems .recent-row{padding:10px 0!important;border-bottom:1px solid var(--vmx-line)!important}
+.quick-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin:0!important}
+.quick-action{display:flex!important;align-items:center!important;gap:13px!important;min-height:82px!important;padding:13px 15px!important;border:1px solid var(--vmx-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 12px rgba(20,22,26,.05)!important;text-decoration:none!important;transition:transform .15s,box-shadow .15s!important}
+.quick-action:hover{transform:translateY(-2px)!important;box-shadow:0 6px 18px rgba(20,22,26,.09)!important}
+.quick-icon{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;flex:none!important;border-radius:13px!important;background:#fff0f1!important;color:var(--vmx-red)!important;font-size:25px!important;font-weight:700!important}
+.quick-action b{display:block!important;font-size:15px!important;color:var(--vmx-ink)!important}
+.quick-action small{font-size:12px!important;color:var(--vmx-muted)!important}
+#dashboard-reference-bottom{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(280px,.9fr)!important;gap:16px!important;align-items:start!important}
+#dashboard-reference-bottom>.section{min-width:0!important;margin:0!important}
+#dashboard-reference-bottom .recent-panel{padding:5px 14px!important;border:1px solid var(--vmx-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 14px rgba(20,22,26,.05)!important}
+#dashboard-reference-bottom .section-head{margin:0 0 10px!important}
+#dashboard-reference-bottom .section-head h2{font-size:16px!important}
+#dashboard-reference-bottom .recent-row{padding:11px 4px!important;border-bottom:1px solid var(--vmx-line)!important}
+#dashboard-reference-secondary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;align-items:start!important}
+#dashboard-reference-secondary>.section,#dashboard-reference-secondary>.analytics-panel{min-width:0!important;margin:0!important}
+#dashboard-reference-secondary .analytics-panel,#dashboard-reference-secondary .recent-panel,#dashboard-reference-secondary .quote-summary-panel{border:1px solid var(--vmx-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 14px rgba(20,22,26,.05)!important}
+#dashboard-reference-secondary .analytics-panel{padding:17px!important}
+#dashboard-reference-secondary #clientsChart{height:220px!important}
+#dashboard-reference-secondary .section-head{margin-bottom:10px!important}
+#dashboard-reference-secondary .recent-panel{overflow:auto!important}
+#dashboard-reference-secondary .quote-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#dashboard-reference-secondary[hidden],#dashboard-reference-main [hidden],#dashboard-reference-bottom [hidden]{display:none!important}
+#dashboardChatAlerts .recent-row{grid-template-columns:38px minmax(0,1fr) auto!important}
+@media(max-width:1180px){
+ .content{padding:0 17px 26px!important}
+ #dashboard-reference-main{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #analyticsSection{grid-column:1/-1!important}
+ #analyticsSection .chart-host{height:230px!important}
+ #dashboard-reference-main #todaySection{grid-column:1/-1!important}
+ #dashboard-reference-main #todayItems{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 18px}
+}
+@media(max-width:760px){
+ .top{padding:10px 13px!important;min-height:64px!important}
+ .dashboard-heading{padding-left:10px}
+ .dashboard-heading h1{font-size:17px}
+ .dashboard-heading p{font-size:10px}
+ .top-brand{font-size:18px!important}
+ .header-usercopy,.header-website{display:none!important}
+ .content{padding:0 12px 24px!important;gap:13px!important}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .stat{min-height:90px!important;padding:11px!important;gap:9px!important}
+ .stat:before{width:34px;height:34px;border-radius:10px}
+ .stat:after{left:22px;width:13px;height:13px}
+ .stat strong{font-size:23px!important}
+ .stat small{font-size:11px!important}
+ .stat em{font-size:10px!important}
+ .monthly-kpis{gap:9px!important}
+ .monthly-kpi{padding:10px!important}
+ .monthly-kpi strong{font-size:18px!important}
+ #dashboard-reference-main,#dashboard-reference-bottom,#dashboard-reference-secondary{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ #analyticsSection{grid-column:auto!important}
+ #dashboard-reference-main #todaySection{grid-column:auto!important}
+ #dashboard-reference-main #todayItems{display:block!important}
+ #dashboard-reference-main .pipeline-panel,#dashboard-reference-main #todaySection .recent-panel{min-height:220px!important}
+ .dashboard-donut{width:126px;height:126px}
+ .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .quick-action{min-height:68px!important;padding:9px!important;gap:8px!important}
+ .quick-icon{width:36px!important;height:36px!important;font-size:20px!important}
+ .quick-action b{font-size:13px!important}
+ .quick-action small{font-size:10px!important}
+ #dashboard-reference-bottom .recent-panel{max-height:360px;overflow:auto}
+}
+@media(max-width:390px){
+ .dashboard-heading p{display:none}
+ .stats{gap:7px!important}
+ .stat{gap:7px!important}
+ .stat strong{font-size:20px!important}
+ .monthly-kpis{grid-template-columns:1fr 1fr!important}
+}
+</style>
+
 </body></html>
 <style id="dashboard-modern-layout-2026">
 @media(min-width:761px){html,body{height:auto;overflow:auto}.layout{height:auto;min-height:100vh}.main{height:auto;min-height:100vh;overflow:visible;display:block}.top{position:sticky;top:0;z-index:30}.content{max-width:1560px;flex:none;min-height:0;overflow:visible;padding:26px 28px 42px;display:block}.content>*{margin-bottom:20px}.welcome{padding:22px 25px;margin-bottom:18px}.welcome h1{font-size:27px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:16px 18px!important}.stat strong{font-size:29px!important}.analytics-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:13px;flex:none;height:auto}.analytics-panel{padding:17px}.chart-host{height:220px}.activeDealsSection{display:block}.overview-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.overview-grid,.pipeline-section,.recent-section,#todaySection,.modules,.notice,#notice,.quote-summary-section,.dashboardChatAlerts{display:block!important}.quick-actions{display:grid!important}.pipeline-bars{grid-template-columns:repeat(5,minmax(0,1fr))}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.quote-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
