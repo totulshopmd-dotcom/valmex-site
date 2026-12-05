@@ -615,6 +615,52 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  #dashboard-reference-main{height:208px!important;min-height:208px!important;max-height:208px!important}
  #dashboard-reference-main #revenueChart{max-height:155px!important}
 }
+
+/* Layout balance: compact KPI and shortcut rows, give the live activity feeds more height. */
+@media(min-width:768px){
+ .content{
+  grid-template-rows:80px 208px 54px minmax(0,1fr)!important;
+  gap:10px!important;
+ }
+ .stats{min-height:80px!important;align-self:stretch!important}
+ .stat{min-height:80px!important;height:80px!important;padding:8px 12px!important;gap:10px!important}
+ .ref-stat-icon{width:38px!important;height:38px!important}
+ .stat strong{font-size:24px!important;margin:3px 0 1px!important}
+ #dashboard-reference-main{
+  height:208px!important;min-height:208px!important;max-height:208px!important;
+ }
+ #dashboard-reference-main>.analytics-panel{padding:11px!important}
+ #dashboard-reference-main .analytics-head{margin-bottom:5px!important}
+ #dashboard-reference-main #revenueChart{
+  height:calc(100% - 36px)!important;min-height:132px!important;max-height:158px!important;
+ }
+ #dashboard-reference-main #revenueChart svg{
+  height:100%!important;min-height:132px!important;max-height:158px!important;
+ }
+ #dashboard-reference-main .chart-host{min-height:132px!important}
+ #dashboard-reference-main .pipeline-panel,
+ #dashboard-reference-main #todaySection .recent-panel{padding:10px!important}
+ #dashboard-reference-shortcuts{min-height:54px!important;height:54px!important}
+ #dashboard-reference-shortcuts>.quick-actions{height:54px!important;gap:10px!important}
+ #dashboard-reference-shortcuts .quick-action{
+  height:54px!important;min-height:54px!important;max-height:54px!important;padding:6px 10px!important;gap:9px!important;
+ }
+ #dashboard-reference-shortcuts .quick-icon{width:36px!important;height:36px!important}
+ #dashboard-reference-bottom{min-height:0!important}
+ #dashboard-reference-bottom .section-head{margin-bottom:6px!important}
+ #dashboard-reference-bottom .recent-panel{padding:2px 10px!important}
+ #dashboard-reference-bottom .recent-row{min-height:40px!important;padding:5px 3px!important}
+}
+@media(min-width:768px) and (max-height:760px){
+ .content{grid-template-rows:74px 192px 50px minmax(0,1fr)!important;gap:8px!important}
+ .stats,.stat{min-height:74px!important;height:74px!important}
+ #dashboard-reference-main{height:192px!important;min-height:192px!important;max-height:192px!important}
+ #dashboard-reference-main #revenueChart,
+ #dashboard-reference-main #revenueChart svg{min-height:120px!important;max-height:142px!important}
+ #dashboard-reference-shortcuts,
+ #dashboard-reference-shortcuts>.quick-actions,
+ #dashboard-reference-shortcuts .quick-action{height:50px!important;min-height:50px!important;max-height:50px!important}
+}
 </style>
 </head><body>
 <div class="layout">
