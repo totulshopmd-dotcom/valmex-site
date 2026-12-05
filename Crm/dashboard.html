@@ -824,10 +824,10 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 <div class="content"><div class="welcome"><div><div class="eyebrow">CENTRU DE CONTROL VALMEX</div><h1>Dashboard</h1><div class="muted">Acces unic către website, clienți, proiecte și administrarea VALMEX.</div></div></div>
 
 <section class="quick-actions" aria-label="Acțiuni rapide">
-<a class="quick-action" href="clienti.html"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M18 8v7M14.5 11.5h7"/></svg></span><span><b>Client nou</b><small>Înregistrare client</small></span></a>
-<a class="quick-action" href="oferte.html"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4.5 4.5v13.7H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4.8h4.5M8 12h8M8 16h5M18.5 15.5v5M16 18h5"/></svg></span><span><b>Ofertă nouă</b><small>Pregătire ofertă</small></span></a>
-<a class="quick-action" href="proiecte.html"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 4.8-9 4.8-9-4.8L12 3Z"/><path d="m3 12 9 4.8 9-4.8M3 16.2l9 4.8 9-4.8"/></svg></span><span><b>Proiect</b><small>Gestionare lucrări</small></span></a>
-<a class="quick-action" href="sarcini.html"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/></svg></span><span><b>Sarcină</b><small>Planificare activitate</small></span></a>
+<a class="quick-action" data-dashboard-action="create-client" href="clienti.html?action=create"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M18 8v7M14.5 11.5h7"/></svg></span><span><b>Client nou</b><small>Înregistrare client</small></span></a>
+<a class="quick-action" data-dashboard-action="new-offer" href="calculator-live.html?intent=new-offer"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4.5 4.5v13.7H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4.8h4.5M8 12h8M8 16h5M18.5 15.5v5M16 18h5"/></svg></span><span><b>Ofertă nouă</b><small>Pregătire ofertă</small></span></a>
+<a class="quick-action" data-dashboard-action="create-project" href="proiecte.html?action=create"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 4.8-9 4.8-9-4.8L12 3Z"/><path d="m3 12 9 4.8 9-4.8M3 16.2l9 4.8 9-4.8"/></svg></span><span><b>Proiect</b><small>Gestionare lucrări</small></span></a>
+<a class="quick-action" data-dashboard-action="create-task" href="sarcini.html?action=create"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/></svg></span><span><b>Sarcină</b><small>Planificare activitate</small></span></a>
 </section>
 <section class="decision-banner" aria-label="Zone de lucru"><a class="decision-card" href="lead-tracker.html"><span class="decision-icon">◎</span><span><b>Preluare solicitări</b><small>Verifică solicitările website și chat</small></span></a><a class="decision-card" href="oferte.html"><span class="decision-icon">↻</span><span><b>Urmărire oferte</b><small>Revino la clienții care așteaptă răspuns</small></span></a><a class="decision-card" href="sarcini.html"><span class="decision-icon">✓</span><span><b>Control termene</b><small>Verifică sarcinile și activitățile</small></span></a></section><div class="stats">
 <div class="stat"><small>Clienți</small><strong id="clientsCount">—</strong><em>Total înregistrări accesibile</em></div>
@@ -1412,7 +1412,9 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   overlay.setAttribute('aria-hidden','false');
   document.body.style.overflow='hidden';
   frame.title=title.textContent;
-  frame.src=url.href;
+  const popupUrl=new URL(url.href);
+  popupUrl.searchParams.set('popup','1');
+  frame.src=popupUrl.href;
   closeButton.focus({preventScroll:true});
  }
  function closeModule(){
@@ -1446,7 +1448,19 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  frame.addEventListener('load',()=>{
   loading.hidden=true;
   try{
-   const pageTitle=frame.contentDocument?.title;
+   const doc=frame.contentDocument;
+   if(doc&&!doc.getElementById('dashboard-popup-content-only')){
+    const style=doc.createElement('style');
+    style.id='dashboard-popup-content-only';
+    style.textContent='body{margin-left:0!important;padding-left:0!important}#vm-globalbar,#vm-nav-mobile-trigger,#vm-nav-shade,#vmSidebar,#vmShade,.vm-side,.vm-shade,.vm-top{display:none!important}#valmexApp .vm-app{grid-template-columns:minmax(0,1fr)!important}#valmexApp .vm-main{width:100%!important;min-width:0!important}#valmexApp .vm-content{max-width:none!important;padding:24px!important}';
+    doc.head.appendChild(style);
+    const pageFile=new URL(frame.src).pathname.split('/').pop().toLowerCase();
+    if(pageFile==='oferte.html'){
+     const offersNav=doc.querySelector('header.top');
+     if(offersNav)offersNav.style.display='none';
+    }
+   }
+   const pageTitle=doc.title;
    if(pageTitle&&pageTitle.trim())title.textContent=pageTitle.replace(/^VALMEX(?: CRM)?\s*[–|:]\s*/i,'').trim()||title.textContent;
   }catch{}
  });
