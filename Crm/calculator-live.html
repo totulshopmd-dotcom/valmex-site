@@ -915,10 +915,10 @@ async function createArchivedInternalPdfBlob(record,quote){
  return makePrintdocBlob();
 }
 function normalizeInternalMatch(value){
- return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 }
 function normalizeInternalPhone(value){
- let digits=String(value||'').replace(/\\D/g,'');
+ let digits=String(value||'').replace(/\D/g,'');
  if(digits.startsWith('00'))digits=digits.slice(2);
  if(digits.startsWith('0'))digits='373'+digits.slice(1);
  if(digits.length===8)digits='373'+digits;
