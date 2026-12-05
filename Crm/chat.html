@@ -51,19 +51,19 @@ header.top{display:none!important;}
 </style>
 <style id="chat-active-conversation-v1">
 /* Identificare clară a conversației afișate în zona centrală */
-.inbox .item{position:relative;transition:background .15s ease,border-color .15s ease}
-.inbox .item.active{background:linear-gradient(105deg,rgba(227,6,19,.23),rgba(227,6,19,.075) 68%,rgba(37,44,54,.95))!important;border-left:4px solid #e30613!important;padding-left:10px!important;box-shadow:inset 0 0 0 1px rgba(227,6,19,.32),inset 0 -1px 0 rgba(227,6,19,.14)!important}
-.inbox .item.active .name{color:#fff!important;font-weight:850!important}
-.inbox .item.active .preview{color:#cbd2dc!important}
-.inbox .item .current-conversation{display:inline-flex;align-items:center;margin:7px 0 2px!important;padding:4px 8px!important;background:#e30613!important;color:#fff!important;border-radius:5px!important;font-size:9px!important;font-weight:850!important;letter-spacing:.45px;box-shadow:0 2px 8px rgba(227,6,19,.25)}
-.inbox .item.active .time{color:#f0b8bc!important}
+.list .item{position:relative;transition:background .15s ease,border-color .15s ease}
+.list .item.active{background:linear-gradient(105deg,rgba(227,6,19,.23),rgba(227,6,19,.075) 68%,rgba(37,44,54,.95))!important;border-left:4px solid #e30613!important;padding-left:10px!important;box-shadow:inset 0 0 0 1px rgba(227,6,19,.32),inset 0 -1px 0 rgba(227,6,19,.14)!important}
+.list .item.active .name{color:#fff!important;font-weight:850!important}
+.list .item.active .preview{color:#cbd2dc!important}
+.list .item .current-conversation{display:inline-flex;align-items:center;margin:7px 0 2px!important;padding:4px 8px!important;background:#e30613!important;color:#fff!important;border-radius:5px!important;font-size:9px!important;font-weight:850!important;letter-spacing:.45px;box-shadow:0 2px 8px rgba(227,6,19,.25)}
+.list .item.active .time{color:#f0b8bc!important}
 </style><style id="chat-follow-owner-v2">
 /* Urmărire conversații: responsabilul este vizibil pentru toți cei care au acces */
-.inbox .item.tracked{border-left:3px solid #16a36a!important}
-.inbox .item.unassigned{border-left:3px solid #d9303e!important}
-.inbox .item.active.tracked{background:linear-gradient(105deg,rgba(20,150,91,.22),rgba(20,150,91,.07) 72%,rgba(37,44,54,.96))!important;border-left:4px solid #20b978!important;box-shadow:inset 0 0 0 1px rgba(32,185,120,.3),inset 0 -1px 0 rgba(32,185,120,.12)!important}
-.inbox .item.active.tracked .name{color:#fff!important}
-.inbox .item.active.tracked .current-conversation{background:#2563a6!important;color:#fff!important}
+.list .item.tracked{border-left:3px solid #16a36a!important}
+.list .item.unassigned{border-left:3px solid #d9303e!important}
+.list .item.active.tracked{background:linear-gradient(105deg,rgba(20,150,91,.22),rgba(20,150,91,.07) 72%,rgba(37,44,54,.96))!important;border-left:4px solid #20b978!important;box-shadow:inset 0 0 0 1px rgba(32,185,120,.3),inset 0 -1px 0 rgba(32,185,120,.12)!important}
+.list .item.active.tracked .name{color:#fff!important}
+.list .item.active.tracked .current-conversation{background:#2563a6!important;color:#fff!important}
 .inbox .tracking-line{display:flex;align-items:center;min-height:18px;margin:4px 0 2px}
 .inbox .tracking-line .tag,.tracking-owner .tag{display:inline-flex;align-items:center;gap:5px;font-size:10px!important;font-weight:750!important;letter-spacing:.1px}
 .inbox .tracking-line .tag.green,.tracking-owner .tag.green{background:rgba(22,163,106,.16)!important;color:#36d995!important;border:1px solid rgba(54,217,149,.28)!important}
