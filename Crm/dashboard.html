@@ -337,7 +337,70 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)lo
 init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare la încărcarea Dashboard-ului: "+e.message;console.error("Dashboard initialization failed:",e);});
 </script><script src="fcm-config.js?v=20261130-fcm2"></script>
 <script src="fcm-register.js?v=20261201-popup1"></script>
-</body></html>
+
+<style id="valmex-dashboard-reference-v3">
+/* Dashboard central: layout inspirat fidel din concept; navigarea laterală rămâne neschimbată */
+.content{max-width:none!important;padding:22px 24px 34px!important;gap:16px!important}
+.welcome{background:linear-gradient(110deg,#172334,#26374d)!important;border-radius:17px!important;padding:20px 24px!important;margin:0 0 0!important;min-height:108px;box-shadow:0 12px 30px rgba(15,23,42,.12)}
+.welcome h1{font-size:28px!important}.welcome .eyebrow{font-size:10px;letter-spacing:2px}.welcome .muted{font-size:12px}
+.stats{gap:13px!important}
+.stats .stat{min-height:112px;padding:16px 17px 14px 19px!important;border:1px solid #e4e9f0!important;border-left:5px solid var(--red)!important;border-radius:15px!important;box-shadow:0 5px 18px rgba(15,23,42,.055)!important}
+.stats .stat:nth-child(2){border-left-color:#1685df!important}.stats .stat:nth-child(3){border-left-color:#e8a000!important}.stats .stat:nth-child(4){border-left-color:#16a34a!important}
+.stats .stat:after{background:#f4f6f9!important}.stats .stat strong{font-size:30px!important;margin:8px 0 3px!important}.stats .stat small{font-size:11px!important;color:#344054!important}.stats .stat em{font-size:10px!important}
+.monthly-kpis{grid-template-columns:1fr 1fr!important;margin:0!important;gap:12px!important}.monthly-kpi{border-left-width:4px!important;border-radius:14px!important;padding:13px 16px!important}.monthly-kpi strong{font-size:22px!important;margin:5px 0!important}
+.quick-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:0!important}
+.quick-action{min-height:76px;border-radius:14px!important;padding:13px 15px!important;box-shadow:0 4px 15px rgba(15,23,42,.045)!important}
+.quick-icon{width:45px;height:45px;border-radius:13px!important;font-size:21px!important}
+.dashboard-reference-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.92fr) minmax(270px,.9fr);gap:13px;align-items:stretch}
+.dashboard-reference-grid>.section{margin:0!important;min-width:0}
+.dashboard-reference-grid .analytics-grid{display:block!important;height:100%!important}
+.dashboard-reference-grid .analytics-grid .analytics-panel{height:100%;min-height:275px;border-radius:16px;padding:15px}
+.dashboard-reference-grid .analytics-grid .analytics-panel:nth-child(2){margin-top:0}
+.dashboard-reference-grid .chart-host{height:205px!important}
+.dashboard-reference-grid .pipeline-panel,.dashboard-reference-grid .recent-panel{height:100%;border-radius:16px}
+.dashboard-reference-grid .pipeline-panel{padding:15px}
+.dashboard-reference-grid .pipeline-bars{grid-template-columns:1fr!important;gap:9px}
+.dashboard-reference-grid .pipeline-stage{padding:9px 11px}
+.dashboard-reference-grid .pipeline-count{font-size:19px;margin:5px 0}
+.dashboard-reference-grid #todaySection .section-head,.dashboard-reference-grid #activeDealsSection .section-head{margin-bottom:9px}
+.dashboard-reference-grid .section-head{min-height:37px}
+.dashboard-reference-grid .section-head h2{font-size:15px}
+.dashboard-reference-grid .section-head p{font-size:10px}
+.dashboard-bottom-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:13px}
+.dashboard-bottom-grid>.section{margin:0!important;min-width:0}
+.dashboard-bottom-grid .recent-panel{border-radius:16px}
+.dashboard-bottom-grid .recent-row{padding:11px 13px}
+.dashboard-bottom-grid .recent-main b{font-size:12px}
+.dashboard-bottom-grid .recent-main small{font-size:10px}
+.dashboard-bottom-grid .section-head{margin-bottom:9px}
+.dashboard-bottom-grid .section-head h2{font-size:16px}
+#dashboardChatAlerts .recent-row{grid-template-columns:38px minmax(0,1fr) auto}
+#dashboardChatAlerts .recent-tag{font-size:9px}
+.overview-grid,.decision-banner,.modules,.notice{display:none!important}
+#activeDealsSection{margin-top:0!important}
+#activeDealsSection .recent-panel{max-height:280px;overflow:auto}
+.quote-summary-section{margin-top:0!important}
+.quote-summary-panel{border-radius:15px}
+@media(min-width:761px){.side{width:258px!important}.main{margin-left:258px!important}.content{padding:20px 22px 30px!important}.dashboard-reference-grid .pipeline-stage-head{font-size:11px}}
+@media(max-width:1150px){.dashboard-reference-grid{grid-template-columns:1fr 1fr}.dashboard-reference-grid #todaySection{grid-column:1/-1}.dashboard-reference-grid #todaySection .recent-panel{height:auto}.dashboard-reference-grid #todaySection #todayItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-reference-grid .pipeline-bars{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){.content{padding:15px 12px 28px!important;gap:13px!important}.welcome{min-height:95px;padding:17px!important}.welcome h1{font-size:24px!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.stats .stat{min-height:95px;padding:12px!important}.stats .stat strong{font-size:25px!important}.monthly-kpis{grid-template-columns:1fr 1fr!important}.monthly-kpi{padding:11px!important}.monthly-kpi strong{font-size:18px!important}.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}.quick-action{min-height:68px;padding:10px!important}.dashboard-reference-grid,.dashboard-bottom-grid{grid-template-columns:1fr!important}.dashboard-reference-grid #todaySection{grid-column:auto}.dashboard-reference-grid #todaySection #todayItems{grid-template-columns:1fr}.dashboard-reference-grid .analytics-grid .analytics-panel{min-height:240px}.dashboard-reference-grid .chart-host{height:180px!important}.dashboard-reference-grid .pipeline-bars{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-bottom-grid .recent-panel{max-height:340px;overflow:auto}.header-brand-profile{gap:10px!important}.header-website{display:none!important}}
+</style>
+<script id="valmex-dashboard-reference-layout">
+(()=>{const run=()=>{
+ const content=document.querySelector('.content');if(!content||content.dataset.referenceLayout==='v3')return;
+ const find=s=>content.querySelector(s);
+ const analytics=find('#analyticsSection'),pipeline=find('.pipeline-section'),today=find('#todaySection');
+ const recent=find('.recent-section'),chat=find('#dashboardChatAlerts'),deals=find('#activeDealsSection');
+ if(analytics&&pipeline&&today){const grid=document.createElement('div');grid.className='dashboard-reference-grid';analytics.insertAdjacentElement('beforebegin',grid);grid.append(analytics,pipeline,today);}
+ if(recent&&chat){const grid=document.createElement('div');grid.className='dashboard-bottom-grid';recent.insertAdjacentElement('beforebegin',grid);grid.append(recent,chat);}
+ const welcome=find('.welcome');if(welcome){const h=welcome.querySelector('h1');if(h)h.textContent='Dashboard VALMEX';const sub=welcome.querySelector('.muted');if(sub)sub.textContent='Monitorizare activitate, proiecte și rezultate';}
+ const stats=find('.stats');if(stats){const labels=['Clienți activi','Proiecte active','Sarcini','Contracte'];stats.querySelectorAll('.stat').forEach((card,i)=>{const small=card.querySelector('small');if(small&&labels[i])small.textContent=labels[i];});}
+ const moduleSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));if(moduleSection)moduleSection.hidden=true;
+ content.dataset.referenceLayout='v3';
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+})();
+</script></body></html>
 <style id="dashboard-modern-layout-2026">
 @media(min-width:761px){html,body{height:auto;overflow:auto}.layout{height:auto;min-height:100vh}.main{height:auto;min-height:100vh;overflow:visible;display:block}.top{position:sticky;top:0;z-index:30}.content{max-width:1560px;flex:none;min-height:0;overflow:visible;padding:26px 28px 42px;display:block}.content>*{margin-bottom:20px}.welcome{padding:22px 25px;margin-bottom:18px}.welcome h1{font-size:27px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:16px 18px!important}.stat strong{font-size:29px!important}.analytics-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:13px;flex:none;height:auto}.analytics-panel{padding:17px}.chart-host{height:220px}.activeDealsSection{display:block}.overview-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.overview-grid,.pipeline-section,.recent-section,#todaySection,.modules,.notice,#notice,.quote-summary-section,.dashboardChatAlerts{display:block!important}.quick-actions{display:grid!important}.pipeline-bars{grid-template-columns:repeat(5,minmax(0,1fr))}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.quote-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.content{display:block;overflow:visible}.content>*{margin-bottom:16px}.welcome{margin-bottom:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-grid{grid-template-columns:1fr}.overview-grid{grid-template-columns:1fr}.pipeline-bars{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.quick-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}}
