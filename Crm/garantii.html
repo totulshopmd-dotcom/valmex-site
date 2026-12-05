@@ -133,7 +133,7 @@ function renderClientProjects(clientId){
  pickerTab="projects";
  $("pickerSearch").value=c.client_code;
  const found=projects.filter(p=>p.client_id===clientId&&p.status==="finalizat");
- $("pickerList").innerHTML=found.length?found.map(p=>'<button type="button" class="pickrow" data-project="'+esc(p.id)+'" style="width:100%;text-align:left;background:#fff"><span><strong>'+esc(p.project_code)+' · '+esc(p.title)+'</strong><small>'+esc(c.client_code)+' · '+esc(p.address||c.locality||"")+'</small></span><span class="pill">Selectează</span></button>').join(""):'<div class="empty">Acest client nu are proiecte finalizate eligibile pentru emiterea certificatului.</div>';
+ $("pickerList").innerHTML='<button type="button" class="btn" data-back-clients style="margin-bottom:10px">← Schimbă clientul</button>'+(found.length?found.map(p=>'<button type="button" class="pickrow" data-project="'+esc(p.id)+'" style="width:100%;text-align:left;background:#fff"><span><strong>'+esc(p.project_code)+' · '+esc(p.title)+'</strong><small>'+esc(c.client_code)+' · '+esc(p.address||c.locality||"")+'</small></span><span class="pill">Selectează</span></button>').join(""):'<div class="empty">Acest client nu are proiecte finalizate eligibile pentru emiterea certificatului.</div>');
 }
 function chooseProject(id){
  selectedProject=projects.find(p=>p.id===id);if(!selectedProject)return;
