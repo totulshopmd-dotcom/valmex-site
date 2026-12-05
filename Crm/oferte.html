@@ -165,6 +165,14 @@ async function printOfferDocument(q,kind){
    file=new File([data],(q.quotation_code||'Oferta')+'-calcul-intern.pdf',{type:'application/pdf'});
   }
   const url=URL.createObjectURL(file);
+  const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||((navigator.maxTouchPoints||0)>1&&/Macintosh/i.test(navigator.userAgent));
+  if(isMobile){
+   // Browserele mobile nu expun consecvent print() pentru PDF-uri încărcate în iframe.
+   // Deschiderea PDF-ului la nivel superior permite folosirea meniului nativ Imprimare.
+   tab.location.href=url;
+   setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
+   return;
+  }
   const safeTitle=(kind==='internal'?'Calcul intern - CONFIDENTIAL':'Oferta client')+' - '+(q.quotation_code||'VALMEX');
   tab.document.open();
   tab.document.write('<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title><style>html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif}#status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#333;font-size:15px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><div id="status">Se pregătește imprimarea…</div><iframe id="pdf" title="Document PDF"></iframe><script>const frame=document.getElementById("pdf");frame.onload=()=>{document.getElementById("status").style.display="none";setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){document.getElementById("status").style.display="flex";document.getElementById("status").textContent="PDF-ul este deschis. Folosește meniul browserului pentru Imprimare."}},900)};frame.src="__PDF_URL__";<\/script></body></html>'.replace('__PDF_URL__',url));
