@@ -354,3 +354,6 @@ html:not(.dk) .rsay{font-size:15px;padding:14px 16px}}
 header a.header-cta,
 #mainHeader a.header-cta,
 a.header-cta.openLeadModal{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important}
+
+/* SEO: păstrează ierarhia H2 a slide-urilor hero cu aspectul vizual al titlului principal. */
+.hero .hero-slide h2{font-size:clamp(44px,7.4vw,100px);line-height:.96;letter-spacing:-5px;font-weight:950;max-width:850px;margin:24px 0}
