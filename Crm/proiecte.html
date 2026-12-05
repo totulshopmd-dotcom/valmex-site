@@ -180,6 +180,15 @@ const statusNames={planificare:"Planificare",in_lucru:"În lucru",finalizat:"Fin
 let currentUser=null,currentProfile=null,projects=[],clients=[],profiles=[];
 const feedback=t=>$("feedback").textContent=t;
 
+function enableDashboardCreateOnly(){
+ document.body.classList.add("dashboard-create-only");
+ if(!document.getElementById("dashboard-create-only-style")){
+  const style=document.createElement("style");style.id="dashboard-create-only-style";
+  style.textContent="body.dashboard-create-only main.wrap{max-width:none!important;margin:0!important;padding:0!important}body.dashboard-create-only main.wrap>*:not(#feedback){display:none!important}body.dashboard-create-only #feedback{position:fixed!important;left:12px!important;right:12px!important;bottom:10px!important;z-index:2147483001!important;padding:8px 12px!important;border-radius:9px!important;background:#fff!important;box-shadow:0 3px 18px #0002!important}";
+  document.head.appendChild(style);
+ }
+}
+
 async function initialize(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){location.replace("index.html");return;}
@@ -195,6 +204,7 @@ async function initialize(){
  const action=new URLSearchParams(location.search).get("action");
  if(action==="create"||action==="new"){
   if(["administrator","vanzari","responsabil_santier"].includes(currentProfile.role)){
+   enableDashboardCreateOnly();
    openModal();
    setTimeout(()=>$("clientId").focus(),0);
   }else feedback("Rolul contului nu permite crearea unui proiect.");
