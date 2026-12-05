@@ -469,6 +469,42 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  #dashboard-reference-main .dashboard-donut-legend{max-width:none!important}
  #dashboard-reference-bottom .recent-row{min-height:48px!important}
 }
+
+/* VALMEX semantic icon treatment — shared SVG registry, consistent weight and optical alignment. */
+#dashboard-reference-bottom .recent-icon{
+ box-sizing:border-box!important;width:36px!important;height:36px!important;min-width:36px!important;
+ display:grid!important;place-items:center!important;border:1px solid #e7ebf1!important;border-radius:11px!important;
+ background:#f5f7fa!important;color:#596579!important;font-size:0!important;line-height:0!important;
+}
+#dashboard-reference-bottom .recent-icon svg{
+ display:block!important;width:19px!important;height:19px!important;min-width:19px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.85!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;shape-rendering:geometricPrecision!important;
+}
+#dashboard-reference-bottom .recent-icon--client,
+#dashboard-reference-bottom .recent-icon--lead,
+#dashboard-reference-bottom .recent-icon--offer{
+ color:#d51c2b!important;background:#fff1f2!important;border-color:#f7dadd!important;
+}
+#dashboard-reference-bottom .recent-icon--project,
+#dashboard-reference-bottom .recent-icon--chat{
+ color:#286dc5!important;background:#eef5ff!important;border-color:#dbe9fb!important;
+}
+#dashboard-reference-bottom .recent-icon--followup,
+#dashboard-reference-bottom .recent-icon--task{
+ color:#a86c08!important;background:#fff7e8!important;border-color:#f5e7c6!important;
+}
+#dashboard-reference-bottom .recent-icon--system{
+ color:#5c6676!important;background:#f2f4f7!important;border-color:#e5e8ed!important;
+}
+#dashboard-reference-bottom .important-notification .recent-icon{width:36px!important;height:36px!important}
+#dashboard-reference-bottom .important-notification .recent-icon svg{width:19px!important;height:19px!important}
+#dashboard-reference-bottom .recent-row{grid-template-columns:36px minmax(0,1fr) auto!important;gap:10px!important}
+@media(min-width:768px) and (max-width:1100px){
+ #dashboard-reference-bottom .recent-icon{width:31px!important;height:31px!important;min-width:31px!important;border-radius:9px!important}
+ #dashboard-reference-bottom .recent-icon svg{width:17px!important;height:17px!important;min-width:17px!important}
+ #dashboard-reference-bottom .recent-row{grid-template-columns:31px minmax(0,1fr) auto!important;gap:7px!important}
+}
 </style>
 </head><body>
 <div class="layout">
@@ -622,13 +658,15 @@ async function loadDashboardChatAlerts(){
   const badge=document.getElementById("dashboardNotificationBadge");
   if(badge){badge.textContent=unread?String(unread):"";badge.hidden=!unread;}
   if(!items.length){host.innerHTML='<div class="recent-empty">Nu există notificări în acest moment.</div>';return;}
-  const icons={chat:"✉",lead:"◎",offer:"▤",followup:"↻",task:"✓",project:"▦",system:"!"};
+  const icons={chat:"notification-chat",lead:"notification-lead",offer:"notification-offer",followup:"notification-followup",task:"notification-task",project:"activity-project",system:"notification-system"};
   host.innerHTML=items.map(x=>{
+   const iconId=icons[x.event_type]||"notification-system";
+   const iconClass="recent-icon--"+(icons[x.event_type]?x.event_type:"system");
    const rawUrl=String(x.target_url||"notificari.html");
    const href=/^(https?:\/\/|\/|[A-Za-z0-9_.-]+\.html)/i.test(rawUrl)?rawUrl:"notificari.html";
    const time=x.created_at?new Date(x.created_at).toLocaleString("ro-RO",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
    return '<a class="recent-row important-notification" href="'+escapeTrash(href)+'" style="text-decoration:none;color:inherit">'
-    +'<span class="recent-icon">'+(icons[x.event_type]||"•")+'</span>'
+    +'<span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span>'
     +'<span class="recent-main"><b>'+escapeTrash(x.title||"Notificare VALMEX")+'</b><small>'+escapeTrash(x.body||"")+' · '+escapeTrash(time)+'</small></span>'
     +'<span class="recent-tag '+(!x.read_at?"notification-unread":"")+'">'+(!x.read_at?"Nouă":"Citită")+'</span>'
     +'</a>';
@@ -697,6 +735,10 @@ function chartSVG(data,type){
 }
 async function loadDashboardAnalytics(){const rc=$("revenueChart"),cc=$("clientsChart");if(!rc||!cc)return;const from=new Date();from.setMonth(from.getMonth()-5);from.setDate(1);from.setHours(0,0,0,0);const fromISO=from.toISOString(),fromDate=fromISO.slice(0,10);let pay,clients;try{[pay,clients]=await Promise.all([dashboardFetchAll(()=>db.from("payments").select("amount,payment_date").gte("payment_date",fromDate)),dashboardFetchAll(()=>db.from("clients").select("created_at").is("deleted_at",null).gte("created_at",fromISO))]);}catch(err){rc.textContent="Analiza nu poate fi încărcată complet: "+(err.message||err);cc.textContent="Datele nu au putut fi încărcate complet.";return;}function monthLabels(){const a=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);a.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("ro-RO",{month:"short"}),value:0});}return a;}const revenueLabels=monthLabels(),clientLabels=monthLabels();pay.forEach(x=>{const e=revenueLabels.find(z=>z.key===String(x.payment_date||"").slice(0,7));if(e)e.value+=Number(x.amount||0)});rc.innerHTML=chartSVG(revenueLabels.map(x=>({...x,value:Math.round(x.value)})),"bar");clients.forEach(x=>{const e=clientLabels.find(z=>z.key===String(x.created_at||"").slice(0,7));if(e)e.value++});cc.innerHTML=chartSVG(clientLabels,"line");}
 async function loadActiveDeals(){const host=$("activeDeals");if(!host)return;const {data,error}=await db.from("contracts").select("contract_code,title,contract_value,status,created_at").order("created_at",{ascending:false}).limit(8);if(error){host.textContent="Contractele nu pot fi afișate.";return;}if(!data?.length){host.textContent="Nu există contracte.";return;}host.innerHTML='<div style="overflow:auto"><table class="deals-table"><thead><tr><th>Contract</th><th>Activitate</th><th>Valoare</th><th>Status</th><th>Data</th></tr></thead><tbody>'+data.map(x=>'<tr><td><b>'+escapeTrash(x.contract_code||"")+'</b></td><td>'+escapeTrash(x.title||"Contract")+'</td><td>'+Number(x.contract_value||0).toLocaleString("ro-RO")+' MDL</td><td><span class="deal-status">'+escapeTrash(x.status||"—")+'</span></td><td>'+recentDate(x.created_at)+'</td></tr>').join("")+'</tbody></table></div>';}
+function dashboardSvgIcon(id){
+ const registry=window.VALMEX_ICON_SVG;
+ return typeof registry==="function"?registry(id):'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg>';
+}
 async function loadRecentActivity(){
  const host=$("recentActivity");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
  const [cl,pr]=await Promise.all([
@@ -706,7 +748,7 @@ async function loadRecentActivity(){
  if(cl.error&&pr.error){host.innerHTML='<div class="recent-empty">Activitatea nu a putut fi încărcată. Verifică permisiunile.</div>';return;}
  const rows=[...(cl.data||[]).map(x=>({type:"client",title:[x.first_name,x.last_name].filter(Boolean).join(" ")||"Client",code:x.client_code,place:x.locality,date:x.created_at})),...(pr.data||[]).map(x=>({type:"project",title:x.title||"Proiect",code:x.project_code,status:x.status,date:x.created_at}))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,3);
  if(!rows.length){host.innerHTML='<div class="recent-empty">Nu există înregistrări recente.</div>';return;}
- host.innerHTML=rows.map(x=>'<a class="recent-row '+x.type+'" href="'+(x.type==="client"?"clienti.html":"proiecte.html")+'"><span class="recent-icon">'+(x.type==="client"?"♙":"▦")+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.code||"")+(x.place?" · "+escapeTrash(x.place):x.status?" · "+escapeTrash(x.status):"")+' · '+recentDate(x.date)+'</small></span><span class="recent-tag">'+(x.type==="client"?"Client":"Proiect")+'</span></a>').join("");
+ host.innerHTML=rows.map(x=>{const iconId=x.type==="client"?"activity-client":"activity-project";const iconClass=x.type==="client"?"recent-icon--client":"recent-icon--project";return '<a class="recent-row '+x.type+'" href="'+(x.type==="client"?"clienti.html":"proiecte.html")+'"><span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.code||"")+(x.place?" · "+escapeTrash(x.place):x.status?" · "+escapeTrash(x.status):"")+' · '+recentDate(x.date)+'</small></span><span class="recent-tag">'+(x.type==="client"?"Client":"Proiect")+'</span></a>';}).join("");
 }
 $("refreshActivity")?.addEventListener("click",loadRecentActivity);
 async function countRows(table,id){let query=db.from(table).select("*",{count:"exact",head:true});if(table==="clients"||table==="projects")query=query.is("deleted_at",null);const {count,error}=await query;const el=$(id);if(el)el.textContent=error?"—":String(count??0);return !error}
