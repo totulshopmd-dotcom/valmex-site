@@ -357,3 +357,6 @@ a.header-cta.openLeadModal{display:none!important;visibility:hidden!important;op
 
 /* SEO: păstrează ierarhia H2 a slide-urilor hero cu aspectul vizual al titlului principal. */
 .hero .hero-slide h2{font-size:clamp(44px,7.4vw,100px);line-height:.96;letter-spacing:-5px;font-weight:950;max-width:850px;margin:24px 0}
+
+/* SEO: slide-urile hero păstrează aspectul vizual cu H2 semantic. */
+.hero .hero-slide h2{font-size:clamp(44px,7.4vw,100px);line-height:.96;letter-spacing:-5px;font-weight:950;max-width:850px;margin:24px 0}
