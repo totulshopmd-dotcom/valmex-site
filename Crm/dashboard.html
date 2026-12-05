@@ -406,6 +406,28 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  #dashboard-reference-main .dashboard-donut{width:132px!important;height:132px!important}
  #dashboard-reference-bottom .recent-row{grid-template-columns:34px minmax(0,1fr) auto!important}
 }
+
+/* Final visual polish for the live render */
+#dashboard-reference-main>.analytics-panel{padding:16px 18px!important}
+#dashboard-reference-main .analytics-head h2{font-size:16px!important}
+#dashboard-reference-main .chart-host{min-height:0!important}
+#dashboard-reference-main #revenueChart svg text{font-family:inherit}
+#dashboard-reference-main #projectPipeline .dashboard-donut{flex:0 0 auto}
+#dashboard-reference-bottom .section-head{min-height:29px!important}
+#dashboard-reference-bottom .recent-row{min-height:52px!important}
+#dashboard-reference-bottom .recent-main b{font-size:12px!important;line-height:1.3!important}
+#dashboard-reference-bottom .recent-main small{font-size:10px!important;line-height:1.35!important;margin-top:3px!important}
+#dashboard-reference-bottom .recent-panel::-webkit-scrollbar{width:5px;height:5px}
+#dashboard-reference-bottom .recent-panel::-webkit-scrollbar-thumb{background:#d8dde5;border-radius:10px}
+#dashboard-reference-bottom .important-notification .recent-tag{justify-self:end}
+#dashboard-reference-main #todayItems .recent-row{grid-template-columns:30px minmax(0,1fr) auto!important;gap:7px!important}
+#dashboard-reference-main #todayItems .recent-tag{font-size:9px!important;padding:4px 6px!important}
+@media(min-width:768px) and (max-width:1100px){
+ #dashboard-reference-bottom .recent-row{min-height:44px!important}
+ #dashboard-reference-bottom .recent-main b{font-size:10px!important}
+ #dashboard-reference-bottom .recent-main small{font-size:8px!important}
+ #dashboard-reference-main .analytics-head h2{font-size:13px!important}
+}
 </style>
 </head><body>
 <div class="layout">
@@ -606,7 +628,32 @@ async function loadTodayItems(){
  }catch(err){host.innerHTML='<div class="recent-empty">Termenele nu au putut fi încărcate complet: '+escapeTrash(err.message||err)+'</div>';}
 }
 $("refreshToday")?.addEventListener("click",loadTodayItems);
-function chartSVG(data,type){const W=600,H=240,pL=38,pR=12,pT=14,pB=36,innerW=W-pL-pR,innerH=H-pT-pB,max=Math.max(1,...data.map(x=>x.value));let svg='<svg viewBox="0 0 '+W+' '+H+'">';for(let i=0;i<4;i++){const y=pT+innerH*i/3;svg+='<line x1="'+pL+'" x2="'+(W-pR)+'" y1="'+y+'" y2="'+y+'" stroke="#e8edf2"/><text x="'+(pL-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#8591a0">'+Math.round(max*(1-i/3))+'</text>';}const bw=innerW/data.length*.52;data.forEach((d,i)=>{const x=pL+innerW*(i+.5)/data.length,h=innerH*d.value/max,y=pT+innerH-h;if(type==="line"){if(i)svg+='<line x1="'+(pL+innerW*(i-.5)/data.length)+'" y1="'+(pT+innerH-innerH*data[i-1].value/max)+'" x2="'+x+'" y2="'+y+'" stroke="#e30613" stroke-width="3"/>';svg+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#e30613"/>';}else svg+='<rect x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="6" fill="#e30613"/>';svg+='<text x="'+x+'" y="'+(H-12)+'" text-anchor="middle" font-size="10" fill="#8591a0">'+d.label+'</text>';});return svg+'</svg>';}
+function chartSVG(data,type){
+ const W=600,H=240,pL=48,pR=12,pT=18,pB=36,innerW=W-pL-pR,innerH=H-pT-pB;
+ const max=Math.max(1,...data.map(x=>Number(x.value)||0));
+ const compact=v=>{const n=Number(v)||0;return n>=1000000?(n/1000000).toFixed(1)+"m":n>=1000?Math.round(n/1000)+"k":String(Math.round(n));};
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafic lunar">';
+ for(let i=0;i<=5;i++){
+  const ratio=1-i/5,y=pT+innerH*i/5,val=max*ratio;
+  svg+='<line x1="'+pL+'" x2="'+(W-pR)+'" y1="'+y+'" y2="'+y+'" stroke="#e8edf2"/>';
+  svg+='<text x="'+(pL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8591a0">'+compact(val)+'</text>';
+ }
+ const bw=Math.min(48,innerW/data.length*.54);
+ data.forEach((d,i)=>{
+  const value=Math.max(0,Number(d.value)||0),x=pL+innerW*(i+.5)/data.length,h=innerH*value/max,y=pT+innerH-h;
+  if(type==="line"){
+   if(i){const prev=Math.max(0,Number(data[i-1].value)||0),px=pL+innerW*(i-.5)/data.length,py=pT+innerH-innerH*prev/max;svg+='<line x1="'+px+'" y1="'+py+'" x2="'+x+'" y2="'+y+'" stroke="#e30613" stroke-width="3"/>';}
+   svg+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#e30613"/>';
+  }else{
+   if(value>0){
+    svg+='<rect x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+Math.max(1,h)+'" rx="6" fill="#e30613"/>';
+    svg+='<text x="'+x+'" y="'+Math.max(pT+11,y-7)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#697586">'+compact(value)+'</text>';
+   }
+  }
+  svg+='<text x="'+x+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#8591a0">'+escapeTrash(d.label)+'</text>';
+ });
+ return svg+'</svg>';
+}
 async function loadDashboardAnalytics(){const rc=$("revenueChart"),cc=$("clientsChart");if(!rc||!cc)return;const from=new Date();from.setMonth(from.getMonth()-5);from.setDate(1);from.setHours(0,0,0,0);const fromISO=from.toISOString(),fromDate=fromISO.slice(0,10);let pay,clients;try{[pay,clients]=await Promise.all([dashboardFetchAll(()=>db.from("payments").select("amount,payment_date").gte("payment_date",fromDate)),dashboardFetchAll(()=>db.from("clients").select("created_at").is("deleted_at",null).gte("created_at",fromISO))]);}catch(err){rc.textContent="Analiza nu poate fi încărcată complet: "+(err.message||err);cc.textContent="Datele nu au putut fi încărcate complet.";return;}function monthLabels(){const a=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);a.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("ro-RO",{month:"short"}),value:0});}return a;}const revenueLabels=monthLabels(),clientLabels=monthLabels();pay.forEach(x=>{const e=revenueLabels.find(z=>z.key===String(x.payment_date||"").slice(0,7));if(e)e.value+=Number(x.amount||0)});rc.innerHTML=chartSVG(revenueLabels.map(x=>({...x,value:Math.round(x.value)})),"bar");clients.forEach(x=>{const e=clientLabels.find(z=>z.key===String(x.created_at||"").slice(0,7));if(e)e.value++});cc.innerHTML=chartSVG(clientLabels,"line");}
 async function loadActiveDeals(){const host=$("activeDeals");if(!host)return;const {data,error}=await db.from("contracts").select("contract_code,title,contract_value,status,created_at").order("created_at",{ascending:false}).limit(8);if(error){host.textContent="Contractele nu pot fi afișate.";return;}if(!data?.length){host.textContent="Nu există contracte.";return;}host.innerHTML='<div style="overflow:auto"><table class="deals-table"><thead><tr><th>Contract</th><th>Activitate</th><th>Valoare</th><th>Status</th><th>Data</th></tr></thead><tbody>'+data.map(x=>'<tr><td><b>'+escapeTrash(x.contract_code||"")+'</b></td><td>'+escapeTrash(x.title||"Contract")+'</td><td>'+Number(x.contract_value||0).toLocaleString("ro-RO")+' MDL</td><td><span class="deal-status">'+escapeTrash(x.status||"—")+'</span></td><td>'+recentDate(x.created_at)+'</td></tr>').join("")+'</tbody></table></div>';}
 async function loadRecentActivity(){
