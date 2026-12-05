@@ -91,11 +91,11 @@
   <div class="cards">
    <article class="actioncard"><h3>Deviz de lucrări</h3><p>Generează devizul din pozițiile ofertei acceptate: denumire, cantitate, unitate, preț unitar și total.</p><button class="btn primary" id="makeEstimate">Generează deviz PDF</button></article>
    <article class="actioncard"><h3>Act de predare-primire</h3><p>Preia lucrările din deviz și permite confirmarea cantităților efectiv predate, a datei și a obiecțiilor.</p><button class="btn primary" id="openHandover">Pregătește actul</button></article>
-   <article class="actioncard"><h3>Contract de antrepriză</h3><p>Structura de versiuni și snapshot-ul ofertei sunt pregătite. Modelul final va fi activat după completarea datelor juridice oficiale VALMEX și validarea clauzelor contractuale.</p><button class="btn" disabled>În pregătire</button></article>
+   <article class="actioncard"><h3>Contract de antrepriză</h3><p>Generează contractul din oferta acceptată, cu datele VALMEX, graficul de achitare și versiunea arhivată.</p><button class="btn primary" id="openContract">Generează contract</button></article>
   </div>
  </section>
 </main>
-<div class="modal" id="handoverModal"><section class="dialog"><div class="dialoghead"><strong>Confirmă lucrările predate</strong><button class="close" id="closeHandover">×</button></div><div class="dialogbody"><form id="handoverForm"><div class="field"><label for="handoverDate">Data predării *</label><input id="handoverDate" type="date" required></div><div id="handoverItems" style="margin:14px 0"></div><div class="field"><label for="handoverNotes">Obiecții / observații ale clientului</label><textarea id="handoverNotes" maxlength="3000" placeholder="Dacă nu există obiecții, lasă câmpul gol."></textarea></div><div style="display:flex;justify-content:flex-end;margin-top:15px"><button class="btn primary" type="submit">Generează actul PDF</button></div></form></div></section></div>
+<div class="modal" id="contractModal"><section class="dialog"><div class="dialoghead"><strong>Contract de antrepriză VALMEX</strong><button class="close" id="closeContract">×</button></div><div class="dialogbody"><form id="contractForm"><div class="notice">Contractul preia automat oferta acceptată. Autorizația și proiectul tehnic nu sunt câmpuri obligatorii în acest formular. Situația legală a lucrării se verifică separat, după caz.</div><div class="formgrid"><div class="field"><label for="contractObjectType">Tipul proiectului *</label><select id="contractObjectType" required><option value="constructie_noua">Construcție nouă</option><option value="renovare">Renovare</option></select></div><div class="field"><label for="contractDate">Data contractului *</label><input id="contractDate" type="date" required></div><div class="field"><label for="contractStart">Începerea lucrărilor</label><input id="contractStart" type="date"></div><div class="field"><label for="contractEnd">Termen estimat de finalizare</label><input id="contractEnd" type="date"></div><div class="field full"><label for="contractNotes">Condiții / observații suplimentare</label><textarea id="contractNotes" maxlength="3000" placeholder="Condiții convenite cu beneficiarul"></textarea></div></div><h3 style="font-size:15px;margin:20px 0 8px">Graficul de achitare</h3><p class="muted" style="font-size:12px">Introdu tranșele convenite cu clientul. Totalul trebuie să coincidă cu valoarea ofertei acceptate.</p><div id="contractSchedule"></div><div class="summary" id="contractScheduleSummary"></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button type="button" class="btn" id="addScheduleRow">Adaugă tranșă</button><button type="submit" class="btn primary" id="contractSubmit">Generează contract PDF</button></div></form></div></section></div><div class="modal" id="handoverModal"><section class="dialog"><div class="dialoghead"><strong>Confirmă lucrările predate</strong><button class="close" id="closeHandover">×</button></div><div class="dialogbody"><form id="handoverForm"><div class="field"><label for="handoverDate">Data predării *</label><input id="handoverDate" type="date" required></div><div id="handoverItems" style="margin:14px 0"></div><div class="field"><label for="handoverNotes">Obiecții / observații ale clientului</label><textarea id="handoverNotes" maxlength="3000" placeholder="Dacă nu există obiecții, lasă câmpul gol."></textarea></div><div style="display:flex;justify-content:flex-end;margin-top:15px"><button class="btn primary" type="submit">Generează actul PDF</button></div></form></div></section></div>
 <div id="feedback" role="status" aria-live="polite"></div>
 <script>
 const db=window.VALMEX_DB;
@@ -125,6 +125,10 @@ async function init(){
  $("quoteSelect").addEventListener("change",selectQuote);
  $("makeEstimate").addEventListener("click",generateEstimate);
  $("openHandover").addEventListener("click",openHandover);
+ $("openContract").addEventListener("click",openContract);
+ $("closeContract").addEventListener("click",()=>$("contractModal").classList.remove("show"));
+ $("contractForm").addEventListener("submit",generateContract);
+ $("addScheduleRow").addEventListener("click",()=>addScheduleRow());
  $("closeHandover").addEventListener("click",()=>$("handoverModal").classList.remove("show"));
  $("handoverForm").addEventListener("submit",generateHandover);
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
@@ -283,6 +287,67 @@ async function generateEstimate(){
  const total=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*Number(x.unit_price)),0);
  const content=projectInfoHtml()+'<p style="margin-top:25px;font-size:12px">Deviz aferent ofertei '+esc(activeQuote.quotation_code)+' · versiunea '+activeQuote.version+'</p>'+quoteLinesHtml(quoteItems)+'<div style="text-align:right;margin-top:18px;font-size:15px;font-weight:bold">Total deviz: '+money(total)+'</div><p style="margin-top:20px;font-size:11px;color:#666">Pozițiile și valorile sunt preluate din oferta acceptată. Prezentarea nu defalcă costurile interne de materiale și manoperă.</p>';
  await makePdf(docShell("DEVIZ DE LUCRĂRI",number,content), "deviz",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,total});
+}
+function openContract(){
+ if(!selectedProject||!activeQuote||!quoteItems.length){toast("Selectează proiectul și oferta acceptată.");return}
+ if(!canManageDocs){toast("Nu ai permisiunea de a genera contracte.");return}
+ $("contractDate").value=new Date().toISOString().slice(0,10);
+ $("contractStart").value=selectedProject.estimated_start||"";
+ $("contractEnd").value=selectedProject.estimated_end||"";
+ $("contractNotes").value="";
+ $("contractSchedule").innerHTML="";
+ addScheduleRow("Avans",0);
+ addScheduleRow("Plată intermediară",0);
+ addScheduleRow("Plata finală",0);
+ updateScheduleSummary();
+ $("contractModal").classList.add("show");
+}
+function addScheduleRow(label="",amount=0){
+ const row=document.createElement("div");row.className="formgrid schedule-row";row.style.marginBottom="8px";
+ row.innerHTML='<div class="field"><label>Denumirea tranșei</label><input class="schedule-label" maxlength="100" value="'+esc(label)+'" required></div><div class="field"><label>Suma (MDL)</label><input class="schedule-amount" type="number" min="0" step="0.01" value="'+Number(amount||0)+'" required></div>';
+ $("contractSchedule").appendChild(row);
+ row.querySelectorAll("input").forEach(x=>x.addEventListener("input",updateScheduleSummary));
+ updateScheduleSummary();
+}
+function updateScheduleSummary(){
+ const rows=[...$("contractSchedule").querySelectorAll(".schedule-row")];
+ const sum=rows.reduce((s,r)=>s+Number(r.querySelector(".schedule-amount").value||0),0);
+ const total=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x)),0);
+ $("contractScheduleSummary").innerHTML='<span>Valoare contract: <b>'+money(total)+'</b></span><span>Total tranșe: <b>'+money(sum)+'</b></span><span>Diferență: <b style="color:'+(Math.abs(total-sum)<0.01?'#16803c':'#c62828')+'">'+money(total-sum)+'</b></span>';
+}
+async function generateContract(e){
+ e.preventDefault();
+ if(!selectedClient||!selectedProject||!activeQuote||!quoteItems.length)return;
+ const date=$("contractDate").value,start=$("contractStart").value||null,end=$("contractEnd").value||null;
+ if(!date){toast("Indică data contractului.");return}
+ if(start&&end&&end<start){toast("Data finalizării nu poate preceda data începerii.");return}
+ const schedule=[...$("contractSchedule").querySelectorAll(".schedule-row")].map(r=>({label:r.querySelector(".schedule-label").value.trim(),amount:Number(r.querySelector(".schedule-amount").value)}));
+ if(!schedule.length||schedule.some(x=>!x.label||!Number.isFinite(x.amount)||x.amount<=0)){toast("Completează corect toate tranșele.");return}
+ const total=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x)),0);
+ const scheduled=schedule.reduce((s,x)=>s+x.amount,0);
+ if(Math.abs(total-scheduled)>0.01){toast("Totalul tranșelor trebuie să coincidă cu oferta acceptată.");return}
+ const existing=await db.from("contracts").select("id,contract_code,version,status").eq("project_id",selectedProject.id).order("version",{ascending:false}).limit(1);
+ if(existing.error){toast("Nu s-a putut verifica istoricul contractelor: "+existing.error.message);return}
+ const previous=existing.data?.[0]||null,version=previous?Number(previous.version||1)+1:1;
+ const number="VMX-C-"+new Date(date+"T00:00:00").getFullYear()+"-"+selectedProject.project_code.replace(/[^A-Za-z0-9]/g,"")+"-V"+version;
+ const btn=$("contractSubmit");btn.disabled=true;btn.textContent="Se generează...";
+ let contractId=null;
+ try{
+  const snapshot={quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,quotation_version:activeQuote.version,quotation_title:activeQuote.title,items:quoteItems.map(x=>({name:x.name,description:x.description,quantity:Number(x.quantity),unit:x.unit,unit_price:effectiveUnitPrice(x),line_total:Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x))})),total};
+  const payload={contract_code:number,client_id:selectedClient.id,project_id:selectedProject.id,quotation_id:activeQuote.id,title:"Contract de antrepriză – "+selectedProject.title,contract_value:total,advance_amount:schedule[0]?.amount||0,initial_balance:total,payment_terms:schedule.map((x,i)=>(i+1)+". "+x.label+": "+money(x.amount)).join("\n"),warranty_terms:"Garanție VALMEX prestabilită: 5 ani de la recepția lucrărilor, în condițiile contractului și certificatului de garanție.",notes:$("contractNotes").value.trim()||null,status:"pregatire",created_by:profile.id,object_type:$("contractObjectType").value,version,parent_contract_id:previous?.id||null,quotation_snapshot:snapshot,payment_schedule:schedule,signing_date:date,start_date:start,end_date:end};
+  const {data,error}=await db.from("contracts").insert(payload).select("id").single();if(error)throw error;contractId=data.id;
+  const numberDoc=number;
+  const content=projectInfoHtml()+'<div style="margin-top:18px;font-size:12px;line-height:1.65"><b>ANTREPRENOR:</b> Î.I. „CIUMAC DIONISIE”, IDNO 1025606007520, sediul MD-5811, s. Bănești, r. Telenești, Republica Moldova, reprezentată de administrator Dionisie Ciumac.<br><b>BENEFICIAR:</b> '+esc(fullName(selectedClient))+'; IDNP/cod fiscal: [se completează la semnare]; telefon: '+esc(selectedClient.phone)+'; email: '+esc(selectedClient.email||"—")+'.</div><h3 style="font-size:14px;margin-top:20px">1. Obiectul contractului</h3><p style="font-size:12px">Antreprenorul se obligă să execute lucrările de realizare sau renovare a acoperișului metalic descrise în oferta acceptată și devizul aferent. Tipul intervenției: '+($("contractObjectType").value==="constructie_noua"?"construcție nouă":"renovare")+'. Oferta acceptată și devizul fac parte integrantă din contract.</p><h3 style="font-size:14px">2. Lucrările și prețul</h3>'+quoteLinesHtml(quoteItems)+'<p style="text-align:right;font-size:14px;font-weight:bold">Valoarea contractului: '+money(total)+'</p><h3 style="font-size:14px">3. Graficul de achitare</h3><table style="width:100%;border-collapse:collapse;font-size:12px"><tbody>'+schedule.map((x,i)=>'<tr><td style="padding:8px;border-bottom:1px solid #ddd">'+(i+1)+'. '+esc(x.label)+'</td><td style="padding:8px;text-align:right;border-bottom:1px solid #ddd">'+money(x.amount)+'</td></tr>').join("")+'</tbody></table><p style="font-size:11px;text-align:right"><b>Total: '+money(scheduled)+'</b></p><h3 style="font-size:14px">4. Termene</h3><p style="font-size:12px">Data contractului: '+dateRO(date)+'. Începerea estimată: '+dateRO(start)+'. Finalizarea estimată: '+dateRO(end)+'. Termenele pot fi ajustate prin acordul părților sau în cazurile prevăzute de lege.</p><h3 style="font-size:14px">5. Obligațiile Antreprenorului</h3><p style="font-size:12px">Să execute lucrările conform ofertei acceptate, devizului și cerințelor tehnice aplicabile; să informeze Beneficiarul despre neconformități și lucrări suplimentare; să predea lucrările și să remedieze defectele imputabile execuției, în condițiile legii și garanției.</p><h3 style="font-size:14px">6. Obligațiile Beneficiarului</h3><p style="font-size:12px">Să asigure accesul la obiect și condițiile convenite, să furnizeze informațiile necesare, să achite tranșele conform graficului și să participe la examinarea și recepția lucrărilor.</p><h3 style="font-size:14px">7. Modificări și lucrări suplimentare</h3><p style="font-size:12px">Modificările de materiale, cantități sau volum se aprobă în scris de ambele părți. Lucrările suplimentare se execută după convenirea prețului și termenului. Acestea nu se consideră incluse în prețul inițial dacă nu sunt prevăzute în ofertă sau deviz.</p><h3 style="font-size:14px">8. Predarea și recepția</h3><p style="font-size:12px">La finalizare, Antreprenorul notifică Beneficiarul. Predarea se consemnează prin act de predare-primire sau documentul de recepție aplicabil. Obiecțiile și defectele constatate se înscriu în act, cu termenul de remediere. Drepturile privind viciile ascunse se păstrează conform legii.</p><h3 style="font-size:14px">9. Garanția</h3><p style="font-size:12px">Pentru lucrările executate, VALMEX acordă o garanție de 5 ani de la data recepției, în limitele contractului, certificatului de garanție și legislației aplicabile. Garanțiile materialelor emise de producători/parteneri sunt distincte și se aplică potrivit certificatelor acestora. Defectele imputabile execuției și acoperite de garanție se examinează și se remediază conform legii.</p><h3 style="font-size:14px">10. Răspunderea și încetarea</h3><p style="font-size:12px">Părțile răspund pentru neexecutarea obligațiilor conform legislației Republicii Moldova. Contractul poate înceta prin executare, acordul părților sau în alte cazuri prevăzute de lege. La încetare se determină lucrările executate și obligațiile financiare rămase.</p><h3 style="font-size:14px">11. Litigii și dispoziții finale</h3><p style="font-size:12px">Părțile încearcă soluționarea amiabilă a divergențelor; în caz contrar, litigiile se soluționează de instanțele competente ale Republicii Moldova. Oferta acceptată, devizul și graficul de achitare fac parte integrantă din contract. Modificările se consemnează în scris.</p><h3 style="font-size:14px">Datele Antreprenorului</h3><p style="font-size:12px">Î.I. „CIUMAC DIONISIE” · IDNO 1025606007520<br>MD-5811, s. Bănești, r. Telenești, Republica Moldova<br>IBAN: MD56AG0000000022516921429<br>BC „Moldova-Agroindbank” S.A. · Cod bancar: 280101930<br>Valmex.md@gmail.com · +373 780 26212</p><p style="font-size:12px">Contractul se întocmește în două exemplare, câte unul pentru fiecare parte. Beneficiarul completează IDNP/codul fiscal și verifică datele înainte de semnare.</p>';
+  const pdfHtml=docShell("CONTRACT DE ANTREPRIZĂ",numberDoc,content);
+  const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.innerHTML=pdfHtml;document.body.appendChild(holder);
+  let blob;try{blob=await html2pdf().set({margin:0,filename:numberDoc+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob")}finally{holder.remove()}
+  if(!blob||blob.size<1000)throw Error("PDF-ul contractului nu a putut fi generat.");
+  await archiveGeneratedPdf("contract",numberDoc,blob,{contract_id:contractId,quotation_id:activeQuote.id,version,contract_snapshot:snapshot,payment_schedule:schedule});
+  const linked=docs.find(d=>d.document_number===numberDoc);
+  if(linked){const {error:linkError}=await db.from("contracts").update({document_id:linked.id}).eq("id",contractId);if(linkError)toast("Contractul este arhivat, dar legătura cu fișa contractului nu s-a putut salva: "+linkError.message)}
+  $("contractModal").classList.remove("show");toast("Contractul a fost generat și arhivat. Tipărește exemplarele pentru semnare și ștampilare.");await loadProjectData();switchView("documents");
+ }catch(err){toast("Contractul nu a putut fi finalizat: "+(err.message||String(err))+" · Înregistrarea contractului poate exista deja în baza de date.");}
+ finally{btn.disabled=false;btn.textContent="Generează contract PDF"}
 }
 function openHandover(){
  if(!activeQuote||!quoteItems.length){toast("Selectează mai întâi oferta acceptată.");return}
