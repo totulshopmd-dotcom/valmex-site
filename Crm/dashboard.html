@@ -369,6 +369,43 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  #dashboard-reference-main>.analytics-panel{padding:10px!important}
  #dashboard-reference-main .dashboard-donut{width:clamp(76px,10vh,118px)!important;height:clamp(76px,10vh,118px)!important}
 }
+
+/* Refine actual tablet render: full-width shortcuts and balanced chart cards. */
+#dashboard-reference-shortcuts{display:block!important;width:100%!important;min-width:0!important;grid-row:3!important}
+#dashboard-reference-shortcuts>.quick-actions{display:grid!important;width:100%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important;margin:0!important}
+#dashboard-reference-shortcuts .quick-action{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;width:100%!important;height:64px!important;max-height:64px!important;overflow:hidden!important}
+#dashboard-reference-shortcuts .quick-action>span:last-child{display:block!important;flex:1!important;min-width:0!important}
+#dashboard-reference-shortcuts .quick-action b{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#dashboard-reference-shortcuts .quick-action small{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#dashboard-reference-main .dashboard-donut{width:clamp(126px,18vh,166px)!important;height:clamp(126px,18vh,166px)!important}
+#dashboard-reference-main .dashboard-donut-layout{flex-wrap:nowrap!important;gap:12px!important}
+#dashboard-reference-main .dashboard-donut-legend{min-width:0!important;max-width:48%!important;gap:9px!important}
+#dashboard-reference-main .dashboard-donut-legend li{grid-template-columns:10px minmax(0,1fr) auto auto!important;font-size:11px!important}
+#dashboard-reference-main .dashboard-donut-legend li span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#dashboard-reference-bottom{overflow:hidden!important}
+#dashboard-reference-bottom .recent-panel{overflow-x:hidden!important;overflow-y:auto!important}
+#dashboard-reference-bottom .recent-row{grid-template-columns:34px minmax(0,1fr) auto!important;min-width:0!important;overflow:hidden!important;gap:8px!important}
+#dashboard-reference-bottom .recent-main{min-width:0!important;overflow:hidden!important}
+#dashboard-reference-bottom .recent-main b,#dashboard-reference-bottom .recent-main small{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#dashboard-reference-bottom .recent-date{display:none!important}
+#dashboard-reference-bottom .recent-tag{max-width:74px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+@media(min-width:768px) and (max-width:1100px){
+ #dashboard-reference-shortcuts>.quick-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ #dashboard-reference-shortcuts .quick-action{height:50px!important;max-height:50px!important;padding:5px 7px!important;gap:5px!important}
+ #dashboard-reference-shortcuts .quick-icon{width:30px!important;height:30px!important}
+ #dashboard-reference-shortcuts .quick-action b{font-size:9px!important}
+ #dashboard-reference-shortcuts .quick-action small{display:none!important}
+ #dashboard-reference-main .dashboard-donut{width:clamp(100px,14vh,132px)!important;height:clamp(100px,14vh,132px)!important}
+ #dashboard-reference-main .dashboard-donut-legend{gap:6px!important}
+ #dashboard-reference-main .dashboard-donut-legend li{grid-template-columns:8px minmax(0,1fr) auto!important;font-size:9px!important}
+ #dashboard-reference-main .dashboard-donut-legend small{display:none!important}
+}
+@media(max-width:767px){
+ #dashboard-reference-shortcuts>.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #dashboard-reference-shortcuts .quick-action{height:58px!important;max-height:58px!important}
+ #dashboard-reference-main .dashboard-donut{width:132px!important;height:132px!important}
+ #dashboard-reference-bottom .recent-row{grid-template-columns:34px minmax(0,1fr) auto!important}
+}
 </style>
 </head><body>
 <div class="layout">
@@ -511,14 +548,14 @@ async function loadDashboardChatAlerts(){
  try{
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError||!user)throw new Error("Sesiunea CRM nu este disponibilă.");
-  const {data:rows,error}=await db.from("crm_notifications")
-   .select("id,event_type,title,body,target_url,created_at,read_at")
-   .eq("recipient_id",user.id)
-   .order("created_at",{ascending:false})
-   .limit(8);
-  if(error)throw error;
-  const items=rows||[];
-  const unread=items.filter(x=>!x.read_at).length;
+  const [feedResult,unreadResult]=await Promise.all([
+   db.from("crm_notifications").select("id,event_type,title,body,target_url,created_at,read_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(3),
+   db.from("crm_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null)
+  ]);
+  if(feedResult.error)throw feedResult.error;
+  if(unreadResult.error)console.warn("Unread notification count unavailable:",unreadResult.error);
+  const items=feedResult.data||[];
+  const unread=Number(unreadResult.count??items.filter(x=>!x.read_at).length);
   const badge=document.getElementById("dashboardNotificationBadge");
   if(badge){badge.textContent=unread?String(unread):"";badge.hidden=!unread;}
   if(!items.length){host.innerHTML='<div class="recent-empty">Nu există notificări în acest moment.</div>';return;}
@@ -579,9 +616,9 @@ async function loadRecentActivity(){
   db.from("projects").select("id,project_code,title,status,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(6)
  ]);
  if(cl.error&&pr.error){host.innerHTML='<div class="recent-empty">Activitatea nu a putut fi încărcată. Verifică permisiunile.</div>';return;}
- const rows=[...(cl.data||[]).map(x=>({type:"client",title:[x.first_name,x.last_name].filter(Boolean).join(" ")||"Client",code:x.client_code,place:x.locality,date:x.created_at})),...(pr.data||[]).map(x=>({type:"project",title:x.title||"Proiect",code:x.project_code,status:x.status,date:x.created_at}))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,8);
+ const rows=[...(cl.data||[]).map(x=>({type:"client",title:[x.first_name,x.last_name].filter(Boolean).join(" ")||"Client",code:x.client_code,place:x.locality,date:x.created_at})),...(pr.data||[]).map(x=>({type:"project",title:x.title||"Proiect",code:x.project_code,status:x.status,date:x.created_at}))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,3);
  if(!rows.length){host.innerHTML='<div class="recent-empty">Nu există înregistrări recente.</div>';return;}
- host.innerHTML=rows.map(x=>'<a class="recent-row '+x.type+'" href="'+(x.type==="client"?"clienti.html":"proiecte.html")+'"><span class="recent-icon">'+(x.type==="client"?"♙":"▦")+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.code||"")+(x.place?" · "+escapeTrash(x.place):x.status?" · "+escapeTrash(x.status):"")+'</small></span><span class="recent-tag">'+(x.type==="client"?"Client":"Proiect")+'</span><span class="recent-date">'+recentDate(x.date)+'</span></a>').join("");
+ host.innerHTML=rows.map(x=>'<a class="recent-row '+x.type+'" href="'+(x.type==="client"?"clienti.html":"proiecte.html")+'"><span class="recent-icon">'+(x.type==="client"?"♙":"▦")+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.code||"")+(x.place?" · "+escapeTrash(x.place):x.status?" · "+escapeTrash(x.status):"")+' · '+recentDate(x.date)+'</small></span><span class="recent-tag">'+(x.type==="client"?"Client":"Proiect")+'</span></a>').join("");
 }
 $("refreshActivity")?.addEventListener("click",loadRecentActivity);
 async function countRows(table,id){let query=db.from(table).select("*",{count:"exact",head:true});if(table==="clients"||table==="projects")query=query.is("deleted_at",null);const {count,error}=await query;const el=$(id);if(el)el.textContent=error?"—":String(count??0);return !error}
