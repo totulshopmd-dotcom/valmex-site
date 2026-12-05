@@ -104,7 +104,7 @@ if(canInternalCosts){
  for(let i=0;i<projectIds.length;i+=200){
   const {data:docs,error:docsError}=await db.from('documents').select('id,project_id,storage_path,file_name,category').in('project_id',projectIds.slice(i,i+200)).eq('category','calcul_intern');
   if(docsError)throw new Error('Documentele cu calcul intern nu au putut fi încărcate: '+docsError.message);
-  (docs||[]).forEach(doc=>{const code=String(doc.file_name||'').replace(/-calcul-intern\\.pdf$/i,'');internalDocsByProject.set(doc.project_id+'|'+code,doc);});
+  (docs||[]).forEach(doc=>{const code=String(doc.file_name||'').replace(/-calcul-intern\.pdf$/i,'');internalDocsByProject.set(doc.project_id+'|'+code,doc);});
  }
 }
 const unreadOfferIds=new Set();
