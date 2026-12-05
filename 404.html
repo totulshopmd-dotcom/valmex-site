@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e30613">
+  <title>Pagina nu a fost găsită | VALMEX</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <style>
+    :root{color-scheme:light;--red:#e30613;--ink:#17191e;--muted:#68707d;--line:#e7e9ed;--soft:#f6f7f8}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column}
+    header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+    .wrap{width:min(1120px,calc(100% - 40px));margin:0 auto}
+    .logo{font-size:34px;font-weight:900;letter-spacing:-1.8px;text-decoration:none;color:var(--ink)}
+    .logo span{color:var(--red)}
+    main{flex:1;display:grid;place-items:center;padding:64px 0}
+    .content{max-width:760px;text-align:center}
+    .code{font-size:clamp(88px,18vw,160px);font-weight:900;line-height:.9;letter-spacing:-.08em;color:var(--red);margin:0 0 24px}
+    h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.3px;margin:0 0 14px}
+    .lead{font-size:17px;line-height:1.7;color:var(--muted);max-width:570px;margin:0 auto}
+    .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:30px 0 42px}
+    .btn{min-height:48px;padding:0 22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;border:1px solid var(--red);background:var(--red);color:#fff}
+    .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+    .links{border-top:1px solid var(--line);padding-top:24px}
+    .links h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 16px}
+    .service-links{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap}
+    .service-links a{color:var(--ink);text-decoration:none;font-weight:600}
+    .service-links a:hover{color:var(--red)}
+    footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
+    @media(max-width:520px){header{height:66px}.logo{font-size:30px}.lead{font-size:16px}.actions{flex-direction:column}.btn{width:100%}.links{padding-top:20px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap"><a class="logo" href="/" aria-label="VALMEX — pagina principală">VAL<span>MEX</span></a></div>
+  </header>
+  <main>
+    <div class="wrap content">
+      <p class="code" aria-label="Eroare 404">404</p>
+      <h1>Pagina nu a fost găsită</h1>
+      <p class="lead">Adresa accesată nu există sau pagina a fost mutată. Poți reveni la pagina principală ori poți continua către unul dintre serviciile VALMEX.</p>
+      <div class="actions">
+        <a class="btn" href="/">Pagina principală</a>
+        <a class="btn secondary" href="/contact.html">Contactează VALMEX</a>
+      </div>
+      <section class="links" aria-label="Pagini utile">
+        <h2>Pagini utile</h2>
+        <nav class="service-links">
+          <a href="/acoperis.html">Acoperișuri</a>
+          <a href="/fatade.html">Fațade decorative</a>
+          <a href="/amk.html">Fațade AMK</a>
+          <a href="/proiecte.html">Proiecte</a>
+          <a href="/produse.html">Produse</a>
+        </nav>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap">© VALMEX · Acoperișuri și fațade în Republica Moldova</div></footer>
+</body>
+</html>
