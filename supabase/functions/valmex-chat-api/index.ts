@@ -576,6 +576,10 @@ Deno.serve(async (req) => {
       estimate.client_name = fullName;
       estimate.locality = locality;
       estimate.phone = "+" + phoneDigits;
+      const { error: estimateUpdateError } = await admin.from("chat_messages")
+        .update({ body: "__VALMEX_ESTIMATE__" + JSON.stringify(estimate) })
+        .eq("id", estimateRows[0].id);
+      if (estimateUpdateError) throw estimateUpdateError;
       const file = await createRoofOfferPdf(conversation.id, estimate);
       const now = new Date().toISOString();
       const { error: contactError } = await admin.from("chat_conversations").update({
