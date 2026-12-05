@@ -37,7 +37,67 @@ header.top{display:none!important;}
  .intake-edit-panel,#offerEditModal>section{max-height:calc(100vh - 32px)!important}
 }
 </style>
-</head><body><div id="app"><div class="wrap">Se încarcă registrul...</div></div>
+<style id="offer-actions-visual-refresh">
+/* VALMEX — acțiuni compacte și meniu de stare */
+.quote-head{align-items:flex-start}
+.offer-menu-wrap{margin-left:auto;flex:0 0 auto}
+.status-menu-toggle{
+ appearance:none!important;border:1px solid #e4e7ec!important;
+ background:#fff!important;color:#344054!important;
+ min-height:38px!important;padding:0 12px!important;border-radius:11px!important;
+ display:inline-flex!important;align-items:center!important;gap:10px!important;
+ font:700 12px Arial,sans-serif!important;letter-spacing:.1px;
+ box-shadow:0 1px 2px rgba(16,24,40,.04)!important;transition:.16s ease;
+}
+.status-menu-toggle:before{content:"";width:7px;height:7px;border-radius:50%;background:#98a2b3;display:block}
+.status-menu-toggle:after{content:"";width:7px;height:7px;border-right:1.7px solid #667085;border-bottom:1.7px solid #667085;transform:rotate(45deg) translateY(-2px);display:block;margin-left:2px}
+.status-menu-toggle:hover,.status-menu-toggle[aria-expanded="true"]{border-color:#cbd2dc!important;background:#f9fafb!important;box-shadow:0 2px 7px rgba(16,24,40,.07)!important}
+.status-menu-toggle[data-status*="ciorn"]:before{background:#d99a28}
+.status-menu-toggle[data-status*="accept"]:before,.status-menu-toggle[data-status*="acceptat"]:before{background:#16a05a}
+.status-menu-toggle[data-status*="refuz"]:before,.status-menu-toggle[data-status*="anulat"]:before{background:#d92d20}
+.offer-more-actions{
+ width:270px!important;max-height:min(68vh,480px)!important;
+ padding:7px!important;border:1px solid #e6e9ef!important;border-radius:14px!important;
+ background:#fff!important;box-shadow:0 16px 40px rgba(16,24,40,.16)!important;
+}
+.offer-menu-item{
+ min-height:42px!important;padding:10px 12px!important;border-radius:9px!important;
+ display:flex!important;align-items:center!important;gap:11px!important;
+ color:#344054!important;font:600 13px Arial,sans-serif!important;
+ transition:background .14s ease,color .14s ease;
+}
+.offer-menu-item:before{
+ content:"";width:18px;height:18px;flex:0 0 18px;display:inline-flex;
+ align-items:center;justify-content:center;color:#667085;font-size:15px;font-weight:400;
+}
+.offer-menu-item[data-offer-action="internal-open"]:before,.offer-menu-item[data-offer-action="internal-attach"]:before{content:"▦"}
+.offer-menu-item[data-offer-action="preview"]:before{content:"▤"}
+.offer-menu-item[data-offer-action="accept"]:before{content:"✓"}
+.offer-menu-item[data-offer-action="wa"]:before,.offer-menu-item[data-offer-action="viber"]:before{content:"◌"}
+.offer-menu-item[data-offer-action="wa-pdf"]:before,.offer-menu-item[data-offer-action="viber-pdf"]:before{content:"↓"}
+.offer-menu-item[data-offer-action="call"]:before{content:"⌕"}
+.offer-menu-item[data-offer-action="remind"]:before{content:"◷"}
+.offer-menu-item[data-offer-action="delete"]:before{content:"×"}
+.offer-menu-item:hover{background:#f4f6f9!important}
+.offer-menu-item.accept{color:#13834b!important}
+.offer-menu-item.accept:before{color:#13834b}
+.offer-menu-item.danger{color:#c43232!important}
+.offer-menu-item.danger:before{color:#c43232}
+.offer-menu-divider{margin:6px 5px!important;background:#edf0f3!important}
+.offer-menu-note{padding:11px 12px!important}
+.offer-menu-note.accepted{background:#eef8f1;border-radius:9px;margin:3px;color:#147a43!important}
+.quote [data-project]{background:#fff!important;color:#c62832!important;border:1px solid #f0c7ca!important;border-radius:10px!important;min-height:40px;padding:10px 14px!important}
+.quote [data-project]:hover{background:#fff5f5!important;border-color:#e7a5aa!important}
+.quote [data-offer-action="print"]{background:#f2f4f7!important;color:#344054!important;border:1px solid #e4e7ec!important;border-radius:10px!important;min-height:40px;padding:10px 15px!important}
+.quote [data-offer-action="edit"]{background:#e30613!important;color:#fff!important;border:1px solid #e30613!important;border-radius:10px!important;min-height:40px;padding:10px 15px!important}
+.quote [data-offer-action="print"]:hover{background:#e9edf2!important}
+.quote [data-offer-action="edit"]:hover{background:#c9000b!important}
+@media(max-width:600px){
+ .status-menu-toggle{min-height:36px!important;padding:0 10px!important}
+ .offer-more-actions{width:min(270px,calc(100vw - 44px))!important;right:0}
+ .quote [data-project],.quote [data-offer-action="print"],.quote [data-offer-action="edit"]{min-height:38px!important;padding:9px 12px!important}
+}
+</style></head><body><div id="app"><div class="wrap">Se încarcă registrul...</div></div>
 <script>
 (async()=>{const root=document.getElementById('app');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=v=>Number(v||0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
 try{const ctx=await VALMEX_AUTH.requireSession();if(!ctx)return;const {profile}=ctx;if(!VALMEX_PERMISSIONS.canSeeModule('quotations',profile)){root.innerHTML='<div class="wrap">Acces restricționat.</div>';return}
@@ -138,7 +198,7 @@ async function markOfferViewed(quotationId){
  if(error)console.warn('Nu s-a putut marca oferta ca văzută pentru acest utilizator:',error);
  else {unreadOfferIds.delete(String(quotationId));const card=document.querySelector('[data-quote-id="'+quotationId+'"]');if(card){card.classList.remove('is-new');card.querySelector('.new-offer-tag')?.remove();card.querySelector('.new-offer-note')?.remove();}}
 }
-function render(){const term=document.getElementById('search').value.toLowerCase(),st=document.getElementById('status').value;const filtered=records.filter(q=>{const c=q.client||{},p=q.project||{},s=[q.quotation_code,q.title,q.status,c.first_name,c.last_name,c.phone,c.client_code,p.title,p.project_code].join(' ').toLowerCase();return(!term||s.includes(term))&&(!st||q.status===st)});const list=document.getElementById('list');if(!filtered.length){list.innerHTML='<div class="empty">Nu au fost găsite oferte pentru filtrul selectat.</div>';return}list.innerHTML=filtered.map(q=>{const c=q.client||{},p=q.project||{},name=[c.first_name,c.last_name].filter(Boolean).join(' ')||'Client nespecificat';const isNew=unreadOfferIds.has(String(q.id));return '<article class="quote'+(isNew?' is-new':'')+'" data-quote-id="'+q.id+'"><div class="quote-head"><div><div class="code">'+esc(q.quotation_code||'Deviz')+' · v'+esc(q.version||1)+(q.is_current?' · <span style="color:#13853b">Actual</span>':'')+(isNew?'<span class="new-offer-tag">● NOUĂ</span>':'')+'</div>'+(isNew?'<div class="new-offer-note">Ofertă nouă · necitită de utilizatorul curent</div>':'')+'<div style="font-weight:700;margin-top:6px">'+esc(name)+'</div><div class="meta">'+esc(c.phone||'')+' · '+esc(c.locality||c.address||p.address||'')+'</div><div class="meta">'+esc(q.title||p.title||'')+'</div></div><div class="offer-menu-wrap"><button type="button" class="status status-menu-toggle" data-offer-menu-toggle="'+q.id+'" aria-expanded="false">'+esc(q.status||'fără status')+' <span aria-hidden="true">⌄</span></button><div class="offer-more-actions" data-offer-menu="'+q.id+'" hidden></div></div></div><div class="meta">Data: '+esc(q.issue_date||new Date(q.created_at).toLocaleDateString('ro-MD'))+' · Proiect: '+esc(p.project_code||'—')+'</div><div class="total">'+money(q.total)+'</div><div class="items"><strong>Poziții ('+q.items.length+')</strong><br>'+q.items.slice(0,6).map(x=>esc(x.name)+' · '+esc(x.quantity)+' '+esc(x.unit||'')+' × '+money(x.unit_price)+' = '+money(x.line_total)).join('<br>')+(q.items.length>6?'<br>...':'')+(Number(q.discount_percent||0)?'<br>Reducere deviz: '+esc(q.discount_percent)+'%':'')+'</div><div style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><button class="btn" data-project="'+q.id+'">'+(q.project_id?"Deschide proiect asociat":"Transformă oferta în proiect")+"</button></div></article>"}).join('');filtered.forEach(q=>{const card=list.querySelector('[data-quote-id="'+q.id+'"]');if(!card)return;const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';bar.innerHTML='<button class="btn" style="background:#171717" data-offer-action="print" data-id="'+q.id+'">Printează</button><button class="btn" style="background:#e30613" data-offer-action="edit" data-id="'+q.id+'">Editează</button>';card.appendChild(bar);const menu=card.querySelector('[data-offer-menu="'+q.id+'"]');menu.innerHTML=(canInternalCosts?(internalDocsByProject.has(q.project_id+'|'+q.quotation_code)?'<button class="offer-menu-item" data-offer-action="internal-open" data-id="'+q.id+'">Deschide calcul intern</button>':(canLiveCalculator&&internalArchiveMatchIds.has(q.id)?'<button class="offer-menu-item" data-offer-action="internal-attach" data-id="'+q.id+'">Atașează calcul intern</button>':(internalArchiveAmbiguousIds.has(q.id)?'<div class="offer-menu-note">Mai multe calcule arhivate · verificare necesară</div>':''))):'')+'<button class="offer-menu-item" data-offer-action="preview" data-id="'+q.id+'">Previzualizare ofertă</button>'+(q.status==='acceptata'?'<div class="offer-menu-note accepted">✓ Ofertă acceptată</div>':'<button class="offer-menu-item accept" data-offer-action="accept" data-id="'+q.id+'">Marchează acceptată</button>')+'<div class="offer-menu-divider"></div><button class="offer-menu-item" data-offer-action="wa" data-id="'+q.id+'">Mesaj WhatsApp</button><button class="offer-menu-item" data-offer-action="wa-pdf" data-id="'+q.id+'">PDF WhatsApp</button><button class="offer-menu-item" data-offer-action="viber" data-id="'+q.id+'">Mesaj Viber</button><button class="offer-menu-item" data-offer-action="viber-pdf" data-id="'+q.id+'">PDF Viber</button><button class="offer-menu-item" data-offer-action="call" data-id="'+q.id+'">Sună clientul</button><button class="offer-menu-item" data-offer-action="remind" data-id="'+q.id+'">＋ Reamintire</button><button class="offer-menu-item danger" data-offer-action="delete" data-id="'+q.id+'">Șterge oferta</button>';card.appendChild(bar);});}
+function render(){const term=document.getElementById('search').value.toLowerCase(),st=document.getElementById('status').value;const filtered=records.filter(q=>{const c=q.client||{},p=q.project||{},s=[q.quotation_code,q.title,q.status,c.first_name,c.last_name,c.phone,c.client_code,p.title,p.project_code].join(' ').toLowerCase();return(!term||s.includes(term))&&(!st||q.status===st)});const list=document.getElementById('list');if(!filtered.length){list.innerHTML='<div class="empty">Nu au fost găsite oferte pentru filtrul selectat.</div>';return}list.innerHTML=filtered.map(q=>{const c=q.client||{},p=q.project||{},name=[c.first_name,c.last_name].filter(Boolean).join(' ')||'Client nespecificat';const isNew=unreadOfferIds.has(String(q.id));return '<article class="quote'+(isNew?' is-new':'')+'" data-quote-id="'+q.id+'"><div class="quote-head"><div><div class="code">'+esc(q.quotation_code||'Deviz')+' · v'+esc(q.version||1)+(q.is_current?' · <span style="color:#13853b">Actual</span>':'')+(isNew?'<span class="new-offer-tag">● NOUĂ</span>':'')+'</div>'+(isNew?'<div class="new-offer-note">Ofertă nouă · necitită de utilizatorul curent</div>':'')+'<div style="font-weight:700;margin-top:6px">'+esc(name)+'</div><div class="meta">'+esc(c.phone||'')+' · '+esc(c.locality||c.address||p.address||'')+'</div><div class="meta">'+esc(q.title||p.title||'')+'</div></div><div class="offer-menu-wrap"><button type="button" class="status status-menu-toggle" data-status="'+esc(q.status||'').toLowerCase()+'" data-offer-menu-toggle="'+q.id+'" aria-expanded="false">'+esc(q.status||'fără status')+' <span aria-hidden="true">⌄</span></button><div class="offer-more-actions" data-offer-menu="'+q.id+'" hidden></div></div></div><div class="meta">Data: '+esc(q.issue_date||new Date(q.created_at).toLocaleDateString('ro-MD'))+' · Proiect: '+esc(p.project_code||'—')+'</div><div class="total">'+money(q.total)+'</div><div class="items"><strong>Poziții ('+q.items.length+')</strong><br>'+q.items.slice(0,6).map(x=>esc(x.name)+' · '+esc(x.quantity)+' '+esc(x.unit||'')+' × '+money(x.unit_price)+' = '+money(x.line_total)).join('<br>')+(q.items.length>6?'<br>...':'')+(Number(q.discount_percent||0)?'<br>Reducere deviz: '+esc(q.discount_percent)+'%':'')+'</div><div style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><button class="btn" data-project="'+q.id+'">'+(q.project_id?"Deschide proiect asociat":"Transformă oferta în proiect")+"</button></div></article>"}).join('');filtered.forEach(q=>{const card=list.querySelector('[data-quote-id="'+q.id+'"]');if(!card)return;const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';bar.innerHTML='<button class="btn" style="background:#171717" data-offer-action="print" data-id="'+q.id+'">Printează</button><button class="btn" style="background:#e30613" data-offer-action="edit" data-id="'+q.id+'">Editează</button>';card.appendChild(bar);const menu=card.querySelector('[data-offer-menu="'+q.id+'"]');menu.innerHTML=(canInternalCosts?(internalDocsByProject.has(q.project_id+'|'+q.quotation_code)?'<button class="offer-menu-item" data-offer-action="internal-open" data-id="'+q.id+'">Deschide calcul intern</button>':(canLiveCalculator&&internalArchiveMatchIds.has(q.id)?'<button class="offer-menu-item" data-offer-action="internal-attach" data-id="'+q.id+'">Atașează calcul intern</button>':(internalArchiveAmbiguousIds.has(q.id)?'<div class="offer-menu-note">Mai multe calcule arhivate · verificare necesară</div>':''))):'')+'<button class="offer-menu-item" data-offer-action="preview" data-id="'+q.id+'">Previzualizare ofertă</button>'+(q.status==='acceptata'?'<div class="offer-menu-note accepted">✓ Ofertă acceptată</div>':'<button class="offer-menu-item accept" data-offer-action="accept" data-id="'+q.id+'">Marchează acceptată</button>')+'<div class="offer-menu-divider"></div><button class="offer-menu-item" data-offer-action="wa" data-id="'+q.id+'">Mesaj WhatsApp</button><button class="offer-menu-item" data-offer-action="wa-pdf" data-id="'+q.id+'">PDF WhatsApp</button><button class="offer-menu-item" data-offer-action="viber" data-id="'+q.id+'">Mesaj Viber</button><button class="offer-menu-item" data-offer-action="viber-pdf" data-id="'+q.id+'">PDF Viber</button><button class="offer-menu-item" data-offer-action="call" data-id="'+q.id+'">Sună clientul</button><button class="offer-menu-item" data-offer-action="remind" data-id="'+q.id+'">＋ Reamintire</button><button class="offer-menu-item danger" data-offer-action="delete" data-id="'+q.id+'">Șterge oferta</button>';card.appendChild(bar);});}
 function openOfferPrintChoice(q){
  const modal=document.createElement('div');
  modal.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
