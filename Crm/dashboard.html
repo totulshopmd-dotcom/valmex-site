@@ -1033,6 +1033,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
    bell.setAttribute('aria-pressed',String(notificationSoundEnabled));
    bell.setAttribute('aria-label',notificationSoundEnabled?'Dezactivează sunetul notificărilor':'Activează sunetul notificărilor');
    bell.title=notificationSoundEnabled?'Sunet notificări activ':'Sunet notificări dezactivat';
+   if(!notificationSoundEnabled){(window.__VMX_NOTIFICATION_AUDIO_ELEMENTS||[]).forEach(audio=>{try{audio.pause();audio.currentTime=0;}catch(_){}});}
    const badge=document.getElementById('dashboardNotificationBadge');
    if(badge)badge.hidden=!Number(badge.dataset.count||0);
   });
