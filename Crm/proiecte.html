@@ -90,7 +90,51 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
  #projectOverlay>.modal,
  #deleteConfirmOverlay>.modal{max-height:calc(100vh - 32px)!important}
 }
-</style></head>
+</style>
+<style id="project-table-fit-v1">
+/* Tabelul proiectelor încape în spațiul rămas după bara laterală. */
+html,body{max-width:100%;overflow-x:hidden!important}
+main.wrap{width:100%;min-width:0;max-width:none!important}
+.tablebox,.table-scroll{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important}
+.table-scroll table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+.table-scroll thead th:nth-child(1){width:9%!important}
+.table-scroll thead th:nth-child(2){width:15%!important}
+.table-scroll thead th:nth-child(3){width:13%!important}
+.table-scroll thead th:nth-child(4){width:13%!important}
+.table-scroll thead th:nth-child(5){width:10%!important}
+.table-scroll thead th:nth-child(6){width:10%!important}
+.table-scroll thead th:nth-child(7){width:9%!important}
+.table-scroll thead th:nth-child(8){width:21%!important}
+.table-scroll th,.table-scroll td{padding:12px 8px!important;overflow-wrap:anywhere;word-break:normal}
+.project-code-cell{white-space:normal!important}
+.project-actions{min-width:0!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.project-actions .action{white-space:normal!important;font-size:11px!important}
+.project-actions .open-file{white-space:normal!important;text-align:center}
+@media(max-width:900px){
+ .table-scroll thead{display:none!important}
+ .table-scroll table,.table-scroll tbody{display:block!important;width:100%!important}
+ .table-scroll tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0 14px!important;padding:10px 12px!important;border-bottom:1px solid #e8e8e8!important}
+ .table-scroll tbody td{display:block!important;width:auto!important;padding:8px 2px!important;border:0!important;min-width:0!important;font-size:12px!important}
+ .table-scroll tbody td:before{display:block!important;margin-bottom:4px!important;color:#7b8491!important;font-size:10px!important;font-weight:700!important;letter-spacing:.35px!important;text-transform:uppercase!important}
+ .table-scroll tbody td:nth-child(1):before{content:"Cod"}
+ .table-scroll tbody td:nth-child(2):before{content:"Proiect"}
+ .table-scroll tbody td:nth-child(3):before{content:"Client"}
+ .table-scroll tbody td:nth-child(4):before{content:"Localitate / adresă"}
+ .table-scroll tbody td:nth-child(5):before{content:"Responsabil"}
+ .table-scroll tbody td:nth-child(6):before{content:"Perioadă"}
+ .table-scroll tbody td:nth-child(7):before{content:"Status"}
+ .table-scroll tbody td:nth-child(8){grid-column:1/-1;padding-top:10px!important}
+ .table-scroll tbody td:nth-child(8):before{content:"Acțiuni"}
+ .table-scroll tbody td[colspan]{display:block!important;grid-column:1/-1!important;text-align:center!important}
+ .project-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:480px){
+ .table-scroll tbody tr{grid-template-columns:minmax(0,1fr)!important}
+ .table-scroll tbody td:nth-child(8){grid-column:1!important}
+ .project-actions{grid-template-columns:1fr 1fr!important}
+}
+</style>
+</head>
 <body>
 
 <main class="wrap">
