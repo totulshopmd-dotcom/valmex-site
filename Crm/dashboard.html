@@ -1456,8 +1456,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
     doc.head.appendChild(style);
     const pageFile=new URL(frame.src).pathname.split('/').pop().toLowerCase();
     if(pageFile==='oferte.html'){
-     const offersNav=doc.querySelector('header.top');
-     if(offersNav)offersNav.style.display='none';
+     style.textContent+='header.top{display:none!important}';
     }
    }
    const pageTitle=doc.title;
