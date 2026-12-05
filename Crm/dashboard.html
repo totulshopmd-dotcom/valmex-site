@@ -1317,6 +1317,133 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
 </style>
 
 
+
+<style id="dashboard-module-popup-style">
+#dashboard-module-overlay{
+ position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;
+ padding:22px;background:rgba(12,16,24,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+}
+#dashboard-module-overlay.is-open{display:flex}
+#dashboard-module-window{
+ display:flex;flex-direction:column;width:min(1480px,96vw);height:min(940px,94dvh);min-width:0;min-height:0;
+ overflow:hidden;background:#f4f5f7;border:1px solid rgba(255,255,255,.7);border-radius:18px;
+ box-shadow:0 28px 90px rgba(0,0,0,.32);animation:dashboardModuleIn .18s ease-out;
+}
+@keyframes dashboardModuleIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+#dashboard-module-bar{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;min-height:52px;
+ padding:8px 14px 8px 18px;background:#fff;border-bottom:1px solid #e8eaee;
+}
+#dashboard-module-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:800;color:#20242c}
+#dashboard-module-close{
+ display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid #e7e9ed;border-radius:11px;
+ background:#f7f8fa;color:#333;cursor:pointer;font-size:23px;line-height:1;
+}
+#dashboard-module-close:hover{background:#fff0f0;border-color:#f3c4c8;color:#e30613}
+#dashboard-module-frame-wrap{position:relative;flex:1;min-height:0;background:#f4f5f7}
+#dashboard-module-frame{display:block;width:100%;height:100%;border:0;background:#f4f5f7}
+#dashboard-module-loading{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;
+ background:#f4f5f7;color:#68717e;font-size:13px;pointer-events:none;
+}
+#dashboard-module-loading[hidden]{display:none}
+#dashboard-module-loading:before{
+ content:"";width:18px;height:18px;border:2px solid #dfe3e8;border-top-color:#e30613;border-radius:50%;
+ animation:dashboardModuleSpin .7s linear infinite;
+}
+@keyframes dashboardModuleSpin{to{transform:rotate(360deg)}}
+@media(max-width:767px){
+ #dashboard-module-overlay{padding:0;background:#f4f5f7;backdrop-filter:none}
+ #dashboard-module-window{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;box-shadow:none}
+ #dashboard-module-bar{min-height:48px;padding:6px 10px 6px 14px}
+ #dashboard-module-title{font-size:13px}
+ #dashboard-module-close{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){#dashboard-module-window{animation:none}#dashboard-module-loading:before{animation:none}}
+</style>
+<div id="dashboard-module-overlay" aria-hidden="true">
+ <section id="dashboard-module-window" role="dialog" aria-modal="true" aria-labelledby="dashboard-module-title">
+  <header id="dashboard-module-bar">
+   <strong id="dashboard-module-title">Modul VALMEX</strong>
+   <button id="dashboard-module-close" type="button" aria-label="Închide modulul">×</button>
+  </header>
+  <div id="dashboard-module-frame-wrap">
+   <div id="dashboard-module-loading">Se încarcă modulul…</div>
+   <iframe id="dashboard-module-frame" title="Modul CRM VALMEX" src="about:blank" loading="eager" referrerpolicy="same-origin"></iframe>
+  </div>
+ </section>
+</div>
+<script id="dashboard-module-popup-controller">
+(()=> {
+ const overlay=document.getElementById('dashboard-module-overlay');
+ const frame=document.getElementById('dashboard-module-frame');
+ const title=document.getElementById('dashboard-module-title');
+ const loading=document.getElementById('dashboard-module-loading');
+ const closeButton=document.getElementById('dashboard-module-close');
+ if(!overlay||!frame||!title||!loading||!closeButton||overlay.dataset.ready==='1')return;
+ overlay.dataset.ready='1';
+ let previousFocus=null;
+ const moduleNames={
+  'clienti.html':'Clienți și solicitări','oferte.html':'Oferte','proiecte.html':'Proiecte',
+  'sarcini.html':'Sarcini și termene','chat.html':'Chat VALMEX','lead-tracker.html':'Solicitări website',
+  'calculator-live.html':'Calculator LIVE','rapoarte.html':'Rapoarte și analiză',
+  'contracte.html':'Contracte','financiar.html':'Financiar','materiale.html':'Materiale și aprovizionare',
+  'pontaj.html':'Pontaj','documente.html':'Documente','garantii.html':'Garanții',
+  'interventii.html':'Intervenții','fisa-proiect.html':'Fișa proiectului',
+  'angajati.html':'Angajați','setari.html':'Configurări','audit.html':'Jurnal de audit',
+  'admin.html':'CMS Website','native-push-admin.html':'Notificări website',
+  'auto-lead-tracker.html':'Auto Lead Tracker'
+ };
+ function openModule(url,label){
+  previousFocus=document.activeElement;
+  const file=url.pathname.split('/').pop().toLowerCase();
+  title.textContent=moduleNames[file]||label||'Modul VALMEX';
+  loading.hidden=false;
+  overlay.classList.add('is-open');
+  overlay.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  frame.title=title.textContent;
+  frame.src=url.href;
+  closeButton.focus({preventScroll:true});
+ }
+ function closeModule(){
+  if(!overlay.classList.contains('is-open'))return;
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+  frame.src='about:blank';
+  loading.hidden=false;
+  if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus({preventScroll:true});
+ }
+ document.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const anchor=event.target.closest&&event.target.closest('a[href]');
+  if(!anchor||anchor.target==='_blank'||anchor.hasAttribute('download'))return;
+  let url;try{url=new URL(anchor.href,window.location.href)}catch{return}
+  if(url.origin!==window.location.origin||!url.pathname.toLowerCase().endsWith('.html'))return;
+  if(!url.pathname.toLowerCase().includes('/crm/'))return;
+  if(url.pathname===window.location.pathname)return;
+  if(url.pathname.toLowerCase().endsWith('/index.html'))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const label=anchor.querySelector('b')?.textContent||anchor.textContent.replace(/\s+/g,' ').trim();
+  openModule(url,label);
+ },true);
+ closeButton.addEventListener('click',closeModule);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)closeModule()});
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&overlay.classList.contains('is-open')){event.preventDefault();closeModule()}
+ });
+ frame.addEventListener('load',()=>{
+  loading.hidden=true;
+  try{
+   const pageTitle=frame.contentDocument?.title;
+   if(pageTitle&&pageTitle.trim())title.textContent=pageTitle.replace(/^VALMEX(?: CRM)?\s*[–|:]\s*/i,'').trim()||title.textContent;
+  }catch{}
+ });
+})();
+</script>
+
 </body></html>
 
 
