@@ -1155,6 +1155,18 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  content.dataset.referenceExactV3='1';
 })();
 </script>
+
+<style id="header-user-logout-alignment">
+@media(min-width:761px){
+ .header-brand-profile .header-user{width:auto!important;max-width:max-content!important;flex:0 0 auto!important;flex-shrink:0!important;margin-left:auto!important;justify-content:flex-end!important;gap:9px!important}
+ .header-brand-profile .header-usercopy{min-width:0!important;width:auto!important;flex:0 1 auto!important}
+ .header-brand-profile .header-logout{flex:0 0 40px!important;margin-left:5px!important}
+}
+@media(max-width:760px){
+ .header-brand-profile .header-user{width:auto!important;max-width:max-content!important;flex:0 0 auto!important;margin-left:auto!important;gap:6px!important}
+ .header-brand-profile .header-logout{flex:0 0 34px!important;margin-left:3px!important}
+}
+</style>
 </body></html>
 
 
