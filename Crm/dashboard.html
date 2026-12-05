@@ -492,7 +492,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (()=> {
  const content=document.querySelector('.content');
  if(!content||content.dataset.claudeLayout==='v1')return;
- const modulesSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));if(modulesSection)modulesSection.hidden=true;
+ const legacyModulesSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));if(legacyModulesSection)legacyModulesSection.hidden=true;
  const pick=s=>content.querySelector(s);
  const welcome=pick('.welcome'),stats=pick('.stats'),monthly=pick('#monthlyKpis'),quick=pick('.quick-actions');
  const modulesSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));if(modulesSection)modulesSection.hidden=true;
