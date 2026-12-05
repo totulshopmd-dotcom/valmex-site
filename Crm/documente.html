@@ -173,8 +173,13 @@ function renderStats(){
 function renderDocs(){
  const q=$("docSearch").value.trim().toLocaleLowerCase("ro");
  const rows=docs.filter(d=>[d.file_name,labels[d.category]||d.category,d.document_number,d.metadata?.issuer].join(" ").toLocaleLowerCase("ro").includes(q));
- $("docRows").innerHTML=rows.length?rows.map(d=>'<tr><td><b>'+esc(labels[d.category]||d.category||"Document")+'</b><br><small class="muted">'+esc(d.file_name)+'</small></td><td>'+esc(d.document_number||"—")+'</td><td>'+dateRO(d.document_date)+'</td><td>v'+Number(d.version||1)+'</td><td>'+dateRO(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-open-doc="'+d.id+'">Deschide</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">Nu există documente pentru filtrul selectat.</td></tr>';
+ $("docRows").innerHTML=rows.length?rows.map(d=>{
+  const state=({generated:"Generat",uploaded:"Încărcat",verified:"Verificat"})[d.verification_status]||"Încărcat";
+  const verify=canManageDocs&&d.verification_status!=="verified"?' <button class="btn" data-verify-doc="'+d.id+'">Verifică</button>':"";
+  return '<tr><td><b>'+esc(labels[d.category]||d.category||"Document")+'</b><br><small class="muted">'+esc(d.file_name)+'</small></td><td>'+esc(d.document_number||"—")+'</td><td>'+dateRO(d.document_date)+'</td><td>v'+Number(d.version||1)+'</td><td>'+state+'</td><td>'+dateRO(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-open-doc="'+d.id+'">Deschide</button>'+verify+'</td></tr>';
+ }).join(""):'<tr><td colspan="7" class="empty">Nu există documente pentru filtrul selectat.</td></tr>';
  document.querySelectorAll("[data-open-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.openDoc)));
+ document.querySelectorAll("[data-verify-doc]").forEach(b=>b.addEventListener("click",()=>verifyDocument(b.dataset.verifyDoc)));
 }
 async function verifyDocument(id){
  if(!canManageDocs)return;const {error}=await db.from("documents").update({verification_status:"verified",verified_at:new Date().toISOString(),verified_by:profile.id}).eq("id",id).eq("project_id",selectedProject.id);
