@@ -519,6 +519,56 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 #dashboard-reference-shortcuts .quick-icon{font-size:0!important;line-height:0!important}
 #dashboard-reference-shortcuts .quick-icon svg{display:block!important;width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.85!important;stroke-linecap:round!important;stroke-linejoin:round!important;shape-rendering:geometricPrecision!important}
 .top-menu svg{display:block!important;width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+
+/* Final correction: restore chart presence and use one quiet, consistent icon language. */
+@media(min-width:768px){
+ .content{grid-template-rows:auto minmax(0,1.16fr) auto minmax(0,.84fr)!important;gap:12px!important}
+ #dashboard-reference-main>.analytics-panel{min-height:218px!important}
+ #dashboard-reference-main #revenueChart{height:auto!important;min-height:150px!important;flex:1 1 auto!important}
+ #dashboard-reference-main #revenueChart svg{width:100%!important;height:100%!important;min-height:150px!important}
+}
+#dashboard-reference-main .chart-host{height:auto!important;min-height:150px!important;flex:1 1 auto!important}
+#dashboard-reference-main #revenueChart svg text{font-size:13px!important}
+#dashboard-reference-main #revenueChart svg line{stroke:#e5eaf0!important}
+#dashboard-reference-bottom .recent-icon,
+#dashboard-reference-main #todayItems .recent-icon{
+ box-sizing:border-box!important;width:34px!important;height:34px!important;min-width:34px!important;
+ display:grid!important;place-items:center!important;border:1px solid #e6eaf0!important;border-radius:10px!important;
+ background:#f8fafc!important;color:#526071!important;font-size:0!important;line-height:0!important;
+ box-shadow:none!important;
+}
+#dashboard-reference-bottom .recent-icon svg,
+#dashboard-reference-main #todayItems .recent-icon svg{
+ display:block!important;width:18px!important;height:18px!important;min-width:18px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.85!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#dashboard-reference-bottom .recent-icon--client,
+#dashboard-reference-bottom .recent-icon--lead,
+#dashboard-reference-bottom .recent-icon--offer,
+#dashboard-reference-bottom .recent-icon--project,
+#dashboard-reference-bottom .recent-icon--chat,
+#dashboard-reference-bottom .recent-icon--followup,
+#dashboard-reference-bottom .recent-icon--task,
+#dashboard-reference-bottom .recent-icon--system,
+#dashboard-reference-main #todayItems .recent-icon--task,
+#dashboard-reference-main #todayItems .recent-icon--followup,
+#dashboard-reference-main #todayItems .recent-icon--project{
+ color:#526071!important;background:#f8fafc!important;border-color:#e6eaf0!important;
+}
+#dashboard-reference-bottom .recent-row{grid-template-columns:34px minmax(0,1fr) auto!important;gap:10px!important}
+#dashboard-reference-main #todayItems .recent-row{grid-template-columns:34px minmax(0,1fr) auto!important;gap:9px!important}
+@media(max-width:1100px){
+ #dashboard-reference-bottom .recent-icon,
+ #dashboard-reference-main #todayItems .recent-icon{width:32px!important;height:32px!important;min-width:32px!important}
+ #dashboard-reference-bottom .recent-icon svg,
+ #dashboard-reference-main #todayItems .recent-icon svg{width:17px!important;height:17px!important}
+}
+@media(max-width:767px){
+ #dashboard-reference-main>.analytics-panel{min-height:220px!important}
+ #dashboard-reference-main #revenueChart{min-height:160px!important}
+ #dashboard-reference-main #revenueChart svg{min-height:160px!important}
+}
 </style>
 </head><body>
 <div class="layout">
@@ -750,8 +800,18 @@ function chartSVG(data,type){
 async function loadDashboardAnalytics(){const rc=$("revenueChart"),cc=$("clientsChart");if(!rc||!cc)return;const from=new Date();from.setMonth(from.getMonth()-5);from.setDate(1);from.setHours(0,0,0,0);const fromISO=from.toISOString(),fromDate=fromISO.slice(0,10);let pay,clients;try{[pay,clients]=await Promise.all([dashboardFetchAll(()=>db.from("payments").select("amount,payment_date").gte("payment_date",fromDate)),dashboardFetchAll(()=>db.from("clients").select("created_at").is("deleted_at",null).gte("created_at",fromISO))]);}catch(err){rc.textContent="Analiza nu poate fi încărcată complet: "+(err.message||err);cc.textContent="Datele nu au putut fi încărcate complet.";return;}function monthLabels(){const a=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);a.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("ro-RO",{month:"short"}),value:0});}return a;}const revenueLabels=monthLabels(),clientLabels=monthLabels();pay.forEach(x=>{const e=revenueLabels.find(z=>z.key===String(x.payment_date||"").slice(0,7));if(e)e.value+=Number(x.amount||0)});rc.innerHTML=chartSVG(revenueLabels.map(x=>({...x,value:Math.round(x.value)})),"bar");clients.forEach(x=>{const e=clientLabels.find(z=>z.key===String(x.created_at||"").slice(0,7));if(e)e.value++});cc.innerHTML=chartSVG(clientLabels,"line");}
 async function loadActiveDeals(){const host=$("activeDeals");if(!host)return;const {data,error}=await db.from("contracts").select("contract_code,title,contract_value,status,created_at").order("created_at",{ascending:false}).limit(8);if(error){host.textContent="Contractele nu pot fi afișate.";return;}if(!data?.length){host.textContent="Nu există contracte.";return;}host.innerHTML='<div style="overflow:auto"><table class="deals-table"><thead><tr><th>Contract</th><th>Activitate</th><th>Valoare</th><th>Status</th><th>Data</th></tr></thead><tbody>'+data.map(x=>'<tr><td><b>'+escapeTrash(x.contract_code||"")+'</b></td><td>'+escapeTrash(x.title||"Contract")+'</td><td>'+Number(x.contract_value||0).toLocaleString("ro-RO")+' MDL</td><td><span class="deal-status">'+escapeTrash(x.status||"—")+'</span></td><td>'+recentDate(x.created_at)+'</td></tr>').join("")+'</tbody></table></div>';}
 function dashboardSvgIcon(id){
- const registry=window.VALMEX_ICON_SVG;
- return typeof registry==="function"?registry(id):'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg>';
+ const paths={
+  "activity-client":'<circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  "activity-project":'<path d="M3.5 7.5h6l2 2h9v9.8a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7Z"/><path d="M3.5 7.5V5.8A1.8 1.8 0 0 1 5.3 4h4.4l2 2H18a1.5 1.5 0 0 1 1.5 1.5"/>',
+  "notification-chat":'<path d="M20.5 11.5a8 8 0 0 1-8.2 7.5 9 9 0 0 1-3.4-.7L4 20l1.2-4.1a7.2 7.2 0 0 1-1-3.9A8 8 0 0 1 12.3 4a8 8 0 0 1 8.2 7.5Z"/><path d="M8.5 11.5h7M8.5 14.5h4.5"/>',
+  "notification-lead":'<path d="M4 19.5V5.5M4 19.5h16"/><path d="m7.5 15 3.2-3.3 2.7 2.1 4.8-6"/><path d="M15.5 7.8h2.7v2.7"/>',
+  "notification-offer":'<path d="M6 3h8l4.5 4.5v13.7H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4.8h4.5M8 12h8M8 16h5"/>',
+  "notification-followup":'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+  "notification-task":'<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/>',
+  "notification-system":'<path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7.5-2.5 9h17C20.5 16.5 18 16 18 9Z"/><path d="M10 21h4"/>'
+ };
+ const inner=paths[id]||paths["notification-system"];
+ return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
 }
 async function loadRecentActivity(){
  const host=$("recentActivity");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
