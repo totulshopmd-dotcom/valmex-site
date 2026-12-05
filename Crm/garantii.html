@@ -207,7 +207,7 @@ async function saveWarrantyPdfToProject(w,project,client){
   try{
    const {error:insertError}=await db.from("documents").insert({
     client_id:project.client_id,project_id:project.id,file_name:filename,
-    storage_path:path,category:"garantie",uploaded_by:profile.id
+    storage_path:path,category:"garantie",verification_status:"generated",uploaded_by:profile.id
    });
    if(insertError)throw insertError;
   }catch(err){
