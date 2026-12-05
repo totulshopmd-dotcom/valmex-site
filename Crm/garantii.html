@@ -44,18 +44,18 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
  </div></section></div>
 
 <div class="overlay" id="editorOverlay"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle"><div class="dialoghead"><div><strong id="editorTitle">Date certificat de garanție</strong><div class="muted" id="selectedProjectLabel" style="font-size:12px;margin-top:4px"></div></div><button class="close" id="closeEditor" aria-label="Închide">×</button></div><div class="dialogbody">
- <div class="notice">Datele clientului și proiectului sunt preluate din CRM. Completează perioada și condițiile numai conform contractului, documentelor producătorului și procedurii legale aplicabile. CRM nu stabilește automat durata garanției.</div>
+ <div class="notice">Certificatul oficial se emite numai de administrator, pentru un proiect finalizat și recepționat. Sunt obligatorii data recepției și procesul-verbal semnat, încărcat în documentele proiectului. Durata standard configurată este de 5 ani.</div>
  <form id="warrantyForm" style="margin-top:16px">
   <div class="grid">
    <div class="field"><label>Client</label><input id="clientName" readonly></div><div class="field"><label>Cod client</label><input id="clientCode" readonly></div>
    <div class="field"><label>Proiect</label><input id="projectName" readonly></div><div class="field"><label>Cod proiect</label><input id="projectCode" readonly></div>
    <div class="field"><label>Telefon</label><input id="clientPhone" readonly></div><div class="field"><label>Adresa lucrării</label><input id="projectAddress" readonly></div>
-   <div class="field"><label>Tip garanție *</label><select id="warrantyType" required><option value="">Selectează tipul</option><option value="manopera">Manoperă / montaj</option><option value="materiale">Materiale</option><option value="completa">Completă</option><option value="alta">Altă garanție</option></select></div>
+   <div class="field"><label>Categoria lucrării *</label><select id="workCategory" required><option value="">Selectează categoria</option><option value="acoperis">Acoperiș</option><option value="fatada_decorativa">Fațadă decorativă</option><option value="fatada_amk">Fațadă AMK</option></select></div>
    <div class="field"><label>Contract asociat</label><select id="contractId"><option value="">Fără contract asociat</option></select></div>
-   <div class="field"><label>Data începerii garanției *</label><input id="startDate" type="date" required></div>
-   <div class="field"><label>Durata garanției *</label><select id="durationYears" required><option value="5" selected>5 ani</option><option value="1">1 an</option><option value="2">2 ani</option><option value="3">3 ani</option><option value="4">4 ani</option></select><small id="durationRule" class="muted">Pentru lucrările de construcții supuse art. 225 din Codul urbanismului și construcțiilor se aplică termenul de 5 ani.</small></div>
-   <div class="field"><label>Data expirării (calculată automat)</label><input id="endDate" type="date" readonly required></div>
-   <div class="field full" id="manufacturerBasisWrap" hidden><label>Temei pentru termen sub 5 ani – producător și document *</label><textarea id="manufacturerBasis" maxlength="3000" placeholder="Indică producătorul, produsul, durata de uzură naturală declarată și documentul/standardul producătorului."></textarea><small class="muted">Art. 225 alin. (4): termen sub 5 ani numai pentru materiale și produse de construcții pentru care uzura naturală indicată de producător conform standardelor este mai mică.</small></div>
+   <div class="field"><label>Data recepției lucrării *</label><input id="acceptanceDate" type="date" required></div>
+   <div class="field"><label>Durata garanției</label><input value="5 ani" readonly></div>
+   <div class="field"><label>Data expirării</label><input id="endDate" type="date" readonly></div>
+   <div class="field full"><label>Proces-verbal de recepție semnat *</label><select id="acceptanceDocument" required><option value="">Selectează documentul proiectului</option></select><small class="muted">Documentul trebuie încărcat la proiect și clasificat ca proces-verbal de recepție.</small></div>
    <div class="field full"><label>Condițiile garanției *</label><textarea id="terms" required maxlength="8000" placeholder="Condițiile contractuale și legale aplicabile..."></textarea></div>
    <div class="field full"><label>Ce acoperă garanția *</label><textarea id="coverage" required maxlength="8000" placeholder="Descriere exactă a lucrărilor, materialelor sau defectelor acoperite..."></textarea></div>
    <div class="field full"><label>Excluderi și limite</label><textarea id="exclusions" maxlength="8000" placeholder="Numai excluderile justificate și prevăzute în documentele aplicabile..."></textarea></div>
@@ -76,31 +76,32 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage,s
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
-let user=null,profile=null,projects=[],clients=[],contracts=[],profiles=[],warranties=[],selectedProject=null,selectedClient=null,pickerTab="projects";
+let user=null,profile=null,projects=[],clients=[],contracts=[],profiles=[],documents=[],warranties=[],selectedProject=null,selectedClient=null,pickerTab="projects";
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4200)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
 async function init(){
  const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace("index.html");return}user=session.user;
  const {data:p,error:pe}=await db.from("profiles").select("id,full_name,role,active").eq("id",user.id).maybeSingle();
  if(pe||!p||!p.active){await db.auth.signOut();location.replace("index.html");return}profile=p;
- if(!["administrator","vanzari","responsabil_santier"].includes(profile.role)){$("createBtn").disabled=true;$("createBtn").title="Rolul contului nu permite emiterea certificatelor."}
+ if(profile.role!=="administrator"){$("createBtn").hidden=true;$("createBtn").disabled=true;}
  await Promise.all([loadBase(),loadWarranties()]);
  const certificateId=new URLSearchParams(location.search).get("certificate");
  if(certificateId){const found=warranties.find(w=>w.id===certificateId);if(found)openSaved(certificateId);else toast("Certificatul solicitat nu este disponibil pentru acest cont.");}
 }
 async function loadBase(){
- const [pr,cl,ct,pp]=await Promise.all([
+ const [pr,cl,ct,pp,docs]=await Promise.all([
   db.from("projects").select("id,project_code,client_id,title,work_type,status,address,estimated_start,estimated_end,manager_id,created_at").is("deleted_at",null).eq("is_converted",true).order("created_at",{ascending:false}).limit(2000),
   db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).limit(3000),
   db.from("contracts").select("id,contract_code,client_id,project_id,title,status,warranty_terms,signing_date,start_date,end_date").limit(3000),
-  db.from("profiles").select("id,full_name,role,active").eq("active",true).limit(1000)
+  db.from("profiles").select("id,full_name,role,active").eq("active",true).limit(1000),
+ db.from("documents").select("id,project_id,file_name,category,created_at").in("category",["proces_verbal_receptie","protocol_receptie","receptie"]).order("created_at",{ascending:false}).limit(2000)
  ]);
- if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;if(pp.error)throw pp.error;
- projects=pr.data||[];clients=cl.data||[];contracts=ct.data||[];profiles=pp.data||[];
+ if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;if(pp.error)throw pp.error;if(docs.error)throw docs.error;
+ projects=pr.data||[];clients=cl.data||[];contracts=ct.data||[];profiles=pp.data||[];documents=docs.data||[];
 }
 async function loadWarranties(){
  $("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Se încarcă...</td></tr>';
- const {data,error}=await db.from("warranties").select("id,warranty_code,client_id,project_id,contract_id,warranty_type,start_date,end_date,warranty_terms,coverage_details,exclusions,status,created_at,created_by").order("created_at",{ascending:false}).limit(1000);
+ const {data,error}=await db.from("warranties").select("id,warranty_code,client_id,project_id,contract_id,warranty_type,work_category,acceptance_date,acceptance_document_id,start_date,end_date,warranty_terms,coverage_details,exclusions,status,created_at,created_by,issued_at,cancelled_at,cancellation_reason").order("created_at",{ascending:false}).limit(1000);
  if(error){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu s-a putut încărca registrul.</td></tr>';toast("Eroare la încărcarea garanțiilor: "+error.message);return}
  warranties=data||[];renderRows();
 }
@@ -150,12 +151,8 @@ function populateEditor(){
  $("contractId").innerHTML='<option value="">Fără contract asociat</option>'+matching.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.contract_code)+' · '+esc(x.title)+'</option>').join("");
  const contract=matching.find(x=>x.status==="semnat")||matching[0];
  if(contract){$("contractId").value=contract.id;if(contract.warranty_terms&&!$("terms").value)$("terms").value=contract.warranty_terms}
- $("startDate").value="";
- $("endDate").value="";
- $("durationYears").value="5";
- $("manufacturerBasis").value="";$("manufacturerBasisWrap").hidden=true;
- $("warrantyType").value="manopera";
- updateDurationRules();
+ $("acceptanceDate").value="";$("endDate").value="";$("workCategory").value="";
+ $("acceptanceDocument").innerHTML='<option value="">Selectează documentul proiectului</option>'+documents.filter(d=>d.project_id===p.id).map(d=>'<option value="'+esc(d.id)+'">'+esc(d.file_name)+' · '+dateRO(String(d.created_at).slice(0,10))+'</option>').join("");
  $("coverage").value="";$("exclusions").value="";
  $("editorOverlay").classList.add("show");
 }
@@ -185,32 +182,20 @@ function certificateMarkup(w,project,client,issuer){
  return '<article class="preview"><div class="previewhead"><div><div style="font-size:25px;font-weight:900;letter-spacing:-1px">VAL<span style="color:#e30613">MEX</span></div><div style="font-size:9px;letter-spacing:2px;color:#777;margin-top:3px">ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE</div></div><div class="qrwrap"><div id="certificateQr"></div><small>Verificare certificat</small></div></div><div style="text-align:center;margin:12mm 0 8mm"><div style="font-size:10px;letter-spacing:2px;color:#e30613;font-weight:bold">DOCUMENT DE GARANȚIE</div><h2 style="margin:8px 0">CERTIFICAT DE GARANȚIE</h2><div style="font-size:12px;color:#555">Nr. '+esc(w.warranty_code)+'</div></div><p style="font-size:12px;line-height:1.7">VALMEX confirmă înregistrarea garanției de mai jos, în limitele condițiilor contractuale și ale dispozițiilor legale aplicabile lucrării.</p><h3>1. Beneficiar și lucrare</h3><div class="previewgrid">'+[['Beneficiar',fullName(client)],['Cod client',client.client_code],['Telefon',client.phone],['Adresă lucrare',project.address||client.address||client.locality],['Proiect',project.title],['Cod proiect',project.project_code],['Tip lucrare',project.work_type],['Contract',contract?.contract_code||"Nespecificat"]].map(x=>'<div class="previewitem"><small>'+esc(x[0])+'</small><strong>'+esc(x[1]||"—")+'</strong></div>').join("")+'</div><h3>2. Perioada de valabilitate</h3><div class="previewgrid"><div class="previewitem"><small>Început</small><strong>'+dateRO(w.start_date)+'</strong></div><div class="previewitem"><small>Expirare</small><strong>'+dateRO(w.end_date)+'</strong></div></div><h3>3. Tipul și obiectul garanției</h3><p style="font-size:12px;line-height:1.65">'+esc(({manopera:"Garanție pentru manoperă / montaj",materiale:"Garanție pentru materiale",completa:"Garanție completă",alta:"Alt tip de garanție"})[w.warranty_type]||w.warranty_type)+'</p><h3>4. Condiții de garanție</h3><p style="font-size:12px;line-height:1.7;white-space:pre-wrap">'+esc(w.warranty_terms)+'</p><h3>5. Acoperire</h3><p style="font-size:12px;line-height:1.7;white-space:pre-wrap">'+esc(w.coverage_details)+'</p><h3>6. Excluderi și limite</h3><p style="font-size:12px;line-height:1.7;white-space:pre-wrap">'+esc(w.exclusions||"Nu sunt indicate excluderi suplimentare în acest certificat.")+'</p><div class="signature"><div>Beneficiar<br><br>Nume, semnătură și data</div><div>VALMEX<br><br>'+esc(issuer)+'<br>Semnătură și ștampilă, după caz</div></div><div style="display:flex;justify-content:space-between;align-items:end;border-top:1px solid #ddd;margin-top:18mm;padding-top:8px;font-size:9px;color:#777"><span>VALMEX · valmex.md · +373 780 26212</span><span>'+esc(w.warranty_code)+'</span></div></article>';
 }
 async function generate(e){
- e.preventDefault();
- if(!selectedProject||!selectedClient)return;
- const start=$("startDate").value,years=Number($("durationYears").value||0);
- syncWarrantyEnd();const end=$("endDate").value,type=$("warrantyType").value,manufacturerBasis=$("manufacturerBasis").value.trim();
- if(!start||!end||![1,2,3,4,5].includes(years)){toast("Selectează data începerii și durata garanției.");return}
- if(years<5&&type!=="materiale"){toast("Termenul sub 5 ani nu poate fi aplicat garanției pentru manoperă sau garanției complete, dacă lucrarea intră sub incidența art. 225.");return}
- if(years<5&&!manufacturerBasis){toast("Pentru garanția materialelor sub 5 ani este obligatoriu temeiul documentar al producătorului.");return}
+ e.preventDefault();if(!selectedProject||!selectedClient)return;
+ const acceptanceDate=$("acceptanceDate").value,category=$("workCategory").value,documentId=$("acceptanceDocument").value;
+ if(!acceptanceDate||!category||!documentId){toast("Completează categoria, data recepției și procesul-verbal semnat.");return}
  const terms=$("terms").value.trim(),coverage=$("coverage").value.trim();
- if(!terms||!coverage){toast("Completează condițiile și acoperirea garanției.");return}
- const legalBasis=years===5
-  ?"Termen de 5 ani, în condițiile art. 225 alin. (1) din Codul urbanismului și construcțiilor nr. 434/2023, dacă lucrarea intră în domeniul său de aplicare."
-  :"Termen redus pentru material/produs conform art. 225 alin. (4) din Codul urbanismului și construcțiilor nr. 434/2023. Temei documentar: "+manufacturerBasis;
- const recordedTerms=terms+"\n\nDurata selectată: "+years+" ani.\nTemei juridic/documentar: "+legalBasis;
+ if(!terms||!coverage){toast("Completează condițiile și lucrările acoperite de garanție.");return}
  const btn=$("generateBtn");btn.disabled=true;btn.textContent="Se înregistrează...";
  try{
-  const id=crypto.randomUUID(),code=makeCode(id);
-  const payload={id,warranty_code:code,client_id:selectedClient.id,project_id:selectedProject.id,contract_id:$("contractId").value||null,warranty_type:$("warrantyType").value,start_date:start,end_date:end,warranty_terms:recordedTerms,coverage_details:coverage,exclusions:$("exclusions").value.trim()||null,status:"activa",created_by:user.id};
-  const {error}=await db.from("warranties").insert(payload);if(error)throw error;
-  const saved={...payload};
-  $("editorOverlay").classList.remove("show");
-  $("printArea").innerHTML=certificateMarkup(saved,selectedProject,selectedClient,profile.full_name);
-  const qrHost=$("certificateQr");if(window.QRCode){new QRCode(qrHost,{text:location.origin+location.pathname+"?certificate="+encodeURIComponent(id),width:112,height:112,correctLevel:QRCode.CorrectLevel.M})}
-  await loadWarranties();
-  setTimeout(()=>window.print(),350);
-  toast("Certificatul "+code+" a fost înregistrat. În fereastra de imprimare poți selecta «Salvează ca PDF».");
- }catch(err){toast("Certificatul nu a fost înregistrat: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Generează certificatul PDF"}
+  const {data,error}=await db.rpc("valmex_issue_warranty",{p_project_id:selectedProject.id,p_client_id:selectedClient.id,p_contract_id:$("contractId").value||null,p_work_category:category,p_acceptance_date:acceptanceDate,p_acceptance_document_id:documentId,p_warranty_terms:terms,p_coverage_details:coverage,p_exclusions:$("exclusions").value.trim()||null});
+  if(error)throw error;const saved=data;
+  $("editorOverlay").classList.remove("show");$("printArea").innerHTML=certificateMarkup(saved,selectedProject,selectedClient,profile.full_name);
+  if(window.QRCode)new QRCode($("certificateQr"),{text:location.origin+location.pathname+"?certificate="+encodeURIComponent(saved.id),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
+  await loadWarranties();setTimeout(()=>window.print(),350);
+  toast("Certificatul "+saved.warranty_code+" a fost emis. Alege «Salvează ca PDF» în fereastra de imprimare.");
+ }catch(err){toast("Certificatul nu a fost emis: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Generează certificatul PDF"}
 }
 async function openSaved(id){
  const w=warranties.find(x=>x.id===id);if(!w){toast("Certificatul nu a fost găsit.");return}
@@ -228,9 +213,7 @@ $("pickerList").addEventListener("click",e=>{const p=e.target.closest("[data-pro
 $("warrantyRows").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openSaved(b.dataset.open)});
 $("warrantyForm").addEventListener("submit",generate);
 $("contractId").addEventListener("change",()=>{const c=contracts.find(x=>x.id===$("contractId").value);if(c?.warranty_terms)$("terms").value=c.warranty_terms});
-$("warrantyType").addEventListener("change",updateDurationRules);
-$("durationYears").addEventListener("change",()=>{updateDurationRules();syncWarrantyEnd()});
-$("startDate").addEventListener("change",syncWarrantyEnd);
+$("acceptanceDate").addEventListener("change",()=>{const d=$("acceptanceDate").value;if(!d){$("endDate").value="";return}const x=new Date(d+"T00:00:00");x.setFullYear(x.getFullYear()+5);$("endDate").value=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")});
 $("projectPicker").addEventListener("click",e=>{if(e.target===$("projectPicker"))$("projectPicker").classList.remove("show")});
 $("editorOverlay").addEventListener("click",e=>{if(e.target===$("editorOverlay"))$("editorOverlay").classList.remove("show")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("projectPicker").classList.remove("show");$("editorOverlay").classList.remove("show")}});
