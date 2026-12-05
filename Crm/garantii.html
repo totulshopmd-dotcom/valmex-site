@@ -192,7 +192,7 @@ async function generate(e){
   const {data,error}=await db.rpc("valmex_issue_warranty",{p_project_id:selectedProject.id,p_client_id:selectedClient.id,p_contract_id:$("contractId").value||null,p_work_category:category,p_acceptance_date:acceptanceDate,p_acceptance_document_id:documentId,p_warranty_terms:terms,p_coverage_details:coverage,p_exclusions:$("exclusions").value.trim()||null});
   if(error)throw error;const saved=data;
   $("editorOverlay").classList.remove("show");$("printArea").innerHTML=certificateMarkup(saved,selectedProject,selectedClient,profile.full_name);
-  if(window.QRCode)new QRCode($("certificateQr"),{text:location.origin+location.pathname+"?certificate="+encodeURIComponent(saved.id),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
+  if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(saved.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
   await loadWarranties();setTimeout(()=>window.print(),350);
   toast("Certificatul "+saved.warranty_code+" a fost emis. Alege «Salvează ca PDF» în fereastra de imprimare.");
  }catch(err){toast("Certificatul nu a fost emis: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Generează certificatul PDF"}
@@ -202,7 +202,7 @@ async function openSaved(id){
  selectedProject=projects.find(p=>p.id===w.project_id);selectedClient=clients.find(c=>c.id===w.client_id);
  if(!selectedProject||!selectedClient){toast("Datele proiectului sau clientului nu sunt disponibile.");return}
  $("printArea").innerHTML=certificateMarkup(w,selectedProject,selectedClient,profile.full_name);
- if(window.QRCode)new QRCode($("certificateQr"),{text:location.origin+location.pathname+"?certificate="+encodeURIComponent(id),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
+ if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(w.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
  setTimeout(()=>window.print(),250);
 }
 $("createBtn").addEventListener("click",openPicker);$("closePicker").addEventListener("click",()=>$("projectPicker").classList.remove("show"));
