@@ -670,6 +670,97 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 .dashboard-reference-bell:focus-visible{outline:3px solid #e3061333;outline-offset:2px}
 .dashboard-reference-bell span[hidden]{display:none!important}
 </style>
+
+<style id="dashboard-mobile-layout-fix">
+/* Mobile only: stack dashboard panels and prevent narrow-column text wrapping. */
+@media (max-width:767px){
+  html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+  .layout,.main,.content{width:100%!important;max-width:100%!important;min-width:0!important}
+  .content{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:12px!important;overflow:visible!important;height:auto!important}
+  .stats{width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .stat{min-width:0!important;width:100%!important}
+  #dashboard-reference-main,
+  #dashboard-reference-bottom{
+    display:grid!important;
+    width:100%!important;
+    min-width:0!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-flow:row!important;
+    gap:12px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+  #dashboard-reference-main>.analytics-panel,
+  #dashboard-reference-main>.section,
+  #dashboard-reference-bottom>.section{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:100%!important;
+    margin:0!important;
+    overflow:hidden!important;
+  }
+  #dashboard-reference-main>.analytics-panel{min-height:230px!important;padding:14px!important}
+  #dashboard-reference-main .section{min-height:220px!important}
+  #dashboard-reference-main .pipeline-panel,
+  #dashboard-reference-main #todaySection .recent-panel{
+    width:100%!important;
+    min-width:0!important;
+    min-height:180px!important;
+    flex:1 1 auto!important;
+    overflow:auto!important;
+  }
+  #dashboard-reference-main .analytics-head,
+  #dashboard-reference-main .section-head{
+    width:100%!important;
+    min-width:0!important;
+    gap:8px!important;
+  }
+  #dashboard-reference-main .analytics-head>div,
+  #dashboard-reference-main .section-head>div{min-width:0!important;flex:1 1 auto!important}
+  #dashboard-reference-main .analytics-head h2,
+  #dashboard-reference-main .section-head h2{
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+    hyphens:auto;
+  }
+  #dashboard-reference-main .analytics-head p,
+  #dashboard-reference-main .section-head p{overflow-wrap:break-word!important}
+  #dashboard-reference-main .chart-host,
+  #dashboard-reference-main #revenueChart{width:100%!important;min-width:0!important;height:175px!important;min-height:150px!important;flex:1 1 auto!important}
+  #dashboard-reference-main #projectPipeline{width:100%!important;min-width:0!important;height:auto!important;min-height:150px!important}
+  #dashboard-reference-main .dashboard-donut-layout{width:100%!important;flex-wrap:wrap!important;justify-content:center!important}
+  #dashboard-reference-main .dashboard-donut-legend{min-width:0!important}
+  #dashboard-reference-shortcuts{
+    display:grid!important;
+    width:100%!important;
+    min-width:0!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+    height:auto!important;
+    min-height:0!important;
+  }
+  #dashboard-reference-shortcuts .quick-action{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:68px!important;
+    height:auto!important;
+    max-height:none!important;
+    padding:10px!important;
+    gap:8px!important;
+  }
+  #dashboard-reference-shortcuts .quick-action>span:last-child{min-width:0!important}
+  #dashboard-reference-shortcuts .quick-action b,
+  #dashboard-reference-shortcuts .quick-action small{overflow-wrap:break-word!important}
+  #dashboard-reference-bottom>.section{min-height:180px!important}
+  #dashboard-reference-bottom .recent-panel{width:100%!important;max-height:360px!important;overflow:auto!important}
+}
+</style>
+
 </head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
