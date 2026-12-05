@@ -1396,6 +1396,12 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  };
  function openModule(url,label){
   previousFocus=document.activeElement;
+  const sidebar=document.getElementById('sidebar');
+  const menuShade=document.querySelector('.dash-menu-shade');
+  const menuButton=document.getElementById('menuBtn');
+  if(sidebar)sidebar.classList.remove('open');
+  if(menuShade)menuShade.classList.remove('on');
+  if(menuButton){menuButton.classList.remove('dash-hidden');menuButton.setAttribute('aria-expanded','false');}
   const file=url.pathname.split('/').pop().toLowerCase();
   title.textContent=moduleNames[file]||label||'Modul VALMEX';
   loading.hidden=false;
