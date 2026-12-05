@@ -50,7 +50,7 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
    <div class="field"><label>Client</label><input id="clientName" readonly></div><div class="field"><label>Cod client</label><input id="clientCode" readonly></div>
    <div class="field"><label>Proiect</label><input id="projectName" readonly></div><div class="field"><label>Cod proiect</label><input id="projectCode" readonly></div>
    <div class="field"><label>Telefon</label><input id="clientPhone" readonly></div><div class="field"><label>Adresa lucrării</label><input id="projectAddress" readonly></div>
-   <div class="field"><label>Tip garanție *</label><select id="warrantyType" required><option value="manopera">Manoperă / montaj</option><option value="materiale">Materiale</option><option value="completa">Completă</option><option value="alta">Altă garanție</option></select></div>
+   <div class="field"><label>Tip garanție *</label><select id="warrantyType" required><option value="">Selectează tipul</option><option value="manopera">Manoperă / montaj</option><option value="materiale">Materiale</option><option value="completa">Completă</option><option value="alta">Altă garanție</option></select></div>
    <div class="field"><label>Contract asociat</label><select id="contractId"><option value="">Fără contract asociat</option></select></div>
    <div class="field"><label>Data începerii garanției *</label><input id="startDate" type="date" required></div><div class="field"><label>Data expirării garanției *</label><input id="endDate" type="date" required></div>
    <div class="field full"><label>Condițiile garanției *</label><textarea id="terms" required maxlength="8000" placeholder="Condițiile contractuale și legale aplicabile..."></textarea></div>
@@ -73,7 +73,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage,s
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
-let user=null,profile=null,projects=[],clients=[],contracts=[],warranties=[],selectedProject=null,selectedClient=null,pickerTab="projects",qrInstance=null;
+let user=null,profile=null,projects=[],clients=[],contracts=[],profiles=[],warranties=[],selectedProject=null,selectedClient=null,pickerTab="projects";
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4200)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
 async function init(){
@@ -82,15 +82,18 @@ async function init(){
  if(pe||!p||!p.active){await db.auth.signOut();location.replace("index.html");return}profile=p;
  if(!["administrator","vanzari","responsabil_santier"].includes(profile.role)){$("createBtn").disabled=true;$("createBtn").title="Rolul contului nu permite emiterea certificatelor."}
  await Promise.all([loadBase(),loadWarranties()]);
+ const certificateId=new URLSearchParams(location.search).get("certificate");
+ if(certificateId){const found=warranties.find(w=>w.id===certificateId);if(found)openSaved(certificateId);else toast("Certificatul solicitat nu este disponibil pentru acest cont.");}
 }
 async function loadBase(){
- const [pr,cl,ct]=await Promise.all([
+ const [pr,cl,ct,pp]=await Promise.all([
   db.from("projects").select("id,project_code,client_id,title,work_type,status,address,estimated_start,estimated_end,manager_id,created_at").is("deleted_at",null).eq("is_converted",true).order("created_at",{ascending:false}).limit(2000),
   db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).limit(3000),
-  db.from("contracts").select("id,contract_code,client_id,project_id,title,status,warranty_terms,signing_date,start_date,end_date").limit(3000)
+  db.from("contracts").select("id,contract_code,client_id,project_id,title,status,warranty_terms,signing_date,start_date,end_date").limit(3000),
+  db.from("profiles").select("id,full_name,role,active").eq("active",true).limit(1000)
  ]);
- if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;
- projects=pr.data||[];clients=cl.data||[];contracts=ct.data||[];
+ if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;if(pp.error)throw pp.error;
+ projects=pr.data||[];clients=cl.data||[];contracts=ct.data||[];profiles=pp.data||[];
 }
 async function loadWarranties(){
  $("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Se încarcă...</td></tr>';
@@ -137,14 +140,14 @@ function populateEditor(){
  $("clientName").value=fullName(c);$("clientCode").value=c.client_code||"";
  $("projectName").value=p.title;$("projectCode").value=p.project_code;
  $("clientPhone").value=c.phone||"";$("projectAddress").value=p.address||c.address||c.locality||"";
- const managerName="";$("projectManager").value=managerName;
+ const managerName="";$("projectManager").value=profiles.find(x=>x.id===p.manager_id)?.full_name||"Neatribuit";
  $("issuer").value=profile.full_name;
  $("selectedProjectLabel").textContent=p.project_code+" · "+fullName(c);
  const matching=contracts.filter(x=>x.project_id===p.id);
  $("contractId").innerHTML='<option value="">Fără contract asociat</option>'+matching.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.contract_code)+' · '+esc(x.title)+'</option>').join("");
  const contract=matching.find(x=>x.status==="semnat")||matching[0];
  if(contract){$("contractId").value=contract.id;if(contract.warranty_terms&&!$("terms").value)$("terms").value=contract.warranty_terms}
- $("startDate").value=p.estimated_end||"";
+ $("startDate").value="";
  $("endDate").value="";
  $("warrantyType").value="manopera";
  $("coverage").value="";$("exclusions").value="";
