@@ -569,6 +569,52 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  #dashboard-reference-main #revenueChart{min-height:160px!important}
  #dashboard-reference-main #revenueChart svg{min-height:160px!important}
 }
+
+/* Prevent dashboard chart row from colliding with quick actions on tablet and desktop. */
+@media(min-width:768px){
+ .content{
+  grid-template-rows:auto 228px auto minmax(0,1fr)!important;
+  grid-auto-rows:minmax(0,1fr)!important;
+  align-content:stretch!important;
+ }
+ #dashboard-reference-main{
+  grid-row:2!important;
+  height:228px!important;
+  min-height:228px!important;
+  max-height:228px!important;
+  overflow:hidden!important;
+ }
+ #dashboard-reference-main>.analytics-panel,
+ #dashboard-reference-main>.section{
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+ }
+ #dashboard-reference-main #revenueChart{
+  min-height:0!important;
+  height:calc(100% - 42px)!important;
+  max-height:175px!important;
+ }
+ #dashboard-reference-main #revenueChart svg{
+  min-height:0!important;
+  height:100%!important;
+ }
+ #dashboard-reference-main .chart-host{min-height:0!important}
+ #dashboard-reference-shortcuts{
+  grid-row:3!important;
+  align-self:stretch!important;
+  min-height:0!important;
+ }
+ #dashboard-reference-bottom{
+  grid-row:4!important;
+  min-height:0!important;
+ }
+}
+@media(min-width:768px) and (max-height:760px){
+ .content{grid-template-rows:auto 208px auto minmax(0,1fr)!important}
+ #dashboard-reference-main{height:208px!important;min-height:208px!important;max-height:208px!important}
+ #dashboard-reference-main #revenueChart{max-height:155px!important}
+}
 </style>
 </head><body>
 <div class="layout">
