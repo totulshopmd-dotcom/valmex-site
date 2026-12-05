@@ -21,7 +21,7 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
 #feedback{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:100;background:#171717;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 5px 25px #0003;display:none;max-width:calc(100% - 24px)}
 .preview{border:1px solid var(--line);border-radius:12px;padding:22px;background:#fff;margin-top:18px}.previewhead{display:flex;justify-content:space-between;gap:15px;border-bottom:3px solid var(--red);padding-bottom:14px}.preview h2{font-size:22px;margin:0}.preview h3{font-size:15px;margin:22px 0 9px}.previewgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.previewitem{padding:9px;background:#f7f7f8;border-radius:7px}.previewitem small{display:block;color:#777;font-size:10px;margin-bottom:4px}.previewitem strong{font-size:12px;white-space:pre-wrap}.signature{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin-top:45px}.signature div{border-top:1px solid #333;padding-top:8px;font-size:11px}.qrwrap{display:flex;flex-direction:column;align-items:center;gap:5px}.qrwrap small{font-size:9px;color:#777}
 @media(max-width:700px){.wrap{padding:18px 12px}.head{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.grid,.previewgrid{grid-template-columns:1fr}.overlay{padding:0}.dialog{height:100%;max-height:100vh;border-radius:0}.dialogbody{padding:15px}.top{padding:0 14px}.preview{padding:13px}}
-@media print{body{background:#fff!important}.top,.wrap,.overlay,#feedback,.no-print{display:none!important}#printArea{display:block!important;position:absolute;inset:0;background:#fff;padding:0}.preview{border:0;border-radius:0;margin:0;padding:12mm;min-height:275mm}.previewhead{padding-bottom:8mm}.preview h2{font-size:22pt}.preview h3{break-after:avoid}.previewitem{break-inside:avoid}.signature{margin-top:25mm}.qrwrap canvas,.qrwrap img{width:27mm!important;height:27mm!important}@page{size:A4;margin:0}}
+@media print{body{background:#fff!important}.top,.wrap,.overlay,#feedback,.no-print{display:none!important}#printArea{display:block!important;position:absolute;inset:0;background:#fff;padding:0}.preview{border:0;border-radius:0;margin:0;padding:7mm 9mm;min-height:0;font-size:9.5px!important}.previewhead{padding-bottom:4mm}.preview h2{font-size:18pt!important}.preview h3{font-size:10.5pt!important;margin:3.5mm 0 1.5mm!important;break-after:avoid}.preview p{font-size:9.5pt!important;line-height:1.35!important;margin:1.5mm 0!important}.previewgrid{gap:2mm 5mm!important}.previewitem{padding:2mm!important;break-inside:avoid}.previewitem small{font-size:8pt!important}.previewitem strong{font-size:9pt!important}.previewhead .qrwrap canvas,.previewhead .qrwrap img{width:22mm!important;height:22mm!important}.preview>div[style*="text-align:center"]{margin:4mm 0!important}.signature{margin-top:9mm!important;gap:25mm!important}.preview>div[style*="border-top:1px solid #ddd"]{margin-top:5mm!important;padding-top:2mm!important}@page{size:A4;margin:0}}
 #printArea{display:none}
 </style>
 </head>
@@ -52,7 +52,10 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
    <div class="field"><label>Telefon</label><input id="clientPhone" readonly></div><div class="field"><label>Adresa lucrării</label><input id="projectAddress" readonly></div>
    <div class="field"><label>Tip garanție *</label><select id="warrantyType" required><option value="">Selectează tipul</option><option value="manopera">Manoperă / montaj</option><option value="materiale">Materiale</option><option value="completa">Completă</option><option value="alta">Altă garanție</option></select></div>
    <div class="field"><label>Contract asociat</label><select id="contractId"><option value="">Fără contract asociat</option></select></div>
-   <div class="field"><label>Data începerii garanției *</label><input id="startDate" type="date" required></div><div class="field"><label>Data expirării garanției *</label><input id="endDate" type="date" required></div>
+   <div class="field"><label>Data începerii garanției *</label><input id="startDate" type="date" required></div>
+   <div class="field"><label>Durata garanției *</label><select id="durationYears" required><option value="5" selected>5 ani</option><option value="1">1 an</option><option value="2">2 ani</option><option value="3">3 ani</option><option value="4">4 ani</option></select><small id="durationRule" class="muted">Pentru lucrările de construcții supuse art. 225 din Codul urbanismului și construcțiilor se aplică termenul de 5 ani.</small></div>
+   <div class="field"><label>Data expirării (calculată automat)</label><input id="endDate" type="date" readonly required></div>
+   <div class="field full" id="manufacturerBasisWrap" hidden><label>Temei pentru termen sub 5 ani – producător și document *</label><textarea id="manufacturerBasis" maxlength="3000" placeholder="Indică producătorul, produsul, durata de uzură naturală declarată și documentul/standardul producătorului."></textarea><small class="muted">Art. 225 alin. (4): termen sub 5 ani numai pentru materiale și produse de construcții pentru care uzura naturală indicată de producător conform standardelor este mai mică.</small></div>
    <div class="field full"><label>Condițiile garanției *</label><textarea id="terms" required maxlength="8000" placeholder="Condițiile contractuale și legale aplicabile..."></textarea></div>
    <div class="field full"><label>Ce acoperă garanția *</label><textarea id="coverage" required maxlength="8000" placeholder="Descriere exactă a lucrărilor, materialelor sau defectelor acoperite..."></textarea></div>
    <div class="field full"><label>Excluderi și limite</label><textarea id="exclusions" maxlength="8000" placeholder="Numai excluderile justificate și prevăzute în documentele aplicabile..."></textarea></div>
@@ -149,11 +152,33 @@ function populateEditor(){
  if(contract){$("contractId").value=contract.id;if(contract.warranty_terms&&!$("terms").value)$("terms").value=contract.warranty_terms}
  $("startDate").value="";
  $("endDate").value="";
+ $("durationYears").value="5";
+ $("manufacturerBasis").value="";$("manufacturerBasisWrap").hidden=true;
  $("warrantyType").value="manopera";
+ updateDurationRules();
  $("coverage").value="";$("exclusions").value="";
  $("editorOverlay").classList.add("show");
 }
 function makeCode(id){return "VMX-G-"+new Date().getFullYear()+"-"+id.replace(/-/g,"").slice(0,10).toUpperCase()}
+function updateDurationRules(){
+ const type=$("warrantyType").value,years=Number($("durationYears").value||5);
+ const materialOnly=type==="materiale";
+ $("manufacturerBasisWrap").hidden=!(materialOnly&&years<5);
+ $("manufacturerBasis").required=materialOnly&&years<5;
+ [...$("durationYears").options].filter(o=>Number(o.value)<5).forEach(o=>o.disabled=!materialOnly);
+ if(!materialOnly&&years<5)$("durationYears").value="5";
+ $("durationRule").textContent=materialOnly
+  ?"Termenul sub 5 ani este permis numai cu documentarea duratei de uzură naturală indicate de producător conform standardelor."
+  :"Pentru lucrările de construcții supuse art. 225 din Codul urbanismului și construcțiilor se aplică termenul de 5 ani.";
+}
+function addYearsISO(date,years){
+ const [y,m,d]=date.split("-").map(Number),targetYear=y+years,lastDay=new Date(targetYear,m,0).getDate();
+ return [targetYear,String(m).padStart(2,"0"),String(Math.min(d,lastDay)).padStart(2,"0")].join("-");
+}
+function syncWarrantyEnd(){
+ const start=$("startDate").value,years=Number($("durationYears").value||5);
+ $("endDate").value=start?addYearsISO(start,years):"";
+}
 function certificateMarkup(w,project,client,issuer){
  const contract=contracts.find(x=>x.id===w.contract_id);
  const url=location.origin+location.pathname+"?certificate="+encodeURIComponent(w.id);
@@ -162,14 +187,21 @@ function certificateMarkup(w,project,client,issuer){
 async function generate(e){
  e.preventDefault();
  if(!selectedProject||!selectedClient)return;
- const start=$("startDate").value,end=$("endDate").value;
- if(!start||!end||end<start){toast("Completează o perioadă validă. Data expirării nu poate preceda data începerii.");return}
+ const start=$("startDate").value,years=Number($("durationYears").value||0);
+ syncWarrantyEnd();const end=$("endDate").value,type=$("warrantyType").value,manufacturerBasis=$("manufacturerBasis").value.trim();
+ if(!start||!end||![1,2,3,4,5].includes(years)){toast("Selectează data începerii și durata garanției.");return}
+ if(years<5&&type!=="materiale"){toast("Termenul sub 5 ani nu poate fi aplicat garanției pentru manoperă sau garanției complete, dacă lucrarea intră sub incidența art. 225.");return}
+ if(years<5&&!manufacturerBasis){toast("Pentru garanția materialelor sub 5 ani este obligatoriu temeiul documentar al producătorului.");return}
  const terms=$("terms").value.trim(),coverage=$("coverage").value.trim();
  if(!terms||!coverage){toast("Completează condițiile și acoperirea garanției.");return}
+ const legalBasis=years===5
+  ?"Termen de 5 ani, în condițiile art. 225 alin. (1) din Codul urbanismului și construcțiilor nr. 434/2023, dacă lucrarea intră în domeniul său de aplicare."
+  :"Termen redus pentru material/produs conform art. 225 alin. (4) din Codul urbanismului și construcțiilor nr. 434/2023. Temei documentar: "+manufacturerBasis;
+ const recordedTerms=terms+"\n\nDurata selectată: "+years+" ani.\nTemei juridic/documentar: "+legalBasis;
  const btn=$("generateBtn");btn.disabled=true;btn.textContent="Se înregistrează...";
  try{
   const id=crypto.randomUUID(),code=makeCode(id);
-  const payload={id,warranty_code:code,client_id:selectedClient.id,project_id:selectedProject.id,contract_id:$("contractId").value||null,warranty_type:$("warrantyType").value,start_date:start,end_date:end,warranty_terms:terms,coverage_details:coverage,exclusions:$("exclusions").value.trim()||null,status:"activa",created_by:user.id};
+  const payload={id,warranty_code:code,client_id:selectedClient.id,project_id:selectedProject.id,contract_id:$("contractId").value||null,warranty_type:$("warrantyType").value,start_date:start,end_date:end,warranty_terms:recordedTerms,coverage_details:coverage,exclusions:$("exclusions").value.trim()||null,status:"activa",created_by:user.id};
   const {error}=await db.from("warranties").insert(payload);if(error)throw error;
   const saved={...payload};
   $("editorOverlay").classList.remove("show");
@@ -196,6 +228,9 @@ $("pickerList").addEventListener("click",e=>{const p=e.target.closest("[data-pro
 $("warrantyRows").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openSaved(b.dataset.open)});
 $("warrantyForm").addEventListener("submit",generate);
 $("contractId").addEventListener("change",()=>{const c=contracts.find(x=>x.id===$("contractId").value);if(c?.warranty_terms)$("terms").value=c.warranty_terms});
+$("warrantyType").addEventListener("change",updateDurationRules);
+$("durationYears").addEventListener("change",()=>{updateDurationRules();syncWarrantyEnd()});
+$("startDate").addEventListener("change",syncWarrantyEnd);
 $("projectPicker").addEventListener("click",e=>{if(e.target===$("projectPicker"))$("projectPicker").classList.remove("show")});
 $("editorOverlay").addEventListener("click",e=>{if(e.target===$("editorOverlay"))$("editorOverlay").classList.remove("show")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("projectPicker").classList.remove("show");$("editorOverlay").classList.remove("show")}});
