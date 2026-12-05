@@ -494,6 +494,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(!content||content.dataset.claudeLayout==='v1')return;
  const pick=s=>content.querySelector(s);
  const welcome=pick('.welcome'),stats=pick('.stats'),monthly=pick('#monthlyKpis'),quick=pick('.quick-actions');
+ const modulesSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));if(modulesSection)modulesSection.hidden=true;
  const analytics=pick('#analyticsSection'),pipeline=pick('.pipeline-section'),today=pick('#todaySection');
  const recent=pick('.recent-section'),chat=pick('#dashboardChatAlerts'),deals=pick('#activeDealsSection'),quotes=pick('#quoteSummarySection');
  if(!welcome||!stats||!analytics||!pipeline||!today||!recent||!chat)return;
