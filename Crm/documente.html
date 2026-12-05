@@ -155,7 +155,7 @@ async function loadProjectData(){
  const requests=[
   db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,verified_at,verified_by,related_document_id,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}).limit(1000),
   db.from("warranties").select("id,warranty_code,status").eq("project_id",pid).limit(100),
-  db.from("quotations").select("id,quotation_code,version,title,status,issue_date,valid_until,terms,notes,is_current").eq("project_id",pid).eq("status","acceptata").order("created_at",{ascending:false})
+  db.from("quotations").select("id,quotation_code,version,title,status,issue_date,valid_until,terms,notes,is_current,discount_percent,payment_schedule").eq("project_id",pid).eq("status","acceptata").order("created_at",{ascending:false})
  ];
  if(canSeeFinance){requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));requests.push(db.from("contracts").select("id,contract_value,status,version,created_at").eq("project_id",pid).neq("status","anulat").order("version",{ascending:false}).limit(50));}
  const results=await Promise.all(requests);
@@ -295,10 +295,12 @@ function openContract(){
  $("contractStart").value=selectedProject.estimated_start||"";
  $("contractEnd").value=selectedProject.estimated_end||"";
  $("contractNotes").value="";
+ const savedSchedule=Array.isArray(activeQuote.payment_schedule)?activeQuote.payment_schedule:[];
+ if(!savedSchedule.length){toast("Graficul de achitare lipsește din ofertă. Deschide Oferte → Editează oferta, completează tranșele și salvează.");return}
  $("contractSchedule").innerHTML="";
- addScheduleRow("Avans",0);
- addScheduleRow("Plată intermediară",0);
- addScheduleRow("Plata finală",0);
+ savedSchedule.forEach(x=>addScheduleRow(x.label,x.amount));
+ $("contractSchedule").querySelectorAll("input").forEach(x=>x.disabled=true);
+ $("addScheduleRow").hidden=true;
  updateScheduleSummary();
  $("contractModal").classList.add("show");
 }
@@ -312,7 +314,8 @@ function addScheduleRow(label="",amount=0){
 function updateScheduleSummary(){
  const rows=[...$("contractSchedule").querySelectorAll(".schedule-row")];
  const sum=rows.reduce((s,r)=>s+Number(r.querySelector(".schedule-amount").value||0),0);
- const total=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x)),0);
+ const subtotal=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x)),0);
+ const total=subtotal*(1-Number(activeQuote.discount_percent||0)/100);
  $("contractScheduleSummary").innerHTML='<span>Valoare contract: <b>'+money(total)+'</b></span><span>Total tranșe: <b>'+money(sum)+'</b></span><span>Diferență: <b style="color:'+(Math.abs(total-sum)<0.01?'#16803c':'#c62828')+'">'+money(total-sum)+'</b></span>';
 }
 async function generateContract(e){
@@ -333,7 +336,7 @@ async function generateContract(e){
  const btn=$("contractSubmit");btn.disabled=true;btn.textContent="Se generează...";
  let contractId=null;
  try{
-  const snapshot={quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,quotation_version:activeQuote.version,quotation_title:activeQuote.title,items:quoteItems.map(x=>({name:x.name,description:x.description,quantity:Number(x.quantity),unit:x.unit,unit_price:effectiveUnitPrice(x),line_total:Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x))})),total};
+  const snapshot={quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,quotation_version:activeQuote.version,quotation_title:activeQuote.title,discount_percent:Number(activeQuote.discount_percent||0),items:quoteItems.map(x=>({name:x.name,description:x.description,quantity:Number(x.quantity),unit:x.unit,unit_price:effectiveUnitPrice(x),line_total:Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x))})),total};
   const payload={contract_code:number,client_id:selectedClient.id,project_id:selectedProject.id,quotation_id:activeQuote.id,title:"Contract de antrepriză – "+selectedProject.title,contract_value:total,advance_amount:schedule[0]?.amount||0,initial_balance:total,payment_terms:schedule.map((x,i)=>(i+1)+". "+x.label+": "+money(x.amount)).join("\n"),warranty_terms:"Garanție VALMEX prestabilită: 5 ani de la recepția lucrărilor, în condițiile contractului și certificatului de garanție.",notes:$("contractNotes").value.trim()||null,status:"pregatire",created_by:profile.id,object_type:$("contractObjectType").value,version,parent_contract_id:previous?.id||null,quotation_snapshot:snapshot,payment_schedule:schedule,signing_date:date,start_date:start,end_date:end};
   const {data,error}=await db.from("contracts").insert(payload).select("id").single();if(error)throw error;contractId=data.id;
   const numberDoc=number;
