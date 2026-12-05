@@ -6,7 +6,50 @@
 @media(max-width:1050px){.layout{grid-template-columns:270px minmax(320px,1fr)}.report{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);max-height:290px}.report h2{grid-column:1/-1;margin:0}.report-card{margin:0;overflow:auto}}
 @media(max-width:720px){.layout{display:block;height:calc(100dvh - 60px)}.inbox{height:100%}.chat{display:none;height:100%;border:0}.report{display:none}.layout.open .inbox{display:none}.layout.open .chat{display:flex}.layout.report-open .chat{display:none}.layout.report-open .report{display:block;height:calc(100dvh - 60px);max-height:none;overflow:auto}.back{display:inline-block;background:#303844;color:white;border:0;border-radius:6px;padding:7px;margin-right:8px}.msg{max-width:92%}.ctrl{flex:1;max-width:none}.modebar{padding:8px}.mode-state{width:100%}}
 header.top{display:none!important;}
-.action.primary{background:#e30613;border-color:#e30613;color:#fff}.action.primary:hover{background:#c9000b}.action:disabled{opacity:.55;cursor:not-allowed}</style></head><body>
+.action.primary{background:#e30613;border-color:#e30613;color:#fff}.action.primary:hover{background:#c9000b}.action:disabled{opacity:.55;cursor:not-allowed}</style>
+<style id="chat-workspace-refine-v1">
+/* Chat workspace: lista + conversație; raportul se deschide la cerere. Bara laterală CRM nu este modificată. */
+.layout{position:relative!important;grid-template-columns:clamp(300px,31%,380px) minmax(0,1fr)!important;min-width:0!important;overflow:hidden!important}
+.inbox{min-width:0!important;width:auto!important}
+.chat{min-width:0!important;width:auto!important}
+.report{display:none!important}
+.layout.report-open:after{content:"";position:absolute;inset:0;background:rgba(5,8,13,.48);z-index:8;backdrop-filter:blur(1.5px)}
+.layout.report-open .report{display:flex!important;flex-direction:column;position:absolute!important;top:0!important;right:0!important;bottom:0!important;width:min(460px,calc(100% - 20px))!important;max-height:none!important;grid-column:auto!important;padding:18px!important;z-index:9!important;border-left:1px solid var(--line)!important;box-shadow:-18px 0 48px rgba(0,0,0,.32)!important;overflow:auto!important}
+.report h2{position:sticky;top:-18px;z-index:2;background:#12161d;padding:4px 0 12px!important;margin:0 0 12px!important}
+.report .back{display:inline-flex!important;align-items:center;justify-content:center;min-width:34px;min-height:34px}
+.report-card{overflow:visible!important}
+.modebar{gap:7px!important;padding:9px 12px!important}
+.mode-state{min-width:120px}
+.action{min-height:36px}
+.head{min-height:66px}
+.messages{min-width:0}
+.composer{flex-shrink:0}
+@media(min-width:721px){
+ .layout{height:calc(100dvh - 0px)!important}
+ .inbox{height:100%;min-height:0}
+ .list{min-height:0}
+ .layout.report-open .report{width:min(440px,calc(100% - 24px))!important}
+}
+@media(max-width:1050px) and (min-width:721px){
+ .layout{grid-template-columns:minmax(280px,34%) minmax(0,1fr)!important}
+ .report{display:none!important}
+ .layout.report-open .report{display:flex!important;grid-column:auto!important;max-height:none!important}
+ .modebar{flex-wrap:wrap}
+ .mode-state{width:100%;margin-right:0}
+}
+@media(max-width:720px){
+ .layout{height:calc(100dvh - 0px)!important;display:block!important;overflow:hidden!important}
+ .inbox{height:100%;width:100%}
+ .chat{height:100%;width:100%}
+ .layout.report-open .report{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;padding:14px!important}
+ .layout.report-open:after{display:none}
+ .report h2{top:-14px}
+ .modebar{gap:6px!important}
+ .modebar .action{flex:1 1 auto}
+ .mode-state{width:100%}
+}
+</style>
+</head><body>
 <header class="top"><div style="display:flex;align-items:center;gap:12px"><div class="logo">VALMEX<b>.</b> <span style="font-size:11px;color:#9ba5b3;font-weight:400">CRM · CHAT AI</span></div></div><span id="identity">Verificare sesiune…</span></header>
 <div class="layout" id="layout"><aside class="inbox"><div class="ih"><h1>Conversații</h1><input class="search" id="search" placeholder="Caută client sau mesaj…"></div>
 <nav class="filters" id="filters"><button class="filter active" data-s="">Toate</button><button class="filter" data-s="nou">Noi</button><button class="filter" data-s="nealocat">Nealocate</button><button class="filter" data-s="alocat">Alocate</button><button class="filter" data-s="in_lucru">În lucru</button><button class="filter" data-s="asteapta_client">Așteaptă client</button></nav><div class="notice" id="notice"></div><div class="list" id="list"><div class="loading">Se încarcă…</div></div></aside>
@@ -51,7 +94,7 @@ async function addCurrentToOffers(){
 async function loadReport(conversationId=current?.id){if(!conversationId)return;const j=await call('staff_get_report',{conversation_id:conversationId});renderReport(j.report)}
 async function generateReport(){if(!current)return;$('generateReport').disabled=true;$('generateReport').textContent='Se analizează…';try{const j=await call('staff_generate_report',{conversation_id:current.id});renderReport(j.report);alertMsg('Raportul a fost generat. Verifică informațiile înainte de a le folosi.')}catch(e){alertMsg(e.message)}finally{$('generateReport').disabled=false;$('generateReport').textContent='Generează raport AI'}}
 async function send(){const msg=$('input').value.trim();if(!current||!msg)return;$('send').disabled=true;try{await call(mode==='internal'?'internal_note':'staff_send',{conversation_id:current.id,message:msg});$('input').value='';await messages();await inbox()}catch(e){alertMsg(e.message)}finally{$('send').disabled=false}}
-$('send').onclick=send;$('generateReport').onclick=generateReport;$('addToOffers').onclick=addCurrentToOffers;$('showReport').onclick=()=>$('layout').classList.add('report-open');$('reportBack').onclick=()=>$('layout').classList.remove('report-open');$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));$('input').placeholder=mode==='internal'?'Notă vizibilă doar în CRM…':'Scrie răspunsul pentru client…'});$('filters').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;filter=b.dataset.s;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));try{await inbox()}catch(x){alertMsg(x.message)}};$('search').oninput=drawList;start();
+$('send').onclick=send;$('generateReport').onclick=generateReport;$('addToOffers').onclick=addCurrentToOffers;$('showReport').onclick=()=>$('layout').classList.add('report-open');$('reportBack').onclick=()=>$('layout').classList.remove('report-open');$('layout').addEventListener('click',e=>{if(e.target===$('layout')&&$('layout').classList.contains('report-open'))$('layout').classList.remove('report-open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('layout').classList.remove('report-open')});$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));$('input').placeholder=mode==='internal'?'Notă vizibilă doar în CRM…':'Scrie răspunsul pentru client…'});$('filters').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;filter=b.dataset.s;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));try{await inbox()}catch(x){alertMsg(x.message)}};$('search').oninput=drawList;start();
 })();
 </script><script src="components/persistent-nav.js?v=20261204-offercountfix"></script>
 </body></html>
