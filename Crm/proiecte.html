@@ -43,7 +43,7 @@ th{background:#fafafa;color:#666;font-size:11px;text-transform:uppercase;letter-
 @media(max-width:1050px){table{min-width:940px}th,td{padding:12px 9px;font-size:12px}th:last-child,td:last-child{width:166px}}
 @media(max-width:650px){.project-actions{min-width:145px}.table-scroll{border-radius:12px}th,td{padding:11px 8px}}
 #feedback{min-height:22px;margin:12px 2px;color:#555;font-size:13px}.empty{padding:35px;text-align:center;color:#777;font-size:14px}
-.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:20;padding:16px;overflow:auto}.overlay.show{display:flex;align-items:center;justify-content:center}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:2147483000;padding:16px;overflow:auto;isolation:isolate}.overlay.show{display:flex;align-items:center;justify-content:center}
 .modal{width:100%;max-width:700px;background:#fff;border-radius:14px;padding:22px;box-shadow:0 20px 60px #0003;margin:auto}.confirm-modal{max-width:420px}.confirm-modal p{color:#555;line-height:1.5;margin:10px 0 22px}.confirm-actions{display:flex;justify-content:flex-end;gap:9px}.danger{background:#e30613;color:#fff;border:0}
 .modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modalhead h2{font-size:19px;margin:0}
 .close{border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:20px}
@@ -63,6 +63,33 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
 .action{transition:background .15s,border-color .15s,color .15s}
 .action:hover{border-color:#e30613;color:#e30613;background:#fffafa}
 @media(max-width:760px){.toolbar,.tools{gap:8px}.tablebox,.quote,.modal{border-radius:12px}.formactions,.confirm-actions{flex-wrap:wrap}.formactions button,.confirm-actions button{min-height:42px}}
+</style><style id="project-modal-layer-fix">
+/* Ferestrele proiectelor trebuie să stea deasupra meniului lateral fix. */
+#projectOverlay,
+#deleteConfirmOverlay{
+ position:fixed!important;
+ inset:0!important;
+ z-index:2147483000!important;
+ isolation:isolate!important;
+}
+#projectOverlay.show,
+#deleteConfirmOverlay.show{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+}
+#projectOverlay>.modal,
+#deleteConfirmOverlay>.modal{
+ position:relative!important;
+ z-index:1!important;
+ max-height:calc(100dvh - 32px)!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+}
+@supports not (height:100dvh){
+ #projectOverlay>.modal,
+ #deleteConfirmOverlay>.modal{max-height:calc(100vh - 32px)!important}
+}
 </style></head>
 <body>
 
