@@ -528,6 +528,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #dashboard-reference-top .overview-grid,#dashboard-reference-top .decision-banner{display:none!important}
 #dashboard-reference-top .section:has(.modules){display:none!important}
 </style>
+
+<style id="dashboard-claude-layout-fix-v2">
+/* Corecție finală: păstrează graficul într-o coloană, alături de pipeline și sarcini. */
+#dashboard-reference-main{display:grid!important;grid-template-columns:minmax(300px,1.35fr) minmax(230px,1fr) minmax(230px,1fr)!important;gap:14px!important;align-items:stretch!important}
+#dashboard-reference-main>#analyticsSection{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-content:start!important;min-width:0!important}
+#dashboard-reference-main>#analyticsSection>.analytics-panel{width:100%!important;min-width:0!important}
+#dashboard-reference-main>.pipeline-section,#dashboard-reference-main>#todaySection{min-width:0!important}
+.dashboard-reference-grid:empty,.dashboard-bottom-grid:empty{display:none!important}
+@media(max-width:1180px){
+ #dashboard-reference-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ #dashboard-reference-main>#analyticsSection{grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard-reference-main>#todaySection{grid-column:1/-1!important}
+}
+@media(max-width:760px){
+ #dashboard-reference-main,#dashboard-reference-bottom,#dashboard-reference-secondary{grid-template-columns:minmax(0,1fr)!important}
+ #dashboard-reference-main>#analyticsSection{grid-column:auto!important;grid-template-columns:minmax(0,1fr)!important}
+ #dashboard-reference-main>#todaySection{grid-column:auto!important}
+}
+</style>
 </body></html>
 <style id="dashboard-modern-layout-2026">
 @media(min-width:761px){html,body{height:auto;overflow:auto}.layout{height:auto;min-height:100vh}.main{height:auto;min-height:100vh;overflow:visible;display:block}.top{position:sticky;top:0;z-index:30}.content{max-width:1560px;flex:none;min-height:0;overflow:visible;padding:26px 28px 42px;display:block}.content>*{margin-bottom:20px}.welcome{padding:22px 25px;margin-bottom:18px}.welcome h1{font-size:27px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:16px 18px!important}.stat strong{font-size:29px!important}.analytics-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:13px;flex:none;height:auto}.analytics-panel{padding:17px}.chart-host{height:220px}.activeDealsSection{display:block}.overview-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.overview-grid,.pipeline-section,.recent-section,#todaySection,.modules,.notice,#notice,.quote-summary-section,.dashboardChatAlerts{display:block!important}.quick-actions{display:grid!important}.pipeline-bars{grid-template-columns:repeat(5,minmax(0,1fr))}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.quote-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
