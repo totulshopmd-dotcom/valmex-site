@@ -13,7 +13,7 @@
 .top{height:62px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px}.brand{font-size:22px;font-weight:900}.brand span{color:var(--red)}.top a{color:#fff;text-decoration:none}
 .wrap{max-width:1320px;margin:auto;padding:24px 18px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.eyebrow{color:var(--red);font-size:10px;font-weight:800;letter-spacing:1.6px}.head h1{font-size:26px;margin:5px 0}.muted{color:var(--muted)}
 .btn{border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fff;font-weight:700;color:#242424;cursor:pointer}.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
-.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px}
+.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-bottom:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px}.field{min-width:0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;min-height:42px;border:1px solid #dfe2e6;border-radius:9px;padding:10px 11px;background:#fff;color:#202124}.field textarea{min-height:82px;resize:vertical}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 13px;font-weight:700;cursor:pointer}.tab.active{background:#171717;color:#fff;border-color:#171717}.view{display:none}.view.active{display:block}
 .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:180px}
@@ -29,7 +29,7 @@
 <body>
 <header class="top"><div class="brand">VAL<span>MEX</span> <small style="font-size:10px;color:#bbb">BUSINESS SYSTEM</small></div><a href="dashboard.html">← Dashboard</a></header>
 <main class="wrap">
- <div class="head"><div><div class="eyebrow">ADMINISTRARE · DOSARUL PROIECTULUI</div><h1>Documente și garanții</h1><p class="muted">Registrul electronic al documentelor VALMEX, asociate clientului și proiectului.</p></div><button class="btn" id="reload">Reîncarcă datele</button></div>
+ <div class="head"><div><div class="eyebrow">ADMINISTRARE · DOSARUL PROIECTULUI</div><h1>Documente și garanții</h1><p class="muted">Registrul electronic al documentelor VALMEX, asociate clientului și proiectului.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="garantii.html" style="text-decoration:none">Registrul garanțiilor</a><button class="btn" id="reload">Reîncarcă datele</button></div></div>
  <section class="panel">
   <div class="filters">
    <div class="field"><label for="clientSelect">1. Selectează clientul</label><select id="clientSelect"><option value="">Se încarcă clienții...</option></select></div>
@@ -41,6 +41,7 @@
   <div class="stat"><small>Documente în proiect</small><strong id="docCount">—</strong></div>
   <div class="stat"><small>Total încasat</small><strong id="paidTotal">—</strong></div>
   <div class="stat"><small>Număr plăți</small><strong id="paymentCount">—</strong></div>
+  <div class="stat"><small>Sold rămas</small><strong id="remainingTotal">—</strong></div>
   <div class="stat"><small>Garanții VALMEX</small><strong id="warrantyCount">—</strong></div>
  </section>
  <nav class="tabs">
@@ -103,7 +104,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
 const labels={contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Confirmare plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
-let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false;
+let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false;
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
 function admin(){return ["admin","administrator"].includes(String(profile?.role||"").toLowerCase())}
@@ -144,7 +145,7 @@ function onClientChange(){
  clearProjectData();
 }
 function onProjectChange(){selectedProject=projects.find(p=>p.id===$("projectSelect").value)||null;if(!selectedProject){clearProjectData();return}loadProjectData().catch(e=>toast("Nu s-au putut încărca datele proiectului: "+e.message))}
-function clearProjectData(){docs=[];payments=[];warranties=[];quotes=[];quoteItems=[];activeQuote=null;$("projectSummary").innerHTML='<span class="muted">Alege proiectul clientului.</span>';renderStats();renderDocs();renderPayments();$("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>';$("quoteInfo").textContent="Alege proiectul pentru a încărca ofertele acceptate."}
+function clearProjectData(){docs=[];payments=[];warranties=[];quotes=[];quoteItems=[];activeQuote=null;contractValue=null;$("projectSummary").innerHTML='<span class="muted">Alege proiectul clientului.</span>';renderStats();renderDocs();renderPayments();$("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>';$("quoteInfo").textContent="Alege proiectul pentru a încărca ofertele acceptate."}
 async function loadProjectData(){
  const pid=selectedProject.id;
  const requests=[
@@ -152,19 +153,21 @@ async function loadProjectData(){
   db.from("warranties").select("id,warranty_code,status").eq("project_id",pid).limit(100),
   db.from("quotations").select("id,quotation_code,version,title,status,issue_date,valid_until,terms,notes,is_current").eq("project_id",pid).eq("status","acceptata").order("created_at",{ascending:false})
  ];
- if(canSeeFinance)requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));
+ if(canSeeFinance){requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));requests.push(db.from("contracts").select("id,contract_value,status,version,created_at").eq("project_id",pid).neq("status","anulat").order("version",{ascending:false}).limit(50));}
  const results=await Promise.all(requests);
  if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;if(results[2].error)throw results[2].error;
- docs=results[0].data||[];warranties=results[1].data||[];quotes=results[2].data||[];payments=canSeeFinance?(results[3]?.data||[]):[];
+ docs=results[0].data||[];warranties=results[1].data||[];quotes=results[2].data||[];payments=canSeeFinance?(results[3]?.data||[]):[];const contractRows=canSeeFinance?(results[4]?.data||[]):[];const signed=contractRows.find(x=>["semnat","executare","executat"].includes(x.status));contractValue=signed?Number(signed.contract_value):null;
  $("projectSummary").innerHTML='<span><b>'+esc(selectedClient.client_code)+'</b> · '+esc(fullName(selectedClient))+'</span><span><b>'+esc(selectedProject.project_code)+'</b> · '+esc(selectedProject.title)+'</span><span>'+esc(selectedProject.address||selectedClient.address||"Adresă necompletată")+'</span>';
  $("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>'+quotes.map(q=>'<option value="'+q.id+'">'+esc(q.quotation_code)+' · v'+q.version+' · '+esc(q.title)+'</option>').join("");
  if(!canSeeFinance){$("paymentAccessNote").textContent="Accesul la încasări este limitat de permisiunile contului.";$("paymentRows").innerHTML='<tr><td colspan="5" class="empty">Nu ai permisiunea de vizualizare a încasărilor.</td></tr>'}
+ if(canSeeFinance&&contractValue===null&&quotes.length){const ids=quotes.map(q=>q.id);const {data:items,error:itemsError}=await db.from("quotation_items").select("quotation_id,quantity,unit_price,line_total,discount_percent").in("quotation_id",ids);if(!itemsError&&items){const current=quotes.find(q=>q.is_current)||quotes[0];contractValue=items.filter(x=>x.quotation_id===current.id).reduce((sum,x)=>sum+Number(x.line_total??Number(x.quantity)*Number(x.unit_price)*(1-Number(x.discount_percent||0)/100)),0)}}
  renderStats();renderDocs();renderPayments();
 }
 function renderStats(){
  $("docCount").textContent=docs.length;
  $("paidTotal").textContent=canSeeFinance?money(payments.reduce((s,p)=>s+Number(p.amount||0),0)):"—";
  $("paymentCount").textContent=canSeeFinance?payments.length:"—";
+ $("remainingTotal").textContent=canSeeFinance&&contractValue!==null?money(contractValue-payments.reduce((s,p)=>s+Number(p.amount||0),0)):"—";
  $("warrantyCount").textContent=warranties.length;
 }
 function renderDocs(){
