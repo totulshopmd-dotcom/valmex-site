@@ -25,7 +25,7 @@
 }
 .hero[data-valmex-section="home"] .eyebrow.reveal.visible{animation:homeRise .62s cubic-bezier(.2,.75,.25,1) both}
 .hero[data-valmex-section="home"] .hero-carousel.reveal.visible{animation:homeRise .72s cubic-bezier(.2,.75,.25,1) .08s both}
-.hero[data-valmex-section="home"] .hero-slide.is-active h1{animation:homeTitleWipe .82s cubic-bezier(.22,.75,.25,1) both}
+.hero[data-valmex-section="home"] .hero-slide.is-active :is(h1,h2){animation:homeTitleWipe .82s cubic-bezier(.22,.75,.25,1) both}
 .hero[data-valmex-section="home"] .hero-slide.is-active p{animation:homeRise .62s cubic-bezier(.2,.75,.25,1) .22s both}
 .hero[data-valmex-section="home"] .hero-summary.reveal.visible{animation:homeRise .68s cubic-bezier(.2,.75,.25,1) .16s both}
 .hero[data-valmex-section="home"] .actions.reveal.visible .btn{animation:homeButtonIn .58s cubic-bezier(.2,.8,.2,1) both}
@@ -37,5 +37,5 @@
 @keyframes homeRise{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes homeButtonIn{from{opacity:0;transform:translate3d(0,12px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){
- .hero[data-valmex-section="home"] .hero-bg::before,.hero[data-valmex-section="home"] .eyebrow.reveal.visible,.hero[data-valmex-section="home"] .hero-carousel.reveal.visible,.hero[data-valmex-section="home"] .hero-slide.is-active h1,.hero[data-valmex-section="home"] .hero-slide.is-active p,.hero[data-valmex-section="home"] .hero-summary.reveal.visible,.hero[data-valmex-section="home"] .actions.reveal.visible .btn,.hero[data-valmex-section="home"] .hero-foot.reveal.visible{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important;backdrop-filter:none!important}
+ .hero[data-valmex-section="home"] .hero-bg::before,.hero[data-valmex-section="home"] .eyebrow.reveal.visible,.hero[data-valmex-section="home"] .hero-carousel.reveal.visible,.hero[data-valmex-section="home"] .hero-slide.is-active :is(h1,h2),.hero[data-valmex-section="home"] .hero-slide.is-active p,.hero[data-valmex-section="home"] .hero-summary.reveal.visible,.hero[data-valmex-section="home"] .actions.reveal.visible .btn,.hero[data-valmex-section="home"] .hero-foot.reveal.visible{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important;backdrop-filter:none!important}
 }
