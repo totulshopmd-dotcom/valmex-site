@@ -308,6 +308,33 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  .ref-stat-copy>strong{font-size:22px!important}
  .ref-stat-copy>em{font-size:9px!important}
 }
+
+/* Panel titles and navigation links mirror the supplied HTML reference. */
+.ref-panel-head{display:flex!important;align-items:flex-start!important;gap:9px!important;min-width:0}
+.ref-panel-icon{display:grid;place-items:center;width:25px;height:25px;flex:none;color:var(--vmx-red)}
+.ref-panel-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ref-panel-copy{display:block!important;min-width:0}
+.ref-panel-copy h2{display:block!important}
+.ref-panel-copy p{display:block!important}
+#dashboard-reference-main .pipeline-section .section-head>.btn{display:none!important}
+.dashboard-reference-more{display:flex;align-items:center;justify-content:center;gap:7px;margin:8px auto 0;color:var(--vmx-red);font-size:11px;font-weight:750;text-decoration:none;white-space:nowrap}
+.dashboard-reference-more svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dashboard-reference-shortcuts .quick-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dashboard-reference-shortcuts .quick-action:nth-child(1) .quick-icon{background:var(--vmx-red)!important;color:#fff!important}
+#dashboard-reference-shortcuts .quick-action:nth-child(2) .quick-icon,
+#dashboard-reference-shortcuts .quick-action:nth-child(3) .quick-icon,
+#dashboard-reference-shortcuts .quick-action:nth-child(4) .quick-icon{background:color-mix(in srgb,var(--action-color) 17%,#fff)!important;color:var(--action-color)!important}
+@media(min-width:768px){
+ #dashboard-reference-main .section-head .ref-panel-head{gap:7px!important}
+ #dashboard-reference-main .ref-panel-icon{width:22px;height:22px}
+ #dashboard-reference-main .ref-panel-icon svg{width:20px;height:20px}
+}
+@media(min-width:768px) and (max-height:760px){
+ .dashboard-reference-more{margin-top:4px;font-size:9px}
+}
+@media(max-width:767px){
+ .dashboard-reference-more{margin-top:7px}
+}
 </style>
 </head><body>
 <div class="layout">
@@ -711,6 +738,8 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const notice=q('.notice');if(notice)notice.hidden=true;
 
  // Re-label the existing live panels to match the supplied reference.
+ const revenueTitle=revenuePanel?.querySelector('.analytics-head h2');
+ if(revenueTitle)revenueTitle.textContent='Evoluția vânzărilor (MDL)';
  const pipelineTitle=pipeline.querySelector('.section-head h2');
  if(pipelineTitle)pipelineTitle.textContent='Status proiecte';
  const pipelineDesc=pipeline.querySelector('.section-head p');
@@ -722,17 +751,58 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const chatTitle=chat.querySelector('.section-head h2');
  if(chatTitle)chatTitle.textContent='Notificări importante';
  const chatDesc=chat.querySelector('.section-head p');
- if(chatDesc)chatDesc.textContent='Mesaje noi și conversații care necesită preluare';
+ if(chatDesc)chatDesc.textContent='Alerte și evenimente recente din CRM';
  const refresh=chat.querySelector('#refreshChatAlerts');if(refresh)refresh.hidden=true;
  const refreshTasks=today.querySelector('#refreshToday');if(refreshTasks)refreshTasks.hidden=true;
+ // Panel-title icons follow the reference artwork style while retaining live CRM sections.
+ const panelIcons={
+  revenue:'<svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg>',
+  projects:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  recent:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  alerts:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg>'
+ };
+ const makePanelTitle=(host,iconKey)=>{
+  if(!host||host.querySelector('.ref-panel-icon'))return;
+  const h2=host.querySelector('h2'),p=host.querySelector('p');
+  if(!h2)return;
+  const parent=h2.parentElement;
+  const icon=document.createElement('span');icon.className='ref-panel-icon';icon.innerHTML=panelIcons[iconKey];
+  const copy=document.createElement('span');copy.className='ref-panel-copy';
+  parent.classList.add('ref-panel-head');
+  parent.insertBefore(icon,h2);
+  copy.append(h2);if(p)copy.append(p);
+  parent.append(copy);
+ };
+ makePanelTitle(revenuePanel?.querySelector('.analytics-head'),'revenue');
+ makePanelTitle(pipeline.querySelector('.section-head'),'projects');
+ makePanelTitle(today.querySelector('.section-head'),'tasks');
+ makePanelTitle(recent.querySelector('.section-head'),'recent');
+ makePanelTitle(chat.querySelector('.section-head'),'alerts');
+ const moreLink=(href,label)=>{
+  const link=document.createElement('a');link.className='dashboard-reference-more';link.href=href;
+  link.innerHTML='<span>'+label+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  return link;
+ };
+ const todayGrid=today.querySelector('.overview-grid');
+ if(todayGrid&&!today.querySelector('.dashboard-reference-more'))todayGrid.insertAdjacentElement('afterend',moreLink('sarcini.html','Vezi toate sarcinile'));
+ const notificationPanel=chat.querySelector('.recent-panel');
+ if(notificationPanel&&!chat.querySelector('.dashboard-reference-more'))notificationPanel.insertAdjacentElement('afterend',moreLink('notificari.html','Vezi toate notificările'));
 
  // Four genuine navigation shortcuts; no demo actions.
  const actions=[...quick.querySelectorAll('.quick-action')];
  if(actions[3]){
   actions[3].href='rapoarte.html';
   const b=actions[3].querySelector('b'),sm=actions[3].querySelector('small'),ic=actions[3].querySelector('.quick-icon');
-  if(b)b.textContent='Raport';if(sm)sm.textContent='Analiză și statistici';if(ic)ic.textContent='▥';
+  if(b)b.textContent='Raport';if(sm)sm.textContent='Analiză și statistici';
  }
+ const shortcutIcons=[
+  '<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.5-4 3-6 7-6M18 14v6M15 17h6"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M17 15v6M14 18h6"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 4-2M19 15v6M16 18h6"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg>'
+ ];
+ actions.forEach((card,i)=>{const icon=card.querySelector('.quick-icon');if(icon)icon.innerHTML=shortcutIcons[i]||shortcutIcons[0];});
  // Add icon containers to the four real KPI cards.
  const icons=[
   '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M17 14c2.5.7 4 2.5 4.5 5"/></svg>',
