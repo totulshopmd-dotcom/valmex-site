@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="components/operational-ui.css?v=20261202-1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root{--red:#e30613;--ink:#171717;--muted:#747474;--line:#e7e8eb;--bg:#f4f5f7}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202124;font:14px Arial,sans-serif}
@@ -175,6 +176,46 @@ function syncWarrantyEnd(){
  const start=$("startDate").value,years=Number($("durationYears").value||5);
  $("endDate").value=start?addYearsISO(start,years):"";
 }
+async function saveWarrantyPdfToProject(w,project,client){
+ if(typeof html2pdf!=="function")throw new Error("Generatorul PDF nu este disponibil. Reîncarcă pagina și încearcă din nou.");
+ const source=$("printArea").querySelector(".preview");
+ if(!source)throw new Error("Certificatul nu este pregătit pentru generarea PDF.");
+ const host=document.createElement("div");
+ host.style.cssText="position:fixed;left:-12000px;top:0;width:210mm;background:#fff;z-index:-1";
+ const clone=source.cloneNode(true);
+ clone.style.cssText="box-sizing:border-box;display:flex;flex-direction:column;width:210mm;min-height:297mm;margin:0;padding:13mm 15mm;border:0;border-radius:0;background:#fff;color:#202124;font-family:Arial,sans-serif;font-size:11pt";
+ clone.querySelectorAll("canvas").forEach(canvas=>{try{const img=document.createElement("img");img.src=canvas.toDataURL("image/png");img.style.cssText="width:26mm;height:26mm";canvas.replaceWith(img)}catch(e){}});
+ host.appendChild(clone);document.body.appendChild(host);
+ try{
+  const filename=w.warranty_code+".pdf";
+  const blob=await html2pdf().set({
+   margin:0,filename,
+   image:{type:"jpeg",quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,windowWidth:794},
+   jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+   pagebreak:{mode:["avoid-all","css","legacy"]}
+  }).from(clone).outputPdf("blob");
+  if(!blob||blob.size<1000)throw new Error("Fișierul PDF generat este gol sau incomplet.");
+  const path=project.client_id+"/"+project.id+"/documente/"+w.warranty_code+".pdf";
+  const {error:uploadError}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:false});
+  if(uploadError)throw uploadError;
+  try{
+   const {error:insertError}=await db.from("documents").insert({
+    client_id:project.client_id,project_id:project.id,file_name:filename,
+    storage_path:path,category:"garantie",uploaded_by:profile.id
+   });
+   if(insertError)throw insertError;
+  }catch(err){
+   const {error:removeError}=await db.storage.from("valmex-clienti").remove([path]);
+   if(removeError)console.error("Nu s-a putut șterge PDF-ul neînregistrat:",removeError);
+   throw err;
+  }
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return {filename,path};
+ }finally{host.remove()}
+}
 function certificateMarkup(w,project,client,issuer){
  const contract=contracts.find(x=>x.id===w.contract_id);
  const category=({acoperis:"Acoperiș",fatada_decorativa:"Fațadă decorativă",fatada_amk:"Fațadă AMK"})[w.work_category]||w.work_category||project.work_type||"—";
@@ -193,8 +234,10 @@ async function generate(e){
   if(error)throw error;const saved=data;
   $("editorOverlay").classList.remove("show");$("printArea").innerHTML=certificateMarkup(saved,selectedProject,selectedClient,profile.full_name);
   if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(saved.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
-  await loadWarranties();setTimeout(()=>window.print(),350);
-  toast("Certificatul "+saved.warranty_code+" a fost emis. Alege «Salvează ca PDF» în fereastra de imprimare.");
+  await new Promise(resolve=>setTimeout(resolve,150));
+  const archived=await saveWarrantyPdfToProject(saved,selectedProject,selectedClient);
+  await loadWarranties();
+  toast("Certificatul "+saved.warranty_code+" a fost generat, descărcat și arhivat automat în Documente → Garanție.");
  }catch(err){toast("Certificatul nu a fost emis: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Generează certificatul PDF"}
 }
 async function openSaved(id){
