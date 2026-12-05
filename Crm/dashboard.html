@@ -967,8 +967,11 @@ async function loadDashboardChatAlerts(){
   host.innerHTML=items.map(x=>{
    const iconId=icons[x.event_type]||"notification-system";
    const iconClass="recent-icon--"+(icons[x.event_type]?x.event_type:"system");
-   const rawUrl=String(x.target_url||"notificari.html");
-   const href=/^(https?:\/\/|\/|[A-Za-z0-9_.-]+\.html)/i.test(rawUrl)?rawUrl:"notificari.html";
+   const defaultTargets={chat:"chat.html",lead:"lead-tracker.html",offer:"oferte.html",followup:"oferte.html",task:"sarcini.html",project:"proiecte.html"};
+   const rawTarget=String(x.target_url||"");
+   const isDisabledNotificationsTarget=/^notificari\\.html(?:[?#].*)?$/i.test(rawTarget);
+   const rawUrl=(!rawTarget||isDisabledNotificationsTarget)?(defaultTargets[x.event_type]||"dashboard.html"):rawTarget;
+   const href=/^(https?:\\/\\/|\\/|[A-Za-z0-9_.-]+\\.html)/i.test(rawUrl)?rawUrl:"dashboard.html";
    const time=x.created_at?new Date(x.created_at).toLocaleString("ro-RO",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
    return '<a class="recent-row important-notification" href="'+escapeTrash(href)+'" style="text-decoration:none;color:inherit">'
     +'<span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span>'
