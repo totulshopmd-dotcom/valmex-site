@@ -196,11 +196,15 @@ async function shareOfferPdf(q,channel){
  alert('PDF-ul a fost descărcat. Deschide '+(channel==='wa'?'WhatsApp':'Viber')+' și atașează fișierul '+file.name+' în conversația clientului.');
 }
 document.getElementById('list').addEventListener('click',async ev=>{const b=ev.target.closest('[data-offer-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();const q=records.find(x=>x.id===b.dataset.id);if(!q)return;await markOfferViewed(q.id);const phone=(q.client?.phone||'').trim();if(b.dataset.offerAction==='internal-open'){
- if(!canInternalCosts)throw new Error('Accesul la calculul intern nu este permis.');
- const doc=internalDocsByProject.get(q.project_id);if(!doc)throw new Error('Documentul intern nu mai este disponibil.');
- const {data,error}=await db.storage.from('valmex-internal').createSignedUrl(doc.storage_path,300);
- if(error||!data?.signedUrl)throw new Error(error?.message||'Nu s-a putut crea linkul securizat.');
- window.open(data.signedUrl,'_blank','noopener');return;
+ try{
+  if(!canInternalCosts)throw new Error('Accesul la calculul intern nu este permis.');
+  const doc=internalDocsByProject.get(q.project_id);if(!doc)throw new Error('Documentul intern nu mai este disponibil.');
+  const {data,error}=await db.storage.from('valmex-internal').createSignedUrl(doc.storage_path,300);
+  if(error||!data?.signedUrl)throw new Error(error?.message||'Nu s-a putut crea linkul securizat.');
+  const opened=window.open(data.signedUrl,'_blank','noopener');
+  if(!opened)location.href=data.signedUrl;
+ }catch(error){alert(error.message||String(error));}
+ return;
  }
  if(b.dataset.offerAction==='internal-attach'){
   if(!canInternalCosts)throw new Error('Accesul la calculul intern nu este permis.');
