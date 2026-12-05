@@ -3,57 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e30613">
-  <title>Pagina nu a fost găsită | VALMEX</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>Pagina nu a fost găsită (404) | VALMEX</title>
+  <meta name="description" content="Pagina căutată nu este disponibilă. Revino pe site-ul VALMEX și descoperă serviciile pentru acoperișuri și fațade.">
   <meta name="robots" content="noindex, follow">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <style>
-    :root{color-scheme:light;--red:#e30613;--ink:#17191e;--muted:#68707d;--line:#e7e9ed;--soft:#f6f7f8}
+    :root{color-scheme:light;--red:#e30613;--red-dark:#bd0610;--ink:#17191e;--muted:#68707d;--line:#e8e9ed;--surface:#fff;--soft:#f6f7f9}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column}
-    header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+    html{min-height:100%;background:var(--soft)}
+    body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:var(--ink);font-family:Inter,Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#fff 36%,#f6f7f9 100%)}
+    a{ -webkit-tap-highlight-color:transparent }
     .wrap{width:min(1120px,calc(100% - 40px));margin:0 auto}
-    .logo{font-size:34px;font-weight:900;letter-spacing:-1.8px;text-decoration:none;color:var(--ink)}
+    header{height:78px;display:flex;align-items:center;background:rgba(255,255,255,.9);border-bottom:1px solid rgba(23,25,30,.07)}
+    .header-inner{display:flex;align-items:center;justify-content:space-between}
+    .logo{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);font-size:33px;font-weight:950;letter-spacing:-2px;line-height:1}
     .logo span{color:var(--red)}
-    main{flex:1;display:grid;place-items:center;padding:64px 0}
-    .content{max-width:760px;text-align:center}
-    .code{font-size:clamp(88px,18vw,160px);font-weight:900;line-height:.9;letter-spacing:-.08em;color:var(--red);margin:0 0 24px}
-    h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.3px;margin:0 0 14px}
-    .lead{font-size:17px;line-height:1.7;color:var(--muted);max-width:570px;margin:0 auto}
-    .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:30px 0 42px}
-    .btn{min-height:48px;padding:0 22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;border:1px solid var(--red);background:var(--red);color:#fff}
+    .header-note{font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#858b95}
+    main{flex:1;display:grid;place-items:center;padding:48px 0 58px}
+    .error-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,820px);padding:clamp(30px,6vw,66px) clamp(20px,6vw,70px) 38px;text-align:center;background:var(--surface);border:1px solid rgba(23,25,30,.07);border-radius:26px;box-shadow:0 24px 70px rgba(23,25,30,.07)}
+    .error-card:before{content:"";position:absolute;z-index:-1;left:50%;top:-190px;transform:translateX(-50%);width:580px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(227,6,19,.09),rgba(227,6,19,0) 68%)}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #f3d5d7;border-radius:999px;background:#fff8f8;color:var(--red-dark);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
+    .illustration{width:min(100%,310px);height:auto;display:block;margin:20px auto 10px}
+    h1{margin:12px 0 12px;font-size:clamp(27px,5vw,42px);line-height:1.12;letter-spacing:-1.5px;font-weight:850}
+    .lead{max-width:550px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.75}
+    .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0 34px}
+    .btn{min-height:52px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--red);border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-size:14px;font-weight:800;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+    .btn:hover{background:var(--red-dark);border-color:var(--red-dark);box-shadow:0 8px 22px rgba(227,6,19,.18);transform:translateY(-1px)}
     .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
-    .links{border-top:1px solid var(--line);padding-top:24px}
-    .links h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 16px}
-    .service-links{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap}
-    .service-links a{color:var(--ink);text-decoration:none;font-weight:600}
-    .service-links a:hover{color:var(--red)}
-    footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
-    @media(max-width:520px){header{height:66px}.logo{font-size:30px}.lead{font-size:16px}.actions{flex-direction:column}.btn{width:100%}.links{padding-top:20px}}
+    .btn.secondary:hover{background:var(--soft);border-color:#d5d8de;box-shadow:none}
+    .btn svg{width:17px;height:17px}
+    .links{padding-top:25px;border-top:1px solid var(--line)}
+    .links h2{margin:0 0 15px;color:#8a9099;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .service-links{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+    .service-links a{padding:10px 14px;border:1px solid transparent;border-radius:8px;color:#424750;text-decoration:none;font-size:13px;font-weight:700;transition:background .18s ease,border-color .18s ease,color .18s ease}
+    .service-links a:hover{background:#fff;border-color:var(--line);color:var(--red)}
+    footer{padding:19px 0;background:#fff;border-top:1px solid var(--line);color:#858b95;font-size:12px;text-align:center}
+    @media(max-width:600px){
+      header{height:68px}.logo{font-size:30px}.header-note{font-size:10px}
+      main{padding:24px 0 30px}
+      .wrap{width:min(100% - 28px,1120px)}
+      .error-card{padding:30px 18px 22px;border-radius:19px}
+      .illustration{width:min(100%,245px);margin:16px auto 8px}
+      .lead{font-size:15px;line-height:1.65}
+      .actions{flex-direction:column;margin:23px 0 26px}
+      .btn{width:100%;min-height:50px}
+      .links{padding-top:20px}
+      .service-links{gap:5px}
+      .service-links a{padding:9px 10px;font-size:12px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
   <header>
-    <div class="wrap"><a class="logo" href="/" aria-label="VALMEX — pagina principală">VAL<span>MEX</span></a></div>
+    <div class="wrap header-inner">
+      <a class="logo" href="/" aria-label="VALMEX — pagina principală">VAL<span>MEX</span></a>
+      <span class="header-note">Acoperișuri · Fațade</span>
+    </div>
   </header>
   <main>
-    <div class="wrap content">
-      <p class="code" aria-label="Eroare 404">404</p>
-      <h1>Pagina nu a fost găsită</h1>
-      <p class="lead">Adresa accesată nu există sau pagina a fost mutată. Poți reveni la pagina principală ori poți continua către unul dintre serviciile VALMEX.</p>
-      <div class="actions">
-        <a class="btn" href="/">Pagina principală</a>
-        <a class="btn secondary" href="/contact.html">Contactează VALMEX</a>
-      </div>
-      <section class="links" aria-label="Pagini utile">
-        <h2>Pagini utile</h2>
-        <nav class="service-links">
-          <a href="/acoperis.html">Acoperișuri</a>
-          <a href="/fatade.html">Fațade decorative</a>
-          <a href="/amk.html">Fațade AMK</a>
-          <a href="/proiecte.html">Proiecte</a>
-          <a href="/produse.html">Produse</a>
-        </nav>
+    <div class="wrap">
+      <section class="error-card" aria-labelledby="error-title">
+        <span class="eyebrow">Eroare 404 · Adresă indisponibilă</span>
+        <svg class="illustration" viewBox="0 0 340 190" role="img" aria-label="Ilustrație cu o casă și o pagină lipsă">
+          <defs><linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f01825"/><stop offset="1" stop-color="#bd0610"/></linearGradient></defs>
+          <circle cx="170" cy="94" r="82" fill="#fff3f3"/>
+          <path d="M77 104 170 35l93 69" fill="none" stroke="url(#roof)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M98 98v63h144V98" fill="#fff" stroke="#dfe2e7" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M151 161v-43a19 19 0 0 1 38 0v43" fill="#f5f6f8" stroke="#cfd3da" stroke-width="4"/>
+          <rect x="208" y="50" width="48" height="62" rx="7" fill="#fff" stroke="#e30613" stroke-width="3" transform="rotate(8 232 81)"/>
+          <path d="M220 69h23M218 80h25M216 91h18" stroke="#e30613" stroke-width="3" stroke-linecap="round" transform="rotate(8 232 81)"/>
+          <path d="M54 159h232" stroke="#dfe2e7" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="75" cy="57" r="5" fill="#e30613" opacity=".65"/><circle cx="276" cy="139" r="4" fill="#e30613" opacity=".45"/>
+        </svg>
+        <h1 id="error-title">Nu am găsit pagina căutată</h1>
+        <p class="lead">Adresa poate fi scrisă greșit sau pagina a fost mutată. Poți reveni la pagina principală ori poți continua direct către serviciile VALMEX.</p>
+        <div class="actions">
+          <a class="btn" href="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg>
+            Mergi la pagina principală
+          </a>
+          <a class="btn secondary" href="/contact.html">Contactează VALMEX</a>
+        </div>
+        <section class="links" aria-label="Servicii și pagini utile">
+          <h2>Poți continua de aici</h2>
+          <nav class="service-links">
+            <a href="/acoperis.html">Acoperișuri</a>
+            <a href="/fatade.html">Fațade decorative</a>
+            <a href="/amk.html">Fațade AMK</a>
+            <a href="/proiecte.html">Proiecte realizate</a>
+            <a href="/produse.html">Produse</a>
+          </nav>
+        </section>
       </section>
     </div>
   </main>
