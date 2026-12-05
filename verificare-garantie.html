@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717"><meta name="robots" content="noindex,nofollow">
+<title>Verificare certificat de garanție | VALMEX</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#e30613;--ink:#171717;--muted:#737373;--line:#e7e8eb;--bg:#f4f5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202124;font:15px Arial,sans-serif;min-height:100vh}
+header{height:66px;background:var(--ink);color:#fff;display:flex;align-items:center;padding:0 max(22px,calc((100vw - 960px)/2));font-weight:900;letter-spacing:.3px}header span{color:var(--red)}
+main{width:min(680px,calc(100% - 28px));margin:54px auto}.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:1.5px}
+h1{font-size:27px;margin:8px 0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 8px 30px #17171708}
+.status{display:flex;align-items:center;gap:12px;padding:15px;border-radius:10px;font-weight:800;margin-bottom:22px}
+.status.ok{background:#eaf7ef;color:#176b38}.status.bad{background:#fff0f0;color:#a51f25}.status.warn{background:#fff7e8;color:#80550a}.dot{width:11px;height:11px;border-radius:50%;background:currentColor;flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.item{background:#f7f7f8;padding:13px;border-radius:9px;min-width:0}.item small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.item strong{font-size:14px;overflow-wrap:anywhere}
+.form{display:flex;gap:9px;margin-top:22px}.form input{flex:1;min-width:0;padding:13px;border:1px solid #d8dadd;border-radius:9px;font:inherit}.form button{background:var(--red);border:0;border-radius:9px;color:#fff;font-weight:700;padding:0 18px}
+.note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:18px}.hidden{display:none}.loading{color:var(--muted);padding:25px 0;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}a{color:inherit}
+@media(max-width:520px){main{margin:28px auto}.card{padding:18px}.grid{grid-template-columns:1fr}.form{flex-direction:column}.form button{padding:13px}}
+</style>
+</head>
+<body>
+<header>VAL<span>MEX</span></header>
+<main>
+ <div class="eyebrow">DOCUMENTE VALMEX</div>
+ <h1>Verificare certificat de garanție</h1>
+ <section class="card">
+  <div id="loading" class="loading">Se verifică certificatul…</div>
+  <div id="result" class="hidden">
+   <div id="status" class="status"><span class="dot"></span><span id="statusText"></span></div>
+   <div class="grid">
+    <div class="item"><small>Număr certificat</small><strong id="code">—</strong></div>
+    <div class="item"><small>Categoria lucrării</small><strong id="category">—</strong></div>
+    <div class="item"><small>Data recepției</small><strong id="accepted">—</strong></div>
+    <div class="item"><small>Valabil până la</small><strong id="expires">—</strong></div>
+    <div class="item"><small>Data emiterii</small><strong id="issued">—</strong></div>
+   </div>
+  </div>
+  <div id="notFound" class="hidden">
+   <div class="status bad"><span class="dot"></span><span>Certificatul nu a fost găsit</span></div>
+   <p>Codul introdus nu corespunde unui certificat înregistrat în baza de date VALMEX.</p>
+  </div>
+  <form class="form" id="lookup">
+   <input id="certificateCode" maxlength="40" placeholder="Introdu codul certificatului" autocomplete="off">
+   <button type="submit">Verifică</button>
+  </form>
+  <p class="note">Această pagină confirmă existența și statutul certificatului în registrul VALMEX. Verificarea nu înlocuiește documentul original și condițiile de garanție înscrise în acesta.</p>
+ </section>
+ <footer>VALMEX · <a href="https://valmex.md">valmex.md</a></footer>
+</main>
+<script>
+const SUPABASE_URL="https://qejnbbzhpvfjeqzwotwt.supabase.co";
+const SUPABASE_KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"): "—";
+const categories={acoperis:"Acoperiș",fatada_decorativa:"Fațadă decorativă",fatada_amk:"Fațadă AMK"};
+async function verify(code){
+ $("loading").classList.remove("hidden");$("result").classList.add("hidden");$("notFound").classList.add("hidden");
+ $("certificateCode").value=code||"";
+ if(!code){$("loading").textContent="Scanează codul QR sau introdu numărul certificatului.";return}
+ $("loading").textContent="Se verifică certificatul…";
+ try{
+  const {data,error}=await db.rpc("valmex_verify_warranty",{p_code:code});
+  if(error)throw error;
+  $("loading").classList.add("hidden");
+  if(!data?.found){$("notFound").classList.remove("hidden");return}
+  const states={activa:["Certificat autentic · Garanție activă","ok"],expirata:["Certificat autentic · Garanție expirată","warn"],anulata:["Certificat anulat","bad"],neconfirmata:["Certificat înregistrat · Statut neconfirmat","warn"]};
+  const [label,kind]=states[data.status]||states.neconfirmata;
+  $("status").className="status "+kind;$("statusText").textContent=label;
+  $("code").textContent=data.warranty_code;
+  $("category").textContent=categories[data.work_category]||"—";
+  $("accepted").textContent=dateRO(data.acceptance_date||data.start_date);
+  $("expires").textContent=dateRO(data.end_date);
+  $("issued").textContent=data.issued_at?new Date(data.issued_at).toLocaleDateString("ro-RO"):"—";
+  $("result").classList.remove("hidden");
+ }catch(e){$("loading").textContent="Verificarea nu este disponibilă momentan. Încearcă din nou mai târziu."}
+}
+$("lookup").addEventListener("submit",e=>{e.preventDefault();const code=$("certificateCode").value.trim();const url=new URL(location.href);if(code)url.searchParams.set("code",code);else url.searchParams.delete("code");history.replaceState({}, "",url);verify(code)});
+const params=new URLSearchParams(location.search);verify(params.get("code")||"");
+</script>
+</body></html>
