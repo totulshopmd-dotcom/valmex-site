@@ -13,7 +13,7 @@ function init(){
   if(!host){host=d.createElement('div');host.id='vmx-toast-host';host.style.cssText='position:fixed;top:12px;right:12px;z-index:999999;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 24px));';d.body.appendChild(host);}
   const chatAudio=new Audio('/assets/sounds/Notificare-interna.mp3');chatAudio.preload='auto';
   const leadAudio=new Audio('/assets/sounds/Formular-alarme.mp3');leadAudio.preload='auto';
-  function sound(type){const audio=type==='chat'?chatAudio:leadAudio;try{audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+  function sound(type){let muted=false;try{muted=localStorage.getItem('valmex-notification-sound')==='off';}catch(e){}if(muted)return;const audio=type==='chat'?chatAudio:leadAudio;try{audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
   function toast(row,reminder=false){
    const type=row?.event_type==='chat'?'chat':(row?.event_type==='lead'||row?.event_type==='offer')?'lead':'other';sound(type);
    const color=type==='chat'?'#16a34a':type==='lead'?'#d97706':'#64748b';
