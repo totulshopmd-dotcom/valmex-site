@@ -289,6 +289,25 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  .header-user{margin-left:auto!important}
  .top-actions{order:-1!important}
 }
+
+/* Exact reference card internals: icon at left, stacked copy at right */
+.ref-stat-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;flex:1!important;min-width:0!important}
+.ref-stat-copy>small{display:block!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap!important}
+.ref-stat-copy>strong{display:block!important;font-size:29px!important;line-height:1.05!important;margin:3px 0 1px!important}
+.ref-stat-copy>em{display:block!important;font-size:10px!important;line-height:1.25!important;font-style:normal!important}
+.stat{justify-content:flex-start!important}
+.header-brand-profile .header-user{margin-left:0!important}
+#dashboard-reference-bottom #refreshActivity{display:none!important}
+@media(min-width:768px) and (max-width:1100px){
+ .ref-stat-copy>strong{font-size:22px!important}
+ .ref-stat-copy>em{display:none!important}
+ .ref-stat-copy>small{font-size:9px!important}
+}
+@media(max-width:767px){
+ .ref-stat-copy>small{font-size:10px!important}
+ .ref-stat-copy>strong{font-size:22px!important}
+ .ref-stat-copy>em{font-size:9px!important}
+}
 </style>
 </head><body>
 <div class="layout">
@@ -723,6 +742,11 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  ];
  stats.querySelectorAll('.stat').forEach((card,i)=>{
   if(!card.querySelector('.ref-stat-icon'))card.insertAdjacentHTML('afterbegin','<span class="ref-stat-icon">'+icons[i]+'</span>');
+  if(!card.querySelector('.ref-stat-copy')){
+   const copy=document.createElement('div');copy.className='ref-stat-copy';
+   [...card.children].forEach(node=>{if(!node.classList.contains('ref-stat-icon'))copy.append(node);});
+   card.append(copy);
+  }
  });
  content.dataset.referenceExactV3='1';
 })();
