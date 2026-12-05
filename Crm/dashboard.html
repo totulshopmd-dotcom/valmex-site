@@ -511,6 +511,14 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  if(monthly)stats.insertAdjacentElement('afterend',monthly);
  const modulesSection=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));
  if(modulesSection)modulesSection.hidden=true;
+ const iconSvgs=[
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M17 14c2.5.7 4 2.5 4.5 5"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>'
+ ];
+ stats.querySelectorAll('.stat').forEach((card,i)=>{if(!card.querySelector('.ref-stat-icon'))card.insertAdjacentHTML('afterbegin','<span class="ref-stat-icon">'+iconSvgs[i%iconSvgs.length]+'</span>');});
+ const decision=pick('.decision-banner');if(decision)decision.hidden=true;
  content.dataset.claudeLayout='complete-v2';
 })();
 </script>
@@ -552,13 +560,13 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 .header-website{display:none!important}
 .header-user{margin-left:auto!important}
 .content{display:flex!important;flex-direction:column!important;gap:18px!important;max-width:none!important;padding:0 24px 32px!important;overflow:visible!important}
-.content>*{margin:0!important}
+.content>*{margin:0!important}.decision-banner{display:none!important}
 .welcome{display:none!important}
 .stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin:0!important}
 .stat{position:relative!important;display:flex!important;align-items:center!important;gap:14px!important;min-width:0!important;min-height:112px!important;padding:17px 18px 17px 16px!important;border:1px solid var(--vmx-line)!important;border-left:4px solid var(--stat-color,var(--vmx-red))!important;border-radius:14px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--stat-color,var(--vmx-red)) 7%,#fff),#fff 72%)!important;box-shadow:0 2px 12px rgba(20,22,26,.055)!important}
 .stat:nth-child(1){--stat-color:var(--vmx-red)}.stat:nth-child(2){--stat-color:var(--vmx-blue)}.stat:nth-child(3){--stat-color:var(--vmx-amber)}.stat:nth-child(4){--stat-color:var(--vmx-green)}
-.stat:before{content:"";width:48px;height:48px;flex:none;border-radius:13px;background:color-mix(in srgb,var(--stat-color) 13%,white);display:block}
-.stat:after{content:"";position:absolute;left:31px;top:50%;width:18px;height:18px;transform:translateY(-50%);border:2px solid var(--stat-color);border-radius:5px;opacity:.9}
+.ref-stat-icon{width:48px;height:48px;flex:none;border-radius:13px;background:color-mix(in srgb,var(--stat-color) 13%,white);color:var(--stat-color);display:grid;place-items:center}
+.ref-stat-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .stat small{font-size:13px!important;color:var(--vmx-muted)!important;font-weight:600}
 .stat strong{display:block;font-size:29px!important;line-height:1.15!important;letter-spacing:-.8px!important;color:var(--vmx-ink)!important;margin:5px 0 2px!important}
 .stat em{font-size:11px!important;color:#9298a2!important;font-style:normal}
@@ -634,8 +642,7 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
  .content{padding:0 12px 24px!important;gap:13px!important}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
  .stat{min-height:90px!important;padding:11px!important;gap:9px!important}
- .stat:before{width:34px;height:34px;border-radius:10px}
- .stat:after{left:22px;width:13px;height:13px}
+ .ref-stat-icon{width:34px;height:34px;border-radius:10px}.ref-stat-icon svg{width:19px;height:19px}
  .stat strong{font-size:23px!important}
  .stat small{font-size:11px!important}
  .stat em{font-size:10px!important}
