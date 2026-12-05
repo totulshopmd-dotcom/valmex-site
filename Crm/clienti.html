@@ -210,6 +210,13 @@ async function initialize() {
 
   await loadProfiles();
   await loadClients();
+  const action=new URLSearchParams(location.search).get("action");
+  if(action==="create"||action==="new"){
+    if(["administrator","vanzari"].includes(currentProfile.role)){
+      openModal();
+      setTimeout(()=>$("firstName").focus(),0);
+    }else feedback("Rolul contului nu permite înregistrarea unui client nou.");
+  }
 }
 
 async function loadProfiles() {
