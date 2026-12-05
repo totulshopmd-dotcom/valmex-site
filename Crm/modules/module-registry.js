@@ -35,7 +35,6 @@
     // ADMINISTRARE
     { id:'employees', title:'Angajați', href:'angajati.html', group:'Administrare', desc:'Conturi, roluri și profiluri.' },
     { id:'documents', title:'Documente și garanții', href:'documente.html', group:'Administrare', desc:'Dosarele electronice ale clienților și proiectelor, documente și încasări.' },
-    { id:'contracts', title:'Contracte', href:'contracte.html', group:'Administrare', desc:'Contracte și documente asociate.' },
     { id:'cms', title:'CMS Website', href:'admin.html', group:'Administrare', desc:'Conținut, SEO, imagini și publicare.' },
     { id:'settings', title:'Configurări', href:'setari.html', group:'Administrare', desc:'Configurări generale ale platformei.' },
     { id:'audit', title:'Jurnal de audit', href:'audit.html', group:'Administrare', desc:'Istoricul acțiunilor importante.' },
