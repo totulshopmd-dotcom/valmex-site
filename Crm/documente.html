@@ -2,9 +2,289 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171717"><title>VALMEX CRM – Documente</title>
+<meta name="theme-color" content="#f4f5f7"><title>VALMEX CRM – Documente și garanții</title>
+<link rel="stylesheet" href="components/operational-ui.css?v=20261202-1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js"></script>
-<script src="modules/module-registry.js?v=20261205-icons1"></script><script src="components/app-shell.js?v=20261202-unread2" defer></script><script src="modules/module-config.js" defer></script>
-</head><body><div id="valmexApp"><div style="padding:30px;color:#777">Se încarcă modulul VALMEX…</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--red:#e30613;--ink:#171717;--muted:#747474;--line:#e7e8eb;--bg:#f4f5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202124;font:14px Arial,sans-serif}button,input,select,textarea{font:inherit}
+.top{height:62px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px}.brand{font-size:22px;font-weight:900}.brand span{color:var(--red)}.top a{color:#fff;text-decoration:none}
+.wrap{max-width:1320px;margin:auto;padding:24px 18px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.eyebrow{color:var(--red);font-size:10px;font-weight:800;letter-spacing:1.6px}.head h1{font-size:26px;margin:5px 0}.muted{color:var(--muted)}
+.btn{border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fff;font-weight:700;color:#242424;cursor:pointer}.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px}.field{min-width:0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;min-height:42px;border:1px solid #dfe2e6;border-radius:9px;padding:10px 11px;background:#fff;color:#202124}.field textarea{min-height:82px;resize:vertical}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 13px;font-weight:700;cursor:pointer}.tab.active{background:#171717;color:#fff;border-color:#171717}.view{display:none}.view.active{display:block}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:180px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:#fff}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:11px;border-bottom:1px solid #eee;font-size:12px}th{color:#777;background:#fafafa;font-size:10px;text-transform:uppercase;letter-spacing:.4px}tr:last-child td{border-bottom:0}.empty{padding:28px;text-align:center;color:#777}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.full{grid-column:1/-1}.notice{padding:12px 14px;background:#fff8e8;border:1px solid #f1dfb7;color:#77551b;border-radius:9px;font-size:12px;line-height:1.5;margin-bottom:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.actioncard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:8px}.actioncard h3{margin:0;font-size:14px}.actioncard p{font-size:12px;color:#777;line-height:1.5;margin:0;flex:1}
+.summary{display:flex;gap:18px;flex-wrap:wrap;padding:12px;background:#f7f7f8;border-radius:9px;margin:12px 0}.summary b{font-size:15px}
+#feedback{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:100;background:#171717;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 5px 25px #0003;display:none;max-width:calc(100% - 24px)}
+.modal{display:none;position:fixed;inset:0;background:#10131ab8;z-index:50;padding:18px;align-items:center;justify-content:center}.modal.show{display:flex}.dialog{width:min(850px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:15px}.dialoghead{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:15px 18px;display:flex;justify-content:space-between;align-items:center;z-index:2}.dialogbody{padding:18px}.close{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:21px}
+@media(max-width:760px){.wrap{padding:17px 11px}.head{flex-direction:column}.stats{grid-template-columns:1fr 1fr}.filters,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.cards{grid-template-columns:1fr}.modal{padding:0}.dialog{height:100%;max-height:100vh;border-radius:0}.dialogbody{padding:14px}.top{padding:0 13px}.head h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">VAL<span>MEX</span> <small style="font-size:10px;color:#bbb">BUSINESS SYSTEM</small></div><a href="dashboard.html">← Dashboard</a></header>
+<main class="wrap">
+ <div class="head"><div><div class="eyebrow">ADMINISTRARE · DOSARUL PROIECTULUI</div><h1>Documente și garanții</h1><p class="muted">Registrul electronic al documentelor VALMEX, asociate clientului și proiectului.</p></div><button class="btn" id="reload">Reîncarcă datele</button></div>
+ <section class="panel">
+  <div class="filters">
+   <div class="field"><label for="clientSelect">1. Selectează clientul</label><select id="clientSelect"><option value="">Se încarcă clienții...</option></select></div>
+   <div class="field"><label for="projectSelect">2. Selectează proiectul clientului</label><select id="projectSelect" disabled><option value="">Selectează mai întâi clientul</option></select></div>
+  </div>
+  <div class="summary" id="projectSummary"><span class="muted">Alege clientul și proiectul pentru a vedea dosarul.</span></div>
+ </section>
+ <section class="stats">
+  <div class="stat"><small>Documente în proiect</small><strong id="docCount">—</strong></div>
+  <div class="stat"><small>Total încasat</small><strong id="paidTotal">—</strong></div>
+  <div class="stat"><small>Număr plăți</small><strong id="paymentCount">—</strong></div>
+  <div class="stat"><small>Garanții VALMEX</small><strong id="warrantyCount">—</strong></div>
+ </section>
+ <nav class="tabs">
+  <button class="tab active" data-view="documents">Dosar documente</button>
+  <button class="tab" data-view="upload">Adaugă document / încasare</button>
+  <button class="tab" data-view="payments">Evidența plăților</button>
+  <button class="tab" data-view="generate">Generează documente</button>
+ </nav>
+ <section class="view active" id="view-documents">
+  <div class="panel"><div class="toolbar"><input id="docSearch" placeholder="Caută după denumire, număr sau categorie..."><button class="btn" id="clearSearch">Resetează</button></div>
+   <div class="tablewrap"><table><thead><tr><th>Document</th><th>Număr</th><th>Data</th><th>Versiune</th><th>Adăugat</th><th></th></tr></thead><tbody id="docRows"><tr><td colspan="6" class="empty">Selectează un proiect.</td></tr></tbody></table></div>
+  </div>
+ </section>
+ <section class="view" id="view-upload">
+  <div class="panel">
+   <div class="notice">Documentele încărcate sunt asociate automat clientului și proiectului selectat. Pentru confirmarea unei plăți, suma și data încasării sunt obligatorii. Atașamentul justificativ poate fi adăugat dacă există.</div>
+   <form id="uploadForm" class="formgrid">
+    <div class="field"><label for="docCategory">Tip document *</label><select id="docCategory" required>
+     <option value="">Selectează categoria</option>
+     <option value="contract">Contract</option><option value="deviz">Deviz</option><option value="act_predare_primire">Act de predare-primire</option>
+     <option value="factura_fiscala">Factură fiscală</option><option value="confirmare_plata">Confirmare plată / încasare</option>
+     <option value="autorizatie_construire">Autorizație de construire</option><option value="certificat_urbanism">Certificat de urbanism</option><option value="proiect_tehnic">Proiect tehnic</option>
+     <option value="proces_verbal_receptie">Proces-verbal de recepție</option><option value="proces_verbal_lucrari_ascunse">Proces-verbal lucrări ascunse</option>
+     <option value="proces_verbal_faze_determinante">Proces-verbal faze determinante</option><option value="certificat_calitate">Certificat de calitate / declarație de performanță</option>
+     <option value="garantie_materiale">Certificat de garanție pentru materiale</option><option value="fotografie">Fotografie</option><option value="alt_document">Alt document</option>
+    </select></div>
+    <div class="field"><label for="docNumber">Număr document (dacă există)</label><input id="docNumber" maxlength="100" placeholder="Numărul de pe document"></div>
+    <div class="field"><label for="docDate">Data documentului</label><input id="docDate" type="date"></div>
+    <div class="field"><label for="docFile">Fișier PDF sau imagine</label><input id="docFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*"></div>
+    <div class="field payment-field" hidden><label for="paymentAmount">Suma încasată (MDL) *</label><input id="paymentAmount" type="number" min="0.01" step="0.01"></div>
+    <div class="field payment-field" hidden><label for="paymentDate">Data încasării *</label><input id="paymentDate" type="date"></div>
+    <div class="field payment-field" hidden><label for="paymentMethod">Metoda de plată</label><select id="paymentMethod"><option value="">Nespecificată</option><option value="transfer_bancar">Transfer bancar</option><option value="numerar">Numerar</option><option value="alta">Altă metodă</option></select></div>
+    <div class="field"><label for="docIssuer">Emitent / furnizor (dacă este cazul)</label><input id="docIssuer" maxlength="180" placeholder="Producător sau furnizor"></div>
+    <div class="field full"><label for="docNotes">Observații</label><textarea id="docNotes" maxlength="2000" placeholder="Detalii suplimentare despre document sau încasare"></textarea></div>
+    <div class="full" style="display:flex;justify-content:flex-end"><button class="btn primary" id="uploadSubmit" type="submit">Salvează în dosarul proiectului</button></div>
+   </form>
+  </div>
+ </section>
+ <section class="view" id="view-payments">
+  <div class="panel"><div class="toolbar"><strong>Încasări înregistrate</strong><span class="muted" id="paymentAccessNote"></span></div>
+   <div class="tablewrap"><table><thead><tr><th>Data</th><th>Suma</th><th>Metoda</th><th>Document justificativ</th><th>Înregistrat la</th></tr></thead><tbody id="paymentRows"><tr><td colspan="5" class="empty">Selectează un proiect.</td></tr></tbody></table></div>
+  </div>
+ </section>
+ <section class="view" id="view-generate">
+  <div class="notice">Documentele generate folosesc oferta acceptată a proiectului. Devizul afișează lucrările pe poziții, fără separarea costurilor interne pentru materiale și manoperă. Actul de predare-primire necesită confirmarea cantităților efectiv executate.</div>
+  <div class="panel" style="margin-bottom:12px"><div class="field"><label for="quoteSelect">Oferta acceptată</label><select id="quoteSelect"><option value="">Selectează oferta acceptată</option></select></div><div id="quoteInfo" class="muted" style="font-size:12px;margin-top:9px">Alege proiectul pentru a încărca ofertele acceptate.</div></div>
+  <div class="cards">
+   <article class="actioncard"><h3>Deviz de lucrări</h3><p>Generează devizul din pozițiile ofertei acceptate: denumire, cantitate, unitate, preț unitar și total.</p><button class="btn primary" id="makeEstimate">Generează deviz PDF</button></article>
+   <article class="actioncard"><h3>Act de predare-primire</h3><p>Preia lucrările din deviz și permite confirmarea cantităților efectiv predate, a datei și a obiecțiilor.</p><button class="btn primary" id="openHandover">Pregătește actul</button></article>
+   <article class="actioncard"><h3>Contract de antrepriză</h3><p>Structura de versiuni și snapshot-ul ofertei sunt pregătite. Modelul final va fi activat după completarea datelor juridice oficiale VALMEX și validarea clauzelor contractuale.</p><button class="btn" disabled>În pregătire</button></article>
+  </div>
+ </section>
+</main>
+<div class="modal" id="handoverModal"><section class="dialog"><div class="dialoghead"><strong>Confirmă lucrările predate</strong><button class="close" id="closeHandover">×</button></div><div class="dialogbody"><form id="handoverForm"><div class="field"><label for="handoverDate">Data predării *</label><input id="handoverDate" type="date" required></div><div id="handoverItems" style="margin:14px 0"></div><div class="field"><label for="handoverNotes">Obiecții / observații ale clientului</label><textarea id="handoverNotes" maxlength="3000" placeholder="Dacă nu există obiecții, lasă câmpul gol."></textarea></div><div style="display:flex;justify-content:flex-end;margin-top:15px"><button class="btn primary" type="submit">Generează actul PDF</button></div></form></div></section></div>
+<div id="feedback" role="status" aria-live="polite"></div>
+<script>
+const db=window.VALMEX_DB;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
+const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
+const labels={contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Confirmare plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
+let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false;
+function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
+function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
+function admin(){return ["admin","administrator"].includes(String(profile?.role||"").toLowerCase())}
+async function init(){
+ if(!db||!window.VALMEX_AUTH)throw Error("Serviciile CRM nu au fost încărcate.");
+ const ctx=await window.VALMEX_AUTH.requireSession();if(!ctx)return;profile=ctx.profile;
+ canManageDocs=admin()||profile.permissions.has("documents.manage");canSeeDocs=admin()||profile.permissions.has("documents.view")||canManageDocs;
+ canManageFinance=admin()||profile.permissions.has("finance.revenue");canSeeFinance=canManageFinance||admin();
+ if(!canSeeDocs){document.querySelector("main").innerHTML='<div class="panel">Contul nu are permisiunea de vizualizare a documentelor.</div>';return}
+ await loadClientsProjects();
+ $("clientSelect").addEventListener("change",onClientChange);
+ $("projectSelect").addEventListener("change",onProjectChange);
+ $("docSearch").addEventListener("input",renderDocs);
+ $("clearSearch").addEventListener("click",()=>{$("docSearch").value="";renderDocs()});
+ $("reload").addEventListener("click",reloadAll);
+ $("docCategory").addEventListener("change",togglePaymentFields);
+ $("uploadForm").addEventListener("submit",saveUpload);
+ $("quoteSelect").addEventListener("change",selectQuote);
+ $("makeEstimate").addEventListener("click",generateEstimate);
+ $("openHandover").addEventListener("click",openHandover);
+ $("closeHandover").addEventListener("click",()=>$("handoverModal").classList.remove("show"));
+ $("handoverForm").addEventListener("submit",generateHandover);
+ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+}
+async function loadClientsProjects(){
+ const [cl,pr]=await Promise.all([
+  db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).order("last_name").limit(3000),
+  db.from("projects").select("id,project_code,client_id,title,work_type,status,address,created_at").is("deleted_at",null).eq("is_converted",true).order("created_at",{ascending:false}).limit(3000)
+ ]);
+ if(cl.error)throw cl.error;if(pr.error)throw pr.error;clients=cl.data||[];projects=pr.data||[];
+ $("clientSelect").innerHTML='<option value="">Selectează clientul</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc(fullName(c))+' · '+esc(c.phone)+' · '+esc(c.client_code)+'</option>').join("");
+}
+function onClientChange(){
+ selectedClient=clients.find(c=>c.id===$("clientSelect").value)||null;selectedProject=null;
+ const list=selectedClient?projects.filter(p=>p.client_id===selectedClient.id):[];
+ $("projectSelect").disabled=!list.length;
+ $("projectSelect").innerHTML='<option value="">'+(list.length?"Selectează proiectul":"Clientul nu are proiecte asociate")+'</option>'+list.map(p=>'<option value="'+p.id+'">'+esc(p.title)+' · '+esc(p.project_code)+'</option>').join("");
+ clearProjectData();
+}
+function onProjectChange(){selectedProject=projects.find(p=>p.id===$("projectSelect").value)||null;if(!selectedProject){clearProjectData();return}loadProjectData().catch(e=>toast("Nu s-au putut încărca datele proiectului: "+e.message))}
+function clearProjectData(){docs=[];payments=[];warranties=[];quotes=[];quoteItems=[];activeQuote=null;$("projectSummary").innerHTML='<span class="muted">Alege proiectul clientului.</span>';renderStats();renderDocs();renderPayments();$("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>';$("quoteInfo").textContent="Alege proiectul pentru a încărca ofertele acceptate."}
+async function loadProjectData(){
+ const pid=selectedProject.id;
+ const requests=[
+  db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}).limit(1000),
+  db.from("warranties").select("id,warranty_code,status").eq("project_id",pid).limit(100),
+  db.from("quotations").select("id,quotation_code,version,title,status,issue_date,valid_until,terms,notes,is_current").eq("project_id",pid).eq("status","acceptata").order("created_at",{ascending:false})
+ ];
+ if(canSeeFinance)requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));
+ const results=await Promise.all(requests);
+ if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;if(results[2].error)throw results[2].error;
+ docs=results[0].data||[];warranties=results[1].data||[];quotes=results[2].data||[];payments=canSeeFinance?(results[3]?.data||[]):[];
+ $("projectSummary").innerHTML='<span><b>'+esc(selectedClient.client_code)+'</b> · '+esc(fullName(selectedClient))+'</span><span><b>'+esc(selectedProject.project_code)+'</b> · '+esc(selectedProject.title)+'</span><span>'+esc(selectedProject.address||selectedClient.address||"Adresă necompletată")+'</span>';
+ $("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>'+quotes.map(q=>'<option value="'+q.id+'">'+esc(q.quotation_code)+' · v'+q.version+' · '+esc(q.title)+'</option>').join("");
+ if(!canSeeFinance){$("paymentAccessNote").textContent="Accesul la încasări este limitat de permisiunile contului.";$("paymentRows").innerHTML='<tr><td colspan="5" class="empty">Nu ai permisiunea de vizualizare a încasărilor.</td></tr>'}
+ renderStats();renderDocs();renderPayments();
+}
+function renderStats(){
+ $("docCount").textContent=docs.length;
+ $("paidTotal").textContent=canSeeFinance?money(payments.reduce((s,p)=>s+Number(p.amount||0),0)):"—";
+ $("paymentCount").textContent=canSeeFinance?payments.length:"—";
+ $("warrantyCount").textContent=warranties.length;
+}
+function renderDocs(){
+ const q=$("docSearch").value.trim().toLocaleLowerCase("ro");
+ const rows=docs.filter(d=>[d.file_name,labels[d.category]||d.category,d.document_number,d.metadata?.issuer].join(" ").toLocaleLowerCase("ro").includes(q));
+ $("docRows").innerHTML=rows.length?rows.map(d=>'<tr><td><b>'+esc(labels[d.category]||d.category||"Document")+'</b><br><small class="muted">'+esc(d.file_name)+'</small></td><td>'+esc(d.document_number||"—")+'</td><td>'+dateRO(d.document_date)+'</td><td>v'+Number(d.version||1)+'</td><td>'+dateRO(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-open-doc="'+d.id+'">Deschide</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">Nu există documente pentru filtrul selectat.</td></tr>';
+ document.querySelectorAll("[data-open-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.openDoc)));
+}
+async function openDocument(id){
+ const d=docs.find(x=>x.id===id);if(!d)return;
+ const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(d.storage_path,3600);
+ if(error||!data?.signedUrl){toast("Fișierul nu a putut fi deschis: "+(error?.message||"link indisponibil"));return}
+ window.open(data.signedUrl,"_blank","noopener");
+}
+function renderPayments(){
+ if(!canSeeFinance)return;
+ $("paymentRows").innerHTML=payments.length?payments.map(p=>{
+  const doc=docs.find(d=>d.id===p.document_id);
+  return '<tr><td>'+dateRO(p.payment_date)+'</td><td><b>'+money(p.amount)+'</b></td><td>'+esc(({transfer_bancar:"Transfer bancar",numerar:"Numerar",alta:"Altă metodă"})[p.method]||p.method||"Nespecificată")+'</td><td>'+ (doc?'<button class="btn" data-payment-doc="'+doc.id+'">'+esc(doc.file_name)+'</button>':esc(p.notes||"—"))+'</td><td>'+dateRO(p.created_at?.slice(0,10))+'</td></tr>';
+ }).join(""):'<tr><td colspan="5" class="empty">Nu există încasări înregistrate.</td></tr>';
+ document.querySelectorAll("[data-payment-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.paymentDoc)));
+}
+function switchView(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===name));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name))}
+function togglePaymentFields(){
+ const show=$("docCategory").value==="confirmare_plata";
+ document.querySelectorAll(".payment-field").forEach(x=>x.hidden=!show);
+ $("paymentAmount").required=show;$("paymentDate").required=show;
+ $("docFile").required=!show;
+ $("uploadSubmit").textContent=show?"Înregistrează încasarea":"Salvează în dosarul proiectului";
+}
+async function saveUpload(e){
+ e.preventDefault();if(!selectedClient||!selectedProject){toast("Selectează clientul și proiectul.");return}
+ const category=$("docCategory").value,file=$("docFile").files[0],isPayment=category==="confirmare_plata";
+ if(!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
+ if(isPayment&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
+ if(!isPayment&&!file){toast("Selectează fișierul documentului.");return}
+ if(file&&file.size>25*1024*1024){toast("Fișierul nu poate depăși 25 MB.");return}
+ const amount=Number($("paymentAmount").value),paymentDate=$("paymentDate").value;
+ if(isPayment&&(!Number.isFinite(amount)||amount<=0||!paymentDate)){toast("Introdu suma și data încasării.");return}
+ const btn=$("uploadSubmit");btn.disabled=true;btn.textContent="Se salvează...";
+ let path=null,documentId=null;
+ try{
+  if(file){
+   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   path=selectedClient.id+"/"+selectedProject.id+"/documente/"+crypto.randomUUID()+"_"+safe;
+   const {error}=await db.storage.from("valmex-clienti").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;
+   const metadata={issuer:$("docIssuer").value.trim()||null,notes:$("docNotes").value.trim()||null,original_name:file.name};
+   const {data,error:de}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:file.name,storage_path:path,category,document_number:$("docNumber").value.trim()||null,document_date:$("docDate").value||null,version:1,metadata,uploaded_by:profile.id}).select("id").single();
+   if(de)throw de;documentId=data.id;
+  }
+  if(isPayment){
+   const {error:pe}=await db.from("payments").insert({project_id:selectedProject.id,amount,payment_date:paymentDate,method:$("paymentMethod").value||null,notes:$("docNotes").value.trim()||null,document_id:documentId,recorded_by:profile.id});
+   if(pe){if(documentId)await db.from("documents").delete().eq("id",documentId);if(path)await db.storage.from("valmex-clienti").remove([path]);throw pe}
+  }
+  $("uploadForm").reset();togglePaymentFields();await loadProjectData();switchView(isPayment?"payments":"documents");toast(isPayment?"Încasarea a fost înregistrată și soldul proiectului a fost actualizat.":"Documentul a fost arhivat la client și la proiect.");
+ }catch(err){
+  if(path&&!documentId)await db.storage.from("valmex-clienti").remove([path]);
+  toast("Nu s-a putut salva: "+(err.message||String(err)));
+ }finally{btn.disabled=false;togglePaymentFields()}
+}
+async function reloadAll(){try{await loadClientsProjects();if(selectedClient){$("clientSelect").value=selectedClient.id;onClientChange();if(selectedProject){$("projectSelect").value=selectedProject.id;onProjectChange()}}toast("Datele au fost reîncărcate.")}catch(e){toast(e.message)}}
+async function selectQuote(){
+ activeQuote=quotes.find(q=>q.id===$("quoteSelect").value)||null;quoteItems=[];
+ if(!activeQuote){$("quoteInfo").textContent="Selectează o ofertă acceptată.";return}
+ const {data,error}=await db.from("quotation_items").select("id,name,description,quantity,unit,unit_price,discount_percent,line_total,position").eq("quotation_id",activeQuote.id).order("position");
+ if(error){toast("Pozițiile ofertei nu au putut fi încărcate: "+error.message);return}
+ quoteItems=data||[];
+ $("quoteInfo").textContent=activeQuote.quotation_code+" · versiunea "+activeQuote.version+" · "+quoteItems.length+" poziții";
+}
+function documentNumber(prefix){const d=new Date();return "VMX-"+prefix+"-"+d.getFullYear()+"-"+String(d.getTime()).slice(-6)}
+function docShell(title,number,content,signature=true){
+ return '<article style="width:794px;min-height:1123px;padding:55px 58px;background:#fff;color:#202124;font:14px Arial,sans-serif"><header style="display:flex;justify-content:space-between;border-bottom:4px solid #e30613;padding-bottom:18px"><div><div style="font-size:32px;font-weight:900">VAL<span style="color:#e30613">MEX</span></div><div style="font-size:10px;letter-spacing:1.5px;color:#777">ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE</div></div><div style="text-align:right;font-size:11px;color:#555">valmex.md<br>+373 780 26212<br>Valmex.md@gmail.com</div></header><div style="display:flex;justify-content:space-between;margin-top:32px"><h1 style="font-size:23px;margin:0">'+esc(title)+'</h1><div style="text-align:right;font-size:11px">Nr. '+esc(number)+'<br>Data: '+dateRO(new Date().toISOString().slice(0,10))+'</div></div>'+content+(signature?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:90px;font-size:12px"><div style="border-top:1px solid #333;padding-top:9px">Beneficiar<br>Nume, semnătură și data</div><div style="border-top:1px solid #333;padding-top:9px">VALMEX<br>Reprezentant autorizat, semnătură și ștampilă</div></div>':"")+'<footer style="border-top:1px solid #ddd;margin-top:55px;padding-top:10px;font-size:10px;color:#777;display:flex;justify-content:space-between"><span>VALMEX.md</span><span>'+esc(selectedProject.project_code)+'</span></footer></article>';
+}
+function quoteLinesHtml(items){
+ return '<table style="width:100%;border-collapse:collapse;margin-top:20px;font-size:11px"><thead><tr style="background:#f2f3f5"><th style="padding:10px;text-align:left">Lucrare</th><th style="padding:10px;text-align:right">Cant.</th><th style="padding:10px;text-align:left">UM</th><th style="padding:10px;text-align:right">Preț unitar</th><th style="padding:10px;text-align:right">Total</th></tr></thead><tbody>'+items.map(x=>'<tr><td style="padding:9px;border-bottom:1px solid #eee">'+esc(x.name)+(x.description?'<br><small style="color:#777">'+esc(x.description)+'</small>':"")+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+Number(x.quantity).toLocaleString("ro-MD")+'</td><td style="padding:9px;border-bottom:1px solid #eee">'+esc(x.unit)+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+money(x.unit_price)+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+money(x.line_total??Number(x.quantity)*Number(x.unit_price))+'</td></tr>').join("")+'</tbody></table>';
+}
+function projectInfoHtml(){return '<div style="margin-top:25px;padding:14px;background:#f7f7f8;border-radius:8px;line-height:1.7;font-size:12px"><b>Beneficiar:</b> '+esc(fullName(selectedClient))+'<br><b>Telefon:</b> '+esc(selectedClient.phone)+'<br><b>Cod client:</b> '+esc(selectedClient.client_code)+'<br><b>Obiect:</b> '+esc(selectedProject.title)+'<br><b>Adresa:</b> '+esc(selectedProject.address||selectedClient.address||"—")+'<br><b>Cod proiect:</b> '+esc(selectedProject.project_code)+'<br><b>Tip proiect:</b> '+esc(selectedProject.work_type||"Acoperiș")+'</div>'}
+async function archiveGeneratedPdf(category,number,blob,extra={}){
+ const filename=number+".pdf",path=selectedClient.id+"/"+selectedProject.id+"/documente/"+number+".pdf";
+ const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:false});if(up)throw up;
+ const {data,error}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version:1,metadata:extra,uploaded_by:profile.id}).select("id").single();
+ if(error){await db.storage.from("valmex-clienti").remove([path]);throw error}
+ docs.unshift({id:data.id,client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version:1,metadata:extra,created_at:new Date().toISOString()});
+ renderStats();renderDocs();
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function makePdf(html,category,number,extra){
+ if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat. Reîncarcă pagina.");
+ const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.style.top="0";holder.innerHTML=html;document.body.appendChild(holder);
+ try{
+  const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["avoid-all","css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
+  if(!blob||blob.size<1000)throw Error("PDF-ul generat este incomplet.");
+  await archiveGeneratedPdf(category,number,blob,extra);toast("PDF-ul a fost generat, descărcat și arhivat în proiect.");switchView("documents");
+ }finally{holder.remove()}
+}
+async function generateEstimate(){
+ if(!selectedProject||!activeQuote||!quoteItems.length){toast("Selectează proiectul și o ofertă acceptată cu poziții.");return}
+ const number=documentNumber("DEV");
+ const total=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*Number(x.unit_price)),0);
+ const content=projectInfoHtml()+'<p style="margin-top:25px;font-size:12px">Deviz aferent ofertei '+esc(activeQuote.quotation_code)+' · versiunea '+activeQuote.version+'</p>'+quoteLinesHtml(quoteItems)+'<div style="text-align:right;margin-top:18px;font-size:15px;font-weight:bold">Total deviz: '+money(total)+'</div><p style="margin-top:20px;font-size:11px;color:#666">Pozițiile și valorile sunt preluate din oferta acceptată. Prezentarea nu defalcă costurile interne de materiale și manoperă.</p>';
+ await makePdf(docShell("DEVIZ DE LUCRĂRI",number,content), "deviz",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,total});
+}
+function openHandover(){
+ if(!activeQuote||!quoteItems.length){toast("Selectează mai întâi oferta acceptată.");return}
+ $("handoverDate").value=new Date().toISOString().slice(0,10);
+ $("handoverItems").innerHTML='<div class="tablewrap"><table><thead><tr><th>Lucrare</th><th>Cantitate ofertată</th><th>Cantitate predată</th><th>UM</th></tr></thead><tbody>'+quoteItems.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+Number(x.quantity)+'</td><td><input style="width:110px;min-height:36px;padding:7px" type="number" min="0" max="'+Number(x.quantity)+'" step="0.01" value="'+Number(x.quantity)+'" data-actual-qty="'+i+'"></td><td>'+esc(x.unit)+'</td></tr>').join("")+'</tbody></table></div>';
+ $("handoverModal").classList.add("show");
+}
+async function generateHandover(e){
+ e.preventDefault();if(!activeQuote||!selectedProject)return;
+ const date=$("handoverDate").value;if(!date){toast("Indică data predării.");return}
+ const actual=quoteItems.map((x,i)=>({...x,actual_quantity:Number(document.querySelector('[data-actual-qty="'+i+'"]').value)}));
+ if(actual.some(x=>!Number.isFinite(x.actual_quantity)||x.actual_quantity<0||x.actual_quantity>Number(x.quantity))){toast("Verifică cantitățile predate. Nu pot depăși cantitățile din oferta acceptată.");return}
+ const notes=$("handoverNotes").value.trim(),number=documentNumber("AP");
+ const rows=actual.map(x=>({...x,quantity:x.actual_quantity,line_total:x.actual_quantity*Number(x.unit_price)}));
+ const total=rows.reduce((s,x)=>s+Number(x.line_total||0),0);
+ const content=projectInfoHtml()+'<p style="margin-top:25px;font-size:12px">VALMEX predă, iar beneficiarul confirmă primirea lucrărilor de mai jos, în limitele cantităților consemnate.</p>'+quoteLinesHtml(rows)+'<div style="text-align:right;margin-top:18px;font-size:15px;font-weight:bold">Valoarea lucrărilor predate: '+money(total)+'</div><div style="margin-top:22px;padding:13px;background:#f7f7f8;border-radius:8px;font-size:12px"><b>Obiecții / observații:</b><br>'+esc(notes||"Nu au fost consemnate obiecții la momentul predării.")+'</div><p style="font-size:11px;margin-top:15px">Oferta de referință: '+esc(activeQuote.quotation_code)+' · Data predării: '+dateRO(date)+'</p>';
+ $("handoverModal").classList.remove("show");
+ await makePdf(docShell("ACT DE PREDARE-PRIMIRE A LUCRĂRILOR",number,content), "act_predare_primire",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,acceptance_date:date,actual_items:actual.map(x=>({name:x.name,quantity:x.actual_quantity,unit:x.unit})),notes});
+}
+init().catch(e=>{console.error(e);toast("Eroare la pornirea modulului: "+e.message)});
+</script>
 </body></html>
