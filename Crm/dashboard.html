@@ -761,6 +761,56 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 }
 </style>
 
+
+<style id="dashboard-mobile-shortcuts-row">
+/* Mobile quick actions: one horizontal row, swipeable when all cards do not fit. */
+@media (max-width:767px){
+  #dashboard-reference-shortcuts{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:9px!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    padding:0 0 5px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  #dashboard-reference-shortcuts::-webkit-scrollbar{display:none}
+  #dashboard-reference-shortcuts .quick-action{
+    display:flex!important;
+    flex:0 0 154px!important;
+    width:154px!important;
+    min-width:154px!important;
+    max-width:154px!important;
+    min-height:68px!important;
+    height:68px!important;
+    max-height:68px!important;
+    padding:9px!important;
+    gap:8px!important;
+    overflow:hidden!important;
+  }
+  #dashboard-reference-shortcuts .quick-action>span:last-child{
+    display:block!important;
+    flex:1 1 auto!important;
+    min-width:0!important;
+    overflow:hidden!important;
+  }
+  #dashboard-reference-shortcuts .quick-action b,
+  #dashboard-reference-shortcuts .quick-action small{
+    display:block!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+}
+</style>
+
 </head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
