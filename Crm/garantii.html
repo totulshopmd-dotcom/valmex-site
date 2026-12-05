@@ -55,7 +55,7 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
    <div class="field"><label>Data recepției lucrării *</label><input id="acceptanceDate" type="date" required></div>
    <div class="field"><label>Durata garanției</label><input value="5 ani" readonly></div>
    <div class="field"><label>Data expirării</label><input id="endDate" type="date" readonly></div>
-   <div class="field full"><label>Proces-verbal de recepție semnat *</label><select id="acceptanceDocument" required><option value="">Selectează documentul proiectului</option></select><small class="muted">Documentul trebuie încărcat la proiect și clasificat ca proces-verbal de recepție.</small></div>
+   <div class="field full"><label>Proces-verbal de recepție semnat *</label><select id="acceptanceDocument" required><option value="">Selectează documentul proiectului</option></select><small class="muted">Documentul trebuie încărcat la proiect și clasificat ca proces-verbal de recepție.</small><div id="acceptanceHelp" class="notice" hidden style="margin-top:8px">Nu există încă un proces-verbal de recepție în dosarul acestui proiect. <a id="openProjectDocuments" href="#" target="_blank" rel="noopener" style="font-weight:700;color:#77551b">Deschide fișa proiectului pentru încărcarea documentului</a>, apoi revino aici și apasă „Reîncarcă” în CRM.</div></div>
    <div class="field full"><label>Condițiile garanției *</label><textarea id="terms" required maxlength="8000" placeholder="Condițiile contractuale și legale aplicabile..."></textarea></div>
    <div class="field full"><label>Ce acoperă garanția *</label><textarea id="coverage" required maxlength="8000" placeholder="Descriere exactă a lucrărilor, materialelor sau defectelor acoperite..."></textarea></div>
    <div class="field full"><label>Excluderi și limite</label><textarea id="exclusions" maxlength="8000" placeholder="Numai excluderile justificate și prevăzute în documentele aplicabile..."></textarea></div>
@@ -152,7 +152,7 @@ function populateEditor(){
  const contract=matching.find(x=>x.status==="semnat")||matching[0];
  if(contract){$("contractId").value=contract.id;if(contract.warranty_terms&&!$("terms").value)$("terms").value=contract.warranty_terms}
  $("acceptanceDate").value="";$("endDate").value="";$("workCategory").value="";
- $("acceptanceDocument").innerHTML='<option value="">Selectează documentul proiectului</option>'+documents.filter(d=>d.project_id===p.id).map(d=>'<option value="'+esc(d.id)+'">'+esc(d.file_name)+' · '+dateRO(String(d.created_at).slice(0,10))+'</option>').join("");
+ const acceptanceDocs=documents.filter(d=>d.project_id===p.id);$("acceptanceDocument").innerHTML='<option value="">'+(acceptanceDocs.length?"Selectează documentul proiectului":"Nu există proces-verbal încărcat pentru acest proiect") +'</option>'+acceptanceDocs.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.file_name)+' · '+dateRO(String(d.created_at).slice(0,10))+'</option>').join("");$("acceptanceHelp").hidden=acceptanceDocs.length>0;$("openProjectDocuments").href="fisa-proiect.html?id="+encodeURIComponent(p.id);
  $("coverage").value="";$("exclusions").value="";
  $("editorOverlay").classList.add("show");
 }
