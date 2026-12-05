@@ -111,7 +111,7 @@ function admin(){return ["admin","administrator"].includes(String(profile?.role|
 async function init(){
  if(!db||!window.VALMEX_AUTH)throw Error("Serviciile CRM nu au fost încărcate.");
  const ctx=await window.VALMEX_AUTH.requireSession();if(!ctx)return;profile=ctx.profile;
- canManageDocs=admin()||profile.permissions.has("documents.manage");canSeeDocs=admin()||profile.permissions.has("documents.view")||canManageDocs;
+ canManageDocs=admin()||profile.permissions.has("documents.manage");canSeeDocs=admin()||profile.permissions.has("documents.view");
  canManageFinance=admin()||profile.permissions.has("finance.revenue");canSeeFinance=canManageFinance||admin();
  if(!canSeeDocs){document.querySelector("main").innerHTML='<div class="panel">Contul nu are permisiunea de vizualizare a documentelor.</div>';return}
  await loadClientsProjects();
