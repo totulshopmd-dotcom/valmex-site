@@ -68,7 +68,36 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
 .action{transition:background .15s,border-color .15s,color .15s}
 .action:hover{border-color:#e30613;color:#e30613;background:#fffafa}
 @media(max-width:760px){.toolbar,.tools{gap:8px}.tablebox,.quote,.modal{border-radius:12px}.formactions,.confirm-actions{flex-wrap:wrap}.formactions button,.confirm-actions button{min-height:42px}}
-</style></head>
+</style>
+<style id="client-modal-over-sidebar">
+/* Fereastra clientului trebuie să fie deasupra navigării laterale persistente. */
+#clientOverlay,
+#deleteConfirmOverlay{
+ position:fixed!important;
+ inset:0!important;
+ z-index:2147483000!important;
+ isolation:isolate!important;
+}
+#clientOverlay.show,
+#deleteConfirmOverlay.show{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+}
+#clientOverlay .modal,
+#deleteConfirmOverlay .modal{
+ position:relative!important;
+ z-index:1!important;
+ max-height:calc(100dvh - 32px)!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+}
+@supports not (height:100dvh){
+ #clientOverlay .modal,
+ #deleteConfirmOverlay .modal{max-height:calc(100vh - 32px)!important}
+}
+</style>
+</head>
 <body>
 
 
