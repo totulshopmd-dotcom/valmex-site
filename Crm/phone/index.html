@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../services/supabase.js"></script>
 </head>
-<body>
+<body style="visibility:hidden">
 <div class="phone-app">
   <header class="topbar">
     <a class="brand" href="../dashboard.html"><span>VAL</span>MEX <small>CRM</small></a>
@@ -71,5 +71,18 @@
   </div>
 </div>
 <script src="./phone-widget.js"></script>
+<script>
+(async function(){
+  try {
+    const db=window.VALMEX_DB;
+    if(!db) throw new Error("Supabase indisponibil");
+    const {data:{session},error}=await db.auth.getSession();
+    if(error||!session) { location.replace("../index.html"); return; }
+    const {data:profile,error:profileError}=await db.from("profiles").select("id,active,role").eq("id",session.user.id).maybeSingle();
+    if(profileError||!profile||profile.active!==true||!profile.role) { await db.auth.signOut(); location.replace("../index.html"); return; }
+    document.body.style.visibility="visible";
+  } catch(e) { location.replace("../index.html"); }
+})();
+</script>
 </body>
 </html>
