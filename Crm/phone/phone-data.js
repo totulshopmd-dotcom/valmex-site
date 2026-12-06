@@ -74,7 +74,7 @@
   async function listEmployeeProfiles() {
     const { data, error } = await db().from('profiles')
       .select('id,full_name,role,active')
-      .eq('active', true).order('full_name', { ascending: true });
+      .eq('active', true).neq('role', 'administrator').neq('role', 'admin').order('full_name', { ascending: true });
     if (error) throw error;
     return data || [];
   }
