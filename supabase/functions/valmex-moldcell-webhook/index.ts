@@ -98,6 +98,40 @@ function safePayload(body: Record<string, unknown>): Record<string, unknown> {
   return result;
 }
 
+
+async function notifyIncomingCall(
+  admin: ReturnType<typeof createClient>,
+  callId: string,
+  providerCallId: string,
+  phone: string,
+  employeeId: string | null,
+  assignedTo: string | null,
+): Promise<void> {
+  const recipients = [...new Set([employeeId, assignedTo].filter((id): id is string => Boolean(id)))];
+  if (!recipients.length) {
+    const { data, error } = await admin.from("profiles").select("id")
+      .eq("active", true).in("role", ["administrator", "admin"]);
+    if (error) throw error;
+    for (const profile of data || []) recipients.push(profile.id);
+  }
+  if (!recipients.length) return;
+  const eventKey = "phone-incoming-" + providerCallId;
+  const rows = recipients.map((recipient_id) => ({
+    recipient_id,
+    event_key: eventKey,
+    event_type: "phone",
+    title: "Apel telefonic primit",
+    body: "Apel primit de la " + (phone || "număr necunoscut"),
+    target_url: "https://valmex.md/Crm/phone/index.html",
+    payload: { call_id: callId, provider: "moldcell", direction: "incoming" },
+    dedupe_key: eventKey + ":" + recipient_id,
+  }));
+  const { error } = await admin.from("crm_notifications").upsert(rows, {
+    onConflict: "recipient_id,dedupe_key", ignoreDuplicates: true,
+  });
+  if (error) throw error;
+}
+
 async function resolveEmployeeId(admin: ReturnType<typeof createClient>, body: Record<string, unknown>): Promise<string | null> {
   const ext = text(body.ext, 80);
   const user = text(body.user, 120);
@@ -193,10 +227,13 @@ Deno.serve(async (req: Request) => {
       if (command === "INCOMING" || command === "OUTGOING") row.started_at = now;
       if (command === "ACCEPTED") row.answered_at = now;
       if (command === "COMPLETED" || command === "CANCELLED") row.ended_at = now;
-      const { error } = await admin.from("phone_calls").upsert(row, {
+      const { data: savedCall, error } = await admin.from("phone_calls").upsert(row, {
         onConflict: "provider,provider_call_id",
-      });
+      }).select("id").single();
       if (error) throw error;
+      if (command === "INCOMING" && direction === "incoming") {
+        await notifyIncomingCall(admin, savedCall.id, providerCallId, phone, employeeId, assignedTo);
+      }
     } else if (command === "HISTORY") {
       // History callback field mapping and recording-link behavior must be validated
       // against a real Moldcell sample before relying on this branch.
