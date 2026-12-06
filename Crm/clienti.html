@@ -282,7 +282,7 @@ function renderClients() {
       <td><span class="status ${escapeHtml(c.status)}">${escapeHtml(statusNames[c.status] || c.status)}</span></td>
       <td>${escapeHtml(responsible?.full_name || "—")}</td>
       <td>
-        <button class="action" type="button" data-vmx-reminder data-entity-type="client" data-source-type="client" data-entity-id="${escapeHtml(c.id)}" data-client-id="${escapeHtml(c.id)}" data-target-url="https://valmex.md/Crm/clienti.html?client=${encodeURIComponent(c.id)}" data-entity-label="Client" data-record-label="${escapeHtml(c.first_name+" "+c.last_name+" · "+c.client_code)}">＋ Reamintire</button>
+        <button class="action" type="button" data-vmx-reminder data-entity-type="client" data-source-type="client" data-entity-id="${escapeHtml(c.id)}" data-client-id="${escapeHtml(c.id)}" data-target-url="https://valmex.md/Crm/clienti.html?client=${encodeURIComponent(c.id)}" data-entity-label="Client" data-record-label="${escapeHtml(c.first_name+" "+c.last_name+" · "+c.client_code)}">Reamintire</button>
         ${canEdit ? `<button class="action" data-edit="${escapeHtml(c.id)}">Editează</button>` : ""}
         ${currentProfile.role === "administrator" ? `<button class="action" data-delete="${escapeHtml(c.id)}" style="border-color:#e30613;color:#b0000b">Șterge</button>` : ""}
         ${!canEdit && currentProfile.role !== "administrator" ? "—" : ""}
