@@ -1,0 +1,65 @@
+(()=>{'use strict';
+if(window.__vmxActionIcons)return;window.__vmxActionIcons=true;
+const icons={
+'proiect':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2m8 2V2M3 9h18M8 13h3m-3 3h7"/>',
+'deschide':'<path d="M14 3h7v7M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>',
+'editeaza':'<path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/>',
+'sterge':'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',
+'adauga':'<path d="M12 5v14M5 12h14"/>',
+'accepta':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/>',
+'anuleaza':'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+'print':'<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
+'pdf':'<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 16h2a1.5 1.5 0 0 0 0-3H8v5m5-5v5h1a2.5 2.5 0 0 0 0-5h-1"/>',
+'telefon':'<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.9L8.1 11a16 16 0 0 0 5 5l1.6-1.9a2 2 0 0 1 2-.6l2.8.5a2 2 0 0 1 1.5 1.9Z"/>',
+'reamintire':'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+'refresh':'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/>',
+'client':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M17 14c2.5.7 4 2.5 4.5 5"/>',
+'file':'<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6m-6 4h6"/>',
+'payment':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/>',
+'search':'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>'
+};
+function iconFor(label){
+ const t=label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(/sterge|elimina|arhiveaza/.test(t))return 'sterge';
+ if(/demarcheaza|anuleaza|inchide/.test(t))return 'anuleaza';
+ if(/marcheaza acceptata|accepta|confirma/.test(t))return 'accepta';
+ if(/editeaza|modifica/.test(t))return 'editeaza';
+ if(/print|tipareste/.test(t))return 'print';
+ if(/pdf|descarca/.test(t))return 'pdf';
+ if(/suna|apeleaza|telefon/.test(t))return 'telefon';
+ if(/reamintire|notific/.test(t))return 'reamintire';
+ if(/reincarca|actualizeaza|refresh/.test(t))return 'refresh';
+ if(/client/.test(t))return 'client';
+ if(/document|oferta|contract|certificat|fisier/.test(t))return 'file';
+ if(/plata|achitare|factura/.test(t))return 'payment';
+ if(/proiect/.test(t))return 'proiect';
+ if(/deschide|vezi|detalii|acces/.test(t))return 'deschide';
+ if(/adauga|creeaza|nou/.test(t))return 'adauga';
+ if(/cauta|cauta/.test(t))return 'search';
+ return null;
+}
+function enhance(root=document){
+ root.querySelectorAll('button,a.action,a.open-file,[role=button]').forEach(el=>{
+  if(el.dataset.vmxIconDone||el.querySelector('img,svg,.offer-social-icon'))return;
+  const label=(el.getAttribute('aria-label')||el.innerText||el.textContent||'').trim();
+  if(!label)return;
+  const key=iconFor(label);if(!key)return;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('vmx-action-icon');
+  svg.innerHTML=icons[key];
+  el.prepend(svg);el.classList.add('vmx-has-icon');el.dataset.vmxIconDone='1';
+  if(/sterge|demarcheaza|anuleaza/.test(label.toLowerCase()))el.classList.add('vmx-icon-danger');
+  else if(/acceptata|confirm/.test(label.toLowerCase()))el.classList.add('vmx-icon-success');
+ });
+}
+const style=document.createElement('style');style.id='vmx-action-icon-system';style.textContent=`
+.vmx-has-icon{display:inline-flex!important;align-items:center!important;justify-content:center;gap:8px!important}
+.vmx-action-icon{width:17px!important;height:17px!important;flex:0 0 17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;vertical-align:middle}
+.offer-menu-item.vmx-has-icon{justify-content:flex-start!important;padding:11px 12px!important}
+.vmx-icon-danger{color:#b42318!important}
+.vmx-icon-success{color:#137a3d!important}
+.project-actions .vmx-has-icon{white-space:normal!important}
+@media(max-width:600px){.vmx-action-icon{width:16px!important;height:16px!important;flex-basis:16px!important}}
+`;document.head.appendChild(style);
+enhance();const observer=new MutationObserver(()=>enhance());observer.observe(document.body,{childList:true,subtree:true});
+})();
