@@ -63,6 +63,10 @@
         <div class="panel-head"><div><h2>Istoric apeluri</h2><p>Registrul apelurilor simulate în această sesiune.</p></div><button id="clearHistory" class="text-btn">Șterge istoricul demo</button></div>
         <div class="table-wrap"><table><thead><tr><th>Contact / Număr</th><th>Direcție</th><th>Data</th><th>Durată</th><th>Rezultat</th><th>Înregistrare</th></tr></thead><tbody id="historyRows"><tr><td colspan="6" class="table-empty">Nu există apeluri înregistrate.</td></tr></tbody></table></div>
       </section>
+      <section class="panel history-panel" id="phoneCrmHistoryPanel">
+        <div class="panel-head"><div><h2>Istoric CRM sincronizat</h2><p>Apelurile primite de la operator vor apărea aici conform permisiunilor contului.</p></div><span class="pill">CRM</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Contact / Număr</th><th>Direcție</th><th>Data</th><th>Durată</th><th>Rezultat</th><th>Înregistrare</th></tr></thead><tbody id="phoneCrmHistoryRows"><tr><td colspan="6" class="table-empty">Istoricul CRM se activează după instalarea schemei telefoniei.</td></tr></tbody></table></div>
+      </section>
       <section id="phoneAdminSettings" class="panel phone-admin-panel" hidden>
         <div class="panel-head"><div><h2>Asociere angajați și PBX</h2><p>Numele sunt preluate automat din profilurile CRM. Aici se completează doar identificatorul intern Moldcell.</p></div><span class="pill">ADMIN</span></div>
         <div class="table-wrap"><table><thead><tr><th>Angajat CRM</th><th>Extensie</th><th>Identificator PBX</th><th>Acțiune</th></tr></thead><tbody id="phoneMappingRows"><tr><td colspan="4">Se încarcă profilurile…</td></tr></tbody></table></div>
