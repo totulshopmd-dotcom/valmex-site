@@ -17,7 +17,7 @@ Never put these values in GitHub, CRM JavaScript, HTML, or client-visible settin
 - Accepts POST JSON or application/x-www-form-urlencoded.
 - Authenticates using crm_token in the body (or x-crm-token header).
 - Stores an idempotent event record.
-- Recognizes Moldcell event commands INCOMING, OUTGOING, ACCEPTED, COMPLETED, CANCELLED and TRANSFERRED.
+- Recognizes Moldcell event commands INCOMING, OUTGOING, ACCEPTED, COMPLETED, CANCELLED and TRANSFERRED, plus a HISTORY callback branch pending sample-payload validation.
 - Attempts contact association only when exactly one existing client matches a normalized phone variant; copies clients.assigned_to to phone_calls.assigned_to.
 - Stores unrecognized callback commands for diagnostics without changing call state.
 
