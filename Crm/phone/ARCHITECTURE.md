@@ -478,3 +478,33 @@ Administratorul păstrează accesul conform funcției existente. Angajații nu p
 - abia după aprobarea explicită se aplică schema și se verifică prin interogări și advisors.
 
 **Rezultat:** auditul confirmă că proiectul are deja infrastructura necesară pentru autentificare, permisiuni, notificări și asocierea cu clienții. Lipsesc doar structurile specifice telefoniei și integrarea oficială Moldcell.
+
+
+## 15. Fundația CRM fără activare Moldcell — 06.12.2026
+
+Au fost adăugate pe branch, fără publicare în producție:
+- `Crm/phone/phone-data.js` — acces la istoricul telefonic prin sesiunea Supabase existentă, identificare client după număr, profiluri active, abonare Realtime și operații de mapare PBX;
+- `Crm/phone/phone-provider.js` — contract neutru pentru adaptorul unui furnizor. Nu conține endpoint-uri sau metode Moldcell presupuse;
+- `Crm/phone/phone-history-ui.js` — încărcare istoric din baza CRM, actualizare Realtime și afișarea clientului/operatorului;
+- `Crm/phone/phone-settings-ui.js` — interfață administrativă pentru asocierea profilurilor CRM cu extensiile/ID-urile PBX;
+- `phone_provider_users` — adăugat în SQL-ul draft, cu administrare doar de către administrator;
+- webhook-ul de fundație — încearcă asocierea identificatorului `user` / `ext` la profilul CRM și setează `employee_id` numai când există o singură potrivire.
+
+Numele angajaților se citesc din `profiles.full_name`; în tabela de mapare se păstrează doar identificatorul PBX și profilul asociat. Interfața de mapare este vizibilă doar administratorului.
+
+### Limite actuale
+- Tabelele telefoniei nu sunt create în Supabase; istoricul persistent și mapările devin funcționale după aplicarea migrației aprobate.
+- Webhook-ul nu este deployat și nu primește încă evenimente Moldcell reale.
+- Adaptorul Moldcell/WebRTC nu este implementat.
+- Nu se inițiază și nu se răspunde la apeluri reale.
+- Nu s-a creat bucket-ul de înregistrări.
+- Nu s-au adăugat permisiuni automat angajaților.
+- Nu s-a modificat branch-ul main și nu s-a făcut deploy.
+
+### Testare rămasă înainte de integrare
+1. Verificare sintaxă și testare izolată a scripturilor frontend.
+2. Aplicare controlată a migrației numai după aprobarea explicită.
+3. Test RLS cu administrator și două conturi angajat.
+4. Test de mapare extensie/profil și asociere client după număr.
+5. Test notificări CRM și actualizare Realtime.
+6. Test responsive în browser pe desktop, tabletă și mobil.
