@@ -1,0 +1,14 @@
+/* VALMEX CRM shared component system — buttons and action controls */
+:root{--vmx-red:#E30613;--vmx-ink:#263244;--vmx-muted:#667085;--vmx-border:#E4E7EC;--vmx-surface:#F2F4F7;--vmx-green:#16834A;--vmx-danger:#B42318;--vmx-radius:10px;--vmx-control-height:42px}
+.vmx-has-icon{display:inline-flex!important;align-items:center!important;justify-content:center;gap:8px!important}
+.vmx-action-icon{width:17px!important;height:17px!important;flex:0 0 17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;vertical-align:middle}
+.vmx-icon-danger{color:var(--vmx-danger)!important}.vmx-icon-success{color:var(--vmx-green)!important}
+.quote [data-project],.quote [data-offer-action="print"],.quote [data-offer-action="edit"]{min-height:var(--vmx-control-height)!important;border-radius:var(--vmx-radius)!important;padding:10px 14px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;transition:background .16s,border-color .16s,transform .16s!important}
+.quote [data-project]{background:#fff!important;color:#B42332!important;border:1px solid #E7C7CB!important}
+.quote [data-project]:hover{background:#FFF5F5!important;border-color:#E3A6AC!important}
+.quote [data-offer-action="print"]{background:var(--vmx-surface)!important;color:#344054!important;border:1px solid var(--vmx-border)!important}
+.quote [data-offer-action="print"]:hover{background:#E9EDF2!important}
+.quote [data-offer-action="edit"]{background:var(--vmx-red)!important;color:#fff!important;border:1px solid var(--vmx-red)!important}
+.quote [data-offer-action="edit"]:hover{background:#C9000B!important}
+.offer-menu-item.vmx-has-icon{justify-content:flex-start!important;padding:11px 12px!important}
+@media(max-width:600px){.vmx-action-icon{width:16px!important;height:16px!important;flex-basis:16px!important}.quote [data-project],.quote [data-offer-action="print"],.quote [data-offer-action="edit"]{min-height:40px!important;padding:9px 12px!important}}
