@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
-const categories=["chat","lead","offer","form","task","project","system"];
+const categories=["chat","lead","offer","form","task","project","system","phone"];
 const b64=(input:string)=>btoa(input).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 function base64url(data:Uint8Array){let s="";for(const b of data)s+=String.fromCharCode(b);return b64(s);}
 async function signJwt(service:any){
