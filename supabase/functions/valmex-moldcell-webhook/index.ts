@@ -2,10 +2,14 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
-function secret(name: string): string {
-  const value = Deno.env.get(name);
-  if (!value) throw new Error("Missing required server secret: " + name);
-  return value;
+function envValue(name: string): string {
+  const raw = Deno.env.get(name);
+  if (!raw) throw new Error("Missing required server secret: " + name);
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.default === "string" && parsed.default) return parsed.default;
+  } catch { /* plain secret value */ }
+  return raw;
 }
 
 function constantTimeEqual(a: string, b: string): boolean {
@@ -24,7 +28,7 @@ async function digest(value: string): Promise<string> {
 }
 
 function normalizePhone(value: unknown): string {
-  const digits = String(value ?? "").replace(/\\D/g, "");
+  const digits = String(value ?? "").replace(/\D/g, "");
   if (!digits) return "";
   if (digits.startsWith("00")) return "+" + digits.slice(2);
   if (digits.length === 8) return "+373" + digits;
@@ -90,9 +94,7 @@ function safePayload(body: Record<string, unknown>): Record<string, unknown> {
     "diversion", "ext", "groupRealName", "second_callid", "status", "duration", "start",
     "date", "record", "clid", "show_phone"];
   const result: Record<string, unknown> = {};
-  for (const key of allowed) {
-    if (body[key] !== undefined) result[key] = body[key];
-  }
+  for (const key of allowed) if (body[key] !== undefined) result[key] = body[key];
   return result;
 }
 
@@ -109,8 +111,7 @@ Deno.serve(async (req: Request) => {
   try {
     const body = await readPayload(req);
     const receivedToken = text(body.crm_token ?? req.headers.get("x-crm-token"), 1000);
-    const expectedToken = secret("MOLDCELL_CRM_TOKEN");
-    if (!receivedToken || !constantTimeEqual(receivedToken, expectedToken)) {
+    if (!receivedToken || !constantTimeEqual(receivedToken, envValue("MOLDCELL_CRM_TOKEN"))) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: JSON_HEADERS });
     }
 
@@ -120,86 +121,76 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: "Missing command or callid" }), { status: 400, headers: JSON_HEADERS });
     }
 
-    const supabaseUrl = secret("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SECRET_KEYS") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!serviceKey) throw new Error("Missing Supabase server key");
-    const admin = createClient(supabaseUrl, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    const admin = createClient(envValue("SUPABASE_URL"),
+      Deno.env.get("SUPABASE_SECRET_KEYS") ? envValue("SUPABASE_SECRET_KEYS") : envValue("SUPABASE_SERVICE_ROLE_KEY"),
+      { auth: { persistSession: false, autoRefreshToken: false } });
 
     const normalized = safePayload(body);
     const providerEventId = await digest("moldcell|" + command + "|" + providerCallId + "|" + JSON.stringify(normalized));
     const { error: eventError } = await admin.from("phone_provider_events").upsert({
-      provider: "moldcell",
-      provider_event_id: providerEventId,
-      provider_call_id: providerCallId,
-      event_type: command,
-      processing_status: "received",
-      payload: normalized,
+      provider: "moldcell", provider_event_id: providerEventId, provider_call_id: providerCallId,
+      event_type: command, processing_status: "received", payload: normalized,
     }, { onConflict: "provider,provider_event_id", ignoreDuplicates: true });
     if (eventError) throw eventError;
 
-    if (command === "INCOMING" || command === "OUTGOING" || command === "ACCEPTED" ||
-        command === "COMPLETED" || command === "CANCELLED" || command === "TRANSFERRED") {
+    if (["INCOMING", "OUTGOING", "ACCEPTED", "COMPLETED", "CANCELLED", "TRANSFERRED"].includes(command)) {
       const phone = normalizePhone(body.phone);
       let contactId: string | null = null;
       let assignedTo: string | null = null;
-
       if (phone) {
-        const digits = phone.replace(/\\D/g, "");
-        const variants = [...new Set([phone, digits, "+" + digits, digits.startsWith("373") ? "0" + digits.slice(3) : ""])]
-          .filter(Boolean);
-        const { data: matches, error: clientError } = await admin.from("clients")
+        const digits = phone.replace(/\D/g, "");
+        const variants = [...new Set([phone, digits, "+" + digits,
+          digits.startsWith("373") ? "0" + digits.slice(3) : ""])].filter(Boolean);
+        const { data: matches, error } = await admin.from("clients")
           .select("id,assigned_to").in("phone", variants).is("deleted_at", null).limit(2);
-        if (clientError) throw clientError;
+        if (error) throw error;
         if (matches?.length === 1) {
           contactId = matches[0].id;
           assignedTo = matches[0].assigned_to || null;
         }
       }
 
-      const status = eventStatus(command);
+      const direction = directionOf(body);
       const now = new Date().toISOString();
       const row: Record<string, unknown> = {
-        provider: "moldcell",
-        provider_call_id: providerCallId,
-        direction: directionOf(body),
-        from_number: directionOf(body) === "incoming" ? phone : text(body.clid, 40) || null,
-        to_number: directionOf(body) === "incoming" ? text(body.clid, 40) || null : phone || null,
-        contact_id: contactId,
-        assigned_to: assignedTo,
-        status: status || "active",
-        updated_at: now,
+        provider: "moldcell", provider_call_id: providerCallId, direction,
+        status: eventStatus(command) || "active", updated_at: now,
       };
+      if (phone) {
+        if (direction === "incoming") row.from_number = phone;
+        else row.to_number = phone;
+      }
+      const clid = text(body.clid, 40);
+      if (clid) {
+        if (direction === "incoming") row.to_number = clid;
+        else row.from_number = clid;
+      }
+      if (contactId) row.contact_id = contactId;
+      if (assignedTo) row.assigned_to = assignedTo;
       if (command === "INCOMING" || command === "OUTGOING") row.started_at = now;
       if (command === "ACCEPTED") row.answered_at = now;
       if (command === "COMPLETED" || command === "CANCELLED") row.ended_at = now;
-
-      const { error: callError } = await admin.from("phone_calls").upsert(row, {
+      const { error } = await admin.from("phone_calls").upsert(row, {
         onConflict: "provider,provider_call_id",
       });
-      if (callError) throw callError;
-    } else if (command === "history") {
-      // History callback shape and recording-link access need final confirmation
-      // against Moldcell's tenant-specific configuration before importing audio.
+      if (error) throw error;
+    } else if (command === "HISTORY") {
+      // History callback field mapping and recording-link behavior must be validated
+      // against a real Moldcell sample before relying on this branch.
       const historyStatus = text(body.status, 40).toLowerCase();
+      const duration = Number(body.duration);
       const row: Record<string, unknown> = {
-        provider: "moldcell",
-        provider_call_id: providerCallId,
-        direction: directionOf(body),
+        provider: "moldcell", provider_call_id: providerCallId, direction: directionOf(body),
         status: historyStatus.includes("miss") ? "missed" :
           historyStatus.includes("reject") ? "rejected" : "completed",
-        duration_seconds: Number.isFinite(Number(body.duration)) ? Math.max(0, Math.trunc(Number(body.duration))) : null,
-        ended_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        ended_at: new Date().toISOString(), updated_at: new Date().toISOString(),
       };
-      const { error: callError } = await admin.from("phone_calls").upsert(row, {
+      if (Number.isFinite(duration) && duration >= 0) row.duration_seconds = Math.trunc(duration);
+      const { error } = await admin.from("phone_calls").upsert(row, {
         onConflict: "provider,provider_call_id",
       });
-      if (callError) throw callError;
+      if (error) throw error;
     } else {
-      // Keep unknown callback commands in the event log for diagnostics, without
-      // mutating call state based on an unrecognized payload.
       console.info("Moldcell callback stored without state transition:", command);
     }
 
