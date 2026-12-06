@@ -53,6 +53,23 @@
     if (error) throw error;
     return data || [];
   }
+  async function listClients(filters) {
+    const opts = filters || {};
+    const limit = Math.min(Math.max(Number(opts.limit) || 100, 1), 200);
+    let query = db().from('clients')
+      .select('id,first_name,last_name,phone,assigned_to,created_at')
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false, nullsFirst: false })
+      .limit(limit);
+    if (opts.search) {
+      const q = String(opts.search).replace(/[,%()]/g, ' ').trim();
+      if (q) query = query.or('first_name.ilike.%' + q + '%,last_name.ilike.%' + q + '%,phone.ilike.%' + q + '%');
+    }
+    if (opts.assignedTo) query = query.eq('assigned_to', opts.assignedTo);
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  }
   async function findClientsByPhone(value) {
     const normalized = normalizePhone(value);
     if (!normalized) return [];
@@ -109,7 +126,7 @@
   }
 
   w.VALMEX_PHONE_DATA = Object.freeze({
-    normalizePhone, currentProfile, listCalls, findClientsByPhone, subscribe,
+    normalizePhone, currentProfile, listCalls, listClients, findClientsByPhone, subscribe,
     listEmployeeProfiles, listProviderMappings, saveProviderMapping, removeProviderMapping
   });
 })(window);
