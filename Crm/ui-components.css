@@ -23,3 +23,17 @@ button.btn:focus-visible,.btn:focus-visible,button.primary:focus-visible,button.
 .modalhead,.dialoghead{border-top-left-radius:16px;border-top-right-radius:16px}
 .confirm-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 @media(max-width:600px){:root{--vmx-control-height:40px}button.btn,.btn,button.primary,button.secondary,button.danger{min-height:40px}.modal,.dialog{border-radius:14px}}
+
+
+/* VALMEX CRM — standardul comun pentru acțiuni în toate modulele */
+:root{--vmx-control-height:42px;--vmx-radius-control:10px;--vmx-red:#E30613;--vmx-red-hover:#C9000B;--vmx-ink:#263244;--vmx-border:#E4E7EC;--vmx-surface:#F2F4F7;--vmx-green:#16834A;--vmx-danger:#B42318}
+button.btn,button.primary,button.secondary,button.danger,button.red,button.light,button.action,.btn,.primary,.secondary,.danger,.red,.light,.action,a.open-file,.open-file{min-height:var(--vmx-control-height);border-radius:var(--vmx-radius-control);font-weight:600;letter-spacing:0;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+button.btn:focus-visible,button.primary:focus-visible,button.secondary:focus-visible,button.danger:focus-visible,button.action:focus-visible,.btn:focus-visible,.primary:focus-visible,.secondary:focus-visible,.danger:focus-visible,.action:focus-visible,a.open-file:focus-visible{outline:3px solid rgba(227,6,19,.18);outline-offset:2px}
+button.primary,.btn.primary,.btn.red,button.red,.primary,.red{background:var(--vmx-red);border-color:var(--vmx-red);color:#fff}
+button.primary:hover,.btn.primary:hover,.btn.red:hover,button.red:hover,.primary:hover,.red:hover{background:var(--vmx-red-hover);border-color:var(--vmx-red-hover)}
+button.secondary,.btn.secondary,.btn.light,button.light,.secondary,.light,button.action,.action,a.open-file,.open-file{background:#fff;border:1px solid var(--vmx-border);color:#344054}
+button.secondary:hover,.btn.secondary:hover,.btn.light:hover,button.light:hover,.secondary:hover,.light:hover,button.action:hover,.action:hover,a.open-file:hover,.open-file:hover{background:#F8FAFC;border-color:#C8CDD5;color:#1D2939}
+button.danger,.btn.danger,.danger{background:#FEF3F2;border:1px solid #FECDCA;color:var(--vmx-danger)}
+button.danger:hover,.btn.danger:hover,.danger:hover{background:#FEE4E2;border-color:#FDA29B}
+.vmx-has-icon{gap:8px!important}.vmx-action-icon{width:17px!important;height:17px!important;flex:0 0 17px!important}
+@media(max-width:600px){:root{--vmx-control-height:40px}.vmx-action-icon{width:16px!important;height:16px!important;flex-basis:16px!important}}
