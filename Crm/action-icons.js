@@ -1,7 +1,7 @@
 (()=>{'use strict';
 if(window.__vmxActionIcons)return;window.__vmxActionIcons=true;
 const icons={
-'proiect':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2m8 2V2M3 9h18M8 13h3m-3 3h7"/>',
+'proiect':'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/>' ,
 'deschide':'<path d="M14 3h7v7M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>',
 'editeaza':'<path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/>',
 'sterge':'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',
@@ -32,6 +32,7 @@ function iconFor(label){
  if(/client/.test(t))return 'client';
  if(/document|oferta|contract|certificat|fisier/.test(t))return 'file';
  if(/plata|achitare|factura/.test(t))return 'payment';
+ if(/deschide.*proiect|proiect.*deschide/.test(t))return 'proiect';
  if(/proiect/.test(t))return 'proiect';
  if(/deschide|vezi|detalii|acces/.test(t))return 'deschide';
  if(/adauga|creeaza|nou/.test(t))return 'adauga';
