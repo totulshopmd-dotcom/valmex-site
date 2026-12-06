@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ro"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f6f9"><title>VALMEX CRM · Telefonie</title>
+<meta name="theme-color" content="#f4f6f9"><meta name="crm-shell" content="standalone"><title>VALMEX CRM · Telefonie</title>
 <link rel="stylesheet" href="./phone-professional.css?v=20261206-2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../services/supabase.js"></script>
@@ -61,7 +61,19 @@
     if(permissionError||!permission) {
       window.VALMEX_PHONE_ACCESS_GRANTED=false;
       document.body.style.visibility="visible";
-      document.querySelector(".app").innerHTML="<main style=\\"padding:36px;font:14px Arial\\"><h2>Acces nepermis</h2><p>Contul nu are permisiunea Telefonie. Solicită administratorului activarea accesului.</p><a href=\\"../dashboard.html\\">Înapoi în CRM</a></main>";
+      const shell=document.querySelector(".app");
+      shell.replaceChildren();
+      const denied=document.createElement("main");
+      denied.style.cssText="padding:36px;font:14px Arial";
+      const heading=document.createElement("h2");
+      heading.textContent="Acces nepermis";
+      const message=document.createElement("p");
+      message.textContent="Contul nu are permisiunea Telefonie. Solicită administratorului activarea accesului.";
+      const back=document.createElement("a");
+      back.href="../dashboard.html";
+      back.textContent="Înapoi în CRM";
+      denied.append(heading,message,back);
+      shell.append(denied);
       return;
     }
   }
