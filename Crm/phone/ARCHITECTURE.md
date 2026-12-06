@@ -382,3 +382,29 @@ Nu se activează încă apeluri reale, migrații de producție, import audio sau
 ### 12.7 Ce rămâne specific operatorului
 
 Pentru Moldcell trebuie completate doar datele și mecanismele confirmate oficial: URL-uri, chei, tokenuri, maparea utilizatorilor/extensiilor, endpoint-ul de evenimente, metoda WebRTC/SIP și accesul la înregistrări. Dacă Moldcell oferă SDK-ul WebRTC, adaptorul îl va folosi. Dacă nu, vom activa numai varianta oficial suportată (Communicator/softphone sau click-to-call), fără să compromitem nucleul CRM.
+
+
+## 13. Stadiul implementării — laborator UI
+
+Au fost adăugate pe branch-ul de dezvoltare:
+- `Crm/phone/index.html` — laboratorul de telefonie;
+- `Crm/phone/phone-widget.css` — interfață responsive;
+- `Crm/phone/phone-widget.js` — manager local de sesiuni demo;
+- legătură „Telefonie” în dashboard, lângă modulul Chat;
+- verificare sesiune Supabase și profil activ înainte de afișarea paginii.
+
+Funcții demonstrabile în laborator:
+- tastatură numerică și inițiere apel demo;
+- simulare apel primit și răspuns;
+- încheiere apel și înregistrare în istoricul local al sesiunii;
+- listă de apeluri active și limită de cinci sesiuni simulate;
+- fereastră de apel și widget minimizat;
+- layout desktop, tabletă și mobil.
+
+Limitări cunoscute ale acestei etape:
+- datele demo există doar în memoria paginii și dispar la reîncărcare;
+- butonul de mut și controalele audio sunt doar vizuale în demo;
+- nu există conexiune audio, webhook, import istoric sau fișiere de înregistrare reale;
+- pagina este pe branch-ul de dezvoltare și nu este încă integrată în producție.
+
+Următoarea etapă: auditarea permisiunilor CRM și a schemei Supabase, apoi proiectarea modelului de date și a Edge Functions fără a introduce credențiale PBX în frontend.
