@@ -408,3 +408,73 @@ Limitări cunoscute ale acestei etape:
 - pagina este pe branch-ul de dezvoltare și nu este încă integrată în producție.
 
 Următoarea etapă: auditarea permisiunilor CRM și a schemei Supabase, apoi proiectarea modelului de date și a Edge Functions fără a introduce credențiale PBX în frontend.
+
+
+## 14. Audit efectiv al proiectului Supabase — 06.12.2026
+
+Audit efectuat în proiectul conectat `qejnbbzhpvfjeqzwotwt`. Au fost executate doar interogări de citire; nu s-au creat/alterat tabele, politici, funcții, bucket-uri sau secrete.
+
+### 14.1 Structuri reutilizabile confirmate
+
+- `profiles`: profilurile utilizatorilor, cu `id`, `full_name`, `role`, `active`.
+- `employee_permissions`: permisiuni individuale cu `employee_id`, `permission_key`, `granted`.
+- `clients`: registrul unic de clienți, cu număr de telefon, nume, responsabil și status.
+- `activities`: jurnalul activităților CRM asociabile unui client și unui angajat.
+- `crm_notifications`: notificări individuale, cu destinatar, tip, text, payload, URL și marcaj de citire.
+- `crm_fcm_devices`: dispozitive FCM înregistrate pentru utilizatori.
+
+Tabelele relevante enumerate mai sus au RLS activ. Sistemul are funcțiile `current_user_role()` și `has_crm_permission(text)`; administratorul primește acces complet prin funcția existentă, iar angajații sunt verificați prin `employee_permissions`.
+
+### 14.2 Stocare existentă
+
+Bucket-uri private identificate:
+- `valmex-chat`
+- `valmex-clienti`
+- `valmex-internal`
+- `valmex-profile-photos`
+
+Bucket-ul public existent este pentru activele Auto Tracker, nu pentru documente sau audio confidențial. Recomandarea rămâne un bucket distinct `valmex-call-recordings`, privat, cu politici separate. Nu am creat bucket-ul.
+
+### 14.3 Infrastructură existentă
+
+- Notificările CRM sunt deja persistate și legate de destinatar.
+- FCM este deja integrat prin funcții Edge dedicate.
+- Există funcții Edge active pentru chat, lead intake, notificări și administrare angajați.
+- Nu există tabele de apeluri, evenimente PBX sau înregistrări telefonice.
+- Nu a fost identificat un conector Moldcell deja instalat în Edge Functions.
+
+### 14.4 Consecințe pentru modelul telefoniei
+
+Nu se creează:
+- tabele noi pentru contacte sau profiluri;
+- un al doilea registru de notificări;
+- un al doilea sistem de roluri.
+
+Modelul de date propus se limitează la:
+1. `phone_calls` — registrul normalizat al apelurilor și legăturile către `clients` / `profiles`;
+2. `phone_provider_events` — inbox idempotent pentru evenimente PBX și reconciliere;
+3. `phone_recordings` — metadate și cale privată către fișier, fără URL public;
+4. opțional `phone_provider_users` — maparea profilului CRM către extensia/login-ul Moldcell, dacă nu există deja o mapare în configurarea PBX.
+
+Cheile API Moldcell, tokenul PBX și orice secret webhook rămân în secretele Edge Functions. Nu se salvează în tabele accesibile frontendului.
+
+### 14.5 Permisiune CRM
+
+A fost adăugată în branch permisiunea UI `phone.access`:
+- înregistrare în `Crm/modules/module-registry.js`;
+- mapare în `Crm/services/permissions.js`;
+- shortcut-ul dashboard folosește `phone.access`;
+- pagina telefoniei verifică profilul activ și, pentru angajați, permisiunea individuală.
+
+Administratorul păstrează accesul conform funcției existente. Angajații nu primesc automat permisiunea nouă; aceasta trebuie acordată explicit prin administrarea permisiunilor. Nicio înregistrare de permisiune nu a fost adăugată direct în baza de date.
+
+### 14.6 Următorul pas tehnic
+
+Înainte de orice migrare pe baza live:
+- definim exact cine poate vedea toate apelurile și cine doar apelurile proprii/alocate;
+- stabilim dacă angajații pot asculta/descărca înregistrări și ce roluri au acest drept;
+- pregătim SQL-ul de migrare și politicile RLS folosind funcțiile de autorizare deja existente;
+- verificăm compatibilitatea Data API pentru tabele noi, deoarece Supabase a schimbat implicit expunerea tabelelor noi;
+- abia după aprobarea explicită se aplică schema și se verifică prin interogări și advisors.
+
+**Rezultat:** auditul confirmă că proiectul are deja infrastructura necesară pentru autentificare, permisiuni, notificări și asocierea cu clienții. Lipsesc doar structurile specifice telefoniei și integrarea oficială Moldcell.
