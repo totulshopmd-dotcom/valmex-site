@@ -6,6 +6,7 @@ const MAX=5;
 const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const phone=()=>String($('phoneNumber').value||'').trim();
 function render(){
+ const selected=state.calls.find(c=>c.id===state.selected);$('answerBtn').hidden=!(selected&&selected.status==='ringing');$('muteBtn').hidden=!!(selected&&selected.status==='ringing');
  const active=state.calls.filter(c=>c.status==='active'||c.status==='ringing');
  $('statCalls').textContent=state.history.length+active.length;
  $('statActive').textContent=active.length+' / '+MAX;
@@ -33,7 +34,7 @@ $('clearNumber').addEventListener('click',()=>$('phoneNumber').value='');
 $('callBtn').addEventListener('click',()=>start(phone(),'out'));
 $('incomingBtn').addEventListener('click',()=>start('+373 69 000 123','in'));
 $('activeCalls').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(b)finish(Number(b.dataset.end),'Finalizat');});
-$('hangupBtn').addEventListener('click',()=>{if(state.selected)finish(state.selected,'Finalizat');});
+$('answerBtn').addEventListener('click',()=>{const c=state.calls.find(x=>x.id===state.selected);if(c&&c.status==='ringing'){c.status='active';c.answeredAt=Date.now();$('modalState').textContent='APEL ÎN CURS';render();}});\n$('hangupBtn').addEventListener('click',()=>{if(state.selected){const c=state.calls.find(x=>x.id===state.selected);finish(state.selected,c&&c.status==='ringing'?'Nepreluat':'Finalizat');}});
 $('modalMinimize').addEventListener('click',()=>{$('callModal').hidden=true;$('phoneFloat').hidden=false;state.expanded=false;});
 $('minimizeBtn').addEventListener('click',()=>{$('phoneFloat').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
 $('floatExpand').addEventListener('click',()=>{if(state.selected){$('callModal').hidden=false;$('phoneFloat').hidden=true;}else{window.scrollTo({top:0,behavior:'smooth'});$('phoneNumber').focus();}});
