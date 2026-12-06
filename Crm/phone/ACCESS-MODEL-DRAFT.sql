@@ -122,7 +122,7 @@ using (
     select 1 from public.phone_calls c
     where c.id = phone_recordings.call_id
       and (
-        public.current_user_role() = 'administrator'
+        public.current_user_role() in ('administrator','admin')
         or c.employee_id = (select auth.uid())
         or c.assigned_to = (select auth.uid())
       )
