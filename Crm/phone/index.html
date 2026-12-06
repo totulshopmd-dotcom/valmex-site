@@ -17,6 +17,7 @@
    <div><h1 id="ttl">Apeluri recente</h1><p id="sub">Istoric și activitate telefonică din CRM</p></div>
    <div style="display:flex;align-items:center;gap:8px;min-width:0">
     <span class="pill" id="voipPill">Operator neconectat</span>
+    <button id="mobileDialBtn" class="admin-btn mobile-dial-btn" type="button">Tastatură</button>
     <button id="settingsBtn" class="admin-btn" type="button" hidden>Asociere PBX</button>
     <div class="identity" id="identity"><span class="av">V</span><span class="identity-copy"><b>Cont CRM</b><small>Sesiune autentificată</small></span></div>
    </div>
@@ -24,7 +25,6 @@
   <main class="main" id="main">
    <section class="view on" id="v-calls"></section>
    <section class="view" id="v-contacts"></section>
-   <section class="view" id="v-keypad"></section>
    <section class="view" id="v-cb"></section>
    <section class="view" id="v-rec"></section>
    <section class="view" id="v-rep"></section>
@@ -46,7 +46,7 @@
 <script src="./phone-data.js?v=20261206-2"></script>
 <script src="./phone-provider.js"></script>
 <script src="./phone-settings-ui.js"></script>
-<script src="./phone-app.js?v=20261206-4"></script>
+<script src="./phone-app.js?v=20261206-5"></script>
 <script>
 (async function(){
  try {
