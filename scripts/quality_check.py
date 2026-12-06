@@ -177,13 +177,16 @@ if REGISTRY.is_file():
             if "sidebar-theme.css" not in page_text:
                 fail("Dashboard must use the shared CRM sidebar stylesheet")
         elif '<meta name="crm-shell" content="standalone">' in page_text:
-            # Purpose-built tools may use their own focused navigation shell.
-            # They must retain a semantic header, main content and a return path to CRM.
-            if not re.search(r"<header\\b", page_text, re.IGNORECASE):
+            # Purpose-built tools use a dedicated navigation shell instead of the shared sidebar.
+            # Keep a semantic header, main content and a direct return path to the CRM dashboard.
+            lower_page = page_text.lower()
+            if "<header" not in lower_page:
                 fail(f"Standalone CRM tool header missing on Crm/{page_name}")
-            if not re.search(r"<main\\b", page_text, re.IGNORECASE):
+            if "<main" not in lower_page:
                 fail(f"Standalone CRM tool main content missing on Crm/{page_name}")
-            if not re.search(r'href=["\\'](?:\\./)?dashboard\\.html(?:[?#][^"\\']*)?["\\']', page_text, re.IGNORECASE):
+            dashboard_links = ('href="dashboard.html"', 'href="../dashboard.html"',
+                               "href='dashboard.html'", "href='../dashboard.html'")
+            if not any(link in lower_page for link in dashboard_links):
                 fail(f"Standalone CRM tool return link missing on Crm/{page_name}")
         elif 'id="valmexApp"' in page_text:
             if "components/app-shell.js" not in page_text:
