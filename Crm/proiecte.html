@@ -261,7 +261,7 @@ function renderProjects(){
 <td><span class="status ${escapeHtml(p.status)}">${escapeHtml(statusNames[p.status]||p.status)}</span></td>
 <td><div class="project-actions">
 <a class="open-file" href="fisa-proiect.html?id=${encodeURIComponent(p.id)}">Deschide fișa</a>
-<button class="action" type="button" data-vmx-reminder data-entity-type="project" data-source-type="project" data-entity-id="${escapeHtml(p.id)}" data-client-id="${escapeHtml(p.client_id)}" data-project-id="${escapeHtml(p.id)}" data-target-url="https://valmex.md/Crm/fisa-proiect.html?id=${encodeURIComponent(p.id)}" data-entity-label="Proiect" data-record-label="${escapeHtml(p.project_code+" · "+p.title)}">＋ Reamintire</button>
+<button class="action" type="button" data-vmx-reminder data-entity-type="project" data-source-type="project" data-entity-id="${escapeHtml(p.id)}" data-client-id="${escapeHtml(p.client_id)}" data-project-id="${escapeHtml(p.id)}" data-target-url="https://valmex.md/Crm/fisa-proiect.html?id=${encodeURIComponent(p.id)}" data-entity-label="Proiect" data-record-label="${escapeHtml(p.project_code+" · "+p.title)}">Reamintire</button>
 ${canEdit?`<button class="action" data-edit="${escapeHtml(p.id)}">Editează</button>`:""}
 ${canDelete?`<button class="action delete-action" data-delete="${escapeHtml(p.id)}" style="border-color:#e30613;color:#b0000b">Șterge</button>`:""}
 </div></td>
