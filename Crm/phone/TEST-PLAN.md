@@ -33,7 +33,17 @@ Toate apelurile din interfață sunt simulate local; nu se apelează numere real
 6. Layout-ul este verificat pe mobil, tabletă și desktop.
 7. Navigarea în alte module nu elimină widgetul persistent.
 
-## D. Teste de integrare — numai după aprobarea migrării
+## D. Notificări telefonice — numai după aprobarea migrării
+
+1. Apel primit: feed CRM și FCM sunt direcționate către angajatul PBX asociat și/sau responsabilul clientului.
+2. Fără asociere de angajat și fără responsabil client: fallback către administratorii activi.
+3. Angajatul primește push numai dacă administratorul i-a activat categoria `phone` în permisiunile FCM.
+4. Preferința personală `phone=false` sau `push_enabled=false` oprește FCM pentru acel utilizator.
+5. Evenimentele duplicate nu trebuie să creeze notificări duplicate în feed.
+6. Apelurile pierdute se testează numai după confirmarea formatului real Moldcell pentru callback-ul `HISTORY`; câmpul `status` nu este încă validat cu un exemplu oficial.
+7. Dacă Firebase nu este configurat sau livrarea FCM eșuează, callback-ul PBX trebuie să poată salva evenimentul în CRM.
+
+## E. Teste de integrare — numai după aprobarea migrării
 
 - Administrator versus doi angajați cu permisiuni diferite.
 - RLS pentru apeluri, mapări PBX, evenimente și înregistrări.
@@ -42,7 +52,7 @@ Toate apelurile din interfață sunt simulate local; nu se apelează numere real
 - Numere necunoscute, clienți multipli cu același număr și mapări PBX duplicate.
 - Link-uri și fișiere audio doar prin mecanism privat autorizat.
 
-## E. Rezultatul verificării automate curente
+## F. Rezultatul verificării automate curente
 
 - Sintaxa JavaScript verificată pentru `phone-widget.js`, `phone-history-ui.js`, `phone-data.js`, `phone-settings-ui.js`, `phone-provider.js` și `phone-dock.js`: fără erori de parsare.
 - Scriptul inline din `index.html`: fără erori de parsare.
