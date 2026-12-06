@@ -41,7 +41,7 @@ function iconFor(label){
 }
 function enhance(root=document){
  root.querySelectorAll('button,a.action,a.open-file,[role=button]').forEach(el=>{
-  if(el.dataset.vmxIconDone||el.querySelector('img,svg,.offer-social-icon'))return;
+  if(el.dataset.vmxIconDone||el.classList.contains('offer-menu-item')||el.querySelector('img,svg,.offer-social-icon'))return;
   const label=(el.getAttribute('aria-label')||el.innerText||el.textContent||'').trim();
   if(!label)return;
   const key=iconFor(label);if(!key)return;
