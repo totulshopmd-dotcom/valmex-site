@@ -69,3 +69,11 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
  #v-calls .row.h{display:none}
  #v-calls .row:not(.h){grid-template-columns:minmax(0,1fr) auto}
 }
+
+/* One dialer: right rail on desktop/tablet, compact modal on mobile */
+.mobile-dial-btn{display:none}
+.popup-dial{border:0;box-shadow:none;overflow:visible;padding:0;min-height:0}
+.md:has(.popup-dial){width:min(390px,calc(100vw - 28px))}
+.md:has(.popup-dial) .mb{padding:12px}
+@media(max-width:999px){.mobile-dial-btn{display:inline-flex;align-items:center;justify-content:center}}
+@media(max-width:520px){.md:has(.popup-dial){width:min(360px,calc(100vw - 24px))}.md:has(.popup-dial) .mb{padding:9px}.popup-dial .key{height:44px}}
