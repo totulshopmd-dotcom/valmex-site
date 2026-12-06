@@ -21,7 +21,7 @@
     return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ro-RO');
   };
   function render(rows) {
-    const body = $('historyRows');
+    const body = $('phoneCrmHistoryRows');
     if (!body) return;
     if (!rows.length) {
       body.innerHTML = '<tr><td colspan="6" class="table-empty">Nu există apeluri înregistrate.</td></tr>';
@@ -43,14 +43,14 @@
       const d = new Date(call.started_at), n = new Date();
       return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
     });
-    if ($('statCalls')) $('statCalls').textContent = String(callsToday.length);
-    if ($('statMissed')) $('statMissed').textContent = String(rows.filter(c => c.status === 'missed').length);
+    if ($('crmStatCalls')) $('crmStatCalls').textContent = String(callsToday.length);
+    if ($('crmStatMissed')) $('crmStatMissed').textContent = String(rows.filter(c => c.status === 'missed').length);
   }
   async function refresh() {
     try {
       const rows = await window.VALMEX_PHONE_DATA.listCalls({ limit: 100 });
       render(rows);
-      const note = document.querySelector('.history-panel .panel-head p');
+      const note = document.querySelector('#phoneCrmHistoryPanel .panel-head p');
       if (note) note.textContent = 'Istoric sincronizat cu registrul CRM.';
     } catch (error) {
       const note = document.querySelector('.history-panel .panel-head p');
