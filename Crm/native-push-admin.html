@@ -2,7 +2,8 @@
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e30613"><title>Notificări website | VALMEX CRM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f3f6;color:#1c2636;font-family:Arial,sans-serif}.wrap{max-width:950px;margin:auto;padding:28px 18px}.card{background:#fff;border:1px solid #e1e6ed;border-radius:16px;overflow:hidden;margin:15px 0}.head{padding:20px;border-bottom:1px solid #eee}.head h1{margin:0 0 8px;font-size:24px}.head p{margin:0;color:#697586;line-height:1.5;font-size:13px}.body{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{font-weight:700;font-size:12px}.field input,.field textarea{width:100%;padding:12px;border:1px solid #dce1e8;border-radius:9px;font:inherit}.field textarea{min-height:105px;resize:vertical}.hint{font-size:11px;color:#888}.btn{padding:13px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer}.send{background:#e30613;color:white}.send:disabled{opacity:.6}.status{white-space:pre-wrap;line-height:1.5;padding:14px;border-radius:10px;background:#f5f6f8;font-size:13px}.status.ok{background:#e8f7ef;color:#116b3e}.status.err{background:#fff0f0;color:#a40000}.preview{max-width:100%;max-height:160px;display:none;border-radius:10px;object-fit:contain}.foot{padding:16px 20px;border-top:1px solid #eee;display:flex;justify-content:flex-end;gap:10px}@media(max-width:600px){.body{grid-template-columns:1fr}.field.full{grid-column:auto}.wrap{padding:15px}}
-</style></head><body><main class="wrap"><section class="card"><header class="head"><h1>Notificări către vizitatorii VALMEX</h1><p>Expediere către toți abonații Web Push activi ai website-ului. Acest modul nu selectează doar vizitatorii Auto Tracker.</p><p id="audienceCount" class="hint">Se verifică numărul abonaților activi...</p></header>
+</style><link rel="stylesheet" href="ui-components.css?v=20261206-4">
+</head><body><main class="wrap"><section class="card"><header class="head"><h1>Notificări către vizitatorii VALMEX</h1><p>Expediere către toți abonații Web Push activi ai website-ului. Acest modul nu selectează doar vizitatorii Auto Tracker.</p><p id="audienceCount" class="hint">Se verifică numărul abonaților activi...</p></header>
 <div class="body">
 <div class="field"><label>Titlu</label><input id="title" value="VALMEX · Acoperișuri și fațade"></div>
 <div class="field"><label>Link la deschidere</label><input id="url" type="url" value="https://valmex.md/"></div>
@@ -36,4 +37,5 @@ document.getElementById('send').addEventListener('click',async()=>{
  }catch(e){status.className='status err';status.textContent='Expedierea nu a reușit: '+e.message;}
  finally{btn.disabled=false;}
 });
-</script></body></html>
+</script><script src="action-icons.js?v=20261206-5" defer></script>
+</body></html>
