@@ -27,6 +27,15 @@
 `;
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const fmtDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});};
+  const safeTarget=value=>{
+    try{
+      const url=new URL(String(value||'phone/index.html'),window.location.href);
+      if(url.origin!==window.location.origin||!url.pathname.toLowerCase().includes('/crm/'))return 'phone/index.html';
+      const allowed=['phone/index.html','clienti.html','oferte.html','proiecte.html','sarcini.html','chat.html','lead-tracker.html','calculator-live.html'];
+      const relative=url.pathname.toLowerCase().split('/crm/').pop();
+      return allowed.includes(relative)?relative+url.search+url.hash:'phone/index.html';
+    }catch(_){return 'phone/index.html';}
+  };
   function mount(){
     if(document.getElementById('vm-phone-dock'))return;
     const style=document.createElement('style');style.id='vm-phone-dock-style';style.textContent=STYLE;document.head.appendChild(style);
@@ -70,7 +79,7 @@
     const renderNotices=rows=>{
       const unread=rows.filter(x=>!x.read_at).length;badge.textContent=unread>99?'99+':String(unread);badge.classList.toggle('show',unread>0);
       sub.textContent=unread?unread+' notificări noi':'Deschide panoul telefonic';
-      notices.innerHTML=rows.length?rows.slice(0,8).map(row=>'<a class="vm-phone-notice '+(!row.read_at?'unread':'')+'" href="'+esc(row.target_url||'phone/index.html')+'" data-notification-id="'+esc(row.id)+'"><b>'+esc(row.title||'Notificare telefonică')+'</b><span>'+esc(row.body||'')+' · '+esc(fmtDate(row.created_at))+'</span></a>').join(''):'<div class="vm-phone-empty">Nu există notificări telefonice.</div>';
+      notices.innerHTML=rows.length?rows.slice(0,8).map(row=>'<a class="vm-phone-notice '+(!row.read_at?'unread':'')+'" href="'+esc(safeTarget(row.target_url))+'" data-notification-id="'+esc(row.id)+'"><b>'+esc(row.title||'Notificare telefonică')+'</b><span>'+esc(row.body||'')+' · '+esc(fmtDate(row.created_at))+'</span></a>').join(''):'<div class="vm-phone-empty">Nu există notificări telefonice.</div>';
     };
     const refreshNotices=async()=>{const {data,error}=await db.from('crm_notifications').select('id,title,body,created_at,read_at,target_url').eq('recipient_id',user.id).eq('event_type','phone').order('created_at',{ascending:false}).limit(8);if(error)throw error;renderNotices(data||[]);};
     const refreshCalls=async()=>{
