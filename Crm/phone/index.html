@@ -1,114 +1,71 @@
 <!doctype html>
-<html lang="ro">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f6f8">
-<title>VALMEX CRM — Telefonie</title>
-<link rel="stylesheet" href="./phone-widget.css">
+<html lang="ro"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f9"><title>VALMEX CRM · Telefonie</title>
+<link rel="stylesheet" href="./phone-professional.css?v=20261206-1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../services/supabase.js"></script>
-<style>
-.phone-admin-panel{margin-top:16px}
-.phone-admin-panel[hidden]{display:none!important}
-.phone-admin-panel td small{display:block;color:#9299a4;font-size:10px;margin-top:4px}
-.phone-admin-panel input{width:100%;min-width:110px;max-width:220px;padding:9px 10px;border:1px solid #e1e4e8;border-radius:7px;font:inherit;font-size:12px}
-.phone-admin-panel .secondary-btn{padding:8px 11px;white-space:nowrap}
-@media(max-width:760px){.phone-admin-panel .table-wrap{overflow-x:auto}.phone-admin-panel table{min-width:610px}}
-</style>
-</head>
-<body style="visibility:hidden">
-<div class="phone-app">
-  <header class="topbar">
-    <a class="brand" href="../dashboard.html"><span>VAL</span>MEX <small>CRM</small></a>
-    <div class="topbar-right"><span class="environment"><i></i> MOD DEMO · FĂRĂ APELURI REALE</span><button class="avatar" aria-label="Profil">V</button></div>
+</head><body style="visibility:hidden">
+<div class="app">
+ <nav class="side" aria-label="Navigare telefonie">
+  <div class="brand"><b>VALMEX</b> CRM<small>TELEFON &amp; CALL CENTER</small></div>
+  <div class="nav" id="nav"></div>
+  <div class="me"><b>+373 780 26212</b>Număr oficial VALMEX · PBX neconectat</div>
+ </nav>
+ <div class="ws">
+  <header class="top">
+   <div><h1 id="ttl">Apeluri recente</h1><p id="sub">Istoric și activitate telefonică din CRM</p></div>
+   <div style="display:flex;align-items:center;gap:8px;min-width:0">
+    <span class="pill" id="voipPill">Operator neconectat</span>
+    <button id="settingsBtn" class="admin-btn" type="button" hidden>Asociere PBX</button>
+    <div class="identity" id="identity"><span class="av">V</span><span class="identity-copy"><b>Cont CRM</b><small>Sesiune autentificată</small></span></div>
+   </div>
   </header>
-  <main class="workspace">
-    <aside class="sidebar">
-      <a href="../dashboard.html" class="back-link">← Înapoi în CRM</a>
-      <div class="side-label">COMUNICARE</div>
-      <div class="side-active"><span class="side-icon">☎</span> Telefonie</div>
-      <div class="side-note">Panou de test pentru viitoarea integrare Moldcell Virtual PBX.</div>
-      <div class="side-status"><span class="status-dot"></span><div><b>Conector Moldcell</b><small>Neconfigurat</small></div></div>
-    </aside>
-    <section class="content">
-      <div class="page-heading"><div><div class="eyebrow">VALMEX CRM / COMUNICARE</div><h1>Telefonie</h1><p>Apeluri, contacte și înregistrări într-un singur loc.</p></div><button id="minimizeBtn" class="secondary-btn">Minimizează widgetul</button></div>
-      <div class="notice"><b>Mod de test.</b> Acțiunile de apel sunt simulate local. Nu se conectează la rețeaua Moldcell și nu inițiază convorbiri reale.</div>
-      <div class="stats">
-        <article class="stat-card"><span>Apeluri astăzi</span><strong id="statCalls">0</strong><small>În această sesiune demo</small></article>
-        <article class="stat-card"><span>Apeluri active</span><strong id="statActive">0 / 5</strong><small>Capacitate de test</small></article>
-        <article class="stat-card"><span>Apeluri pierdute</span><strong id="statMissed">0</strong><small>Simulate</small></article>
-        <article class="stat-card"><span>Conexiune operator</span><strong class="muted-value">Neconectat</strong><small>Moldcell Virtual PBX</small></article>
-        <article class="stat-card crm-stat"><span>Apeluri CRM astăzi</span><strong id="crmStatCalls">—</strong><small>Date sincronizate din registrul CRM</small></article>
-        <article class="stat-card crm-stat"><span>Apeluri CRM pierdute</span><strong id="crmStatMissed">—</strong><small>Conform istoricului disponibil</small></article>
-      </div>
-      <div class="main-grid">
-        <section class="panel dialer-panel">
-          <div class="panel-head"><div><h2>Tastatură</h2><p>Introdu numărul sau selectează un contact.</p></div><span class="pill">DEMO</span></div>
-          <div class="number-entry"><input id="phoneNumber" type="tel" inputmode="tel" placeholder="+373 6xx xx xxx" autocomplete="off"><button id="clearNumber" aria-label="Șterge numărul">×</button></div>
-          <div class="keypad" id="keypad">
-            <button data-key="1">1<small>&nbsp;</small></button><button data-key="2">2<small>ABC</small></button><button data-key="3">3<small>DEF</small></button>
-            <button data-key="4">4<small>GHI</small></button><button data-key="5">5<small>JKL</small></button><button data-key="6">6<small>MNO</small></button>
-            <button data-key="7">7<small>PQRS</small></button><button data-key="8">8<small>TUV</small></button><button data-key="9">9<small>WXYZ</small></button>
-            <button data-key="*">*</button><button data-key="0">0<small>+</small></button><button data-key="#">#</button>
-          </div>
-          <button id="callBtn" class="call-btn"><span>☎</span> Simulează apel</button>
-          <div id="dialerMessage" class="inline-message" aria-live="polite">Apelurile reale vor fi activate după conectarea operatorului.</div>
-        </section>
-        <section class="panel active-panel">
-          <div class="panel-head"><div><h2>Apeluri active</h2><p>Maximum 5 sesiuni simultane în test.</p></div><span id="activeCount" class="count-badge">0 / 5</span></div>
-          <div id="activeCalls" class="active-list"><div class="empty-state"><span>☎</span><b>Nu există apeluri active</b><small>Pornește un apel demo sau simulează un apel primit.</small></div></div>
-          <button id="incomingBtn" class="incoming-btn">＋ Simulează apel primit</button>
-        </section>
-      </div>
-      <section class="panel history-panel">
-        <div class="panel-head"><div><h2>Istoric apeluri</h2><p>Registrul apelurilor simulate în această sesiune.</p></div><button id="clearHistory" class="text-btn">Șterge istoricul demo</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Contact / Număr</th><th>Direcție</th><th>Data</th><th>Durată</th><th>Rezultat</th><th>Înregistrare</th></tr></thead><tbody id="historyRows"><tr><td colspan="6" class="table-empty">Nu există apeluri înregistrate.</td></tr></tbody></table></div>
-      </section>
-      <section class="panel history-panel" id="phoneCrmHistoryPanel">
-        <div class="panel-head"><div><h2>Istoric CRM sincronizat</h2><p>Apelurile primite de la operator vor apărea aici conform permisiunilor contului.</p></div><span class="pill">CRM</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Contact / Număr</th><th>Direcție</th><th>Data</th><th>Durată</th><th>Rezultat</th><th>Înregistrare</th></tr></thead><tbody id="phoneCrmHistoryRows"><tr><td colspan="6" class="table-empty">Istoricul CRM se activează după instalarea schemei telefoniei.</td></tr></tbody></table></div>
-      </section>
-      <section id="phoneAdminSettings" class="panel phone-admin-panel" hidden>
-        <div class="panel-head"><div><h2>Asociere angajați și PBX</h2><p>Numele sunt preluate automat din profilurile CRM. Aici se completează doar identificatorul intern Moldcell.</p></div><span class="pill">ADMIN</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Angajat CRM</th><th>Extensie</th><th>Identificator PBX</th><th>Acțiune</th></tr></thead><tbody id="phoneMappingRows"><tr><td colspan="4">Se încarcă profilurile…</td></tr></tbody></table></div>
-        <div id="phoneMappingStatus" class="inline-message" aria-live="polite">Asocierile devin active după instalarea schemei telefoniei.</div>
-      </section>
-      <footer>VALMEX CRM · Telefonie · Modul pregătit pentru integrare PBX</footer>
+  <main class="main" id="main">
+   <section class="view on" id="v-calls"></section>
+   <section class="view" id="v-contacts"></section>
+   <section class="view" id="v-keypad"></section>
+   <section class="view" id="v-cb"></section>
+   <section class="view" id="v-rec"></section>
+   <section class="view" id="v-rep"></section>
+   <section class="view" id="v-settings">
+    <section id="phoneAdminSettings" class="panel phone-admin-panel" hidden>
+     <div class="panel-head"><div><h2>Asociere angajați și PBX</h2><p>Numele sunt preluate automat din profilurile CRM. Completează doar extensia sau identificatorul intern Moldcell.</p></div><span class="pill">ADMIN</span></div>
+     <div class="table-wrap"><table><thead><tr><th>Angajat CRM</th><th>Extensie</th><th>Identificator PBX</th><th>Acțiune</th></tr></thead><tbody id="phoneMappingRows"><tr><td colspan="4">Se încarcă profilurile…</td></tr></tbody></table></div>
+     <div id="phoneMappingStatus" class="sub" style="padding:12px 14px" aria-live="polite">Asocierile vor apărea după instalarea schemei telefoniei.</div>
     </section>
+   </section>
+   <aside class="aside" id="aside"></aside>
   </main>
+ </div>
 </div>
-<div id="phoneFloat" class="phone-float" hidden>
-  <button id="floatExpand" class="float-main" aria-label="Deschide telefonia"><span>☎</span><i id="floatIndicator"></i></button>
-  <div class="float-label" id="floatLabel">Telefonie VALMEX</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="md"><div class="mh"><h2 id="mt"></h2><button class="ib" id="mx" type="button" aria-label="Închide">×</button></div><div class="mb" id="mbd"></div><div class="mf" id="mft"></div></div>
 </div>
-<div id="callModal" class="call-modal" hidden>
-  <div class="call-card">
-    <div class="call-card-top"><span class="live-dot"></span><span id="modalState">APEL ÎN CURS</span><button id="modalMinimize" aria-label="Minimizează">−</button></div>
-    <div class="caller-avatar">☎</div><h2 id="modalNumber">+373</h2><p id="modalCaption">Apel demo</p><div id="modalTimer" class="timer">00:00</div>
-    <div class="call-controls"><button id="answerBtn" class="answer-btn" hidden>☎<small>Răspunde</small></button><button id="muteBtn" class="control-btn">◖<small>Mut</small></button><button id="hangupBtn" class="hangup-btn">☎<small>Închide</small></button><button id="expandBtn" class="control-btn">▣<small>Fereastră</small></button></div>
-  </div>
-</div>
-<script src="./phone-widget.js"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./phone-data.js"></script>
-<script src="./phone-history-ui.js"></script>
+<script src="./phone-provider.js"></script>
 <script src="./phone-settings-ui.js"></script>
+<script src="./phone-app.js"></script>
 <script>
 (async function(){
-  try {
-    const db=window.VALMEX_DB;
-    if(!db) throw new Error("Supabase indisponibil");
-    const {data:{session},error}=await db.auth.getSession();
-    if(error||!session) { location.replace("../index.html"); return; }
-    const {data:profile,error:profileError}=await db.from("profiles").select("id,active,role").eq("id",session.user.id).maybeSingle();
-    if(profileError||!profile||profile.active!==true||!profile.role) { await db.auth.signOut(); location.replace("../index.html"); return; }
-    if(!["administrator","admin"].includes(String(profile.role).toLowerCase())) {
-      const {data:permission,error:permissionError}=await db.from("employee_permissions").select("id").eq("employee_id",session.user.id).eq("permission_key","phone.access").eq("granted",true).maybeSingle();
-      if(permissionError||!permission) { document.body.style.visibility="visible"; document.querySelector(".workspace").innerHTML="<main style=\"padding:36px;font:14px Arial\"><h2>Acces nepermis</h2><p>Contul nu are permisiunea Telefonie. Solicită administratorului activarea accesului.</p><a href=\"../dashboard.html\">Înapoi în CRM</a></main>"; return; }
+ try {
+  const db=window.VALMEX_DB;
+  if(!db) throw new Error("Supabase indisponibil");
+  const {data:{session},error}=await db.auth.getSession();
+  if(error||!session) { location.replace("../index.html"); return; }
+  const {data:profile,error:profileError}=await db.from("profiles").select("id,active,role").eq("id",session.user.id).maybeSingle();
+  if(profileError||!profile||profile.active!==true||!profile.role) { await db.auth.signOut(); location.replace("../index.html"); return; }
+  if(!["administrator","admin"].includes(String(profile.role).toLowerCase())) {
+    const {data:permission,error:permissionError}=await db.from("employee_permissions").select("id").eq("employee_id",session.user.id).eq("permission_key","phone.access").eq("granted",true).maybeSingle();
+    if(permissionError||!permission) {
+      document.body.style.visibility="visible";
+      document.querySelector(".app").innerHTML="<main style=\\"padding:36px;font:14px Arial\\"><h2>Acces nepermis</h2><p>Contul nu are permisiunea Telefonie. Solicită administratorului activarea accesului.</p><a href=\\"../dashboard.html\\">Înapoi în CRM</a></main>";
+      return;
     }
-    document.body.style.visibility="visible";
-  } catch(e) { location.replace("../index.html"); }
+  }
+  document.body.style.visibility="visible";
+ } catch(e) { location.replace("../index.html"); }
 })();
 </script>
-</body>
-</html>
+</body></html>
