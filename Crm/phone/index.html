@@ -80,6 +80,10 @@
     if(error||!session) { location.replace("../index.html"); return; }
     const {data:profile,error:profileError}=await db.from("profiles").select("id,active,role").eq("id",session.user.id).maybeSingle();
     if(profileError||!profile||profile.active!==true||!profile.role) { await db.auth.signOut(); location.replace("../index.html"); return; }
+    if(!["administrator","admin"].includes(String(profile.role).toLowerCase())) {
+      const {data:permission,error:permissionError}=await db.from("employee_permissions").select("id").eq("employee_id",session.user.id).eq("permission_key","phone.access").eq("granted",true).maybeSingle();
+      if(permissionError||!permission) { document.body.style.visibility="visible"; document.querySelector(".workspace").innerHTML="<main style=\"padding:36px;font:14px Arial\"><h2>Acces nepermis</h2><p>Contul nu are permisiunea Telefonie. Solicită administratorului activarea accesului.</p><a href=\"../dashboard.html\">Înapoi în CRM</a></main>"; return; }
+    }
     document.body.style.visibility="visible";
   } catch(e) { location.replace("../index.html"); }
 })();
