@@ -59,7 +59,7 @@
     const digits = normalized.replace(/\\D/g, '');
     const variants = [...new Set([normalized, digits, digits.startsWith('373') ? '0' + digits.slice(3) : ''])].filter(Boolean);
     const { data, error } = await db().from('clients')
-      .select('id,full_name,phone,assigned_to')
+      .select('id,first_name,last_name,phone,assigned_to')
       .in('phone', variants).is('deleted_at', null).limit(10);
     if (error) throw error;
     return data || [];
