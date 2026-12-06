@@ -47,6 +47,26 @@ create table if not exists public.phone_recordings (
 );
 create index if not exists phone_recordings_call_idx on public.phone_recordings (call_id);
 
+-- PBX user/extension mapping is maintained by administrators only.
+-- Display names are always joined from profiles.full_name; no duplicate employee names.
+create table if not exists public.phone_provider_users (
+  id uuid primary key default gen_random_uuid(),
+  provider text not null default 'moldcell',
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  provider_user_id text,
+  extension text,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint phone_provider_users_provider_profile_unique unique (provider, profile_id),
+  constraint phone_provider_users_provider_extension_unique unique (provider, extension),
+  constraint phone_provider_users_has_identifier check (
+    nullif(btrim(coalesce(provider_user_id, '')), '') is not null
+    or nullif(btrim(coalesce(extension, '')), '') is not null
+  )
+);
+create index if not exists phone_provider_users_profile_idx on public.phone_provider_users (profile_id);
+
 create table if not exists public.phone_provider_events (
   id uuid primary key default gen_random_uuid(),
   provider text not null default 'moldcell',
@@ -65,12 +85,15 @@ create index if not exists phone_provider_events_call_idx on public.phone_provid
 alter table public.phone_calls enable row level security;
 alter table public.phone_recordings enable row level security;
 alter table public.phone_provider_events enable row level security;
+alter table public.phone_provider_users enable row level security;
 
 revoke all on public.phone_calls from anon, authenticated;
 revoke all on public.phone_recordings from anon, authenticated;
 revoke all on public.phone_provider_events from anon, authenticated;
+revoke all on public.phone_provider_users from anon, authenticated;
 grant select on public.phone_calls to authenticated;
 grant select on public.phone_recordings to authenticated;
+grant select, insert, update, delete on public.phone_provider_users to authenticated;
 
 drop policy if exists "phone_calls_select_scoped" on public.phone_calls;
 create policy "phone_calls_select_scoped"
@@ -78,13 +101,18 @@ on public.phone_calls for select to authenticated
 using (
   public.has_crm_permission('phone.access')
   and (
-    public.current_user_role() = 'administrator'
+    public.current_user_role() in ('administrator','admin')
     or employee_id = (select auth.uid())
     or assigned_to = (select auth.uid())
   )
 );
 
 drop policy if exists "phone_recordings_select_scoped" on public.phone_recordings;
+create policy "phone_provider_users_admin_all"
+on public.phone_provider_users for all to authenticated
+using (public.current_user_role() in ('administrator','admin'))
+with check (public.current_user_role() in ('administrator','admin'));
+
 create policy "phone_recordings_select_scoped"
 on public.phone_recordings for select to authenticated
 using (
