@@ -23,8 +23,16 @@
     const groups=[...new Set((w.VALMEX_MODULES||[]).map(m=>m.group).filter(Boolean))];
     return dashboard+groups.map(group=>{const items=(w.VALMEX_MODULES||[]).filter(m=>m.id!=='dashboard'&&m.group===group&&w.VALMEX_PERMISSIONS.canSeeModule(m.id==='employees'?'employees':m.id,profile));if(!items.length)return '';return `<div class="vm-navgroup"><div class="vm-navtitle">${group}</div>${items.map(m=>`<a class="${m.id===active?'active':''}" href="${m.href}"><span class="vm-ico">${iconSvg(m.id)}</span>${m.title}</a>`).join('')}</div>`}).join('');
   }
+  function ensureSharedControls(){
+    if(!d.getElementById('vmx-shared-ui-css')){
+      const link=d.createElement('link');link.id='vmx-shared-ui-css';link.rel='stylesheet';link.href='ui-components.css?v=20261206-4';d.head.appendChild(link);
+    }
+    if(!d.getElementById('vmx-shared-action-icons')){
+      const script=d.createElement('script');script.id='vmx-shared-action-icons';script.src='action-icons.js?v=20261206-5';script.defer=true;d.head.appendChild(script);
+    }
+  }
   async function mount(config){
-    addStyle();const root=d.getElementById('valmexApp');if(!root)return;
+    addStyle();ensureSharedControls();const root=d.getElementById('valmexApp');if(!root)return;
     try{
       const ctx=await w.VALMEX_AUTH.requireSession();if(!ctx)return;
       const {profile,session}=ctx;
