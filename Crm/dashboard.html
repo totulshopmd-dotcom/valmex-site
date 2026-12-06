@@ -1424,7 +1424,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   const data=event.data;
   if(!data||data.type!=='VALMEX_OPEN_PHONE'||data.action!=='dial')return;
   const phone=String(data.phone||'').replace(/[^0-9+]/g,'');
-  if(!/^\\+?373[0-9]{8}$/.test(phone)&&!/^0[0-9]{8}$/.test(phone))return;
+  if(!/^\+?373[0-9]{8}$/.test(phone)&&!/^0[0-9]{8}$/.test(phone))return;
   const target=new URL('phone/index.html',window.location.href);
   target.searchParams.set('action','dial');
   target.searchParams.set('phone',phone);
