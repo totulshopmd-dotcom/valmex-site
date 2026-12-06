@@ -160,7 +160,7 @@ begin
   if p_employee_id is null or p_employee_id=p_actor_id then
     raise exception 'Angajat invalid.';
   end if;
-  if not exists(select 1 from public.profiles where id=p_employee_id and role='employee') then
+  if not exists(select 1 from public.profiles where id=p_employee_id and role in ('vanzari','masuratori','montaj','responsabil_santier','employee')) then
     raise exception 'Angajatul nu a fost găsit.';
   end if;
   v_keys:=coalesce(p_permission_keys,'{}');
