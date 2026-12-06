@@ -84,10 +84,34 @@ function eventStatus(command: string): string | null {
 
 function directionOf(body: Record<string, unknown>): "incoming" | "outgoing" | "internal" {
   const direction = text(body.direction, 30).toLowerCase();
-  if (direction.includes("out")) return "outgoing";
   if (direction.includes("internal")) return "internal";
+  if (direction.includes("out")) return "outgoing";
   if (direction.includes("in")) return "incoming";
+  const moldcellType = text(body.type, 20).toLowerCase();
+  if (moldcellType === "out") return "outgoing";
+  if (moldcellType === "in") return "incoming";
   return commandOf(body) === "OUTGOING" ? "outgoing" : "incoming";
+}
+
+function moldcellCallStart(value: unknown): string | null {
+  const raw = text(value, 40);
+  if (!raw) return null;
+  // Moldcell history callback format: YYYYmmddTHHMMSSZ.
+  const compact = raw.match(/^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z$/);
+  const normalized = compact
+    ? `${compact[1]}-${compact[2]}-${compact[3]}T${compact[4]}:${compact[5]}:${compact[6]}Z`
+    : raw;
+  const date = new Date(normalized);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function moldcellHistoryStatus(value: unknown): "missed" | "completed" | "cancelled" | "rejected" | "failed" {
+  const status = text(value, 40).toLowerCase();
+  if (status === "missed") return "missed";
+  if (status === "success" || status === "successful") return "completed";
+  if (status === "cancel") return "cancelled";
+  if (status === "busy" || status === "notavailable" || status === "notallowed" || status === "notfound") return "failed";
+  return "failed";
 }
 
 function safePayload(body: Record<string, unknown>): Record<string, unknown> {
@@ -108,6 +132,7 @@ async function notifyPhoneEvent(
   employeeId: string | null,
   assignedTo: string | null,
   kind: "incoming" | "missed",
+  direction: "incoming" | "outgoing" = "incoming",
 ): Promise<void> {
   const recipients = [...new Set([employeeId, assignedTo].filter((id): id is string => Boolean(id)))];
   if (!recipients.length) {
@@ -125,7 +150,7 @@ async function notifyPhoneEvent(
     title: kind === "incoming" ? "Apel telefonic primit" : "Apel pierdut",
     body: (kind === "incoming" ? "Apel primit de la " : "Apel pierdut de la ") + (phone || "număr necunoscut"),
     target_url: "https://valmex.md/Crm/phone/index.html",
-    payload: { call_id: callId, provider: "moldcell", direction: kind === "incoming" ? "incoming" : "unknown" },
+    payload: { call_id: callId, provider: "moldcell", direction },
     dedupe_key: eventKey + ":" + recipient_id,
   }));
   const { error } = await admin.from("crm_notifications").upsert(rows, {
@@ -253,23 +278,43 @@ Deno.serve(async (req: Request) => {
     } else if (command === "HISTORY") {
       // History callback field mapping and recording-link behavior must be validated
       // against a real Moldcell sample before relying on this branch.
-      const historyStatus = text(body.status, 40).toLowerCase();
+      const direction = directionOf(body);
+      const historyStatus = moldcellHistoryStatus(body.status);
       const duration = Number(body.duration);
+      const startedAt = moldcellCallStart(body.start);
+      const endedAt = new Date().toISOString();
+      const missedPhone = normalizePhone(body.phone);
+      let contactId: string | null = null;
+      let assignedTo: string | null = null;
+      if (missedPhone) {
+        const digits = missedPhone.replace(/\\D/g, "");
+        const variants = [...new Set([missedPhone, digits, "+" + digits,
+          digits.startsWith("373") ? "0" + digits.slice(3) : ""])].filter(Boolean);
+        const { data: matches, error } = await admin.from("clients")
+          .select("id,assigned_to").in("phone", variants).is("deleted_at", null).limit(2);
+        if (error) throw error;
+        if (matches?.length === 1) {
+          contactId = matches[0].id;
+          assignedTo = matches[0].assigned_to || null;
+        }
+      }
+      const employeeId = await resolveEmployeeId(admin, body);
       const row: Record<string, unknown> = {
-        provider: "moldcell", provider_call_id: providerCallId, direction: directionOf(body),
-        status: historyStatus.includes("miss") ? "missed" :
-          historyStatus.includes("reject") ? "rejected" : "completed",
-        ended_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+        provider: "moldcell", provider_call_id: providerCallId, direction,
+        status: historyStatus, ended_at: endedAt, updated_at: endedAt,
       };
+      if (startedAt) row.started_at = startedAt;
+      if (contactId) row.contact_id = contactId;
+      if (assignedTo) row.assigned_to = assignedTo;
+      if (employeeId) row.employee_id = employeeId;
       if (Number.isFinite(duration) && duration >= 0) row.duration_seconds = Math.trunc(duration);
       const { data: savedCall, error } = await admin.from("phone_calls").upsert(row, {
         onConflict: "provider,provider_call_id",
       }).select("id").single();
       if (error) throw error;
-      if (historyStatus.includes("miss")) {
-        const missedPhone = normalizePhone(body.phone);
-        const employeeId = await resolveEmployeeId(admin, body);
-        await notifyPhoneEvent(admin, savedCall.id, providerCallId, missedPhone, employeeId, null, "missed");
+      if (historyStatus === "missed") {
+        await notifyPhoneEvent(admin, savedCall.id, providerCallId, missedPhone,
+          employeeId, assignedTo, "missed", direction);
       }
     } else {
       console.info("Moldcell callback stored without state transition:", command);
