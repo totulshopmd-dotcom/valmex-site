@@ -41,7 +41,7 @@ function iconFor(label){
 }
 function enhance(root=document){
  root.querySelectorAll('button,a.action,a.open-file,[role=button]').forEach(el=>{
-  if(el.id==='dashboard-module-close')return;
+  if(el.id==='dashboard-module-close'||el.matches('.close,.modal-close,[data-close],.vm-close,[aria-label*=close i],[aria-label*=închide i]'))return;
   if(el.dataset.vmxIconDone||el.classList.contains('offer-menu-item')||el.querySelector('img,svg,.offer-social-icon'))return;
   const label=(el.getAttribute('aria-label')||el.innerText||el.textContent||'').trim();
   if(!label)return;
