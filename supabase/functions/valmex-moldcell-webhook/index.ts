@@ -99,13 +99,14 @@ function safePayload(body: Record<string, unknown>): Record<string, unknown> {
 }
 
 
-async function notifyIncomingCall(
+async function notifyPhoneEvent(
   admin: ReturnType<typeof createClient>,
   callId: string,
   providerCallId: string,
   phone: string,
   employeeId: string | null,
   assignedTo: string | null,
+  kind: "incoming" | "missed",
 ): Promise<void> {
   const recipients = [...new Set([employeeId, assignedTo].filter((id): id is string => Boolean(id)))];
   if (!recipients.length) {
@@ -115,15 +116,15 @@ async function notifyIncomingCall(
     for (const profile of data || []) recipients.push(profile.id);
   }
   if (!recipients.length) return;
-  const eventKey = "phone-incoming-" + providerCallId;
+  const eventKey = "phone-" + kind + "-" + providerCallId;
   const rows = recipients.map((recipient_id) => ({
     recipient_id,
     event_key: eventKey,
     event_type: "phone",
-    title: "Apel telefonic primit",
-    body: "Apel primit de la " + (phone || "număr necunoscut"),
+    title: kind === "incoming" ? "Apel telefonic primit" : "Apel pierdut",
+    body: (kind === "incoming" ? "Apel primit de la " : "Apel pierdut de la ") + (phone || "număr necunoscut"),
     target_url: "https://valmex.md/Crm/phone/index.html",
-    payload: { call_id: callId, provider: "moldcell", direction: "incoming" },
+    payload: { call_id: callId, provider: "moldcell", direction: kind === "incoming" ? "incoming" : "unknown" },
     dedupe_key: eventKey + ":" + recipient_id,
   }));
   const { error } = await admin.from("crm_notifications").upsert(rows, {
@@ -232,7 +233,7 @@ Deno.serve(async (req: Request) => {
       }).select("id").single();
       if (error) throw error;
       if (command === "INCOMING" && direction === "incoming") {
-        await notifyIncomingCall(admin, savedCall.id, providerCallId, phone, employeeId, assignedTo);
+        await notifyPhoneEvent(admin, savedCall.id, providerCallId, phone, employeeId, assignedTo, "incoming");
       }
     } else if (command === "HISTORY") {
       // History callback field mapping and recording-link behavior must be validated
@@ -246,10 +247,15 @@ Deno.serve(async (req: Request) => {
         ended_at: new Date().toISOString(), updated_at: new Date().toISOString(),
       };
       if (Number.isFinite(duration) && duration >= 0) row.duration_seconds = Math.trunc(duration);
-      const { error } = await admin.from("phone_calls").upsert(row, {
+      const { data: savedCall, error } = await admin.from("phone_calls").upsert(row, {
         onConflict: "provider,provider_call_id",
-      });
+      }).select("id").single();
       if (error) throw error;
+      if (historyStatus.includes("miss")) {
+        const missedPhone = normalizePhone(body.phone);
+        const employeeId = await resolveEmployeeId(admin, body);
+        await notifyPhoneEvent(admin, savedCall.id, providerCallId, missedPhone, employeeId, null, "missed");
+      }
     } else {
       console.info("Moldcell callback stored without state transition:", command);
     }
