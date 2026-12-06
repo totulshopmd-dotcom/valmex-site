@@ -24,7 +24,6 @@ create table if not exists public.phone_calls (
   duration_seconds integer check (duration_seconds is null or duration_seconds >= 0),
   recording_status text not null default 'pending'
     check (recording_status in ('pending','available','unavailable','failed')),
-  provider_recording_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint phone_calls_provider_call_unique unique (provider, provider_call_id)
@@ -102,9 +101,8 @@ using (
   )
 );
 
--- No authenticated or anon policies/grants for provider events.
--- The backend writes these rows with service_role. Never expose service_role in browser code.
--- Treat provider_recording_url as sensitive; clients must use server validation or
--- private Storage signed URLs rather than rendering the raw provider URL.
+-- Provider event payloads, including any provider recording URL, remain backend-only.
+-- Do not expose service_role in browser code. Use server validation or private Storage
+-- signed URLs when presenting an audio recording to an authorized user.
 
 commit;
