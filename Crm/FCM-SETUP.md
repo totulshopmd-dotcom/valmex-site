@@ -36,9 +36,10 @@ Auto Lead Tracker este un flux separat de notificările interne CRM, dar folose�
 - Tokenurile sunt în `crm_fcm_devices`, asociate utilizatorului CRM.
 - Expeditori: `valmex-chat-api`, `valmex-lead-intake`, `valmex-fcm-events`, `valmex-reminder-push`.
 - Se folosesc numai profiluri active și dispozitive FCM active.
-- `crm_push_permissions` controlează categoriile permise pentru angajați.
-- `crm_notification_preferences` controlează separat preferințele fiecărui utilizator: categoria și comutatorul general `push_enabled`.
+- `crm_push_permissions` controlează categoriile permise pentru angajați, inclusiv categoria `phone` pentru apeluri.
+- `crm_notification_preferences` controlează separat preferințele fiecărui utilizator: categoria (inclusiv `phone`) și comutatorul general `push_enabled`.
 - Pentru formular, preferința este mapată la categoria Lead. Revenirile folosesc categoria `followup`.
+- Telefonia folosește categoria `phone`; evenimentul este salvat în feed-ul CRM și trimis prin FCM doar către angajații/adminii selectați de logica apelului, care au dreptul push corespunzător și dispozitive active. Preferința individuală `phone=false` sau `push_enabled=false` oprește push-ul.
 - Lipsa unei înregistrări de preferințe păstrează comportamentul implicit activ; o setare explicită dezactivată oprește expedierea pentru utilizatorul respectiv.
 
 ## 4. Securitate și reguli
