@@ -1,5 +1,5 @@
 // Shared VALMEX CRM FCM sender. Server-side only; never expose the service account to clients.
-const PUSH_CATEGORIES = new Set(["chat", "lead", "offer", "form", "task", "project", "system", "followup"]);
+const PUSH_CATEGORIES = new Set(["chat", "lead", "offer", "form", "task", "project", "system", "followup", "phone"]);
 
 function base64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -76,7 +76,7 @@ export async function sendValmexFcm(
   if (!scopedIds.length) return { sent: 0, failed: 0, recipients: 0, devices: 0 };
   const preferenceCategory = category === "form" ? "lead" : category;
   const { data: preferences, error: preferenceError } = await admin.from("crm_notification_preferences")
-    .select("user_id,chat,lead,offer,followup,task,project,push_enabled").in("user_id", scopedIds);
+    .select("user_id,chat,lead,offer,followup,task,project,phone,push_enabled").in("user_id", scopedIds);
   if (preferenceError) throw new Error("FCM notification preference lookup failed: " + preferenceError.message);
   const preferenceMap = new Map((preferences || []).map((p: any) => [p.user_id, p]));
   const recipientIds = scopedIds.filter((id: string) => {
