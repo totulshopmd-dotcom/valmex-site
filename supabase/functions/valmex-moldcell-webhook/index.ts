@@ -98,6 +98,27 @@ function safePayload(body: Record<string, unknown>): Record<string, unknown> {
   return result;
 }
 
+async function resolveEmployeeId(admin: ReturnType<typeof createClient>, body: Record<string, unknown>): Promise<string | null> {
+  const ext = text(body.ext, 80);
+  const user = text(body.user, 120);
+  const matches = new Set<string>();
+  if (ext) {
+    const { data, error } = await admin.from("phone_provider_users")
+      .select("profile_id").eq("provider", "moldcell").eq("active", true)
+      .eq("extension", ext).limit(2);
+    if (error) throw error;
+    for (const row of data || []) matches.add(row.profile_id);
+  }
+  if (user) {
+    const { data, error } = await admin.from("phone_provider_users")
+      .select("profile_id").eq("provider", "moldcell").eq("active", true)
+      .eq("provider_user_id", user).limit(2);
+    if (error) throw error;
+    for (const row of data || []) matches.add(row.profile_id);
+  }
+  return matches.size === 1 ? [...matches][0] : null;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "GET") {
     return new Response(JSON.stringify({ service: "valmex-moldcell-webhook", status: "ready" }), {
@@ -151,6 +172,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const direction = directionOf(body);
+      const employeeId = await resolveEmployeeId(admin, body);
       const now = new Date().toISOString();
       const row: Record<string, unknown> = {
         provider: "moldcell", provider_call_id: providerCallId, direction,
@@ -167,6 +189,7 @@ Deno.serve(async (req: Request) => {
       }
       if (contactId) row.contact_id = contactId;
       if (assignedTo) row.assigned_to = assignedTo;
+      if (employeeId) row.employee_id = employeeId;
       if (command === "INCOMING" || command === "OUTGOING") row.started_at = now;
       if (command === "ACCEPTED") row.answered_at = now;
       if (command === "COMPLETED" || command === "CANCELLED") row.ended_at = now;
