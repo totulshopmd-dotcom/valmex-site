@@ -97,7 +97,7 @@ function moldcellCallStart(value: unknown): string | null {
   const raw = text(value, 40);
   if (!raw) return null;
   // Moldcell history callback format: YYYYmmddTHHMMSSZ.
-  const compact = raw.match(/^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z$/);
+  const compact = raw.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
   const normalized = compact
     ? `${compact[1]}-${compact[2]}-${compact[3]}T${compact[4]}:${compact[5]}:${compact[6]}Z`
     : raw;
@@ -287,7 +287,7 @@ Deno.serve(async (req: Request) => {
       let contactId: string | null = null;
       let assignedTo: string | null = null;
       if (missedPhone) {
-        const digits = missedPhone.replace(/\\D/g, "");
+        const digits = missedPhone.replace(/\D/g, "");
         const variants = [...new Set([missedPhone, digits, "+" + digits,
           digits.startsWith("373") ? "0" + digits.slice(3) : ""])].filter(Boolean);
         const { data: matches, error } = await admin.from("clients")
