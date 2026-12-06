@@ -66,4 +66,22 @@ Aceste constatări nu au fost introduse de modificările telefoniei. Nu au fost 
 - Bucket-ul privat pentru înregistrări nu a fost creat.
 - Nu s-a activat audio, click-to-call sau WebRTC.
 - Nu s-a făcut deploy și nu s-a modificat branch-ul principal.
+## 7. Audit FCM și notificări — 06.12.2026
 
+Verificare statică a codului din branch, fără trimiterea de notificări reale:
+
+- `Crm/fcm-register.js` cere permisiunea browserului numai după acțiunea utilizatorului și înregistrează tokenul pentru utilizatorul autentificat.
+- `Crm/fcm-sw.js` primește mesaje FCM data-only și afișează o notificare prin `showNotification`. La apăsare, redeschide sau focalizează o fereastră CRM și navighează către URL-ul notificării.
+- `supabase/functions/_shared/valmex-fcm.ts` verifică categoria, destinatarii activi, permisiunea Push pentru categoria respectivă și preferințele personale `push_enabled` / `phone`. Erorile FCM nu anulează salvarea notificării CRM în webhook.
+- `Crm/angajati.html` include categoria „Apeluri telefonice” în editorul permisiunilor Push, cu încărcare și salvare pe angajat.
+- `Crm/components/notification-center.js` include Telefonie în feed și preferințe; `Crm/phone/phone-dock.js` citește notificările telefonice personale și actualizează badge-ul prin Realtime.
+- Notificarea FCM pentru apel are un `event_id` stabil, folosit și pentru `tag` în service worker; retrimiterea aceluiași eveniment actualizează notificarea existentă în browser în loc să creeze în mod normal încă una vizibilă.
+
+### Observații și limite
+
+1. Permisiunea de acces la modul (`phone.access`) și permisiunea de a primi Push (`crm_push_permissions.event_type = phone`) sunt două setări distincte. Un angajat poate vedea telefonia fără să primească Push dacă administratorul nu i-a acordat categoria.
+2. Preferința personală pentru Push este verificată de senderul comun. Preferința nu blochează salvarea notificării în feed-ul CRM, ceea ce este intenționat.
+3. În cazul unui apel atribuit unui angajat, notificarea CRM este adresată angajatului și/sau responsabilului clientului. Administratorii sunt fallback numai când nu există destinatari identificați; nu primesc automat fiecare apel atribuit altui angajat.
+4. Testarea reală a permisiunilor browserului, a livrării FCM în fundal și a redeschiderii CRM pe Android/iOS nu a fost efectuată. Verificarea de cod nu confirmă livrarea pe dispozitive.
+5. Migrarea pentru categoria `phone`, tabelele telefoniei și actualizarea Edge Function active `admin-manage-employees` rămân neaplicate. Până la aceste activări, unele operații de administrare a permisiunilor `phone.access` / `phone.recordings` vor fi respinse de backend-ul live.
+6. Endpoint-ul de test `valmex-fcm-dispatch` este separat de webhook-ul Moldcell; nu a fost invocat în acest audit.
