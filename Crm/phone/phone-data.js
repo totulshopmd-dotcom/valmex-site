@@ -13,7 +13,7 @@
     return client;
   }
   function normalizePhone(value) {
-    const digits = String(value || '').replace(/\\D/g, '');
+    const digits = String(value || '').replace(/\D/g, '');
     if (!digits) return '';
     if (digits.startsWith('00')) return '+' + digits.slice(2);
     if (digits.length === 8) return '+373' + digits;
@@ -56,7 +56,7 @@
   async function findClientsByPhone(value) {
     const normalized = normalizePhone(value);
     if (!normalized) return [];
-    const digits = normalized.replace(/\\D/g, '');
+    const digits = normalized.replace(/\D/g, '');
     const variants = [...new Set([normalized, digits, digits.startsWith('373') ? '0' + digits.slice(3) : ''])].filter(Boolean);
     const { data, error } = await db().from('clients')
       .select('id,first_name,last_name,phone,assigned_to')
