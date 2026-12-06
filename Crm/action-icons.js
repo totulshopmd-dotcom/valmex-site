@@ -45,6 +45,8 @@ function enhance(root=document){
   if(el.dataset.vmxIconDone||el.classList.contains('offer-menu-item')||el.querySelector('img,svg,.offer-social-icon'))return;
   const label=(el.getAttribute('aria-label')||el.innerText||el.textContent||'').trim();
   if(!label)return;
+  // Butoanele care au deja semnul + în text nu primesc încă o pictogramă de adăugare.
+  if(/^[+＋﹢✚✛]\s*/u.test(label))return;
   const key=iconFor(label);if(!key)return;
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('vmx-action-icon');
