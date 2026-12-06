@@ -197,3 +197,101 @@ Reîncărcarea completă a browserului sau pierderea rețelei poate întrerupe W
 - Politica de retenție, export și ștergere a înregistrărilor.
 
 **Notă:** aprobarea arhitecturii nu înseamnă că apelurile reale sau înregistrarea automată sunt deja implementate. Acest document fixează structura și condițiile de acceptare; conectarea efectivă începe după verificarea interfețelor oficiale Moldcell.
+
+
+## 11. Verificare documentației oficiale Moldcell — 06.12.2026
+
+Documentație consultată:
+- Moldcell Virtual PBX — REST API VPBX (CRM), document PDF oficial: https://wiki.pbx.moldcell.md/eng/_media/crm_rest_api.pdf
+- Moldcell Virtual PBX — WebRTC pentru amoCRM: https://wiki.pbx.moldcell.md/rom/amocrm_webrtc
+- Moldcell Virtual PBX — Softphones: https://wiki.pbx.moldcell.md/eng/sidebar
+- Pagina comercială Virtual PBX: https://moldcell.md/rom/pbx
+
+### 11.1 API REST confirmat
+
+Documentația REST API descrie integrare bidirecțională prin HTTPS:
+- PBX -> CRM: solicitări POST către un endpoint configurat în PBX, cu `crm_token`.
+- CRM -> PBX: cereri către `https://{domain}/crmapi/v1/{endpoint}`, autentificate prin header `X-API-KEY`.
+- Cheile sunt obținute în procesul de configurare a integrării și trebuie păstrate numai în secretele backend.
+
+### 11.2 Evenimente PBX către CRM
+
+Comanda `event` transmite notificări pentru:
+- `INCOMING`
+- `ACCEPTED`
+- `COMPLETED`
+- `CANCELLED`
+- `OUTGOING`
+- `TRANSFERRED`
+
+Datele includ `callid`, `phone`, `user`, `direction` și, după caz, `diversion`, `ext`, `groupRealName`, `second_callid`.
+
+Comanda `history` este trimisă după apel și poate include direcția, utilizatorul PBX, numărul clientului, începutul apelului, durata, statusul, ID-ul unic și linkul către înregistrare.
+
+Comanda `contact` permite PBX să solicite numele clientului și angajatul responsabil după numărul de telefon. Acest lucru poate susține afișarea automată a fișei clientului și rutarea apelului către responsabil, dacă opțiunea este activată în cont.
+
+### 11.3 Istoric și înregistrări
+
+Sunt documentate:
+- `GET /crmapi/v1/history/json` — istoricul apelurilor externe;
+- `GET /crmapi/v1/history/csv` — istoricul extern CSV;
+- `GET /crmapi/v1/history/inner/json` — istoricul apelurilor interne;
+- `GET /crmapi/v1/record` — setările înregistrării apelurilor.
+
+Istoricul poate furniza ID-ul apelului, tipul, statusul, numărul clientului, angajatul, data, durata, timpul de așteptare și câmpul `record` cu linkul înregistrării, când este disponibil.
+
+**Consecință arhitecturală:** nu trebuie presupus că toate fișierele audio vor fi transferate automat în Supabase. Documentația confirmă existența unui link de înregistrare în datele de istoric, dar nu confirmă în materialul verificat un API public de export binar sau webhook separat pentru fișierul audio. În prima versiune putem păstra metadatele și linkul furnizorului; importul în bucket privat se implementează doar după verificarea accesului, autentificării, expirării și permisiunilor acelui link.
+
+### 11.4 Apelare click-to-call prin REST API
+
+Endpoint confirmat: `POST /crmapi/v1/makecall`.
+
+Parametri:
+- `phone` — numărul clientului, obligatoriu;
+- `user` — utilizatorul sau extensia angajatului, obligatoriu;
+- `clid` — numărul de ieșire, opțional;
+- `show_phone` — opțional.
+
+**Limitare esențială:** descrierea Moldcell precizează că PBX apelează mai întâi telefonul angajatului și apoi conectează angajatul cu clientul. Prin urmare, acest endpoint permite click-to-call din CRM, dar nu demonstrează apelare audio directă în browser.
+
+### 11.5 WebRTC — ce este confirmat și ce nu
+
+Moldcell documentează WebRTC pentru integrarea amoCRM:
+- apeluri primite și efectuate în interfața CRM;
+- răspuns din widget;
+- tastatură pentru numere nesalvate;
+- transfer către alt angajat sau număr extern;
+- fereastră cu controlul apelului;
+- funcționare în browsere suportate și cu microfon/căști;
+- maparea utilizatorilor CRM cu utilizatorii PBX.
+
+Acest lucru demonstrează că infrastructura Moldcell are suport WebRTC într-o integrare CRM. **Nu am identificat în documentația publică examinată un SDK JavaScript public, un protocol de autentificare pentru integrare personalizată sau un API WebSocket documentat pentru un widget independent.** Nu vom copia sau reproduce mecanismul intern amoCRM și nu vom inventa endpoint-uri/parametri.
+
+Moldcell documentează separat softphone/Communicator pentru desktop și clienți SIP externi. Aceasta este o alternativă validă dacă accesul la WebRTC personalizat nu este oferit.
+
+### 11.6 Capacitatea de apeluri simultane
+
+Pagina comercială Moldcell descrie număr virtual multicanal și rutarea apelurilor către angajați. Nu am găsit o confirmare contractuală clară că abonamentul VALMEX actual permite exact cinci conversații simultane în condițiile dorite. Numărul de canale, licențele și eventualele limite trebuie confirmate de Moldcell.
+
+### 11.7 Decizia tehnică actualizată
+
+Ordinea recomandată:
+1. Implementăm integrarea REST în backend pentru evenimente, istoricul apelurilor, contact lookup și click-to-call.
+2. Construim widgetul persistent VALMEX și conectăm stările lui la evenimentele PBX.
+3. Pentru audio în browser, cerem Moldcell acces/documentație pentru WebRTC custom sau confirmarea că integrarea WebRTC poate fi activată pentru un CRM propriu.
+4. Dacă nu există suport oficial pentru WebRTC custom, folosim Communicator/softphone sau click-to-call cu telefonul/extensia angajatului, fără a promite audio în browser.
+5. Înregistrările: păstrăm linkul furnizorului inițial; arhivarea în Supabase se face doar după verificarea unei metode oficiale de preluare.
+
+### 11.8 Întrebări concrete pentru Moldcell
+
+1. Este disponibilă integrarea WebRTC pentru un CRM dezvoltat intern, nu doar amoCRM/Bitrix24?
+2. Există SDK JavaScript, documentație SIP over WebSocket sau un pachet oficial pentru browser?
+3. Ce domenii/origini trebuie autorizate și ce metodă de autentificare folosește widgetul?
+4. Poate fi activat WebRTC pentru fiecare utilizator/extensie PBX?
+5. Poate fi folosit simultan din mai multe sesiuni CRM și care este limita pe utilizator?
+6. Abonamentul și numărul VALMEX permit minimum cinci apeluri externe simultane?
+7. Linkurile de înregistrare din `history` sunt permanente, semnate sau expirabile? Pot fi descărcate automat prin API?
+8. Există webhook-uri pentru evenimentele apelurilor în timp real și care este mecanismul de retry/semnare?
+9. Ce condiții de stocare, retenție și acces la înregistrări se aplică?
+
+**Surse oficiale:** REST API VPBX (CRM), capitolele 1–6, 11 și 17; ghidul Moldcell WebRTC pentru amoCRM; pagina comercială Virtual PBX. Concluziile de mai sus disting funcțiile descrise explicit de funcțiile care necesită confirmare de la operator.
