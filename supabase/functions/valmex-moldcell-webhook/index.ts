@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendValmexFcm } from "../_shared/valmex-fcm.ts";
 
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
@@ -131,6 +132,20 @@ async function notifyPhoneEvent(
     onConflict: "recipient_id,dedupe_key", ignoreDuplicates: true,
   });
   if (error) throw error;
+  try {
+    await sendValmexFcm(
+      admin,
+      "phone",
+      kind === "incoming" ? "Apel telefonic primit" : "Apel pierdut",
+      (kind === "incoming" ? "Apel primit de la " : "Apel pierdut de la ") + (phone || "număr necunoscut"),
+      "https://valmex.md/Crm/phone/index.html",
+      { call_id: callId, provider: "moldcell", event_id: eventKey },
+      recipients,
+    );
+  } catch (pushError) {
+    // FCM is secondary: never reject the PBX callback after the CRM feed is saved.
+    console.error("VALMEX phone push delivery failed:", pushError);
+  }
 }
 
 async function resolveEmployeeId(admin: ReturnType<typeof createClient>, body: Record<string, unknown>): Promise<string | null> {
