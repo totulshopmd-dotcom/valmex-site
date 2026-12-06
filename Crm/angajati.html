@@ -163,7 +163,7 @@ header{background:#fff!important;color:#171717!important;border-bottom:1px solid
         "Citirea listei angajaților"
       );
       if(error) throw new Error(error.message+" (cod: "+(error.code||"necunoscut")+")");
-      const employees=(data||[]).filter(x=>String(x.role||"").toLowerCase()==="employee");
+      const employees=(data||[]).filter(x=>!["administrator","admin"].includes(String(x.role||"").toLowerCase()));
       const avatarUrls={};
       await Promise.all(employees.filter(x=>x.avatar_path).map(async x=>{const {data:signed}=await db.storage.from("valmex-profile-photos").createSignedUrl(x.avatar_path,3600);if(signed?.signedUrl)avatarUrls[x.id]=signed.signedUrl;}));
       tbody.innerHTML=employees.length?employees.map(x=>`
