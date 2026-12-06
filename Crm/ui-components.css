@@ -12,3 +12,14 @@
 .quote [data-offer-action="edit"]:hover{background:#C9000B!important}
 .offer-menu-item.vmx-has-icon{justify-content:flex-start!important;padding:11px 12px!important}
 @media(max-width:600px){.vmx-action-icon{width:16px!important;height:16px!important;flex-basis:16px!important}.quote [data-project],.quote [data-offer-action="print"],.quote [data-offer-action="edit"]{min-height:40px!important;padding:9px 12px!important}}
+
+
+/* VALMEX CRM — shared controls, cards and dialogs */
+:root{--vmx-control-height:42px;--vmx-card-radius:14px;--vmx-shadow-card:0 2px 10px rgba(16,24,40,.045);--vmx-shadow-dialog:0 18px 48px rgba(16,24,40,.18)}
+button.btn,.btn,button.primary,button.secondary,button.danger{min-height:var(--vmx-control-height);border-radius:10px;font-weight:600;letter-spacing:0;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button.btn:focus-visible,.btn:focus-visible,button.primary:focus-visible,button.secondary:focus-visible,button.danger:focus-visible{outline:3px solid rgba(227,6,19,.18);outline-offset:2px}
+.card,.cards>.card,.actioncard,.decision-card,.quote-summary-card{border-radius:14px;border-color:var(--vmx-border);box-shadow:var(--vmx-shadow-card)}
+.modal,.dialog{border-radius:16px;box-shadow:var(--vmx-shadow-dialog)}
+.modalhead,.dialoghead{border-top-left-radius:16px;border-top-right-radius:16px}
+.confirm-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){:root{--vmx-control-height:40px}button.btn,.btn,button.primary,button.secondary,button.danger{min-height:40px}.modal,.dialog{border-radius:14px}}
