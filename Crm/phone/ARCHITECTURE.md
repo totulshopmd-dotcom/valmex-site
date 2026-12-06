@@ -508,3 +508,22 @@ Numele angajaților se citesc din `profiles.full_name`; în tabela de mapare se 
 4. Test de mapare extensie/profil și asociere client după număr.
 5. Test notificări CRM și actualizare Realtime.
 6. Test responsive în browser pe desktop, tabletă și mobil.
+
+
+## 16. Widget persistent și notificări CRM — 06.12.2026
+
+A fost adăugat `Crm/phone/phone-dock.js` și încărcat din `Crm/dashboard.html`:
+- widget fix în colțul din dreapta-jos, vizibil peste modulele deschise în fereastra CRM;
+- starea explicită „Operator neconectat”; butonul nu pornește apeluri și nu prezintă acțiuni demo ca apeluri reale;
+- panou cu ultimele notificări telefonice ale utilizatorului autentificat;
+- numărul notificărilor necitite este calculat din `crm_notifications.read_at`;
+- accesul la widget este verificat după profilul activ și permisiunea `phone.access` (administratorii au acces conform rolului);
+- abonare Realtime la notificările destinatarului și la modificările registrului de apeluri.
+
+Webhook-ul sursă a fost extins să pregătească notificări deduplicate în tabela existentă `crm_notifications` pentru:
+- apel primit (`INCOMING`);
+- apel pierdut, dacă evenimentul HISTORY conține un status recunoscut ca missed.
+
+Notificările se trimit operatorului asociat și responsabilului clientului, dacă există; în lipsa unei asocieri, către administratorii activi. Folosește tipul `phone`, cheie de deduplicare per apel și link către modulul Telefonie.
+
+**Limitare importantă:** aceste fluxuri nu sunt încă active. Webhook-ul nu este deployat, iar callback-urile Moldcell și forma exactă a statusului HISTORY trebuie validate cu operatorul. Widgetul poate afișa notificările după migrare și după ce backend-ul primește evenimente reale.
