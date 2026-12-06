@@ -18,7 +18,7 @@ SELECT read-only în proiectul Supabase qejnbbzhpvfjeqzwotwt:
 - has_crm_permission(text) acordă permisiunile administratorului și verifică employee_permissions pentru angajați.
 
 ## Fișierul SQL propus
-ACCESS-MODEL-DRAFT.sql definește phone_calls, phone_recordings și phone_provider_events. RLS este activ pe toate. Clienții autentificați au doar SELECT pentru apeluri și înregistrări; evenimentele PBX sunt backend-only. Politicile limitează accesul pe baza regulii aprobate.
+ACCESS-MODEL-DRAFT.sql definește phone_calls, phone_recordings, phone_provider_events și phone_provider_users. RLS este activ pe toate. Clienții autentificați au doar SELECT pentru apeluri și înregistrări; evenimentele PBX sunt backend-only. Tabelul de mapare PBX este administrat doar de administrator. Numele angajaților se citesc din profiles.full_name, nu se dublează în tabela de mapare.
 
 ## Data API
 Din 30 octombrie 2026, tabelele noi din schema publică nu sunt expuse automat prin Data API. Migrarea acordă explicit SELECT către authenticated numai pentru tabelele citite din CRM. RLS limitează rândurile vizibile.
@@ -32,3 +32,10 @@ Din 30 octombrie 2026, tabelele noi din schema publică nu sunt expuse automat p
 6. Aplicăm migrarea în proiectul activ numai după aprobarea explicită.
 
 Important: niciun DDL nu a fost executat în baza de date. Aceste fișiere sunt doar propuneri salvate în branch-ul de lucru.
+
+## Maparea utilizatorilor PBX
+- Administratorul asociază profilul CRM cu extensia sau identificatorul de utilizator Moldcell.
+- Interfața preia automat numele și rolul din profiles; administratorul nu introduce manual numele.
+- Asocierea se păstrează în phone_provider_users, cu unicitate per furnizor/profil și per extensie.
+- Webhook-ul caută identificatorul/extensia evenimentului și completează phone_calls.employee_id numai dacă identificarea este unică.
+- Dacă extensia și utilizatorul indică profiluri diferite, apelul rămâne fără operator asociat până la clarificare.
