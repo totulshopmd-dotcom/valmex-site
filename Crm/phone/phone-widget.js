@@ -28,7 +28,7 @@ function start(number,direction){
  if(direction==='in')$('modalState').textContent='APEL PRIMIT';
  render();
 }
-function finish(id,result){const i=state.calls.findIndex(c=>c.id===id);if(i<0)return;const c=state.calls.splice(i,1)[0];c.duration=Math.floor((Date.now()-(c.answeredAt||c.createdAt))/1000);c.result=result||'Finalizat';c.date=new Date().toLocaleString('ro-RO');state.history.push(c);state.selected=null;$('callModal').hidden=true;$('phoneFloat').hidden=false;render();}
+function finish(id,result){const i=state.calls.findIndex(c=>c.id===id);if(i<0)return;const c=state.calls.splice(i,1)[0];c.duration=Math.floor((Date.now()-(c.answeredAt||c.createdAt))/1000);c.result=result||'Finalizat';c.date=new Date().toLocaleString('ro-RO');state.history.push(c);if(state.selected===id){const next=state.calls.find(x=>x.status==='active'||x.status==='ringing');state.selected=next?next.id:null;$('callModal').hidden=!next;$('phoneFloat').hidden=!!next;}render();}
 $('keypad').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)$('phoneNumber').value+=b.dataset.key;});
 $('clearNumber').addEventListener('click',()=>$('phoneNumber').value='');
 $('callBtn').addEventListener('click',()=>start(phone(),'out'));
