@@ -276,8 +276,8 @@ Deno.serve(async (req: Request) => {
         await notifyPhoneEvent(admin, savedCall.id, providerCallId, phone, employeeId, assignedTo, "incoming");
       }
     } else if (command === "HISTORY") {
-      // History callback field mapping and recording-link behavior must be validated
-      // against a real Moldcell sample before relying on this branch.
+      // Field mapping follows Moldcell's documented HISTORY callback contract.
+      // Confirm the exact payload from the VALMEX PBX account during onboarding.
       const direction = directionOf(body);
       const historyStatus = moldcellHistoryStatus(body.status);
       const duration = Number(body.duration);
