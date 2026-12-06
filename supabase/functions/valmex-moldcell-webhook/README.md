@@ -34,3 +34,18 @@ Never put these values in GitHub, CRM JavaScript, HTML, or client-visible settin
 3. Deploy and test with synthetic callbacks only.
 4. Configure the callback URL in Moldcell after confirming the payload contract and callback token.
 5. Run real call tests only after Moldcell confirms WebRTC/API and the five-channel limit.
+
+
+## Callback `history` — mapare documentată
+
+Conform documentației oficiale Moldcell REST API, callback-ul `cmd=history` include `callid`, `type` (`in`/`out`), `phone`, `user`, `start`, `duration` și `status`. Statusurile documentate sunt `Success`, `Missed`, `Cancel`, `Busy`, `NotAvailable`, `NotAllowed`, `NotFound`; extensia `ext` este opțională.
+
+Webhook-ul mapează:
+- `Missed` → `missed` și notificare feed CRM + FCM;
+- `Success` → `completed`;
+- `Cancel` → `cancelled`;
+- `Busy`, `NotAvailable`, `NotAllowed`, `NotFound` → `failed`.
+
+Direcția se preia din `type`, data începerii din `start` (format `YYYYmmddTHHMMSSZ`), iar durata din `duration`. Clientul este asociat numai când numărul telefonic găsește un singur client activ. Notificarea este trimisă angajatului PBX mapat și/sau responsabilului clientului; dacă nu există niciunul, fallback-ul este către administratorii activi.
+
+**Limită:** contractul este implementat după documentația publică Moldcell. Înainte de activarea în contul VALMEX trebuie comparat cu un callback real, pentru a confirma setările și câmpurile efectiv transmise de PBX.
