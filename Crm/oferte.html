@@ -74,8 +74,8 @@ header.top{display:none!important;}
 .offer-menu-item[data-offer-action="internal-open"]:before,.offer-menu-item[data-offer-action="internal-attach"]:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8'/%3E%3C/svg%3E")}
 .offer-menu-item[data-offer-action="preview"]:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h6'/%3E%3C/svg%3E")}
 .offer-menu-item[data-offer-action="accept"]:before{background:#13834b;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 2.5 2.5L16.5 9'/%3E%3C/svg%3E")}
-.offer-menu-item[data-offer-action="wa"]:before{background:transparent;mask:none;-webkit-mask:none;background-image:url("images/social/1000057993-removebg-preview-1-1.png");background-size:contain;background-position:center;background-repeat:no-repeat}
-.offer-menu-item[data-offer-action="viber"]:before{background:transparent;mask:none;-webkit-mask:none;background-image:url("images/social/1000057992-removebg-preview-1.png");background-size:contain;background-position:center;background-repeat:no-repeat}
+.offer-menu-item[data-offer-action="wa"]:before{background:transparent;mask:none;-webkit-mask:none;background-image:url("../images/social/1000057993-removebg-preview-1-1.png");background-size:contain;background-position:center;background-repeat:no-repeat}
+.offer-menu-item[data-offer-action="viber"]:before{background:transparent;mask:none;-webkit-mask:none;background-image:url("../images/social/1000057992-removebg-preview-1.png");background-size:contain;background-position:center;background-repeat:no-repeat}
 .offer-menu-item[data-offer-action="wa-pdf"]:before,.offer-menu-item[data-offer-action="viber-pdf"]:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z'/%3E%3Cpath d='M14 3v5h5M12 11v7m-3-3 3 3 3-3'/%3E%3C/svg%3E")}
 .offer-menu-item[data-offer-action="call"]:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16.5v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 10.2 18a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 1.9 3.2 2 2 0 0 1 3.9 1h3a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 1.8L7 8.9a16 16 0 0 0 6 6l1.7-1.8a2 2 0 0 1 1.8-.6l2.7.5a2 2 0 0 1 1.8 2Z'/%3E%3C/svg%3E")}
 .offer-menu-item[data-offer-action="remind"]:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/%3E%3C/svg%3E")}
@@ -115,6 +115,13 @@ header.top{display:none!important;}
 .offer-menu-group+.offer-menu-group{border-top:1px solid #edf0f3;margin-top:4px;padding-top:5px}
 .offer-menu-note{padding:8px 10px!important;font-size:11px!important}
 @media(max-width:600px){.offer-more-actions{width:min(258px,calc(100vw - 36px))!important;max-height:58vh!important}}
+
+/* Social icons: root-relative path from /Crm/ and a fixed icon viewport. */
+.offer-menu-item[data-offer-action="wa"]:before,
+.offer-menu-item[data-offer-action="viber"]:before{
+ width:20px!important;height:20px!important;flex:0 0 20px!important;
+ background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
+}
 </style></head><body><div id="app"><div class="wrap">Se încarcă registrul...</div></div>
 <script>
 (async()=>{const root=document.getElementById('app');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=v=>Number(v||0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
