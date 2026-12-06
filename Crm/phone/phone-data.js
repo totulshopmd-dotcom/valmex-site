@@ -37,7 +37,7 @@
     const client = db();
     const opts = filters || {};
     let query = client.from(TABLE_CALLS)
-      .select('id,provider_call_id,direction,from_number,to_number,contact_id,employee_id,assigned_to,status,started_at,answered_at,ended_at,duration_seconds,recording_status,created_at,clients(id,full_name,phone),employee:profiles!phone_calls_employee_id_fkey(id,full_name)')
+      .select('id,provider_call_id,direction,from_number,to_number,contact_id,employee_id,assigned_to,status,started_at,answered_at,ended_at,duration_seconds,recording_status,created_at,client:clients!phone_calls_contact_id_fkey(id,first_name,last_name,phone),employee:profiles!phone_calls_employee_id_fkey(id,full_name)')
       .order('started_at', { ascending: false, nullsFirst: false })
       .limit(Math.min(Math.max(Number(opts.limit) || 50, 1), 200));
     if (opts.from) query = query.gte('started_at', opts.from);
