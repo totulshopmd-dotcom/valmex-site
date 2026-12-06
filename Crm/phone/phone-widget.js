@@ -22,19 +22,19 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<'
 function start(number,direction){
  if(state.calls.filter(c=>c.status==='active'||c.status==='ringing').length>=MAX){$('dialerMessage').textContent='Limita de 5 apeluri simultane a fost atinsă în test.';return;}
  if(!number||number.replace(/\D/g,'').length<6){$('dialerMessage').textContent='Introdu un număr de telefon valid pentru simulare.';return;}
- const c={id:++state.seq,number,direction,status:direction==='in'?'ringing':'active',createdAt:Date.now(),answeredAt:Date.now(),result:'Răspuns',date:new Date().toLocaleString('ro-RO'),duration:0};
+ const c={id:++state.seq,number,direction,status:direction==='in'?'ringing':'active',createdAt:Date.now(),answeredAt:direction==='in'?null:Date.now(),result:'Răspuns',date:new Date().toLocaleString('ro-RO'),duration:0};
  state.calls.push(c);state.selected=c.id;$('callModal').hidden=false;$('phoneFloat').hidden=true;
  $('dialerMessage').textContent='Apel demo pornit. Nu a fost apelat numărul real.';
  if(direction==='in')$('modalState').textContent='APEL PRIMIT';
  render();
 }
-function finish(id,result){const i=state.calls.findIndex(c=>c.id===id);if(i<0)return;const c=state.calls.splice(i,1)[0];c.duration=Math.floor((Date.now()-(c.answeredAt||c.createdAt))/1000);c.result=result||'Finalizat';c.date=new Date().toLocaleString('ro-RO');state.history.push(c);if(state.selected===id){const next=state.calls.find(x=>x.status==='active'||x.status==='ringing');state.selected=next?next.id:null;$('callModal').hidden=!next;$('phoneFloat').hidden=!!next;}render();}
+function finish(id,result){const i=state.calls.findIndex(c=>c.id===id);if(i<0)return;const c=state.calls.splice(i,1)[0];c.duration=c.answeredAt?Math.floor((Date.now()-c.answeredAt)/1000):0;c.result=result||'Finalizat';c.date=new Date().toLocaleString('ro-RO');state.history.push(c);if(state.selected===id){const next=state.calls.find(x=>x.status==='active'||x.status==='ringing');state.selected=next?next.id:null;$('callModal').hidden=!next;$('phoneFloat').hidden=!!next;}render();}
 $('keypad').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)$('phoneNumber').value+=b.dataset.key;});
 $('clearNumber').addEventListener('click',()=>$('phoneNumber').value='');
 $('callBtn').addEventListener('click',()=>start(phone(),'out'));
 $('incomingBtn').addEventListener('click',()=>start('+373 69 000 123','in'));
 $('activeCalls').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(b)finish(Number(b.dataset.end),'Finalizat');});
-$('answerBtn').addEventListener('click',()=>{const c=state.calls.find(x=>x.id===state.selected);if(c&&c.status==='ringing'){c.status='active';c.answeredAt=Date.now();$('modalState').textContent='APEL ÎN CURS';render();}});
+$('answerBtn').addEventListener('click',()=>{const c=state.calls.find(x=>x.id===state.selected);if(c&&c.status==='ringing'){c.status='active';c.answeredAt=Date.now();$('modalState').textContent='APEL ÎN CURS';$('modalCaption').textContent='Apel primit · Demo';render();}});
 $('hangupBtn').addEventListener('click',()=>{if(state.selected){const c=state.calls.find(x=>x.id===state.selected);finish(state.selected,c&&c.status==='ringing'?'Nepreluat':'Finalizat');}});
 $('modalMinimize').addEventListener('click',()=>{$('callModal').hidden=true;$('phoneFloat').hidden=false;state.expanded=false;});
 $('minimizeBtn').addEventListener('click',()=>{$('phoneFloat').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
