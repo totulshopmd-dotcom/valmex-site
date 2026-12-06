@@ -1414,7 +1414,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   frame.title=title.textContent;
   const popupUrl=new URL(url.href);
   popupUrl.searchParams.set('popup','1');
-  if(file==='oferte.html')popupUrl.searchParams.set('ui_version','20261205-accept-offer-1');
+  if(file==='oferte.html')popupUrl.searchParams.set('ui_version','20261206-offers-loadfix-1');
   frame.src=popupUrl.href;
   closeButton.focus({preventScroll:true});
  }
