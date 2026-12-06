@@ -1436,7 +1436,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   if(url.origin!==window.location.origin||!url.pathname.toLowerCase().endsWith('.html'))return;
   if(!url.pathname.toLowerCase().includes('/crm/'))return;
   if(url.pathname===window.location.pathname)return;
-  if(url.pathname.toLowerCase().endsWith('/index.html'))return;
+  if(url.pathname.toLowerCase().endsWith('/index.html')&&!url.pathname.toLowerCase().endsWith('/phone/index.html'))return;
   event.preventDefault();
   event.stopImmediatePropagation();
   const label=anchor.querySelector('b')?.textContent||anchor.textContent.replace(/\s+/g,' ').trim();
