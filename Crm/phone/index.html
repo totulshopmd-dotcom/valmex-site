@@ -59,11 +59,14 @@
   if(!["administrator","admin"].includes(String(profile.role).toLowerCase())) {
     const {data:permission,error:permissionError}=await db.from("employee_permissions").select("id").eq("employee_id",session.user.id).eq("permission_key","phone.access").eq("granted",true).maybeSingle();
     if(permissionError||!permission) {
+      window.VALMEX_PHONE_ACCESS_GRANTED=false;
       document.body.style.visibility="visible";
       document.querySelector(".app").innerHTML="<main style=\\"padding:36px;font:14px Arial\\"><h2>Acces nepermis</h2><p>Contul nu are permisiunea Telefonie. Solicită administratorului activarea accesului.</p><a href=\\"../dashboard.html\\">Înapoi în CRM</a></main>";
       return;
     }
   }
+  window.VALMEX_PHONE_ACCESS_GRANTED=true;
+  window.dispatchEvent(new Event("valmex:phone-access-ready"));
   document.body.style.visibility="visible";
  } catch(e) { location.replace("../index.html"); }
 })();
