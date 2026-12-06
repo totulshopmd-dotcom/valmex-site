@@ -40,7 +40,7 @@ Toate apelurile din interfață sunt simulate local; nu se apelează numere real
 3. Angajatul primește push numai dacă administratorul i-a activat categoria `phone` în permisiunile FCM.
 4. Preferința personală `phone=false` sau `push_enabled=false` oprește FCM pentru acel utilizator.
 5. Evenimentele duplicate nu trebuie să creeze notificări duplicate în feed.
-6. Apelurile pierdute se testează numai după confirmarea formatului real Moldcell pentru callback-ul `HISTORY`; câmpul `status` nu este încă validat cu un exemplu oficial.
+6. Maparea `HISTORY` urmează documentația oficială Moldcell: `cmd=history`, `status=Missed/Success/Cancel/Busy/NotAvailable/NotAllowed/NotFound`, `type=in/out`, `phone`, `user`, `ext`, `start`, `duration`. Rămâne necesară validarea cu un callback real din contul VALMEX.
 7. Dacă Firebase nu este configurat sau livrarea FCM eșuează, callback-ul PBX trebuie să poată salva evenimentul în CRM.
 
 ## E. Teste de integrare — numai după aprobarea migrării
