@@ -295,3 +295,90 @@ Ordinea recomandată:
 9. Ce condiții de stocare, retenție și acces la înregistrări se aplică?
 
 **Surse oficiale:** REST API VPBX (CRM), capitolele 1–6, 11 și 17; ghidul Moldcell WebRTC pentru amoCRM; pagina comercială Virtual PBX. Concluziile de mai sus disting funcțiile descrise explicit de funcțiile care necesită confirmare de la operator.
+
+## 12. Cercetare comparativă — integrare independentă de operator
+
+Data verificării: 06.12.2026. Scopul este să alegem un model tehnic reutilizabil pentru mai mulți operatori, fără să presupunem că un singur SDK funcționează cu orice centrală.
+
+### 12.1 Modele existente pe piață
+
+| Soluție | Model de integrare documentat | Principiu preluabil |
+|---|---|---|
+| Moldcell Virtual PBX | REST API bidirecțional, evenimente către CRM, istoric, click-to-call; WebRTC documentat pentru amoCRM | Primul conector VALMEX |
+| Zadarma | API REST + webhook-uri; widget WebRTC propriu cu cheie temporară generată pe server | Widget audio furnizor-specific și token securizat |
+| 3CX | Integrare CRM prin API REST și șabloane configurabile; lookup contacte, creare contacte, call journaling | Contract comun PBX–CRM |
+| Asterisk | PBX configurabil cu PJSIP WebSocket și WebRTC pentru browser | Opțiune SIP/WebRTC dacă va fi necesar un gateway controlat de VALMEX |
+| CloudTalk | API și integrare CRM; click-to-call prin aplicația desktop/legături de apel | Click-to-call nu înseamnă automat audio în browser |
+
+Surse:
+- Zadarma CRM + WebRTC widget: https://zadarma.com/en/support/instructions/crm-zadarma/
+- Zadarma API: https://zadarma.com/en/support/api/
+- 3CX CRM Integration Wizard: https://www.3cx.com/docs/crm-integration/
+- 3CX CRM integrations: https://www.3cx.com/docs/crm-integration-guides/
+- Asterisk WebRTC: https://docs.asterisk.org/Configuration/WebRTC/Configuring-Asterisk-for-WebRTC-Clients/
+- CloudTalk click-to-call: https://www.cloudtalk.io/click-to-call/
+
+### 12.2 Concluzie despre compatibilitatea internațională
+
+Integrarea CRM poate fi proiectată independent de țară, dar conexiunea audio nu este universală. Operatorii diferă prin API și evenimente, autentificare, disponibilitatea SDK-ului WebRTC, SIP over WebSocket sau SDK proprietar, rutare și extensii, acces la înregistrări, număr de canale simultane și restricții comerciale/naționale.
+
+Prin urmare, VALMEX va avea un nucleu comun și adaptoare separate pentru fiecare furnizor. Nu vom construi un singur widget care pretinde că poate apela prin orice operator fără conectorul specific.
+
+### 12.3 Arhitectura recomandată: nucleu comun + adaptoare
+
+VALMEX CRM Phone UI
+→ VALMEX Phone Core (contacte, permisiuni, stare apel, istoric, înregistrări, notificări, concurență, audit)
+→ Provider Adapter Interface
+→ Moldcell Adapter / Zadarma Adapter (viitor) / 3CX Adapter (viitor) / SIP-Asterisk Adapter (viitor)
+→ PBX / WebRTC / SIP al furnizorului
+
+Nucleul CRM nu trebuie să cunoască endpoint-urile specifice Moldcell sau Zadarma. Fiecare adaptor traduce protocolul furnizorului în evenimentele interne VALMEX.
+
+### 12.4 Contract intern comun pentru adaptoare
+
+Fiecare adaptor va implementa, numai când furnizorul oferă funcția:
+- initializeSession(user) — pregătește sesiunea audio și autentificarea;
+- startCall(number, options) — inițiază apelul;
+- answerCall(callId) — răspunde;
+- hangup(callId) — încheie apelul;
+- mute(callId, muted) — activează/dezactivează microfonul;
+- sendDtmf(callId, digits) — transmite taste DTMF;
+- transferCall(callId, destination) — transferă apelul;
+- normalizeEvent(payload) — convertește evenimentul furnizorului în modelul intern;
+- getCallHistory(filters) — citește istoricul;
+- getRecording(callId) — returnează un link sau un flux audio doar dacă API-ul oficial permite.
+
+Metodele nesuportate trebuie declarate ca indisponibile; nu se simulează succesul și nu se afișează controale funcționale false.
+
+### 12.5 Model intern normalizat al apelului
+
+Câmpuri standard:
+- provider, provider_call_id;
+- direction: inbound / outbound / internal;
+- from_number, to_number;
+- employee_id, contact_id;
+- state: ringing / alerting / active / held / completed / missed / rejected / failed;
+- started_at, answered_at, ended_at;
+- duration_seconds;
+- recording_state: pending / available / unavailable / failed;
+- recording_reference — referință privată, nu URL public;
+- raw_event_reference — referință către evenimentul original minimizat pentru audit.
+
+Se păstrează ID-ul furnizorului pentru deduplicare și reconciliere. Evenimentele pot sosi în ordine diferită sau pot fi repetate; procesarea trebuie să fie idempotentă.
+
+### 12.6 Ce construim acum fără acces Moldcell
+
+1. Interfața telefonică persistentă în CRM, în mod demo fără apeluri reale.
+2. Modelul comun de apel și stările UI.
+3. Tastatura, lista apelurilor recente și afișarea contactului asociat.
+4. Managerul de sesiune separat de paginile CRM, pregătit pentru adaptor audio.
+5. Interfața JavaScript/TypeScript a adaptorului și adaptor mock pentru testare.
+6. Structura pentru permisiuni, evenimente și istoric, după auditul schemei existente.
+7. Teste pentru cinci apeluri simulate simultan, navigare între pagini și reconectare.
+8. Setări furnizor: Moldcell selectat, dar neconectat până la primirea datelor.
+
+Nu se activează încă apeluri reale, migrații de producție, import audio sau acces la microfon în producție.
+
+### 12.7 Ce rămâne specific operatorului
+
+Pentru Moldcell trebuie completate doar datele și mecanismele confirmate oficial: URL-uri, chei, tokenuri, maparea utilizatorilor/extensiilor, endpoint-ul de evenimente, metoda WebRTC/SIP și accesul la înregistrări. Dacă Moldcell oferă SDK-ul WebRTC, adaptorul îl va folosi. Dacă nu, vom activa numai varianta oficial suportată (Communicator/softphone sau click-to-call), fără să compromitem nucleul CRM.
