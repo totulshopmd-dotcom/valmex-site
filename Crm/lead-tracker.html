@@ -42,7 +42,8 @@ button{cursor:pointer;font-weight:700}button.primary{background:var(--red);color
 .status-picker:disabled{opacity:.65;cursor:wait}
 @media(max-width:600px){.status-picker-wrap{width:100%;justify-self:stretch}.status-menu{min-width:0}.lead{gap:10px}}
 
-</style></head><body>
+</style><link rel="stylesheet" href="ui-components.css?v=20261206-4">
+</head><body>
 
 <main><h1>Solicitări primite</h1><div class="sub">Formulare website, calculatoare și conversații chat într-un singur registru.</div>
 <div class="toolbar"><select id="source"><option value="">Toate sursele</option><option value="website_form">Formular website</option><option value="rate_calculator">Calculator rate</option><option value="roof_calculator">Calculator acoperiș</option><option value="facade_calculator">Calculator fațadă</option><option value="amk_calculator">Calculator AMK</option><option value="contact_form">Contact</option><option value="chat">Chat</option></select><select id="status"><option value="">Toate statusurile</option><option value="nou">Nou</option><option value="in_lucru">În lucru</option><option value="convertit">Convertit</option><option value="inchis">Închis</option></select><button class="primary" id="refresh">Reîncarcă</button></div>
@@ -91,4 +92,5 @@ load().catch(e=>$('message').textContent='Eroare: '+e.message);
 let liveRefreshTimer=null;const liveChannel=db.channel('vmlive-tracker-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'lead_events'},()=>{clearTimeout(liveRefreshTimer);liveRefreshTimer=setTimeout(()=>load().catch(e=>$('message').textContent='Eroare sincronizare: '+e.message),450)}).subscribe(status=>{window.__VMX_TRACKER_LIVE_STATUS=status});
 window.addEventListener('beforeunload',()=>{clearTimeout(liveRefreshTimer);db.removeChannel(liveChannel)});
 </script><script src="components/persistent-nav.js?v=20261204-offercountfix"></script>
+<script src="action-icons.js?v=20261206-5" defer></script>
 </body></html>
