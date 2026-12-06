@@ -147,7 +147,7 @@ async function loadChatIntakes(){
   }).join('');
   box.querySelectorAll('[data-intake-start]').forEach(button=>button.addEventListener('click',async()=>{
    button.disabled=true;button.textContent='Se actualizează…';
-   try{const {data:{session}}=await db.auth.getSession();const response=await fetch(CHAT_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':CHAT_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'staff_update_offer_intake_status',intake_id:button.dataset.intakeStart,status:'in_pregatire'})});const payload=await response.json();if(!response.ok||payload.error)throw new Error(payload.error||'Nu s-a putut actualiza starea.');await loadChatIntakes();}
+   try{const {data:{session}}=await db.auth.getSession();const response=await fetch(CHAT_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':CHAT_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'staff_update_offer_intake_status',intake_id:button.dataset.intakeStart,status:'in_pregatire'})});const payload=await response.json();if(!response.ok||payload.error)throw new Error(payload.error||'Nu s-a putut actualiza starea.');loadChatIntakes();}
    catch(error){button.disabled=false;button.textContent='Începe pregătirea';alert(error.message)}
   }));
  }catch(error){box.innerHTML='<div class="empty err">'+esc(error.message)+'</div>'}
