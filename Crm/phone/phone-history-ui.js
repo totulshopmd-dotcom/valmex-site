@@ -53,7 +53,7 @@
       const note = document.querySelector('#phoneCrmHistoryPanel .panel-head p');
       if (note) note.textContent = 'Istoric sincronizat cu registrul CRM.';
     } catch (error) {
-      const note = document.querySelector('.history-panel .panel-head p');
+      const note = document.querySelector('#phoneCrmHistoryPanel .panel-head p');
       if (note) note.textContent = 'Istoricul CRM se activează după instalarea schemei telefoniei.';
       console.info('VALMEX phone history is not yet available:', error?.message || error);
     }
