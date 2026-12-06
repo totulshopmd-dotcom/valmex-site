@@ -8,6 +8,14 @@
 <link rel="stylesheet" href="./phone-widget.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../services/supabase.js"></script>
+<style>
+.phone-admin-panel{margin-top:16px}
+.phone-admin-panel[hidden]{display:none!important}
+.phone-admin-panel td small{display:block;color:#9299a4;font-size:10px;margin-top:4px}
+.phone-admin-panel input{width:100%;min-width:110px;max-width:220px;padding:9px 10px;border:1px solid #e1e4e8;border-radius:7px;font:inherit;font-size:12px}
+.phone-admin-panel .secondary-btn{padding:8px 11px;white-space:nowrap}
+@media(max-width:760px){.phone-admin-panel .table-wrap{overflow-x:auto}.phone-admin-panel table{min-width:610px}}
+</style>
 </head>
 <body style="visibility:hidden">
 <div class="phone-app">
@@ -55,6 +63,11 @@
         <div class="panel-head"><div><h2>Istoric apeluri</h2><p>Registrul apelurilor simulate în această sesiune.</p></div><button id="clearHistory" class="text-btn">Șterge istoricul demo</button></div>
         <div class="table-wrap"><table><thead><tr><th>Contact / Număr</th><th>Direcție</th><th>Data</th><th>Durată</th><th>Rezultat</th><th>Înregistrare</th></tr></thead><tbody id="historyRows"><tr><td colspan="6" class="table-empty">Nu există apeluri înregistrate.</td></tr></tbody></table></div>
       </section>
+      <section id="phoneAdminSettings" class="panel phone-admin-panel" hidden>
+        <div class="panel-head"><div><h2>Asociere angajați și PBX</h2><p>Numele sunt preluate automat din profilurile CRM. Aici se completează doar identificatorul intern Moldcell.</p></div><span class="pill">ADMIN</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Angajat CRM</th><th>Extensie</th><th>Identificator PBX</th><th>Acțiune</th></tr></thead><tbody id="phoneMappingRows"><tr><td colspan="4">Se încarcă profilurile…</td></tr></tbody></table></div>
+        <div id="phoneMappingStatus" class="inline-message" aria-live="polite">Asocierile devin active după instalarea schemei telefoniei.</div>
+      </section>
       <footer>VALMEX CRM · Telefonie · Modul pregătit pentru integrare PBX</footer>
     </section>
   </main>
@@ -73,6 +86,7 @@
 <script src="./phone-widget.js"></script>
 <script src="./phone-data.js"></script>
 <script src="./phone-history-ui.js"></script>
+<script src="./phone-settings-ui.js"></script>
 <script>
 (async function(){
   try {
