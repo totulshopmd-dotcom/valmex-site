@@ -285,8 +285,10 @@ async function makePdf(html,category,number,extra){
 async function generateEstimate(){
  if(!selectedProject||!activeQuote||!quoteItems.length){toast("Selectează proiectul și o ofertă acceptată cu poziții.");return}
  const number=documentNumber("DEV");
- const total=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*Number(x.unit_price)),0);
- const content=projectInfoHtml()+'<p style="margin-top:25px;font-size:12px">Deviz aferent ofertei '+esc(activeQuote.quotation_code)+' · versiunea '+activeQuote.version+'</p>'+quoteLinesHtml(quoteItems)+'<div style="text-align:right;margin-top:18px;font-size:15px;font-weight:bold">Total deviz: '+money(total)+'</div><p style="margin-top:20px;font-size:11px;color:#666">Pozițiile și valorile sunt preluate din oferta acceptată. Prezentarea nu defalcă costurile interne de materiale și manoperă.</p>';
+ const subtotal=quoteItems.reduce((s,x)=>s+Number(x.line_total??Number(x.quantity)*Number(x.unit_price)),0);
+ const discountPercent=Number(activeQuote.discount_percent||0),discount=subtotal*discountPercent/100,total=subtotal-discount;
+ const discountLine=discountPercent>0?'<div style="text-align:right;margin-top:8px;font-size:12px">Subtotal: '+money(subtotal)+'<br>Reducere ofertă ('+discountPercent.toLocaleString("ro-MD")+'%): −'+money(discount)+'</div>': '<div style="text-align:right;margin-top:8px;font-size:12px">Subtotal: '+money(subtotal)+'</div>';
+ const content=projectInfoHtml()+'<p style="margin-top:25px;font-size:12px">Deviz aferent ofertei '+esc(activeQuote.quotation_code)+' · versiunea '+activeQuote.version+'</p>'+quoteLinesHtml(quoteItems)+discountLine+'<div style="text-align:right;margin-top:10px;font-size:15px;font-weight:bold">Total deviz: '+money(total)+'</div><p style="margin-top:20px;font-size:11px;color:#666">Pozițiile sunt preluate din oferta acceptată. Reducerea generală este aplicată asupra subtotalului. Prezentarea nu defalcă costurile interne de materiale și manoperă.</p>';
  await makePdf(docShell("DEVIZ DE LUCRĂRI",number,content), "deviz",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,total});
 }
 function openContract(){
