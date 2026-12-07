@@ -1004,7 +1004,7 @@ function makeSinglePdf(kind,shouldPrint=true){
   document.title=pdfTitle;
   window.addEventListener('afterprint',restoreTitle);
   document.body.classList.add('printing');
-  window.print();
+  if(window.VALMEXScanner&&typeof window.VALMEXScanner.printCurrentPage==="function")window.VALMEXScanner.printCurrentPage(pdfTitle);else window.print();
   document.body.classList.remove('printing');
  }
 }
@@ -1156,7 +1156,7 @@ function makePdf(kind,shouldPrint=true){
   document.title='VALMEX - '+(kind==='internal'?'Calcul intern - ':'Oferta comuna - ')+(offerProjects[0]?.clientName||'Client');
   const restore=()=>{document.title=previousTitle;window.removeEventListener('afterprint',restore)};
   window.addEventListener('afterprint',restore);
-  window.print();
+  if(window.VALMEXScanner&&typeof window.VALMEXScanner.printCurrentPage==="function")window.VALMEXScanner.printCurrentPage(document.title);else window.print();
  }
 }
 window.makePdf=makePdf;window.loadArchived=loadArchived;window.deleteArchived=deleteArchived;window.exportArchived=exportArchived;
