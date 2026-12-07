@@ -175,7 +175,7 @@ async function createRoofOfferPdf(conversationId: string, estimate: any) {
 }
 
 async function fetchGeminiWithRetry(url: string, init: RequestInit): Promise<Response> {
-  const maxAttempts = 3;
+  const maxAttempts = 2;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const response = await fetch(url, init);
     if (response.ok) return response;
@@ -184,7 +184,7 @@ async function fetchGeminiWithRetry(url: string, init: RequestInit): Promise<Res
     if (![429, 500, 503].includes(response.status) || attempt === maxAttempts - 1) {
       throw new Error("Gemini nu a putut genera răspunsul (HTTP " + response.status + "). Verifică limita de utilizare și disponibilitatea modelului.");
     }
-    let waitMs = 1500 * Math.pow(2, attempt);
+    let waitMs = 1000 * Math.pow(2, attempt);
     const retryAfter = Number(response.headers.get("Retry-After"));
     if (Number.isFinite(retryAfter) && retryAfter > 0) waitMs = retryAfter * 1000;
     try {
@@ -193,7 +193,7 @@ async function fetchGeminiWithRetry(url: string, init: RequestInit): Promise<Res
       const match = String(retryInfo?.retryDelay || "").match(/^(\d+(?:\.\d+)?)s$/);
       if (match) waitMs = Number(match[1]) * 1000;
     } catch (_) { /* Use bounded exponential backoff when no retry hint is supplied. */ }
-    await new Promise(resolve => setTimeout(resolve, Math.min(30000, Math.max(1000, waitMs))));
+    await new Promise(resolve => setTimeout(resolve, Math.min(5000, Math.max(1000, waitMs))));
   }
   throw new Error("Gemini nu a răspuns după reîncercări.");
 }
@@ -273,7 +273,7 @@ async function generateGeminiReply(conversationId: string): Promise<{ text: stri
     "Calculatorul public estimează suprafața geometrică și aplică tariful central pentru acoperiș la cheie. Nu include automat centură, zidărie, planșeu sau lucrări suplimentare.",
     "Telefon VALMEX: +373 780 26212. Website: https://valmex.md."
   ].join("\n");
-  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 60000);
+  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
   try {
     const response = await fetchGeminiWithRetry("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
       method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -446,17 +446,25 @@ Deno.serve(async (req) => {
         conversationPatch.consent_at = new Date().toISOString();
       }
       await admin.from("chat_conversations").update(conversationPatch).eq("id", conversation.id);
-      const notificationRecipients = conversation.assigned_to ? [conversation.assigned_to] : await (async () => {
-        const [{ data: admins, error: adminReadError }, { data: permitted, error: permissionError }] = await Promise.all([
-          admin.from("profiles").select("id").eq("active", true).in("role", ["admin", "administrator"]),
-          admin.from("crm_push_permissions").select("employee_id").eq("event_type", "chat").eq("enabled", true)
-        ]);
-        if (adminReadError || permissionError) { console.error("VALMEX chat notification recipients lookup failed:", adminReadError || permissionError); return []; }
-        return [...new Set([...(admins || []).map((r: any) => r.id), ...(permitted || []).map((r: any) => r.employee_id)].filter(Boolean))];
+      const background = (globalThis as any).EdgeRuntime;
+      const crmNotificationTask = (async () => {
+        try {
+          const notificationRecipients = conversation.assigned_to ? [conversation.assigned_to] : await (async () => {
+            const [{ data: admins, error: adminReadError }, { data: permitted, error: permissionError }] = await Promise.all([
+              admin.from("profiles").select("id").eq("active", true).in("role", ["admin", "administrator"]),
+              admin.from("crm_push_permissions").select("employee_id").eq("event_type", "chat").eq("enabled", true)
+            ]);
+            if (adminReadError || permissionError) throw adminReadError || permissionError;
+            return [...new Set([...(admins || []).map((r: any) => r.id), ...(permitted || []).map((r: any) => r.employee_id)].filter(Boolean))];
+          })();
+          await persistCrmNotifications(notificationRecipients, "chat", "Mesaj nou în chat VALMEX",
+            (conversation.visitor_name || "Vizitator") + ": " + text.slice(0, 160),
+            "https://valmex.md/Crm/chat.html", "message-" + data.id, { conversation_id: conversation.id, message_id: data.id });
+        } catch (notificationError) {
+          console.error("VALMEX CRM chat notification failed:", notificationError instanceof Error ? notificationError.message : "Eroare notificare");
+        }
       })();
-      await persistCrmNotifications(notificationRecipients, "chat", "Mesaj nou în chat VALMEX",
-        (conversation.visitor_name || "Vizitator") + ": " + text.slice(0, 160),
-        "https://valmex.md/Crm/chat.html", "message-" + data.id, { conversation_id: conversation.id, message_id: data.id });
+      if (background?.waitUntil) background.waitUntil(crmNotificationTask);
       const normalizedRequest = text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
       const explicitHumanRequest = /\\b(vreau|doresc|as vrea|pot sa vorbesc|vreau sa vorbesc|conectati-ma|transferati-ma|vorbesc cu|discut cu|sa discut cu)\\b.{0,55}\\b(consultant|operator|persoana reala|om)\\b/.test(normalizedRequest) ||
         /\\b(consultant|operator)\\b.{0,25}\\b(va rog|te rog|acum|uman|real)\\b/.test(normalizedRequest);
@@ -521,6 +529,18 @@ Deno.serve(async (req) => {
             }
           } catch (e) {
             console.error("VALMEX Gemini background reply failed", e instanceof Error ? e.message : "Eroare Gemini.");
+            try {
+              const { data: stillActive } = await admin.from("chat_conversations")
+                .select("response_mode,status").eq("id", conversation.id).maybeSingle();
+              if (stillActive?.response_mode === "ai" && stillActive?.status !== "inchis") {
+                await admin.rpc("valmex_insert_ai_reply", {
+                  p_conversation_id: conversation.id,
+                  p_body: "Am primit mesajul. Asistentul automat întâmpină momentan o problemă tehnică. Puteți continua cu o întrebare sau solicita preluarea discuției de către un consultant VALMEX."
+                });
+              }
+            } catch (fallbackError) {
+              console.error("VALMEX AI fallback reply failed", fallbackError instanceof Error ? fallbackError.message : "Eroare fallback.");
+            }
           }
         })();
         if (background?.waitUntil) background.waitUntil(aiTask);
