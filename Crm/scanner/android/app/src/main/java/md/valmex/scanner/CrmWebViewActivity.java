@@ -128,7 +128,7 @@ public class CrmWebViewActivity extends Activity {
             try {
                 byte[] jpeg = new HpLedmClient(usb, device).scanA4Jpeg(dpi, false);
                 String encoded = Base64.encodeToString(jpeg, Base64.NO_WRAP);
-                String js = "window.VALMEXScanner&&window.VALMEXScanner.onPageScanned('" + encoded + "'," + dpi + ")";
+                String js = "window.VALMEXScannerPageCallback&&window.VALMEXScannerPageCallback('" + encoded + "'," + dpi + ")";
                 runOnUiThread(() -> web.evaluateJavascript(js, null));
             } catch (Exception e) {
                 String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
@@ -140,7 +140,7 @@ public class CrmWebViewActivity extends Activity {
     private void notifyStatus(String message) {
         runOnUiThread(() -> {
             String safe = message.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
-            web.evaluateJavascript("window.VALMEXScanner&&window.VALMEXScanner.onStatus('" + safe + "')", null);
+            web.evaluateJavascript("window.VALMEXScannerStatusCallback&&window.VALMEXScannerStatusCallback('" + safe + "')", null);
         });
     }
 
