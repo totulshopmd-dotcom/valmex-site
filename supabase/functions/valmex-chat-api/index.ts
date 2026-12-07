@@ -48,7 +48,7 @@ async function persistCrmNotifications(ids: string[], eventType: string, title: 
     });
     if (!recipients.length) return;
     const rows = recipients.map(recipient_id => ({ recipient_id, event_key: dedupeKey,
-      event_type: eventType, title, body: message.slice(0, 500), target_url,
+      event_type: eventType, title, body: message.slice(0, 500), target_url: targetUrl,
       payload: payload || {}, dedupe_key: eventType + ":" + dedupeKey + ":" + recipient_id }));
     const { error } = await admin.from("crm_notifications").upsert(rows, { onConflict: "recipient_id,dedupe_key", ignoreDuplicates: true });
     if (error) throw error;
@@ -175,27 +175,37 @@ async function createRoofOfferPdf(conversationId: string, estimate: any) {
 }
 
 async function fetchGeminiWithRetry(url: string, init: RequestInit): Promise<Response> {
-  const maxAttempts = 2;
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const response = await fetch(url, init);
-    if (response.ok) return response;
-    const detail = await response.text();
-    console.error("Gemini API error", response.status, detail.slice(0, 700));
-    if (![429, 500, 503].includes(response.status) || attempt === maxAttempts - 1) {
-      throw new Error("Gemini nu a putut genera răspunsul (HTTP " + response.status + "). Verifică limita de utilizare și disponibilitatea modelului.");
+  const modelMatch = url.match(/\/models\/([^/:]+):generateContent/);
+  const primaryModel = modelMatch ? decodeURIComponent(modelMatch[1]) : "";
+  const fallbackModel = Deno.env.get("GEMINI_FALLBACK_MODEL") || "gemini-3.5-flash-lite";
+  const fallbackUrl = primaryModel && fallbackModel !== primaryModel
+    ? url.replace("/models/" + encodeURIComponent(primaryModel) + ":generateContent",
+        "/models/" + encodeURIComponent(fallbackModel) + ":generateContent")
+    : url;
+  const candidates = [{ model: primaryModel || "primary", url },
+    ...(fallbackUrl !== url ? [{ model: fallbackModel, url: fallbackUrl }] : [])];
+  let lastStatus = 502;
+
+  for (const candidate of candidates) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await fetch(candidate.url, init);
+      if (response.ok) {
+        if (candidate.url !== url) console.warn("VALMEX Gemini fallback model used:", candidate.model);
+        return response;
+      }
+      const detail = await response.text();
+      lastStatus = response.status;
+      console.error("Gemini API error", candidate.model, response.status, detail.slice(0, 700));
+      if (![429, 500, 503].includes(response.status)) {
+        throw new Error("Gemini nu a putut genera răspunsul (HTTP " + response.status + "). Verifică setările API.");
+      }
+      // A quota/rate-limit response will not be fixed by retrying the same model.
+      // Move immediately to the fallback model instead.
+      if (response.status === 429) break;
+      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 900));
     }
-    let waitMs = 1000 * Math.pow(2, attempt);
-    const retryAfter = Number(response.headers.get("Retry-After"));
-    if (Number.isFinite(retryAfter) && retryAfter > 0) waitMs = retryAfter * 1000;
-    try {
-      const payload = JSON.parse(detail);
-      const retryInfo = (payload?.error?.details || []).find((x: any) => String(x?.["@type"] || "").includes("RetryInfo"));
-      const match = String(retryInfo?.retryDelay || "").match(/^(\d+(?:\.\d+)?)s$/);
-      if (match) waitMs = Number(match[1]) * 1000;
-    } catch (_) { /* Use bounded exponential backoff when no retry hint is supplied. */ }
-    await new Promise(resolve => setTimeout(resolve, Math.min(5000, Math.max(1000, waitMs))));
   }
-  throw new Error("Gemini nu a răspuns după reîncercări.");
+  throw new Error("Gemini nu a putut genera răspunsul nici cu modelul de rezervă (HTTP " + lastStatus + ").");
 }
 
 async function generateGeminiReply(conversationId: string): Promise<{ text: string; attachmentPath?: string; estimate?: any } | null> {
