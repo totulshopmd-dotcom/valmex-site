@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.*;
 import android.hardware.usb.*;
 import android.os.Bundle;
+import android.os.Build;
 import android.view.View;
 import android.widget.*;
 import java.util.*;
@@ -14,6 +15,7 @@ public class MainActivity extends Activity {
     private static final int HP_VENDOR = 0x03f0;
     private UsbManager usb;
     private TextView status, details;
+    private UsbDevice currentDevice;
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             String action = intent.getAction();
@@ -47,6 +49,9 @@ public class MainActivity extends Activity {
         Button refresh = new Button(this);
         refresh.setText("Verifică din nou conexiunea");
         refresh.setOnClickListener(v -> refreshDevices());
+        Button probe = new Button(this);
+        probe.setText("Testează accesul interfețelor HP");
+        probe.setOnClickListener(v -> probeInterfaces());
         details = new TextView(this);
         details.setTextSize(13);
         details.setTextColor(0xff333333);
@@ -56,13 +61,15 @@ public class MainActivity extends Activity {
         root.addView(title);
         root.addView(status);
         root.addView(refresh);
+        root.addView(probe);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
         IntentFilter filter = new IntentFilter();
         filter.addAction(ACTION_USB_PERMISSION);
         filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
         filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
-        registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED);
+        else registerReceiver(receiver, filter);
         refreshDevices();
     }
 
@@ -85,6 +92,7 @@ public class MainActivity extends Activity {
             status.setText("USB detectat, dar nu apare un dispozitiv cu Vendor ID HP (03F0). Verifică lista de mai jos.");
             return;
         }
+        currentDevice = hp;
         status.setText("Dispozitiv HP detectat. Se solicită accesul USB pentru citirea interfețelor…");
         if (usb.hasPermission(hp)) inspect(hp);
         else {
@@ -96,6 +104,7 @@ public class MainActivity extends Activity {
     }
 
     private void inspect(UsbDevice d) {
+        currentDevice = d;
         StringBuilder b = new StringBuilder(describe(d));
         b.append("\nPermisiune USB: ACORDATĂ");
         b.append("\nNumăr configurații: ").append(d.getConfigurationCount());
@@ -119,6 +128,49 @@ public class MainActivity extends Activity {
         }
         details.setText(b.toString());
         status.setText("Dispozitiv HP identificat și acces USB autorizat. Diagnostic finalizat; protocolul de scanare urmează să fie stabilit pe baza acestor date.");
+    }
+
+
+    // Test nedistructiv: deschide și revendică temporar doar interfețele vendor-specific HP.
+    // Nu trimite pachete de scanare și nu atinge interfața standard de imprimare.
+    private void probeInterfaces() {
+        UsbDevice d = currentDevice;
+        if (d == null || !usb.hasPermission(d)) {
+            status.setText("Scannerul nu are permisiune USB. Reconectează dispozitivul și acceptă accesul.");
+            return;
+        }
+        UsbDeviceConnection connection = usb.openDevice(d);
+        if (connection == null) {
+            status.setText("Android nu a putut deschide conexiunea USB.");
+            return;
+        }
+        StringBuilder report = new StringBuilder("TEST ACCES INTERFEȚE USB\\n");
+        int attempted = 0, claimed = 0;
+        try {
+            for (int i=0; i<d.getInterfaceCount(); i++) {
+                UsbInterface in = d.getInterface(i);
+                if (in.getInterfaceClass() != UsbConstants.USB_CLASS_VENDOR_SPEC) continue;
+                attempted++;
+                boolean ok = connection.claimInterface(in, true);
+                report.append("Interfața ").append(i).append(": ")
+                      .append(ok ? "ACCES PERMIS" : "ACCES REFUZAT").append("\\n");
+                if (ok) {
+                    claimed++;
+                    connection.releaseInterface(in);
+                }
+            }
+        } catch (Exception e) {
+            report.append("Eroare USB: ").append(e.getMessage()).append("\\n");
+        } finally {
+            connection.close();
+        }
+        report.append("\\nInterfețe HP testate: ").append(attempted)
+              .append("\\nInterfețe revendicate cu succes: ").append(claimed)
+              .append("\\n\\nTestul confirmă doar accesul USB; nu efectuează încă scanarea.");
+        details.setText(report.toString());
+        status.setText(claimed > 0
+            ? "Accesul Android la interfețele proprietare HP a fost confirmat."
+            : "Android nu a putut revendica interfețele proprietare HP.");
     }
 
     private String describe(UsbDevice d) {
