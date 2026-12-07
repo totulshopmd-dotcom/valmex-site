@@ -41,3 +41,20 @@ and command framing before scan commands are enabled.
 This is driver infrastructure only; it does not yet produce a scanned image or
 PDF. The next implementation stage is the HP LEDM-over-USB protocol/session
 layer, followed by image retrieval and PDF generation.
+
+## HP LEDM capability discovery (read-only)
+
+The diagnostic app now includes a **Citește capabilitățile scannerului HP** action.
+It selects the HPLIP LEDM scan channel by interface tuple **FF/CC/00**. On the
+captured Smart Tank 520 USB descriptors, this tuple corresponds to interface 0
+(the bulk OUT/IN pair at endpoints 0x01 and 0x82).
+
+The first request mirrors HPLIP's read-only capability request:
+`GET /Scan/ScanCaps HTTP/1.1`. It does not create a scan job, move the scan
+head, or request image data. The app displays the HTTP/XML capability response
+for inspection. The actual scan job is a later stage and is intentionally not
+enabled until this response is confirmed.
+
+After the APK build succeeds, connect the printer and tap **Citește
+capabilitățile scannerului HP**. Send the resulting screen if the app returns
+XML or an error message.
