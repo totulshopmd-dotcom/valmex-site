@@ -139,10 +139,10 @@ async function init(){
  canManageFinance=admin()||profile.permissions.has("finance.revenue");canSeeFinance=canManageFinance||admin();
  if(!canSeeDocs){document.querySelector("main").innerHTML='<div class="panel">Pentru acest modul sunt necesare permisiunile Documente, Clienți și Proiecte. Accesul la date financiare rămâne separat.</div>';return}
  await loadClientsProjects();
- document.querySelectorAll('[data-operation="garantie"]').forEach(el=>el.hidden=!canSeeWarranties);
- document.querySelectorAll('[data-operation="contract"],[data-operation="deviz"],[data-operation="act_predare_primire"]').forEach(el=>el.hidden=!canSeeQuotes);
+ document.querySelectorAll('[data-operation="garantie"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeWarranties));
+ document.querySelectorAll('[data-operation="contract"],[data-operation="deviz"],[data-operation="act_predare_primire"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeQuotes));
  document.querySelectorAll('[data-view="generate"]').forEach(el=>el.hidden=!canSeeQuotes);
- $("view-generate").hidden=!canSeeQuotes;
+ $("view-generate").classList.toggle("workflow-hidden",!canSeeQuotes);
  document.querySelectorAll(".hub-choice").forEach(b=>b.addEventListener("click",()=>startDocumentFlow(b.dataset.operation)));
  $("hubPickerClose").addEventListener("click",()=>$("hubPicker").classList.remove("show"));
  $("changeDocumentType").addEventListener("click",()=>{$("documentWorkspace").classList.add("workflow-hidden");$("documentHubStart").classList.remove("workflow-hidden");$("clientSelect").value="";onClientChange();});
@@ -199,6 +199,8 @@ async function handleHubPickerClick(e){
  selectedProject=project;$("clientSelect").value=selectedClient.id;onClientChange();$("projectSelect").value=project.id;
  $("hubPicker").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");$("documentHubStart").classList.add("workflow-hidden");
  await onProjectChange();
+ if(hubOperation==="garantie"&&!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}
+ if(["contract","deviz","act_predare_primire"].includes(hubOperation)&&!canSeeQuotes){toast("Contul nu are permisiunea de vizualizare a ofertelor.");return}
  if(hubOperation==="garantie"){
   location.href="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(project.id)+"&create=1";return;
  }
