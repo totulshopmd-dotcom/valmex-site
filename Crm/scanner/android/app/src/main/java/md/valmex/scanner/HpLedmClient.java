@@ -74,7 +74,21 @@ final class HpLedmClient {
         byte[] buffer = new byte[8192];
         long deadline = System.currentTimeMillis() + 60000L;
         while (System.currentTimeMillis() < deadline && out.size() < MAX_RESPONSE) {
-            int count = transport.read(buffer, 0, buffer.length, 5000);
+            int count;
+            try {
+                count = transport.read(buffer, 0, buffer.length, 5000);
+            } catch (HpUsbTransport.UsbTransportException timeoutOrIo) {
+                if (out.size() == 0) throw timeoutOrIo;
+                byte[] partial = out.toByteArray();
+                if (endsWith(partial, "\\r\\n0\\r\\n\\r\\n".getBytes(StandardCharsets.US_ASCII))) return partial;
+                int headerEnd = indexOf(partial, "\\r\\n\\r\\n".getBytes(StandardCharsets.US_ASCII));
+                if (headerEnd >= 0) {
+                    String headerText = new String(partial, 0, headerEnd, StandardCharsets.ISO_8859_1);
+                    int expected = parseContentLength(headerText);
+                    if (expected >= 0 && partial.length >= headerEnd + 4 + expected) return partial;
+                }
+                continue;
+            }
             if (count <= 0) {
                 if (out.size() == 0) throw new IllegalStateException("Nu a sosit răspuns de la scannerul HP.");
                 break;
