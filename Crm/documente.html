@@ -295,6 +295,18 @@ function togglePaymentFields(){
  $("docFile").required=!show;
  $("uploadSubmit").textContent=show?"Înregistrează încasarea":"Salvează în dosarul proiectului";
 }
+async function cleanupFailedUpload(path,documentId){
+ const failures=[];
+ if(documentId){
+  const {error}=await db.from("documents").delete().eq("id",documentId);
+  if(error)failures.push("înregistrarea documentului nu a putut fi eliminată: "+error.message);
+ }
+ if(path){
+  const {error}=await db.storage.from("valmex-clienti").remove([path]);
+  if(error)failures.push("fișierul încărcat nu a putut fi eliminat din arhivă: "+error.message);
+ }
+ return failures;
+}
 async function saveUpload(e){
  e.preventDefault();if(!selectedClient||!selectedProject){toast("Selectează clientul și proiectul.");return}
  const category=$("docCategory").value,file=$("docFile").files[0],isPayment=category==="confirmare_plata",isSignedContract=category==="contract"&&$("signedCopy").checked;
@@ -328,17 +340,18 @@ async function saveUpload(e){
    if(de)throw de;documentId=data.id;
    if(isSignedContract){
     const {error:linkError}=await db.from("contracts").update({status:"semnat",document_id:documentId,signing_date:$("docDate").value||new Date().toISOString().slice(0,10)}).eq("id",signedContract.id);
-    if(linkError){await db.from("documents").delete().eq("id",documentId);await db.storage.from("valmex-clienti").remove([path]);throw linkError}
+    if(linkError){const cleanup=await cleanupFailedUpload(path,documentId);documentId=null;path=null;throw Error(linkError.message+(cleanup.length?" · Curățarea automată nu a fost completă: "+cleanup.join("; "):" · Fișierul temporar a fost eliminat."))}
    }
   }
   if(isPayment){
    const {error:pe}=await db.from("payments").insert({project_id:selectedProject.id,amount,payment_date:paymentDate,method:$("paymentMethod").value||null,notes:$("docNotes").value.trim()||null,document_id:documentId,recorded_by:profile.id});
-   if(pe){if(documentId)await db.from("documents").delete().eq("id",documentId);if(path)await db.storage.from("valmex-clienti").remove([path]);throw pe}
+   if(pe){const cleanup=await cleanupFailedUpload(path,documentId);documentId=null;path=null;throw Error(pe.message+(cleanup.length?" · Curățarea automată nu a fost completă: "+cleanup.join("; "):" · Fișierul temporar a fost eliminat."))}
   }
   $("uploadForm").reset();togglePaymentFields();await loadProjectData();switchView(isPayment?"payments":"documents");toast(isPayment?"Încasarea a fost înregistrată și soldul proiectului a fost actualizat.":"Documentul a fost arhivat la client și la proiect.");
  }catch(err){
-  if(path&&!documentId)await db.storage.from("valmex-clienti").remove([path]);
-  toast("Nu s-a putut salva: "+(err.message||String(err)));
+  let cleanup=[];
+  if(path&&!documentId)cleanup=await cleanupFailedUpload(path,null);
+  toast("Nu s-a putut salva: "+(err.message||String(err))+(cleanup.length?" · "+cleanup.join("; "):""));
  }finally{btn.disabled=false;togglePaymentFields()}
 }
 async function downloadClientArchive(){
