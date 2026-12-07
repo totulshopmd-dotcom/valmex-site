@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'md.valmex.scanner'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'md.valmex.scanner'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
