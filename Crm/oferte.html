@@ -279,6 +279,12 @@ async function printOfferDocument(q,kind){
    if(error||!data)throw new Error(error?.message||'PDF-ul calculului intern nu a fost găsit.');
    file=new File([data],(q.quotation_code||'Oferta')+'-calcul-intern.pdf',{type:'application/pdf'});
   }
+  if(window.VALMEXScanner&&typeof window.VALMEXScanner.printPdf==="function"){
+   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("PDF-ul nu a putut fi citit pentru imprimare."));reader.readAsDataURL(file)});
+   const base64=dataUrl.substring(dataUrl.indexOf(",")+1);
+   window.VALMEXScanner.printPdf(base64,file.name||((q.quotation_code||"Oferta")+".pdf"));
+   return;
+  }
   const url=URL.createObjectURL(file);
   const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||((navigator.maxTouchPoints||0)>1&&/Macintosh/i.test(navigator.userAgent));
   if(isMobile){
