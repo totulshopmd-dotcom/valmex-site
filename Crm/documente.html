@@ -344,26 +344,43 @@ async function downloadClientArchive(){
   if(!clientProjects.length)throw Error("Clientul nu are proiecte asociate.");
   const {data:rows,error}=await db.from("documents").select("id,project_id,file_name,storage_path,category,document_number,document_date,created_at").eq("client_id",selectedClient.id).order("created_at",{ascending:true}).limit(5000);
   if(error)throw error;
-  if(!rows?.length)throw Error("Nu există documente arhivate pentru acest client.");
+  let paymentRows=[];
+  if(canSeeFinance){
+   const {data,error:paymentError}=await db.from("payments").select("id,project_id,amount,payment_date,method,notes,document_id,contract_id,created_at").in("project_id",clientProjects.map(p=>p.id)).order("payment_date",{ascending:true}).limit(5000);
+   if(paymentError)throw paymentError;
+   paymentRows=paymentRows||data||[];
+  }
+  if(!rows?.length&&!paymentRows.length)throw Error("Nu există documente sau încasări arhivate pentru acest client.");
   const zip=new JSZip(),root=zip.folder((selectedClient.client_code||"Client")+"_"+fullName(selectedClient).replace(/[^a-zA-Z0-9_-]+/g,"_"));
   const projectById=new Map(clientProjects.map(p=>[p.id,p]));
   let added=0,failed=[];
-  for(const d of rows){
+  for(const d of (rows||[])){
    const p=projectById.get(d.project_id);if(!p||!d.storage_path)continue;
    const folder=(p.project_code||p.id.slice(0,8))+"_"+String(p.title||"Proiect").replace(/[^a-zA-Z0-9_-]+/g,"_");
    try{
     const {data,error:downloadError}=await db.storage.from("valmex-clienti").download(d.storage_path);
     if(downloadError)throw downloadError;
-    const safeName=String(d.file_name||d.document_number||"document").replace(/[\\/:*?"<>|]+/g,"_");
-    root.folder(folder).file(safeName,data);
+    const base=String(d.file_name||d.document_number||"document").replace(/[\\/:*?"<>|]+/g,"_");
+    const date=String(d.document_date||d.created_at||"").slice(0,10).replace(/[^0-9-]/g,"");
+    const unique=(d.document_number?String(d.document_number).replace(/[^a-zA-Z0-9_-]/g,"_")+"_":"")+(date?date+"_":"")+String(d.id||"").slice(0,8);
+    root.folder(folder).file(unique+"_"+base,data);
     added++;
    }catch(err){failed.push((d.file_name||d.id)+": "+(err.message||"eroare"))}
   }
-  if(!added)throw Error("Nu s-au putut descărca fișierele arhivate.");
-  if(failed.length)root.file("DOCUMENTE_NEDESCARCATE.txt","Unele fișiere nu au putut fi incluse:\n"+failed.join("\n"));
+  if(canSeeFinance&&paymentRows.length){
+   const projectName=id=>{const p=projectById.get(id);return p?(p.project_code+" - "+p.title):id};
+   const csvCell=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+   const lines=[["Proiect","Data încasării","Suma (MDL)","Metoda","Observații","ID încasare","ID contract","ID document"].map(csvCell).join(";")];
+   for(const payment of paymentRows){
+    lines.push([projectName(payment.project_id),payment.payment_date,payment.amount,payment.method,payment.notes,payment.id,payment.contract_id,payment.document_id].map(csvCell).join(";"));
+   }
+   root.folder("Evidenta_incasarilor").file("INCASARI_CLIENT.csv","\\uFEFF"+lines.join("\\r\\n"));
+  }
+  if(!added&&!paymentRows.length)throw Error("Nu s-au putut descărca fișierele arhivate.");
+  if(failed.length)root.file("DOCUMENTE_NEDESCARCATE.txt","Unele fișiere nu au putut fi incluse:\\n"+failed.join("\\n"));
   const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(selectedClient.client_code||"client")+"_dosar_documente.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  toast("Arhiva a fost pregătită: "+added+" documente"+(failed.length?"; "+failed.length+" fișiere nu au putut fi incluse.":""));
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(selectedClient.client_code||"client")+"_dosar_complet.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast("Dosarul a fost pregătit: "+added+" documente"+(canSeeFinance?"; "+paymentRows.length+" încasări incluse":"")+(failed.length?"; "+failed.length+" fișiere nu au putut fi incluse.":""));
  }catch(err){toast("Dosarul nu a putut fi descărcat: "+(err.message||String(err)))}
  finally{btn.disabled=!selectedClient;btn.textContent=old}
 }
