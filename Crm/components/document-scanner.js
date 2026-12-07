@@ -22,11 +22,30 @@
   }
   function status(t){const el=$("vmxScannerStatus");if(el)el.textContent=t;}
   async function checkBridge(){
+    if(window.VALMEXScanner&&typeof window.VALMEXScanner.scanPage==="function"){
+      try{scannerReady=!!window.VALMEXScanner.isAvailable();status(scannerReady?"HP Smart Tank 520 conectată prin USB OTG.":"Conectează HP Smart Tank 520 prin USB OTG.");}
+      catch{scannerReady=false;status("Interfața USB Android nu este disponibilă.");}
+      return;
+    }
     try{const r=await fetch(BRIDGE+"/health",{method:"GET",cache:"no-store"});if(!r.ok)throw Error("Serviciul nu răspunde");const d=await r.json();scannerReady=!!d.ok;status(scannerReady?(d.scannerCount?"Scanner detectat: "+d.scanners.map(x=>x.name).join(", "):"Aplicația este pornită; scannerul nu a fost detectat"):"Scanner indisponibil");}
     catch{scannerReady=false;status("Scanner Windows neconectat. Pornește VALMEX Scanner Bridge.");}
   }
+  window.VALMEXScannerPageCallback=function(base64,dpi){
+    pages.push({url:"data:image/jpeg;base64,"+base64,name:"HP Smart Tank 520 · "+dpi+" DPI",rotate:0});
+    render();hidePdf();status("Pagina a fost scanată prin USB. Poți adăuga următoarea pagină.");
+    const b=$("vmxScanHp");if(b){b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
+  };
+  window.VALMEXScannerStatusCallback=function(message){
+    status(message);
+    const b=$("vmxScanHp");if(b){b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
+  };
   async function scanHp(){
     const b=$("vmxScanHp");b.disabled=true;b.textContent="Se scanează…";status("Scanare în curs. Așteaptă finalizarea pe HP Smart Tank 520.");
+    if(window.VALMEXScanner&&typeof window.VALMEXScanner.scanPage==="function"){
+      try{window.VALMEXScanner.scanPage(Number($("vmxDpi").value||300));}
+      catch(e){status("Eroare scanare: "+e.message);b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
+      return;
+    }
     try{
       const r=await fetch(BRIDGE+"/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dpi:Number($("vmxDpi").value||300)})});
       const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"Scanarea nu a reușit.");
