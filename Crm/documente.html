@@ -169,7 +169,7 @@ function renderHubPicker(){
   host.innerHTML='<button type="button" class="btn" id="hubBackClient" style="margin-bottom:10px">← Schimbă clientul</button>'+(list.length?list.map(p=>'<button type="button" class="pickrow" data-hub-project="'+esc(p.id)+'" style="width:100%;text-align:left;background:#fff"><span><strong>'+esc(p.project_code||"")+' · '+esc(p.title)+'</strong><small>'+esc(p.address||selectedClient?.address||selectedClient?.locality||"")+' · '+esc(p.status||"")+'</small></span><span class="pill">Selectează</span></button>').join(""):'<div class="empty">Clientul nu are proiecte asociate.</div>');
  }
 }
-function handleHubPickerClick(e){
+async function handleHubPickerClick(e){
  const clientButton=e.target.closest("[data-hub-client]");
  if(clientButton){
   selectedClient=clients.find(c=>c.id===clientButton.dataset.hubClient)||null;
@@ -182,14 +182,13 @@ function handleHubPickerClick(e){
  const project=projects.find(p=>p.id===projectButton.dataset.hubProject);if(!project)return;
  selectedProject=project;$("clientSelect").value=selectedClient.id;onClientChange();$("projectSelect").value=project.id;
  $("hubPicker").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");$("documentHubStart").classList.add("workflow-hidden");
- onProjectChange();
+ await onProjectChange();
  if(hubOperation==="garantie"){
   location.href="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(project.id)+"&create=1";return;
  }
  switchView("generate");
  const action={contract:"openContract",deviz:"makeEstimate",act_predare_primire:"openHandover"}[hubOperation];
- const run=()=>{const button=$(action);if(button)button.click()};
- setTimeout(run,350);
+ const button=$(action);if(button)button.click();
 }
 async function loadClientsProjects(){
  const [cl,pr]=await Promise.all([
@@ -207,7 +206,7 @@ function onClientChange(){
  $("projectSelect").innerHTML='<option value="">'+(list.length?"Selectează proiectul":"Clientul nu are proiecte asociate")+'</option>'+list.map(p=>'<option value="'+p.id+'">'+esc(p.title)+' · '+esc(p.project_code)+'</option>').join("");
  clearProjectData();
 }
-function onProjectChange(){selectedProject=projects.find(p=>p.id===$("projectSelect").value)||null;if(!selectedProject){clearProjectData();return}loadProjectData().catch(e=>toast("Nu s-au putut încărca datele proiectului: "+e.message))}
+async function onProjectChange(){selectedProject=projects.find(p=>p.id===$("projectSelect").value)||null;if(!selectedProject){clearProjectData();return}try{await loadProjectData()}catch(e){toast("Nu s-au putut încărca datele proiectului: "+e.message);throw e}}
 function clearProjectData(){docs=[];payments=[];warranties=[];quotes=[];quoteItems=[];activeQuote=null;contractValue=null;$("projectSummary").innerHTML='<span class="muted">Alege proiectul clientului.</span>';renderStats();renderDocs();renderPayments();$("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>';$("quoteInfo").textContent="Alege proiectul pentru a încărca ofertele acceptate."}
 async function loadProjectData(){
  const pid=selectedProject.id;
