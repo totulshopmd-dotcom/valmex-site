@@ -25,3 +25,6 @@ Pentru documente cu mai multe pagini, apasă din nou „Scanează cu HP Smart Ta
 - POST http://127.0.0.1:17832/scan cu JSON `{"dpi":300}`
 
 Serviciul ascultă exclusiv pe loopback și permite cereri numai din origin-urile VALMEX configurate în Program.cs.
+
+## Verificare conexiune
+În browserul de pe același calculator, deschide `http://127.0.0.1:17832/health`. Răspunsul trebuie să conțină `ok: true`. Apoi revino în CRM și apasă „Scanează cu HP Smart Tank 520”.
