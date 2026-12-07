@@ -87,8 +87,9 @@ async function init(){
  if(pe||!p||!p.active){await db.auth.signOut();location.replace("index.html");return}profile=p;
  if(profile.role!=="administrator"){$("createBtn").hidden=true;$("createBtn").disabled=true;}
  await Promise.all([loadBase(),loadWarranties()]);
- const certificateId=new URLSearchParams(location.search).get("certificate");
+ const params=new URLSearchParams(location.search),certificateId=params.get("certificate"),clientId=params.get("client_id"),projectId=params.get("project_id"),create=params.get("create")==="1";
  if(certificateId){const found=warranties.find(w=>w.id===certificateId);if(found)openSaved(certificateId);else toast("Certificatul solicitat nu este disponibil pentru acest cont.");}
+ else if(create&&clientId&&projectId){const project=projects.find(x=>x.id===projectId&&x.client_id===clientId&&x.status==="finalizat");if(project&&profile.role==="administrator"){selectedProject=project;selectedClient=clients.find(x=>x.id===clientId)||null;if(selectedClient)populateEditor();else toast("Clientul selectat nu a fost găsit.");}else toast("Certificatul poate fi pregătit numai de administrator pentru un proiect finalizat.");}
 }
 async function loadBase(){
  const [pr,cl,ct,pp,docs]=await Promise.all([
