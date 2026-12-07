@@ -403,15 +403,28 @@ function quoteLinesHtml(items){
 }
 function projectInfoHtml(){return '<div style="margin-top:25px;padding:14px;background:#f7f7f8;border-radius:8px;line-height:1.7;font-size:12px"><b>Beneficiar:</b> '+esc(fullName(selectedClient))+'<br><b>Telefon:</b> '+esc(selectedClient.phone)+'<br><b>Cod client:</b> '+esc(selectedClient.client_code)+'<br><b>Obiect:</b> '+esc(selectedProject.title)+'<br><b>Adresa:</b> '+esc(selectedProject.address||selectedClient.address||"—")+'<br><b>Cod proiect:</b> '+esc(selectedProject.project_code)+'<br><b>Tip proiect:</b> '+esc(selectedProject.work_type||"Acoperiș")+'</div>'}
 async function archiveGeneratedPdf(category,number,blob,extra={}){
- const previous=docs.filter(d=>d.category===category).sort((a,b)=>Number(b.version||1)-Number(a.version||1))[0]||null;
- const version=previous?Number(previous.version||1)+1:1;
  const filename=number+".pdf",path=selectedClient.id+"/"+selectedProject.id+"/documente/"+number+".pdf";
- const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:false});if(up)throw up;
- const {data,error}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version,related_document_id:previous?.id||null,metadata:{...extra,previous_document_id:previous?.id||null},verification_status:"generated",uploaded_by:profile.id}).select("id").single();
- if(error){await db.storage.from("valmex-clienti").remove([path]);throw error}
- docs.unshift({id:data.id,client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version,related_document_id:previous?.id||null,metadata:{...extra,previous_document_id:previous?.id||null},verification_status:"generated",created_at:new Date().toISOString()});
+ const existing=docs.find(d=>d.project_id===selectedProject.id&&d.category===category&&d.document_number===number);
+ if(existing){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return existing;
+ }
+ const previous=docs.filter(d=>d.project_id===selectedProject.id&&d.category===category).sort((a,b)=>Number(b.version||1)-Number(a.version||1))[0]||null;
+ const version=previous?Number(previous.version||1)+1:1;
+ const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:true});if(up)throw up;
+ const payload={client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version,related_document_id:previous?.id||null,metadata:{...extra,previous_document_id:previous?.id||null},verification_status:"generated",uploaded_by:profile.id};
+ const {data,error}=await db.from("documents").insert(payload).select("id").single();
+ let savedId=data?.id;
+ if(error){
+  const {data:recheck,error:checkError}=await db.from("documents").select("id").eq("project_id",selectedProject.id).eq("category",category).eq("document_number",number).limit(1).maybeSingle();
+  if(checkError||!recheck)throw error;
+  savedId=recheck.id;
+ }
+ const saved={...payload,id:savedId,created_at:new Date().toISOString()};
+ docs.unshift(saved);
  renderStats();renderDocs();
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ return saved;
 }
 async function makePdf(html,category,number,extra){
  if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat. Reîncarcă pagina.");
