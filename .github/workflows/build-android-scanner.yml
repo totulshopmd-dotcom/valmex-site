@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - 'Crm/scanner/android/**'
+      - 'Crm/oferte.html'
+      - 'Crm/garantii.html'
+      - 'Crm/calculator-live.html'
       - '.github/workflows/build-android-scanner.yml'
 permissions:
   contents: read
