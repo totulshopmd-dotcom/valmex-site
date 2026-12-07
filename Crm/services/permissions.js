@@ -14,7 +14,7 @@
     phone:'phone.access',
     tasks:['tasks.manage','tasks.view_all'],
     timesheet:'projects.view',
-    documents:['documents.view','warranty.view'],
+    documents:{all:['documents.view','clients.view','projects.view']},
     contracts:'documents.manage',
     materials:['materials.view','materials.manage'],
     warranties:'warranty.view',
@@ -32,7 +32,7 @@
     if (isAdmin(profile)) return true;
     if (moduleId === 'personal-settings') return true;
     const required = MODULE_PERMISSION[moduleId];
-    return Boolean(required && profile.permissions instanceof Set && (Array.isArray(required) ? required.some(key => profile.permissions.has(key)) : profile.permissions.has(required)));
+    return Boolean(required && profile.permissions instanceof Set && (Array.isArray(required) ? required.some(key => profile.permissions.has(key)) : required.all ? required.all.every(key => profile.permissions.has(key)) : profile.permissions.has(required)));
   }
   w.VALMEX_PERMISSIONS = Object.freeze({ isAdmin, canSeeModule, modulePermission:MODULE_PERMISSION });
 })(window);
