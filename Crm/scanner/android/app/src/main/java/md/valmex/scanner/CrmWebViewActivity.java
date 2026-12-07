@@ -185,7 +185,7 @@ public class CrmWebViewActivity extends Activity {
                 .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
                 .setResolution(new PrintAttributes.Resolution("valmex300", "VALMEX 300 DPI", 300, 300))
                 .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
-                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                .setMinMargins(new PrintAttributes.Margins(250, 250, 250, 250))
                 .build();
     }
 
