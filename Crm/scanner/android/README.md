@@ -4,20 +4,22 @@ Aplicația este un instrument de diagnostic pentru conectarea directă a imprima
 
 ## Test pe Samsung S24 FE
 
-1. Descarcă APK-ul din artefactul **VALMEX-Android-USB-Scanner** al ultimei rulări reușite din GitHub Actions.
+1. Descarcă APK-ul din artefactul **VALMEX-Scanner-Android-Diagnostic** al ultimei rulări reușite din GitHub Actions.
 2. Instalează APK-ul pe telefon. Dacă Android solicită permisiunea pentru instalarea aplicațiilor din surse externe, aprob-o pentru aplicația folosită la descărcare.
 3. Pornește imprimanta HP Smart Tank 520.
 4. Conectează cablul USB al imprimantei la Samsung S24 FE prin adaptorul USB OTG.
 5. Dacă Android cere permisiune USB, apasă **Permite**.
 6. În aplicație apasă **Verifică din nou conexiunea** dacă dispozitivul nu apare imediat.
-7. Trimite o captură de ecran cu rezultatul complet, în special Vendor ID, Product ID, clasele interfețelor și endpoint-urile.
+7. Apasă **Testează accesul interfețelor HP**.
+8. Trimite o captură de ecran cu rezultatul testului și cu Vendor ID/Product ID.
 
 ## Ce verifică această versiune
 
 - detectarea dispozitivelor USB conectate;
 - identificarea producătorului HP prin Vendor ID 03F0, fără presupunerea unui Product ID;
 - solicitarea permisiunii USB Android;
-- citirea claselor interfețelor și a endpoint-urilor disponibile.
+- citirea claselor interfețelor și a endpoint-urilor disponibile;
+- testarea nedistructivă a deschiderii și revendicării temporare a interfețelor proprietare HP, fără trimiterea comenzilor de scanare.
 
 ## Limitare importantă
 
