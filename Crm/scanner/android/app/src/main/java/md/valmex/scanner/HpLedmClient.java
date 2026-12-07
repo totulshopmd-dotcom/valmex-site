@@ -20,43 +20,60 @@ final class HpLedmClient {
     }
 
     String readScannerCapabilities() throws Exception {
-        if (device.getVendorId() != HP_VENDOR_ID)
+        if (device.getVendorId() != HP_VENDOR)
             throw new IllegalStateException("Dispozitivul conectat nu este identificat ca HP.");
 
         int scannerInterface = findLedmScanInterface();
         if (scannerInterface < 0)
-            throw new IllegalStateException("Interfața LEDM de scanare FF/CC/00 nu a fost găsită.");
+            throw new IllegalStateException("Interfața USB FF/CC/00 pentru scanare nu a fost găsită.");
 
-        String request = "GET /Scan/ScanCaps HTTP/1.1\r\n" +
-                "Host: localhost\r\nUser-Agent: VALMEX-Scanner\r\n" +
-                "Accept: text/xml\r\nAccept-Language: en-us,en\r\n" +
-                "Accept-Charset: utf-8\r\nKeep-Alive: 20\r\n" +
-                "Proxy-Connection: keep-alive\r\nCookie: AccessCounter=new\r\n0\r\n\r\n";
+        // HP Smart Tank USB firmware may expose eSCL rather than the legacy
+        // LEDM /Scan/ScanCaps resource. Probe read-only capability resources.
+        String[] paths = {
+                "/eSCL/ScannerCapabilities",
+                "/ScannerCapabilities",
+                "/Scan/ScanCaps"
+        };
+        StringBuilder attempts = new StringBuilder();
+        for (String path : paths) {
+            byte[] response;
+            String request = "GET " + path + " HTTP/1.1\\r\\n" +
+                    "Host: localhost\\r\\n" +
+                    "User-Agent: VALMEX-Scanner/1.0\\r\\n" +
+                    "Accept: application/xml, text/xml\\r\\n" +
+                    "Connection: close\\r\\n\\r\\n";
+            try (HpUsbTransport transport = new HpUsbTransport(manager, device, scannerInterface)) {
+                byte[] bytes = request.getBytes(StandardCharsets.US_ASCII);
+                transport.write(bytes, 0, bytes.length, 10000);
+                response = readHttpResponse(transport);
+            } catch (Exception e) {
+                attempts.append(path).append(": ").append(e.getMessage()).append("; ");
+                continue;
+            }
 
-        byte[] response;
-        try (HpUsbTransport transport = new HpUsbTransport(manager, device, scannerInterface)) {
-            byte[] bytes = request.getBytes(StandardCharsets.US_ASCII);
-            transport.write(bytes, 0, bytes.length, 10000);
-            response = readHttpResponse(transport);
+            int headerEnd = indexOf(response, "\\r\\n\\r\\n".getBytes(StandardCharsets.US_ASCII));
+            if (headerEnd < 0) {
+                attempts.append(path).append(": răspuns HTTP fără antet complet; ");
+                continue;
+            }
+            String headers = new String(response, 0, headerEnd, StandardCharsets.ISO_8859_1);
+            String status = headers.split("\\r\\n", 2)[0];
+            if (!status.contains(" 200 ") && !status.contains(" 201 ")) {
+                attempts.append(path).append(": ").append(status).append("; ");
+                continue;
+            }
+
+            byte[] body = new byte[response.length - headerEnd - 4];
+            System.arraycopy(response, headerEnd + 4, body, 0, body.length);
+            if (headers.toLowerCase(Locale.ROOT).contains("transfer-encoding: chunked"))
+                body = decodeChunked(body);
+
+            String xml = new String(body, StandardCharsets.UTF_8).trim();
+            if (!xml.isEmpty() && xml.contains("<") && xml.contains(">"))
+                return "RESURSĂ: " + path + "\\n" + xml;
+            attempts.append(path).append(": răspuns fără XML; ");
         }
-
-        String http = new String(response, StandardCharsets.ISO_8859_1);
-        int headerEnd = http.indexOf("\r\n\r\n");
-        if (headerEnd < 0) throw new IllegalStateException("Răspuns HP incomplet: lipsește antetul HTTP.");
-        String headers = http.substring(0, headerEnd);
-        String status = headers.split("\r\n", 2)[0];
-        if (!status.contains(" 200 ") && !status.contains(" 201 "))
-            throw new IllegalStateException("Scannerul HP a răspuns: " + status);
-
-        byte[] body = new byte[response.length - headerEnd - 4];
-        System.arraycopy(response, headerEnd + 4, body, 0, body.length);
-        if (headers.toLowerCase(Locale.ROOT).contains("transfer-encoding: chunked"))
-            body = decodeChunked(body);
-
-        String xml = new String(body, StandardCharsets.UTF_8).trim();
-        if (xml.isEmpty() || !xml.contains("<") || !xml.contains(">"))
-            throw new IllegalStateException("Răspunsul HP nu conține date XML despre scanner.");
-        return xml;
+        throw new IllegalStateException("Nicio adresă de capabilități nu a fost acceptată de HP. Teste: " + attempts);
     }
 
     private int findLedmScanInterface() {
