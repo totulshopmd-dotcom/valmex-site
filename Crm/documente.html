@@ -40,6 +40,7 @@
    <button class="actioncard hub-choice" data-operation="contract" type="button"><strong>Contract</strong><span class="muted">Pregătirea contractului de antrepriză</span></button>
    <button class="actioncard hub-choice" data-operation="deviz" type="button"><strong>Deviz</strong><span class="muted">Deviz din oferta acceptată</span></button>
    <button class="actioncard hub-choice" data-operation="act_predare_primire" type="button"><strong>Act de predare-primire</strong><span class="muted">Confirmarea lucrărilor efectiv predate</span></button>
+   <button class="actioncard hub-choice" data-operation="avans" type="button"><strong>Avans</strong><span class="muted">Confirmare de încasare în două exemplare</span></button>
   </div>
   <div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px">
    <button class="actioncard hub-choice" data-operation="scan_document" type="button"><strong>Scanează document</strong><span class="muted">Scanare directă cu imprimanta HP prin USB</span></button>
@@ -128,7 +129,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
-const labels={contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
+const labels={confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
 let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false;
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
@@ -201,6 +202,7 @@ async function handleHubPickerClick(e){
  selectedProject=project;$("clientSelect").value=selectedClient.id;onClientChange();$("projectSelect").value=project.id;
  $("hubPicker").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");$("documentHubStart").classList.add("workflow-hidden");
  await onProjectChange();
+ if(hubOperation==="avans"){await generateAdvanceConfirmation();return;}
  if(hubOperation==="garantie"&&!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}
  if(["contract","deviz","act_predare_primire"].includes(hubOperation)&&!canSeeQuotes){toast("Contul nu are permisiunea de vizualizare a ofertelor.");return}
  if(hubOperation==="garantie"){
@@ -456,6 +458,31 @@ async function makePdf(html,category,number,extra){
   if(!blob||blob.size<1000)throw Error("PDF-ul generat este incomplet.");
   await archiveGeneratedPdf(category,number,blob,extra);toast("PDF-ul a fost generat, descărcat și arhivat în proiect.");switchView("documents");
  }finally{holder.remove()}
+}
+async function generateAdvanceConfirmation(){
+ if(!canManageDocs||!selectedClient||!selectedProject){toast("Verifică permisiunile și selectarea clientului/proiectului.");return}
+ const number=documentNumber("AV"),date=new Date().toISOString().slice(0,10);
+ const client=esc(fullName(selectedClient)),phone=esc(selectedClient.phone||"—"),locality=esc(selectedClient.locality||selectedClient.address||"—");
+ const project=esc(selectedProject.title||"Lucrări VALMEX"),address=esc(selectedProject.address||selectedClient.address||selectedClient.locality||"—");
+ const copy=n=>'<section style="width:794px;height:1123px;padding:48px 56px;background:#fff;color:#202124;font:14px Arial,sans-serif;position:relative;page-break-after:always;break-after:page">'+
+ '<header style="display:flex;justify-content:space-between;border-bottom:4px solid #e30613;padding-bottom:16px"><div><div style="font-size:32px;font-weight:900">VAL<span style="color:#e30613">MEX</span></div><div style="font-size:10px;letter-spacing:1.2px;color:#777">ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE</div></div><div style="text-align:right;font-size:10px;line-height:1.6;color:#555">Î.I. CIUMAC DIONISIE<br>IDNO: 1025606007520<br>MD-5811, s. Bănești, r. Telenești<br>+373 780 26212 · valmex.md@gmail.com</div></header>'+
+ '<div style="display:flex;justify-content:space-between;margin-top:28px"><h1 style="font-size:21px;line-height:1.25;margin:0;max-width:500px">CONFIRMARE DE ÎNCASARE A AVANSULUI</h1><div style="text-align:right;font-size:11px;line-height:1.8">Nr. '+esc(number)+'<br>Data: '+dateRO(date)+'<br><b>Exemplarul '+n+'/2</b></div></div>'+
+ '<p style="margin:28px 0 16px;line-height:1.6">Se confirmă primirea avansului de la următorul beneficiar:</p><div style="border:1px solid #d7d7d7;border-radius:7px;padding:14px 16px;line-height:2"><b>Beneficiar:</b> '+client+'<br><b>Telefon:</b> '+phone+'<br><b>Localitatea:</b> '+locality+'<br><b>Obiect / proiect:</b> '+project+'<br><b>Adresa lucrării:</b> '+address+'</div>'+
+ '<p style="margin:22px 0 8px;line-height:1.6">Avans pentru rezervarea și executarea lucrărilor menționate mai sus, în baza înțelegerii dintre părți.</p><div style="border:1.5px solid #999;border-radius:7px;padding:18px 16px;margin-top:18px"><div style="font-size:17px;font-weight:700">Suma primită: __________________________________ lei</div><div style="font-size:11px;color:#666;margin-top:8px">Suma se completează manual, la momentul încasării.</div></div>'+
+ '<div style="margin-top:22px;font-size:12px;line-height:1.8"><b>Modalitatea de plată:</b> &nbsp; □ Numerar &nbsp;&nbsp; □ Transfer bancar<br><b>Mențiuni:</b> ___________________________________________________________<br>______________________________________________________________________</div>'+
+ '<div style="display:grid;grid-template-columns:1fr 1fr;gap:38px;margin-top:52px;font-size:12px"><div><b>BENEFICIAR</b><div style="height:62px;border-bottom:1px solid #333"></div><div style="padding-top:7px">Nume și semnătură</div></div><div><b>PRESTATOR</b><div style="height:62px;border-bottom:1px solid #333"></div><div style="padding-top:7px">Dionisie Ciumac · semnătură</div></div></div>'+
+ '<div style="display:flex;justify-content:flex-end;margin-top:16px"><div style="width:112px;height:112px;border:1px solid #888;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#777;font-size:10px;line-height:1.5;padding:12px">LOC PENTRU<br>ȘTAMPILĂ<br><b style="color:#555">Î.I. CIUMAC DIONISIE</b></div></div>'+
+ '<div style="position:absolute;bottom:28px;left:56px;right:56px;border-top:1px solid #ddd;padding-top:8px;display:flex;justify-content:space-between;font-size:9px;color:#777"><span>VALMEX.MD · Î.I. Ciumac Dionisie</span><span>'+esc(selectedProject.project_code||"")+' · '+n+'/2</span></div></section>';
+ const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.innerHTML='<div style="width:794px;background:#fff">'+copy("1")+copy("2")+'</div>';document.body.appendChild(holder);
+ const btn=document.querySelector('[data-operation="avans"]');if(btn)btn.disabled=true;
+ try{
+  if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat.");
+  const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
+  if(!blob||blob.size<1500)throw Error("PDF-ul nu a fost generat corect.");
+  await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
+  toast("Confirmarea avansului a fost generată în două exemplare și arhivată în dosarul clientului.");switchView("documents");
+ }catch(e){console.error(e);toast("Nu s-a putut genera confirmarea avansului: "+(e.message||String(e)))}
+ finally{holder.remove();if(btn)btn.disabled=false}
 }
 async function generateEstimate(){
  if(!canManageDocs){toast("Nu ai permisiunea de a genera devize.");return}
