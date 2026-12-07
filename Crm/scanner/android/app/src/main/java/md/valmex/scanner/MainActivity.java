@@ -66,6 +66,10 @@ public class MainActivity extends Activity {
         root.addView(refresh);
         root.addView(probe);
         root.addView(capabilities);
+        Button scanTest = new Button(this);
+        scanTest.setText("Testează scanarea A4 · 150 DPI");
+        scanTest.setOnClickListener(v -> testScan());
+        root.addView(scanTest);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
         IntentFilter filter = new IntentFilter();
@@ -202,6 +206,41 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> status.setText("Citirea LEDM nu a reușit: " + message));
             }
         }, "valmex-hp-ledm").start();
+    }
+
+
+    // Test real, o singură pagină A4 de pe sticlă; salvează imaginea primită prin USB.
+    private void testScan() {
+        final UsbDevice d = currentDevice;
+        if (d == null || !usb.hasPermission(d)) {
+            status.setText("Conectează imprimanta HP și acordă permisiunea USB.");
+            return;
+        }
+        status.setText("Scanare în curs. Așază documentul pe sticla HP și așteaptă…");
+        new Thread(() -> {
+            try {
+                byte[] jpeg = new HpLedmClient(usb, d).scanA4Jpeg(150, false);
+                java.io.File dir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS);
+                if (dir == null) dir = getFilesDir();
+                if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("Nu pot crea folderul pentru scanare.");
+                java.io.File output = new java.io.File(dir, "VALMEX-Scan-" + System.currentTimeMillis() + ".jpg");
+                try (java.io.FileOutputStream stream = new java.io.FileOutputStream(output)) {
+                    stream.write(jpeg);
+                    stream.flush();
+                }
+                final String report = "SCANARE REUȘITĂ\n" +
+                        "Format: JPEG\nRezoluție: 150 DPI\nDimensiune: " + jpeg.length + " bytes\n" +
+                        "Fișier: " + output.getAbsolutePath();
+                runOnUiThread(() -> {
+                    details.setText(report);
+                    status.setText("Imprimanta a scanat documentul și a transmis imaginea prin USB.");
+                    Toast.makeText(this, "Scanare reușită", Toast.LENGTH_LONG).show();
+                });
+            } catch (Exception e) {
+                final String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                runOnUiThread(() -> status.setText("Scanarea nu a reușit: " + message));
+            }
+        }, "valmex-hp-scan").start();
     }
 
     private String describe(UsbDevice d) {
