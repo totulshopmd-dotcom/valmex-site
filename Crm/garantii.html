@@ -97,7 +97,7 @@ async function loadBase(){
   db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).limit(3000),
   db.from("contracts").select("id,contract_code,client_id,project_id,title,status,warranty_terms,signing_date,start_date,end_date").limit(3000),
   db.from("profiles").select("id,full_name,role,active").eq("active",true).limit(1000),
- db.from("documents").select("id,project_id,file_name,category,created_at").in("category",["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie"]).order("created_at",{ascending:false}).limit(2000)
+ db.from("documents").select("id,project_id,file_name,storage_path,category,document_number,created_at").in("category",["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie","garantie"]).order("created_at",{ascending:false}).limit(3000)
  ]);
  if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;if(pp.error)throw pp.error;if(docs.error)throw docs.error;
  projects=pr.data||[];clients=cl.data||[];contracts=ct.data||[];profiles=pp.data||[];documents=docs.data||[];
@@ -204,23 +204,28 @@ async function saveWarrantyPdfToProject(w,project,client){
   }).from(clone).outputPdf("blob");
   if(!blob||blob.size<1000)throw new Error("Fișierul PDF generat este gol sau incomplet.");
   const path=project.client_id+"/"+project.id+"/documente/"+w.warranty_code+".pdf";
-  const {error:uploadError}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:false});
-  if(uploadError)throw uploadError;
-  try{
+  const existing=documents.find(d=>d.project_id===project.id&&d.category==="garantie"&&d.file_name===filename);
+  if(!existing){
+   const {error:uploadError}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:true});
+   if(uploadError)throw uploadError;
    const {error:insertError}=await db.from("documents").insert({
     client_id:project.client_id,project_id:project.id,file_name:filename,
-    storage_path:path,category:"garantie",verification_status:"generated",uploaded_by:profile.id
+    storage_path:path,category:"garantie",document_number:w.warranty_code,
+    metadata:{warranty_id:w.id,document_stage:"original"},verification_status:"generated",uploaded_by:profile.id
    });
-   if(insertError)throw insertError;
-  }catch(err){
-   const {error:removeError}=await db.storage.from("valmex-clienti").remove([path]);
-   if(removeError)console.error("Nu s-a putut șterge PDF-ul neînregistrat:",removeError);
-   throw err;
+   if(insertError){
+    const {data:recheck,error:checkError}=await db.from("documents").select("id,file_name,storage_path,category,project_id").eq("project_id",project.id).eq("category","garantie").eq("file_name",filename).limit(1).maybeSingle();
+    if(checkError||!recheck)throw insertError;
+    documents=documents.filter(d=>d.id!==recheck.id);documents.unshift(recheck);
+   }else{
+    const {data:saved}=await db.from("documents").select("id,file_name,storage_path,category,project_id").eq("project_id",project.id).eq("category","garantie").eq("file_name",filename).limit(1).maybeSingle();
+    if(saved)documents.unshift(saved);
+   }
   }
   const url=URL.createObjectURL(blob),link=document.createElement("a");
   link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
-  return {filename,path};
+  return {filename,path,reused:!!existing};
  }finally{host.remove()}
 }
 function certificateMarkup(w,project,client,issuer){
@@ -253,7 +258,18 @@ async function openSaved(id){
  if(!selectedProject||!selectedClient){toast("Datele proiectului sau clientului nu sunt disponibile.");return}
  $("printArea").innerHTML=certificateMarkup(w,selectedProject,selectedClient,profile.full_name);
  if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(w.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
- setTimeout(()=>window.print(),250);
+ const savedPdf=documents.find(d=>d.project_id===w.project_id&&d.category==="garantie"&&d.file_name===w.warranty_code+".pdf");
+ const actions=document.createElement("div");actions.className="no-print formactions";actions.style.cssText="justify-content:flex-start;margin:14px 0";
+ if(savedPdf){
+  const printBtn=document.createElement("button");printBtn.className="btn primary";printBtn.textContent="Imprimă certificatul";printBtn.onclick=()=>window.print();actions.appendChild(printBtn);
+  const openBtn=document.createElement("button");openBtn.className="btn";openBtn.textContent="Deschide PDF arhivat";openBtn.onclick=async()=>{const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(savedPdf.storage_path,3600);if(error||!data?.signedUrl){toast("PDF-ul nu poate fi deschis: "+(error?.message||"link indisponibil"));return}window.open(data.signedUrl,"_blank","noopener")};actions.appendChild(openBtn);
+ }else{
+  const repairBtn=document.createElement("button");repairBtn.className="btn primary";repairBtn.textContent="Regenerează și arhivează PDF";repairBtn.onclick=async()=>{repairBtn.disabled=true;repairBtn.textContent="Se generează...";try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();toast("PDF-ul "+w.warranty_code+" a fost regenerat și arhivat.");openSaved(w.id)}catch(err){toast("PDF-ul nu a putut fi arhivat: "+(err.message||String(err)))}finally{repairBtn.disabled=false;repairBtn.textContent="Regenerează și arhivează PDF"}};
+  actions.appendChild(repairBtn);
+  const printBtn=document.createElement("button");printBtn.className="btn";printBtn.textContent="Imprimă direct";printBtn.onclick=()=>window.print();actions.appendChild(printBtn);
+  const warning=document.createElement("div");warning.className="notice";warning.style.marginTop="10px";warning.textContent="În registru există certificatul, dar PDF-ul nu este arhivat. Poți reface fișierul din datele salvate, fără a emite un certificat nou.";actions.appendChild(warning);
+ }
+ $("printArea").appendChild(actions);
 }
 $("createBtn").addEventListener("click",openPicker);$("closePicker").addEventListener("click",()=>$("projectPicker").classList.remove("show"));
 $("closeEditor").addEventListener("click",()=>$("editorOverlay").classList.remove("show"));$("cancelEditor").addEventListener("click",()=>$("editorOverlay").classList.remove("show"));
