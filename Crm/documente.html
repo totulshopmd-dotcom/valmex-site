@@ -42,6 +42,7 @@
    <button class="actioncard hub-choice" data-operation="act_predare_primire" type="button"><strong>Act de predare-primire</strong><span class="muted">Confirmarea lucrărilor efectiv predate</span></button>
   </div>
   <div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px">
+   <button class="actioncard hub-choice" data-operation="scan_document" type="button"><strong>Scanează document</strong><span class="muted">Scanare directă cu imprimanta HP prin USB</span></button>
    <button class="actioncard hub-choice" data-operation="upload_signed" type="button"><strong>Încarcă document semnat</strong><span class="muted">Contract sau act semnat și scanat</span></button>
    <button class="actioncard hub-choice" data-operation="invoice" type="button"><strong>Factură / document</strong><span class="muted">Factură fiscală și alte acte</span></button>
    <button class="actioncard hub-choice" data-operation="payment" type="button"><strong>Înregistrează încasare</strong><span class="muted">Sumă, dată și dovadă de plată</span></button>
@@ -206,11 +207,12 @@ async function handleHubPickerClick(e){
   location.href="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(project.id)+"&create=1";return;
  }
  switchView("generate");
- if(hubOperation==="upload_signed"||hubOperation==="invoice"||hubOperation==="payment"){
+ if(hubOperation==="upload_signed"||hubOperation==="invoice"||hubOperation==="payment"||hubOperation==="scan_document"){
   switchView("upload");
-  $("docCategory").value=hubOperation==="payment"?"confirmare_plata":hubOperation==="invoice"?"factura_fiscala":"contract";
+  $("docCategory").value=hubOperation==="payment"?"confirmare_plata":hubOperation==="invoice"?"factura_fiscala":hubOperation==="upload_signed"?"contract":"alt_document";
   $("signedCopy").checked=hubOperation==="upload_signed";togglePaymentFields();
   if(hubOperation==="upload_signed")$("docNotes").placeholder="Document semnat și scanat; verifică numărul și data documentului.";
+  if(hubOperation==="scan_document")$("docNotes").placeholder="Document scanat cu HP Smart Tank 520.";
   return;
  }
  const action={contract:"openContract",deviz:"makeEstimate",act_predare_primire:"openHandover"}[hubOperation];
