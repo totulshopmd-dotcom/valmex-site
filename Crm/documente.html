@@ -40,6 +40,12 @@
    <button class="actioncard hub-choice" data-operation="deviz" type="button"><strong>Deviz</strong><span class="muted">Deviz din oferta acceptată</span></button>
    <button class="actioncard hub-choice" data-operation="act_predare_primire" type="button"><strong>Act de predare-primire</strong><span class="muted">Confirmarea lucrărilor efectiv predate</span></button>
   </div>
+  <div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px">
+   <button class="actioncard hub-choice" data-operation="upload_signed" type="button"><strong>Încarcă document semnat</strong><span class="muted">Contract sau act semnat și scanat</span></button>
+   <button class="actioncard hub-choice" data-operation="invoice" type="button"><strong>Factură / document</strong><span class="muted">Factură fiscală și alte acte</span></button>
+   <button class="actioncard hub-choice" data-operation="payment" type="button"><strong>Înregistrează încasare</strong><span class="muted">Sumă, dată și dovadă de plată</span></button>
+   <button class="actioncard hub-choice" data-operation="archive" type="button"><strong>Dosar complet client</strong><span class="muted">Descarcă toate documentele clientului</span></button>
+  </div>
  </section>
  <div id="documentWorkspace" class="workflow-hidden">
  <div class="head"><div><div class="eyebrow">ADMINISTRARE · DOSARUL PROIECTULUI</div><h1>Documente și garanții</h1><p class="muted">Registrul electronic al documentelor VALMEX, asociate clientului și proiectului.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="garantii.html" style="text-decoration:none">Registrul garanțiilor</a><button class="btn" id="reload">Reîncarcă datele</button></div></div>
@@ -174,6 +180,10 @@ async function handleHubPickerClick(e){
  if(clientButton){
   selectedClient=clients.find(c=>c.id===clientButton.dataset.hubClient)||null;
   if(!selectedClient)return;
+  if(hubOperation==="archive"){
+   $("hubPicker").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");$("documentHubStart").classList.add("workflow-hidden");
+   $("clientSelect").value=selectedClient.id;onClientChange();$("downloadClientArchive").disabled=false;downloadClientArchive();return;
+  }
   hubPickerStep="project";$("hubPickerSearch").value="";$("hubPickerTitle").textContent="Selectează proiectul";$("hubPickerHint").textContent="Proiecte asociate clientului "+fullName(selectedClient);renderHubPicker();return;
  }
  if(e.target.closest("#hubBackClient")){selectedClient=null;hubPickerStep="client";$("hubPickerSearch").value="";$("hubPickerTitle").textContent="Selectează clientul";$("hubPickerHint").textContent="Alege clientul pentru documentul selectat.";renderHubPicker();return}
@@ -187,6 +197,13 @@ async function handleHubPickerClick(e){
   location.href="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(project.id)+"&create=1";return;
  }
  switchView("generate");
+ if(hubOperation==="upload_signed"||hubOperation==="invoice"||hubOperation==="payment"){
+  switchView("upload");
+  $("docCategory").value=hubOperation==="payment"?"confirmare_plata":hubOperation==="invoice"?"factura_fiscala":"contract";
+  $("signedCopy").checked=hubOperation==="upload_signed";togglePaymentFields();
+  if(hubOperation==="upload_signed")$("docNotes").placeholder="Document semnat și scanat; verifică numărul și data documentului.";
+  return;
+ }
  const action={contract:"openContract",deviz:"makeEstimate",act_predare_primire:"openHandover"}[hubOperation];
  const button=$(action);if(button)button.click();
 }
