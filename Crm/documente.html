@@ -462,7 +462,7 @@ async function generateAdvanceConfirmation(){
  const number=documentNumber("AV"),date=new Date().toISOString().slice(0,10);
  const client=esc(fullName(selectedClient)),phone=esc(selectedClient.phone||"—"),locality=esc(selectedClient.locality||selectedClient.address||"—");
  const project=esc(selectedProject.title||"Lucrări VALMEX"),address=esc(selectedProject.address||selectedClient.address||selectedClient.locality||"—");
- const copy=n=>'<section style="box-sizing:border-box;width:794px;height:1123px;padding:42px 52px;background:#fff;color:#202124;font:14px Arial,sans-serif;position:relative;overflow:hidden;page-break-after:'+(n==="1"?"always":"auto")+' ;break-after:'+(n==="1"?"page":"auto")+'">'+
+ const copy=n=>'<section style="box-sizing:border-box;box-sizing:border-box;width:794px;height:1120px;min-height:1120px;max-height:1120px;padding:40px 52px;background:#fff;color:#202124;font:14px Arial,sans-serif;position:relative;overflow:hidden;page-break-after:'+(n==="1"?"always":"auto")+' ;break-after:'+(n==="1"?"page":"auto")+'">'+
  '<header style="display:flex;align-items:center;justify-content:flex-start;border-bottom:4px solid #e30613;padding-bottom:16px"><div><div style="font-size:32px;font-weight:900;letter-spacing:-1px">VAL<span style="color:#e30613">MEX</span></div><div style="font-size:10px;letter-spacing:1.2px;color:#777">ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE</div></div></header>'+
  '<div style="display:flex;justify-content:space-between;margin-top:28px"><h1 style="font-size:21px;line-height:1.25;margin:0;max-width:500px">CONFIRMARE DE ÎNCASARE A AVANSULUI</h1><div style="text-align:right;font-size:11px;line-height:1.8">Nr. '+esc(number)+'<br>Data: '+dateRO(date)+'<br><b>Exemplarul '+n+'/2</b></div></div>'+
  '<p style="margin:28px 0 16px;line-height:1.6">Se confirmă primirea avansului de la următorul beneficiar:</p><div style="border:1px solid #d7d7d7;border-radius:7px;padding:14px 16px;line-height:2"><b>Beneficiar:</b> '+client+'<br><b>Telefon:</b> '+phone+'<br><b>Localitatea:</b> '+locality+'<br><b>Obiect / proiect:</b> '+project+'<br><b>Adresa lucrării:</b> '+address+'</div>'+
@@ -475,7 +475,7 @@ async function generateAdvanceConfirmation(){
  const btn=document.querySelector('[data-operation="avans"]');if(btn)btn.disabled=true;
  try{
   if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat.");
-  const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
+  const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1500)throw Error("PDF-ul nu a fost generat corect.");
   await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
   toast("Confirmarea avansului a fost generată în două exemplare și arhivată. O poți deschide din Documente când dorești.");switchView("documents");
