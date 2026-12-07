@@ -446,7 +446,7 @@ Deno.serve(async (req) => {
         conversationPatch.consent_at = new Date().toISOString();
       }
       await admin.from("chat_conversations").update(conversationPatch).eq("id", conversation.id);
-      const background = (globalThis as any).EdgeRuntime;
+      const edgeRuntime = (globalThis as any).EdgeRuntime;
       const crmNotificationTask = (async () => {
         try {
           const notificationRecipients = conversation.assigned_to ? [conversation.assigned_to] : await (async () => {
@@ -464,7 +464,7 @@ Deno.serve(async (req) => {
           console.error("VALMEX CRM chat notification failed:", notificationError instanceof Error ? notificationError.message : "Eroare notificare");
         }
       })();
-      if (background?.waitUntil) background.waitUntil(crmNotificationTask);
+      if (edgeRuntime?.waitUntil) edgeRuntime.waitUntil(crmNotificationTask);
       const normalizedRequest = text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
       const explicitHumanRequest = /\\b(vreau|doresc|as vrea|pot sa vorbesc|vreau sa vorbesc|conectati-ma|transferati-ma|vorbesc cu|discut cu|sa discut cu)\\b.{0,55}\\b(consultant|operator|persoana reala|om)\\b/.test(normalizedRequest) ||
         /\\b(consultant|operator)\\b.{0,25}\\b(va rog|te rog|acum|uman|real)\\b/.test(normalizedRequest);
