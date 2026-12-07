@@ -104,8 +104,9 @@ final class HpLedmClient {
             }
         }
         if (out.size() >= MAX_RESPONSE) throw new IllegalStateException("Răspunsul HP depășește limita de siguranță.");
-        if (out.size() == 0) throw new IllegalStateException("Timpul de așteptare pentru scannerul HP a expirat.");
-        return out.toByteArray();
+        throw new IllegalStateException(out.size() == 0
+                ? "Timpul de așteptare pentru scannerul HP a expirat."
+                : "Răspunsul HTTP de la scannerul HP a rămas incomplet.");
     }
 
     private static int parseContentLength(String headers) {
