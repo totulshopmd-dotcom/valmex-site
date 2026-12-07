@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.usb.host" android:required="true" />
-    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="VALMEX Scanner USB" android:allowBackup="false">
-        <activity android:name=".MainActivity" android:exported="true">
+    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="VALMEX CRM" android:usesCleartextTraffic="false" android:allowBackup="false">
+        <activity android:name=".CrmWebViewActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -11,8 +12,6 @@
             </intent-filter>
             <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/device_filter" />
         </activity>
-        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
-        </provider>
+        <activity android:name=".MainActivity" android:exported="false" />
     </application>
 </manifest>
