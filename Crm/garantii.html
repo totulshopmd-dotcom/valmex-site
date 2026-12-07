@@ -112,11 +112,11 @@ function renderRows(){
  const q=$("search").value.trim().toLocaleLowerCase("ro");
  const filtered=warranties.filter(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return [w.warranty_code,fullName(c),c?.client_code,p?.project_code,p?.title].join(" ").toLocaleLowerCase("ro").includes(q)});
  const now=new Date();now.setHours(0,0,0,0);const soon=new Date(now);soon.setDate(soon.getDate()+30);
- $("activeCount").textContent=warranties.filter(w=>w.status==="activa"&&new Date(w.end_date+"T00:00:00")>=now).length;
- $("soonCount").textContent=warranties.filter(w=>w.status==="activa"&&new Date(w.end_date+"T00:00:00")>=now&&new Date(w.end_date+"T00:00:00")<=soon).length;
+ $("activeCount").textContent=warranties.filter(w=>w.issued_at&&w.status==="activa"&&new Date(w.end_date+"T00:00:00")>=now).length;
+ $("soonCount").textContent=warranties.filter(w=>w.issued_at&&w.status==="activa"&&new Date(w.end_date+"T00:00:00")>=now&&new Date(w.end_date+"T00:00:00")<=soon).length;
  $("totalCount").textContent=warranties.length;
  if(!filtered.length){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu există certificate înregistrate.</td></tr>';return}
- $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Manoperă",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.status)+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Imprimă</button></td></tr>'}).join("");
+ $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Manoperă",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.issued_at?w.status:"Înregistrare neemisă")+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Verifică</button></td></tr>'}).join("");
 }
 function openPicker(){pickerTab="clients";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="clients"));$("pickerSearch").value="";renderPicker();$("projectPicker").classList.add("show")}
 function renderPicker(){
@@ -260,7 +260,10 @@ async function openSaved(id){
  if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(w.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
  const savedPdf=documents.find(d=>d.project_id===w.project_id&&d.category==="garantie"&&d.file_name===w.warranty_code+".pdf");
  const actions=document.createElement("div");actions.className="no-print formactions";actions.style.cssText="justify-content:flex-start;margin:14px 0";
- if(savedPdf){
+ if(!w.issued_at){
+  const warning=document.createElement("div");warning.className="notice";warning.style.marginTop="10px";warning.textContent="Această înregistrare nu are dată oficială de emitere. Nu poate fi tratată sau regenerată ca certificat emis. Verifică documentele și folosește procedura oficială de emitere.";actions.appendChild(warning);
+  const closeBtn=document.createElement("button");closeBtn.className="btn";closeBtn.textContent="Închide";closeBtn.onclick=()=>{$("printArea").innerHTML=""};actions.appendChild(closeBtn);
+ }else if(savedPdf){
   const printBtn=document.createElement("button");printBtn.className="btn primary";printBtn.textContent="Imprimă certificatul";printBtn.onclick=()=>window.print();actions.appendChild(printBtn);
   const openBtn=document.createElement("button");openBtn.className="btn";openBtn.textContent="Deschide PDF arhivat";openBtn.onclick=async()=>{const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(savedPdf.storage_path,3600);if(error||!data?.signedUrl){toast("PDF-ul nu poate fi deschis: "+(error?.message||"link indisponibil"));return}window.open(data.signedUrl,"_blank","noopener")};actions.appendChild(openBtn);
  }else{
