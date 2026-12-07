@@ -20,7 +20,7 @@ final class HpLedmClient {
     }
 
     String readScannerCapabilities() throws Exception {
-        if (device.getVendorId() != HP_VENDOR)
+        if (device.getVendorId() != HP_VENDOR_ID)
             throw new IllegalStateException("Dispozitivul conectat nu este identificat ca HP.");
 
         int scannerInterface = findLedmScanInterface();
