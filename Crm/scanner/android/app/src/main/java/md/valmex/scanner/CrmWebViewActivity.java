@@ -66,6 +66,13 @@ public class CrmWebViewActivity extends Activity {
                 startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
                 return true;
             }
+
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (isCrmUrl(url)) {
+                    view.evaluateJavascript("(function(){if(window.__VALMEX_NATIVE_PRINT)return;window.__VALMEX_NATIVE_PRINT=true;window.print=function(){if(window.VALMEXScanner&&typeof window.VALMEXScanner.printCurrentPage==='function')window.VALMEXScanner.printCurrentPage(document.title||'Document VALMEX');};})();", null);
+                }
+            }
         });
         web.addJavascriptInterface(new ScannerBridge(), "VALMEXScanner");
         setContentView(web);
