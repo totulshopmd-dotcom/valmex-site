@@ -6,10 +6,18 @@ import android.content.*;
 import android.hardware.usb.*;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
+import android.print.PrintManager;
+import android.print.PageRange;
 import android.util.Base64;
 import android.webkit.*;
 import android.widget.Toast;
 import java.util.HashMap;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 public class CrmWebViewActivity extends Activity {
     private static final String ACTION_USB_PERMISSION = "md.valmex.scanner.CRM_USB_PERMISSION";
@@ -94,6 +102,28 @@ public class CrmWebViewActivity extends Activity {
         @JavascriptInterface public void scanPage(int dpi) {
             runOnUiThread(() -> beginScan(dpi));
         }
+
+        @JavascriptInterface public void printCurrentPage(String title) {
+            runOnUiThread(() -> startWebPrint(title));
+        }
+
+        @JavascriptInterface public void printPdf(String base64, String filename) {
+            if (base64 == null || base64.length() > 28 * 1024 * 1024) {
+                notifyStatus("PDF-ul depășește limita de imprimare.");
+                return;
+            }
+            final byte[] pdf;
+            try {
+                pdf = Base64.decode(base64, Base64.DEFAULT);
+                if (pdf.length < 8 || pdf[0] != '%' || pdf[1] != 'P' || pdf[2] != 'D' || pdf[3] != 'F')
+                    throw new IllegalArgumentException("Fișier PDF invalid.");
+            } catch (Exception e) {
+                notifyStatus("PDF-ul nu poate fi pregătit pentru imprimare: " + e.getMessage());
+                return;
+            }
+            final String safeName = safePrintName(filename);
+            runOnUiThread(() -> startPdfPrint(safeName, pdf));
+        }
     }
 
     private void beginScan(int dpi) {
@@ -142,6 +172,92 @@ public class CrmWebViewActivity extends Activity {
             String safe = message.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
             web.evaluateJavascript("window.VALMEXScannerStatusCallback&&window.VALMEXScannerStatusCallback('" + safe + "')", null);
         });
+    }
+
+
+    private static String safePrintName(String value) {
+        if (value == null || value.trim().isEmpty()) return "Document VALMEX";
+        return value.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+    }
+
+    private PrintAttributes defaultPrintAttributes() {
+        return new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setResolution(new PrintAttributes.Resolution("valmex300", "VALMEX 300 DPI", 300, 300))
+                .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                .build();
+    }
+
+    private void startWebPrint(String title) {
+        try {
+            if (web == null || web.getUrl() == null || !isCrmUrl(web.getUrl())) {
+                notifyStatus("Imprimarea este permisă numai pentru paginile VALMEX CRM.");
+                return;
+            }
+            PrintManager manager = (PrintManager) getSystemService(PRINT_SERVICE);
+            if (manager == null) throw new IllegalStateException("Serviciul Android de imprimare nu este disponibil.");
+            String job = safePrintName(title);
+            manager.print(job, web.createPrintDocumentAdapter(job), defaultPrintAttributes());
+        } catch (Exception e) {
+            notifyStatus("Nu s-a putut deschide imprimarea Android: " + e.getMessage());
+        }
+    }
+
+    private void startPdfPrint(String title, byte[] pdf) {
+        try {
+            PrintManager manager = (PrintManager) getSystemService(PRINT_SERVICE);
+            if (manager == null) throw new IllegalStateException("Serviciul Android de imprimare nu este disponibil.");
+            manager.print(title, new PdfBytesAdapter(title, pdf), defaultPrintAttributes());
+        } catch (Exception e) {
+            notifyStatus("Nu s-a putut trimite PDF-ul la imprimare: " + e.getMessage());
+        }
+    }
+
+    private boolean isCrmUrl(String value) {
+        try {
+            android.net.Uri uri = android.net.Uri.parse(value);
+            String host = uri.getHost();
+            return "https".equalsIgnoreCase(uri.getScheme()) &&
+                    ("valmex.md".equalsIgnoreCase(host) || "www.valmex.md".equalsIgnoreCase(host));
+        } catch (Exception ignored) { return false; }
+    }
+
+    private static final class PdfBytesAdapter extends PrintDocumentAdapter {
+        private final String title;
+        private final byte[] bytes;
+        PdfBytesAdapter(String title, byte[] bytes) { this.title = title; this.bytes = bytes; }
+
+        @Override public void onLayout(android.print.PrintAttributes oldAttributes,
+                android.print.PrintAttributes newAttributes, android.os.CancellationSignal cancellationSignal,
+                LayoutResultCallback callback, android.os.Bundle extras) {
+            if (cancellationSignal.isCanceled()) {
+                callback.onLayoutCancelled();
+                return;
+            }
+            PrintDocumentInfo info = new PrintDocumentInfo.Builder(title + ".pdf")
+                    .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                    .setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)
+                    .build();
+            callback.onLayoutFinished(info, !newAttributes.equals(oldAttributes));
+        }
+
+        @Override public void onWrite(PageRange[] pages, ParcelFileDescriptor destination,
+                android.os.CancellationSignal cancellationSignal, WriteResultCallback callback) {
+            try (FileOutputStream output = new FileOutputStream(destination.getFileDescriptor())) {
+                if (cancellationSignal.isCanceled()) {
+                    callback.onWriteCancelled();
+                    return;
+                }
+                output.write(bytes);
+                output.flush();
+                callback.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES});
+            } catch (IOException e) {
+                callback.onWriteFailed(e.getMessage());
+            } finally {
+                try { destination.close(); } catch (IOException ignored) {}
+            }
+        }
     }
 
     @Override public void onBackPressed() {
