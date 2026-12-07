@@ -17,7 +17,7 @@
     file.closest(".field").insertAdjacentElement("afterend",host);
     $("vmxScanHp").onclick=scanHp;
     $("vmxScanCamera").onclick=()=>{ $("vmxCameraInput").click(); };
-    $("vmxCameraInput").onchange=async e=>{for(const f of Array.from(e.target.files||[])){if(!f.type.startsWith("image/"))continue;pages.push({url:await fileToDataUrl(f),name:f.name});}e.target.value="";render();};
+    $("vmxCameraInput").onchange=async e=>{for(const f of Array.from(e.target.files||[])){if(!f.type.startsWith("image/"))continue;pages.push({url:await fileToDataUrl(f),name:f.name,rotate:0});}e.target.value="";render();};
     $("vmxMakePdf").onclick=makePdf;
     $("vmxClearPages").onclick=()=>{pages=[];hidePdf();render();};
     $("vmxSavePdf").onclick=savePdf;
@@ -33,19 +33,21 @@
     try{
       const r=await fetch(BRIDGE+"/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dpi:Number($("vmxDpi").value||300)})});
       const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"Scanarea nu a reușit.");
-      pages.push({url:"data:"+d.mimeType+";base64,"+d.imageData,name:d.fileName});render();status("Pagina a fost scanată. Poți adăuga alte pagini.");
+      pages.push({url:"data:"+d.mimeType+";base64,"+d.imageData,name:d.fileName,rotate:0});render();status("Pagina a fost scanată. Poți adăuga alte pagini.");
     }catch(e){status("Eroare scanare: "+e.message);alert("VALMEX Scanner: "+e.message);}
     finally{b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
   }
   function fileToDataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
   function render(){
     const host=$("vmxScanPages");if(!host)return;
-    host.innerHTML=pages.map((p,i)=>'<div style="border:1px solid #e5e8ed;border-radius:9px;padding:7px;background:#fafafa"><img src="'+p.url+'" alt="Pagina '+(i+1)+'" style="width:100%;height:145px;object-fit:contain;background:#fff;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px"><b>Pagina '+(i+1)+'</b><button type="button" data-remove-page="'+i+'" class="btn" style="padding:4px 8px">Elimină</button></div><div class="muted" style="font-size:10px;overflow-wrap:anywhere">'+esc(p.name)+'</div></div>').join("");
-    host.querySelectorAll("[data-remove-page]").forEach(b=>b.onclick=()=>{pages.splice(Number(b.dataset.removePage),1);render();});
+    host.innerHTML=pages.map((p,i)=>'<div style="border:1px solid #e5e8ed;border-radius:9px;padding:7px;background:#fafafa"><img src="'+p.url+'" alt="Pagina '+(i+1)+'" style="width:100%;height:145px;object-fit:contain;background:#fff;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px"><b>Pagina '+(i+1)+'</b><span style="display:flex;gap:5px"><button type="button" data-rotate-page="'+i+'" class="btn" style="padding:4px 8px">Rotește</button><button type="button" data-remove-page="'+i+'" class="btn" style="padding:4px 8px">Elimină</button></span></div><div class="muted" style="font-size:10px;overflow-wrap:anywhere">'+esc(p.name)+'</div></div>').join("");
+    host.querySelectorAll("[data-remove-page]").forEach(b=>b.onclick=()=>{pages.splice(Number(b.dataset.removePage),1);hidePdf();render();});
+    host.querySelectorAll("[data-rotate-page]").forEach(b=>b.onclick=()=>{const p=pages[Number(b.dataset.rotatePage)];p.rotate=((p.rotate||0)+90)%360;hidePdf();render();});
+    host.querySelectorAll("img").forEach((img,i)=>{img.style.transform="rotate("+(pages[i].rotate||0)+"deg)";});
     $("vmxMakePdf").disabled=!pages.length;$("vmxClearPages").disabled=!pages.length;
   }
   function hidePdf(){if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null;}const box=$("vmxPdfPreview");if(box){box.style.display="none";box.querySelector("iframe").src="about:blank";}}
-  function imageSize(url){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve({im,w:im.naturalWidth,h:im.naturalHeight});im.onerror=reject;im.src=url;});}
+  function imageSize(page){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const rotated=(page.rotate||0)%180!==0,canvas=document.createElement("canvas");canvas.width=rotated?im.naturalHeight:im.naturalWidth;canvas.height=rotated?im.naturalWidth:im.naturalHeight;const ctx=canvas.getContext("2d");ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate((page.rotate||0)*Math.PI/180);ctx.drawImage(im,-im.naturalWidth/2,-im.naturalHeight/2);resolve({data:canvas.toDataURL("image/jpeg",.92),w:canvas.width,h:canvas.height});};im.onerror=reject;im.src=page.url;});}
   async function makePdf(){
     if(!window.jspdf||!window.jspdf.jsPDF){alert("Generatorul PDF nu s-a încărcat. Reîncarcă pagina.");return;}
     const btn=$("vmxMakePdf");btn.disabled=true;btn.textContent="Se pregătește PDF-ul…";
