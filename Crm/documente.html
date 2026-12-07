@@ -8,6 +8,7 @@
 <script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{--red:#e30613;--ink:#171717;--muted:#747474;--line:#e7e8eb;--bg:#f4f5f7}.workflow-hidden{display:none!important}.hub-choice{cursor:pointer;text-align:left;color:#222;font:inherit}.hub-choice strong{font-size:14px}.hub-choice span{font-size:12px;line-height:1.4}.hub-choice:hover{border-color:#e30613;box-shadow:0 4px 16px #e3061318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202124;font:14px Arial,sans-serif}button,input,select,textarea{font:inherit}
@@ -568,6 +569,7 @@ async function generateHandover(e){
 }
 init().catch(e=>{console.error(e);toast("Eroare la pornirea modulului: "+e.message)});
 </script>
+<script src="components/document-scanner.js?v=20261207-1"></script>
 <script src="action-icons.js?v=20261206-4" defer></script>
 <link rel="stylesheet" href="ui-components.css?v=20261206-3">
 </body></html>
