@@ -317,7 +317,7 @@ async function saveUpload(e){
    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
    path=selectedClient.id+"/"+selectedProject.id+"/documente/"+crypto.randomUUID()+"_"+safe;
    const {error}=await db.storage.from("valmex-clienti").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;
-   const metadata={issuer:$("docIssuer").value.trim()||null,notes:$("docNotes").value.trim()||null,original_name:file.name,document_stage:$("signedCopy").checked?"semnat_scanat":"original"};
+   const metadata={issuer:$("docIssuer").value.trim()||null,notes:$("docNotes").value.trim()||null,original_name:file.name,document_stage:isSignedContract?"semnat_scanat":"original"};
    const {data,error:de}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:file.name,storage_path:path,category,document_number:$("docNumber").value.trim()||null,document_date:$("docDate").value||null,version:isSignedContract?2:1,related_document_id:originalContractDocument?.id||null,metadata,verification_status:"uploaded",uploaded_by:profile.id}).select("id").single();
    if(de)throw de;documentId=data.id;
    if(isSignedContract){
@@ -488,7 +488,7 @@ async function generateContract(e){
  let contractId=null;
  try{
   const snapshot={quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,quotation_version:activeQuote.version,quotation_title:activeQuote.title,discount_percent:Number(activeQuote.discount_percent||0),items:quoteItems.map(x=>({name:x.name,description:x.description,quantity:Number(x.quantity),unit:x.unit,unit_price:effectiveUnitPrice(x),line_total:Number(x.line_total??Number(x.quantity)*effectiveUnitPrice(x))})),total};
-  const payload={contract_code:number,client_id:selectedClient.id,project_id:selectedProject.id,quotation_id:activeQuote.id,title:"Contract de antrepriză – "+selectedProject.title,contract_value:total,advance_amount:schedule[0]?.amount||0,initial_balance:total,payment_terms:schedule.map((x,i)=>(i+1)+". "+x.label+": "+money(x.amount)).join("\n"),warranty_terms:"Garanție VALMEX prestabilită: 5 ani de la recepția lucrărilor, în condițiile contractului și certificatului de garanție.",notes:$("contractNotes").value.trim()||null,status:"pregatire",created_by:profile.id,object_type:$("contractObjectType").value,version,parent_contract_id:previous?.id||null,quotation_snapshot:snapshot,payment_schedule:schedule,signing_date:date,start_date:start,end_date:end};
+  const payload={contract_code:number,client_id:selectedClient.id,project_id:selectedProject.id,quotation_id:activeQuote.id,title:"Contract de antrepriză – "+selectedProject.title,contract_value:total,advance_amount:schedule[0]?.amount||0,initial_balance:total,payment_terms:schedule.map((x,i)=>(i+1)+". "+x.label+": "+money(x.amount)).join("\n"),warranty_terms:"Garanție VALMEX prestabilită: 5 ani de la recepția lucrărilor, în condițiile contractului și certificatului de garanție.",notes:$("contractNotes").value.trim()||null,status:"pregatire",created_by:profile.id,object_type:$("contractObjectType").value,version,parent_contract_id:previous?.id||null,quotation_snapshot:snapshot,payment_schedule:schedule,signing_date:null,start_date:start,end_date:end};
   if(reuseDraft){
    const {error}=await db.from("contracts").update(payload).eq("id",latest.id);if(error)throw error;contractId=latest.id;
   }else{
