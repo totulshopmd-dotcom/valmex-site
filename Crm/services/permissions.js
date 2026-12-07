@@ -14,7 +14,7 @@
     phone:'phone.access',
     tasks:['tasks.manage','tasks.view_all'],
     timesheet:'projects.view',
-    documents:'documents.view',
+    documents:['documents.view','warranty.view'],
     contracts:'documents.manage',
     materials:['materials.view','materials.manage'],
     warranties:'warranty.view',
