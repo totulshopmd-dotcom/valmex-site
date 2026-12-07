@@ -89,7 +89,7 @@ namespace ValmexScannerBridge
             var result = new System.Collections.Generic.List<object>();
             foreach (dynamic info in manager.DeviceInfos)
             {
-                try { if (Convert.ToInt32(info.Type) == 1) result.Add(new { name = Convert.ToString(info.Properties["Name"].get_Value()), id = Convert.ToString(info.DeviceID) }); }
+                try { if (Convert.ToInt32(info.Type) == 1) result.Add(new { name = Convert.ToString(info.Properties["Name"].Value), id = Convert.ToString(info.DeviceID) }); }
                 catch { }
             }
             return result.ToArray();
@@ -124,7 +124,7 @@ namespace ValmexScannerBridge
 
         private static void SetWiaProperty(dynamic item, string id, int value)
         {
-            try { item.Properties[id].set_Value(value); } catch { }
+            try { item.Properties[id].Value = value; } catch { }
         }
 
         private static void Write(HttpListenerContext c, object value)
