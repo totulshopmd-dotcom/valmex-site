@@ -405,13 +405,13 @@ function projectInfoHtml(){return '<div style="margin-top:25px;padding:14px;back
 async function archiveGeneratedPdf(category,number,blob,extra={}){
  const filename=number+".pdf",path=selectedClient.id+"/"+selectedProject.id+"/documente/"+number+".pdf";
  const existing=docs.find(d=>d.project_id===selectedProject.id&&d.category===category&&d.document_number===number);
+ const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:true});if(up)throw up;
  if(existing){
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   return existing;
  }
  const previous=docs.filter(d=>d.project_id===selectedProject.id&&d.category===category).sort((a,b)=>Number(b.version||1)-Number(a.version||1))[0]||null;
  const version=previous?Number(previous.version||1)+1:1;
- const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:true});if(up)throw up;
  const payload={client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version,related_document_id:previous?.id||null,metadata:{...extra,previous_document_id:previous?.id||null},verification_status:"generated",uploaded_by:profile.id};
  const {data,error}=await db.from("documents").insert(payload).select("id").single();
  let savedId=data?.id;
