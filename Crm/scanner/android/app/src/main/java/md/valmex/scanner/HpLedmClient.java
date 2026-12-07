@@ -103,12 +103,12 @@ final class HpLedmClient {
                 "</scan:ScanSettings>";
 
         byte[] body = xml.getBytes(StandardCharsets.UTF_8);
-        String createHeaders = "POST /eSCL/ScanJobs HTTP/1.1\\r\\n" +
-                "Host: localhost\\r\\n" +
-                "User-Agent: VALMEX-Scanner/1.0\\r\\n" +
-                "Content-Type: text/xml; charset=utf-8\\r\\n" +
-                "Content-Length: " + body.length + "\\r\\n" +
-                "Connection: close\\r\\n\\r\\n";
+        String createHeaders = "POST /eSCL/ScanJobs HTTP/1.1\r\n" +
+                "Host: localhost\r\n" +
+                "User-Agent: VALMEX-Scanner/1.0\r\n" +
+                "Content-Type: text/xml; charset=utf-8\r\n" +
+                "Content-Length: " + body.length + "\r\n" +
+                "Connection: close\r\n\r\n";
         byte[] createRequest = join(createHeaders.getBytes(StandardCharsets.US_ASCII), body);
         byte[] createResponse;
         try (HpUsbTransport transport = new HpUsbTransport(manager, device, scannerInterface)) {
@@ -134,11 +134,11 @@ final class HpLedmClient {
         long deadline = System.currentTimeMillis() + 90000L;
         String lastStatus = "fără răspuns";
         while (System.currentTimeMillis() < deadline) {
-            String get = "GET " + nextPath + " HTTP/1.1\\r\\n" +
-                    "Host: localhost\\r\\n" +
-                    "User-Agent: VALMEX-Scanner/1.0\\r\\n" +
-                    "Accept: image/jpeg, application/octet-stream\\r\\n" +
-                    "Connection: close\\r\\n\\r\\n";
+            String get = "GET " + nextPath + " HTTP/1.1\r\n" +
+                    "Host: localhost\r\n" +
+                    "User-Agent: VALMEX-Scanner/1.0\r\n" +
+                    "Accept: image/jpeg, application/octet-stream\r\n" +
+                    "Connection: close\r\n\r\n";
             byte[] response;
             try (HpUsbTransport transport = new HpUsbTransport(manager, device, scannerInterface)) {
                 byte[] request = get.getBytes(StandardCharsets.US_ASCII);
@@ -170,11 +170,11 @@ final class HpLedmClient {
     }
 
     private static HttpParts splitHttp(byte[] response) throws Exception {
-        byte[] separator = "\\r\\n\\r\\n".getBytes(StandardCharsets.US_ASCII);
+        byte[] separator = "\r\n\r\n".getBytes(StandardCharsets.US_ASCII);
         int split = indexOf(response, separator);
         if (split < 0) throw new IllegalStateException("Răspuns HTTP incomplet de la imprimantă.");
         String headers = new String(response, 0, split, StandardCharsets.ISO_8859_1);
-        String status = headers.split("\\r\\n", 2)[0];
+        String status = headers.split("\r\n", 2)[0];
         byte[] body = new byte[response.length - split - 4];
         System.arraycopy(response, split + 4, body, 0, body.length);
         if (headers.toLowerCase(Locale.ROOT).contains("transfer-encoding: chunked"))
@@ -183,7 +183,7 @@ final class HpLedmClient {
     }
 
     private static String headerValue(String headers, String name) {
-        for (String line : headers.split("\\r\\n")) {
+        for (String line : headers.split("\r\n")) {
             int colon = line.indexOf(':');
             if (colon > 0 && line.substring(0, colon).trim().equalsIgnoreCase(name))
                 return line.substring(colon + 1).trim();
