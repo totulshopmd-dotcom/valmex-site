@@ -16,6 +16,9 @@ public class MainActivity extends Activity {
     private UsbManager usb;
     private TextView status, details;
     private UsbDevice currentDevice;
+    private final ArrayList<byte[]> scannedPages = new ArrayList<>();
+    private TextView pageCounter;
+    private Button finishPdfButton;
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             String action = intent.getAction();
@@ -67,9 +70,20 @@ public class MainActivity extends Activity {
         root.addView(probe);
         root.addView(capabilities);
         Button scanTest = new Button(this);
-        scanTest.setText("Testează scanarea A4 · 150 DPI");
-        scanTest.setOnClickListener(v -> testScan());
+        scanTest.setText("Scanează pagina A4 · 150 DPI");
+        scanTest.setOnClickListener(v -> scanPage());
         root.addView(scanTest);
+        pageCounter = new TextView(this);
+        pageCounter.setText("Pagini scanate: 0");
+        pageCounter.setTextSize(14);
+        pageCounter.setTextColor(0xff333333);
+        pageCounter.setPadding(0,12,0,4);
+        root.addView(pageCounter);
+        finishPdfButton = new Button(this);
+        finishPdfButton.setText("Finalizează PDF și partajează");
+        finishPdfButton.setEnabled(false);
+        finishPdfButton.setOnClickListener(v -> createPdfAndShare());
+        root.addView(finishPdfButton);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
         IntentFilter filter = new IntentFilter();
@@ -209,38 +223,50 @@ public class MainActivity extends Activity {
     }
 
 
-    // Test real, o singură pagină A4 de pe sticlă; salvează imaginea primită prin USB.
-    private void testScan() {
+    private void scanPage() {
         final UsbDevice d = currentDevice;
         if (d == null || !usb.hasPermission(d)) {
             status.setText("Conectează imprimanta HP și acordă permisiunea USB.");
             return;
         }
-        status.setText("Scanare în curs. Așază documentul pe sticla HP și așteaptă…");
+        status.setText("Scanare în curs. Așază pagina pe sticla HP…");
         new Thread(() -> {
             try {
                 byte[] jpeg = new HpLedmClient(usb, d).scanA4Jpeg(150, false);
-                java.io.File dir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS);
-                if (dir == null) dir = getFilesDir();
-                if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("Nu pot crea folderul pentru scanare.");
-                java.io.File output = new java.io.File(dir, "VALMEX-Scan-" + System.currentTimeMillis() + ".jpg");
-                try (java.io.FileOutputStream stream = new java.io.FileOutputStream(output)) {
-                    stream.write(jpeg);
-                    stream.flush();
-                }
-                final String report = "SCANARE REUȘITĂ\n" +
-                        "Format: JPEG\nRezoluție: 150 DPI\nDimensiune: " + jpeg.length + " bytes\n" +
-                        "Fișier: " + output.getAbsolutePath();
+                if (jpeg.length < 1000) throw new IllegalStateException("Imaginea primită este prea mică.");
                 runOnUiThread(() -> {
-                    details.setText(report);
-                    status.setText("Imprimanta a scanat documentul și a transmis imaginea prin USB.");
-                    Toast.makeText(this, "Scanare reușită", Toast.LENGTH_LONG).show();
+                    scannedPages.add(jpeg);
+                    pageCounter.setText("Pagini scanate: " + scannedPages.size());
+                    finishPdfButton.setEnabled(true);
+                    status.setText("Pagina " + scannedPages.size() + " a fost scanată. Așază următoarea pagină sau finalizează PDF-ul.");
+                    details.setText("Ultima pagină: JPEG · 150 DPI · " + jpeg.length + " bytes");
                 });
             } catch (Exception e) {
-                final String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
                 runOnUiThread(() -> status.setText("Scanarea nu a reușit: " + message));
             }
         }, "valmex-hp-scan").start();
+    }
+
+    private void createPdfAndShare() {
+        if (scannedPages.isEmpty()) {
+            status.setText("Nu există pagini scanate.");
+            return;
+        }
+        status.setText("Se generează PDF-ul…");
+        new Thread(() -> {
+            try {
+                Intent share = ValmexPdfComposer.createAndShare(this, scannedPages);
+                int count = scannedPages.size();
+                runOnUiThread(() -> {
+                    status.setText("PDF creat: " + count + " pagini.");
+                    startActivity(Intent.createChooser(share, "Trimite PDF-ul VALMEX"));
+                });
+            } catch (Exception e) {
+                String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                runOnUiThread(() -> status.setText("Generarea PDF a eșuat: " + message));
+            }
+        }, "valmex-pdf").start();
     }
 
     private String describe(UsbDevice d) {
