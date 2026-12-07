@@ -431,7 +431,6 @@ async function archiveGeneratedPdf(category,number,blob,extra={}){
  const existing=docs.find(d=>d.project_id===selectedProject.id&&d.category===category&&d.document_number===number);
  const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:true});if(up)throw up;
  if(existing){
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   return existing;
  }
  const previous=docs.filter(d=>d.project_id===selectedProject.id&&d.category===category).sort((a,b)=>Number(b.version||1)-Number(a.version||1))[0]||null;
@@ -447,7 +446,6 @@ async function archiveGeneratedPdf(category,number,blob,extra={}){
  const saved={...payload,id:savedId,created_at:new Date().toISOString()};
  docs.unshift(saved);
  renderStats();renderDocs();
- const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  return saved;
 }
 async function makePdf(html,category,number,extra){
@@ -456,7 +454,7 @@ async function makePdf(html,category,number,extra){
  try{
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["avoid-all","css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1000)throw Error("PDF-ul generat este incomplet.");
-  await archiveGeneratedPdf(category,number,blob,extra);toast("PDF-ul a fost generat, descărcat și arhivat în proiect.");switchView("documents");
+  await archiveGeneratedPdf(category,number,blob,extra);toast("PDF-ul a fost generat și arhivat. Îl poți deschide din Documente când dorești.");switchView("documents");
  }finally{holder.remove()}
 }
 async function generateAdvanceConfirmation(){
@@ -480,7 +478,7 @@ async function generateAdvanceConfirmation(){
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1500)throw Error("PDF-ul nu a fost generat corect.");
   await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
-  toast("Confirmarea avansului a fost generată în două exemplare și arhivată în dosarul clientului.");switchView("documents");
+  toast("Confirmarea avansului a fost generată în două exemplare și arhivată. O poți deschide din Documente când dorești.");switchView("documents");
  }catch(e){console.error(e);toast("Nu s-a putut genera confirmarea avansului: "+(e.message||String(e)))}
  finally{holder.remove();if(btn)btn.disabled=false}
 }
