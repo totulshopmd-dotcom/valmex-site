@@ -48,7 +48,7 @@
   </div>
  </section>
  <div id="documentWorkspace" class="workflow-hidden">
- <div class="head"><div><div class="eyebrow">ADMINISTRARE · DOSARUL PROIECTULUI</div><h1>Documente și garanții</h1><p class="muted">Registrul electronic al documentelor VALMEX, asociate clientului și proiectului.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="garantii.html" style="text-decoration:none">Registrul garanțiilor</a><button class="btn" id="reload">Reîncarcă datele</button></div></div>
+ <div class="head"><div><div class="eyebrow">ADMINISTRARE · DOSARUL PROIECTULUI</div><h1>Documente</h1><p class="muted">Generare, atașare și arhivare pentru fiecare client și proiect VALMEX.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="changeDocumentType" type="button">Schimbă documentul</button><a class="btn" href="garantii.html" style="text-decoration:none">Registrul certificatelor</a><button class="btn" id="reload">Reîncarcă datele</button></div></div>
  <section class="panel">
   <div class="filters">
    <div class="field"><label for="clientSelect">1. Selectează clientul</label><select id="clientSelect"><option value="">Se încarcă clienții...</option></select></div>
@@ -140,6 +140,7 @@ async function init(){
  await loadClientsProjects();
  document.querySelectorAll(".hub-choice").forEach(b=>b.addEventListener("click",()=>startDocumentFlow(b.dataset.operation)));
  $("hubPickerClose").addEventListener("click",()=>$("hubPicker").classList.remove("show"));
+ $("changeDocumentType").addEventListener("click",()=>{$("documentWorkspace").classList.add("workflow-hidden");$("documentHubStart").classList.remove("workflow-hidden");$("clientSelect").value="";onClientChange();});
  $("hubPickerSearch").addEventListener("input",renderHubPicker);
  $("hubPickerList").addEventListener("click",handleHubPickerClick);
  $("clientSelect").addEventListener("change",onClientChange);
