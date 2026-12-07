@@ -291,24 +291,39 @@ function togglePaymentFields(){
 }
 async function saveUpload(e){
  e.preventDefault();if(!selectedClient||!selectedProject){toast("Selectează clientul și proiectul.");return}
- const category=$("docCategory").value,file=$("docFile").files[0],isPayment=category==="confirmare_plata";
+ const category=$("docCategory").value,file=$("docFile").files[0],isPayment=category==="confirmare_plata",isSignedContract=category==="contract"&&$("signedCopy").checked;
  if(isPayment&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
  if(!isPayment&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
  if(isPayment&&file&&!canManageDocs){toast("Pentru atașarea fișierului este necesară permisiunea de administrare a documentelor.");return}
  if(!isPayment&&!file){toast("Selectează fișierul documentului.");return}
+ if(isSignedContract&&!$("docNumber").value.trim()){toast("Introdu numărul contractului pentru a lega copia semnată de contractul corect.");return}
  if(file&&file.size>25*1024*1024){toast("Fișierul nu poate depăși 25 MB.");return}
  const amount=Number($("paymentAmount").value),paymentDate=$("paymentDate").value;
  if(isPayment&&(!Number.isFinite(amount)||amount<=0||!paymentDate)){toast("Introdu suma și data încasării.");return}
  const btn=$("uploadSubmit");btn.disabled=true;btn.textContent="Se salvează...";
- let path=null,documentId=null;
+ let path=null,documentId=null,signedContract=null,originalContractDocument=null;
  try{
+  if(isSignedContract){
+   const contractNumber=$("docNumber").value.trim();
+   const {data,error}=await db.from("contracts").select("id,contract_code,status,document_id").eq("project_id",selectedProject.id).eq("contract_code",contractNumber).maybeSingle();
+   if(error)throw error;
+   if(!data)throw Error("Nu există un contract cu numărul "+contractNumber+" în acest proiect. Verifică numărul înainte de încărcare.");
+   signedContract=data;
+   const {data:original,error:originalError}=await db.from("documents").select("id").eq("project_id",selectedProject.id).eq("category","contract").eq("document_number",contractNumber).neq("id",data.document_id||"00000000-0000-0000-0000-000000000000").order("created_at",{ascending:false}).limit(1).maybeSingle();
+   if(originalError)throw originalError;
+   originalContractDocument=original||null;
+  }
   if(file){
    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
    path=selectedClient.id+"/"+selectedProject.id+"/documente/"+crypto.randomUUID()+"_"+safe;
    const {error}=await db.storage.from("valmex-clienti").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;
    const metadata={issuer:$("docIssuer").value.trim()||null,notes:$("docNotes").value.trim()||null,original_name:file.name,document_stage:$("signedCopy").checked?"semnat_scanat":"original"};
-   const {data,error:de}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:file.name,storage_path:path,category,document_number:$("docNumber").value.trim()||null,document_date:$("docDate").value||null,version:1,metadata,verification_status:"uploaded",uploaded_by:profile.id}).select("id").single();
+   const {data,error:de}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:file.name,storage_path:path,category,document_number:$("docNumber").value.trim()||null,document_date:$("docDate").value||null,version:isSignedContract?2:1,related_document_id:originalContractDocument?.id||null,metadata,verification_status:"uploaded",uploaded_by:profile.id}).select("id").single();
    if(de)throw de;documentId=data.id;
+   if(isSignedContract){
+    const {error:linkError}=await db.from("contracts").update({status:"semnat",document_id:documentId,signing_date:$("docDate").value||new Date().toISOString().slice(0,10)}).eq("id",signedContract.id);
+    if(linkError){await db.from("documents").delete().eq("id",documentId);await db.storage.from("valmex-clienti").remove([path]);throw linkError}
+   }
   }
   if(isPayment){
    const {error:pe}=await db.from("payments").insert({project_id:selectedProject.id,amount,payment_date:paymentDate,method:$("paymentMethod").value||null,notes:$("docNotes").value.trim()||null,document_id:documentId,recorded_by:profile.id});
@@ -432,6 +447,7 @@ function updateScheduleSummary(){
 }
 async function generateContract(e){
  e.preventDefault();
+ if(!canManageDocs){toast("Nu ai permisiunea de a genera contracte.");return}
  if(!selectedClient||!selectedProject||!activeQuote||!quoteItems.length)return;
  const date=$("contractDate").value,start=$("contractStart").value||null,end=$("contractEnd").value||null;
  if(!date){toast("Indică data contractului.");return}
