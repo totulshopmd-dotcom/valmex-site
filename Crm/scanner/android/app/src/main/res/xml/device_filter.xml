@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <usb-device vendor-id="1008" product-id="17748" />
+    <!-- Acceptăm orice dispozitiv HP; Product ID-ul exact se citește la conectare. -->
+    <usb-device vendor-id="1008" />
 </resources>
