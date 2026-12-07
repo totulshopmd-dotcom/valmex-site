@@ -22,7 +22,7 @@
     { id:'timesheet', title:'Pontaj', href:'pontaj.html', group:'Operațiuni', desc:'Sesiuni de lucru și corectări.' },
 
     // SERVICE
-    { id:'warranties', title:'Garanții', href:'garantii.html', group:'Service', desc:'Termene și obligații de garanție.' },
+    { id:'documents', title:'Documente', href:'documente.html', group:'Administrare', desc:'Generare, semnare, arhivare și descărcare documente pentru clienți și proiecte.' },
     { id:'interventions', title:'Intervenții', href:'interventii.html', group:'Service', desc:'Solicitări și lucrări după finalizare.' },
 
     // MARKETING
@@ -35,7 +35,7 @@
 
     // ADMINISTRARE
     { id:'employees', title:'Angajați', href:'angajati.html', group:'Administrare', desc:'Conturi, roluri și profiluri.' },
-    { id:'documents', title:'Documente și garanții', href:'documente.html', group:'Administrare', desc:'Dosarele electronice ale clienților și proiectelor, documente și încasări.' },
+    
     { id:'cms', title:'CMS Website', href:'admin.html', group:'Administrare', desc:'Conținut, SEO, imagini și publicare.' },
     { id:'settings', title:'Configurări', href:'setari.html', group:'Administrare', desc:'Configurări generale ale platformei.' },
     { id:'audit', title:'Jurnal de audit', href:'audit.html', group:'Administrare', desc:'Istoricul acțiunilor importante.' },
