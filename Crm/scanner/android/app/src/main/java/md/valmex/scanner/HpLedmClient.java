@@ -37,11 +37,11 @@ final class HpLedmClient {
         StringBuilder attempts = new StringBuilder();
         for (String path : paths) {
             byte[] response;
-            String request = "GET " + path + " HTTP/1.1\\r\\n" +
-                    "Host: localhost\\r\\n" +
-                    "User-Agent: VALMEX-Scanner/1.0\\r\\n" +
-                    "Accept: application/xml, text/xml\\r\\n" +
-                    "Connection: close\\r\\n\\r\\n";
+            String request = "GET " + path + " HTTP/1.1\r\n" +
+                    "Host: localhost\r\n" +
+                    "User-Agent: VALMEX-Scanner/1.0\r\n" +
+                    "Accept: application/xml, text/xml\r\n" +
+                    "Connection: close\r\n\r\n";
             try (HpUsbTransport transport = new HpUsbTransport(manager, device, scannerInterface)) {
                 byte[] bytes = request.getBytes(StandardCharsets.US_ASCII);
                 transport.write(bytes, 0, bytes.length, 10000);
@@ -51,13 +51,13 @@ final class HpLedmClient {
                 continue;
             }
 
-            int headerEnd = indexOf(response, "\\r\\n\\r\\n".getBytes(StandardCharsets.US_ASCII));
+            int headerEnd = indexOf(response, "\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
             if (headerEnd < 0) {
                 attempts.append(path).append(": răspuns HTTP fără antet complet; ");
                 continue;
             }
             String headers = new String(response, 0, headerEnd, StandardCharsets.ISO_8859_1);
-            String status = headers.split("\\r\\n", 2)[0];
+            String status = headers.split("\r\n", 2)[0];
             if (!status.contains(" 200 ") && !status.contains(" 201 ")) {
                 attempts.append(path).append(": ").append(status).append("; ");
                 continue;
@@ -70,7 +70,7 @@ final class HpLedmClient {
 
             String xml = new String(body, StandardCharsets.UTF_8).trim();
             if (!xml.isEmpty() && xml.contains("<") && xml.contains(">"))
-                return "RESURSĂ: " + path + "\\n" + xml;
+                return "RESURSĂ: " + path + "\n" + xml;
             attempts.append(path).append(": răspuns fără XML; ");
         }
         throw new IllegalStateException("Nicio adresă de capabilități nu a fost acceptată de HP. Teste: " + attempts);
@@ -97,8 +97,8 @@ final class HpLedmClient {
             } catch (HpUsbTransport.UsbTransportException timeoutOrIo) {
                 if (out.size() == 0) throw timeoutOrIo;
                 byte[] partial = out.toByteArray();
-                if (endsWith(partial, "\\r\\n0\\r\\n\\r\\n".getBytes(StandardCharsets.US_ASCII))) return partial;
-                int headerEnd = indexOf(partial, "\\r\\n\\r\\n".getBytes(StandardCharsets.US_ASCII));
+                if (endsWith(partial, "\r\n0\r\n\r\n".getBytes(StandardCharsets.US_ASCII))) return partial;
+                int headerEnd = indexOf(partial, "\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
                 if (headerEnd >= 0) {
                     String headerText = new String(partial, 0, headerEnd, StandardCharsets.ISO_8859_1);
                     int expected = parseContentLength(headerText);
