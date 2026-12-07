@@ -348,7 +348,7 @@ async function downloadClientArchive(){
   if(canSeeFinance){
    const {data,error:paymentError}=await db.from("payments").select("id,project_id,amount,payment_date,method,notes,document_id,contract_id,created_at").in("project_id",clientProjects.map(p=>p.id)).order("payment_date",{ascending:true}).limit(5000);
    if(paymentError)throw paymentError;
-   paymentRows=paymentRows||data||[];
+   paymentRows=data||[];
   }
   if(!rows?.length&&!paymentRows.length)throw Error("Nu există documente sau încasări arhivate pentru acest client.");
   const zip=new JSZip(),root=zip.folder((selectedClient.client_code||"Client")+"_"+fullName(selectedClient).replace(/[^a-zA-Z0-9_-]+/g,"_"));
@@ -374,10 +374,10 @@ async function downloadClientArchive(){
    for(const payment of paymentRows){
     lines.push([projectName(payment.project_id),payment.payment_date,payment.amount,payment.method,payment.notes,payment.id,payment.contract_id,payment.document_id].map(csvCell).join(";"));
    }
-   root.folder("Evidenta_incasarilor").file("INCASARI_CLIENT.csv","\\uFEFF"+lines.join("\\r\\n"));
+   root.folder("Evidenta_incasarilor").file("INCASARI_CLIENT.csv","\uFEFF"+lines.join("\r\n"));
   }
   if(!added&&!paymentRows.length)throw Error("Nu s-au putut descărca fișierele arhivate.");
-  if(failed.length)root.file("DOCUMENTE_NEDESCARCATE.txt","Unele fișiere nu au putut fi incluse:\\n"+failed.join("\\n"));
+  if(failed.length)root.file("DOCUMENTE_NEDESCARCATE.txt","Unele fișiere nu au putut fi incluse:\n"+failed.join("\n"));
   const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(selectedClient.client_code||"client")+"_dosar_complet.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   toast("Dosarul a fost pregătit: "+added+" documente"+(canSeeFinance?"; "+paymentRows.length+" încasări incluse":"")+(failed.length?"; "+failed.length+" fișiere nu au putut fi incluse.":""));
