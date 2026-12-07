@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
             status.setText("Android nu a putut deschide conexiunea USB.");
             return;
         }
-        StringBuilder report = new StringBuilder("TEST ACCES INTERFEȚE USB\\n");
+        StringBuilder report = new StringBuilder("TEST ACCES INTERFEȚE USB\n");
         int attempted = 0, claimed = 0;
         try {
             for (int i=0; i<d.getInterfaceCount(); i++) {
@@ -153,20 +153,20 @@ public class MainActivity extends Activity {
                 attempted++;
                 boolean ok = connection.claimInterface(in, true);
                 report.append("Interfața ").append(i).append(": ")
-                      .append(ok ? "ACCES PERMIS" : "ACCES REFUZAT").append("\\n");
+                      .append(ok ? "ACCES PERMIS" : "ACCES REFUZAT").append("\n");
                 if (ok) {
                     claimed++;
                     connection.releaseInterface(in);
                 }
             }
         } catch (Exception e) {
-            report.append("Eroare USB: ").append(e.getMessage()).append("\\n");
+            report.append("Eroare USB: ").append(e.getMessage()).append("\n");
         } finally {
             connection.close();
         }
-        report.append("\\nInterfețe HP testate: ").append(attempted)
-              .append("\\nInterfețe revendicate cu succes: ").append(claimed)
-              .append("\\n\\nTestul confirmă doar accesul USB; nu efectuează încă scanarea.");
+        report.append("\nInterfețe HP testate: ").append(attempted)
+              .append("\nInterfețe revendicate cu succes: ").append(claimed)
+              .append("\n\nTestul confirmă doar accesul USB; nu efectuează încă scanarea.");
         details.setText(report.toString());
         status.setText(claimed > 0
             ? "Accesul Android la interfețele proprietare HP a fost confirmat."
