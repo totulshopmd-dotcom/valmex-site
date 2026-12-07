@@ -85,7 +85,12 @@ async function init(){
  const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace("index.html");return}user=session.user;
  const {data:p,error:pe}=await db.from("profiles").select("id,full_name,role,active").eq("id",user.id).maybeSingle();
  if(pe||!p||!p.active){await db.auth.signOut();location.replace("index.html");return}profile=p;
- if(profile.role!=="administrator"){$("createBtn").hidden=true;$("createBtn").disabled=true;}
+ const isAdmin=["admin","administrator"].includes(String(profile.role||"").toLowerCase());
+ let permissionKeys=new Set();
+ if(!isAdmin){const {data:permissionRows,error:permissionError}=await db.from("employee_permissions").select("permission_key").eq("employee_id",user.id).eq("granted",true);if(permissionError){document.querySelector("main").innerHTML='<div class="panel">Permisiunile nu au putut fi verificate. Accesul a fost restricționat.</div>';return}permissionKeys=new Set((permissionRows||[]).map(x=>x.permission_key));}
+ const required=["warranty.view","documents.view","clients.view","projects.view"];
+ if(!isAdmin&&!required.every(key=>permissionKeys.has(key))){document.querySelector("main").innerHTML='<div class="panel"><h2>Acces restricționat</h2><p>Registrul garanțiilor necesită permisiunile Garanții, Documente, Clienți și Proiecte.</p></div>';return}
+ if(!isAdmin){$("createBtn").hidden=true;$("createBtn").disabled=true;}
  await Promise.all([loadBase(),loadWarranties()]);
  const params=new URLSearchParams(location.search),certificateId=params.get("certificate"),clientId=params.get("client_id"),projectId=params.get("project_id"),create=params.get("create")==="1";
  if(certificateId){const found=warranties.find(w=>w.id===certificateId);if(found)openSaved(certificateId);else toast("Certificatul solicitat nu este disponibil pentru acest cont.");}
