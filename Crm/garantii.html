@@ -262,12 +262,12 @@ async function openSaved(id){
  selectedProject=projects.find(p=>p.id===w.project_id);selectedClient=clients.find(c=>c.id===w.client_id);
  if(!selectedProject||!selectedClient){toast("Datele proiectului sau clientului nu sunt disponibile.");return}
  $("printArea").innerHTML=certificateMarkup(w,selectedProject,selectedClient,profile.full_name);
+ $("printArea").style.display="block";
  if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(w.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
  const savedPdf=documents.find(d=>d.project_id===w.project_id&&d.category==="garantie"&&d.file_name===w.warranty_code+".pdf");
  const actions=document.createElement("div");actions.className="no-print formactions";actions.style.cssText="justify-content:flex-start;margin:14px 0";
  if(!w.issued_at){
   const warning=document.createElement("div");warning.className="notice";warning.style.marginTop="10px";warning.textContent="Această înregistrare nu are dată oficială de emitere. Nu poate fi tratată sau regenerată ca certificat emis. Verifică documentele și folosește procedura oficială de emitere.";actions.appendChild(warning);
-  const closeBtn=document.createElement("button");closeBtn.className="btn";closeBtn.textContent="Închide";closeBtn.onclick=()=>{$("printArea").innerHTML=""};actions.appendChild(closeBtn);
  }else if(savedPdf){
   const printBtn=document.createElement("button");printBtn.className="btn primary";printBtn.textContent="Imprimă certificatul";printBtn.onclick=()=>window.print();actions.appendChild(printBtn);
   const openBtn=document.createElement("button");openBtn.className="btn";openBtn.textContent="Deschide PDF arhivat";openBtn.onclick=async()=>{const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(savedPdf.storage_path,3600);if(error||!data?.signedUrl){toast("PDF-ul nu poate fi deschis: "+(error?.message||"link indisponibil"));return}window.open(data.signedUrl,"_blank","noopener")};actions.appendChild(openBtn);
@@ -278,6 +278,7 @@ async function openSaved(id){
   const printBtn=document.createElement("button");printBtn.className="btn";printBtn.textContent="Imprimă direct";printBtn.onclick=()=>window.print();actions.appendChild(printBtn);
   const warning=document.createElement("div");warning.className="notice";warning.style.marginTop="10px";warning.textContent="În registru există certificatul, dar PDF-ul nu este arhivat. Poți reface fișierul din datele salvate, fără a emite un certificat nou.";actions.appendChild(warning);
  }
+ const closeBtn=document.createElement("button");closeBtn.className="btn";closeBtn.textContent="Închide certificatul";closeBtn.onclick=()=>{$("printArea").style.display="none";$("printArea").innerHTML=""};actions.appendChild(closeBtn);
  $("printArea").appendChild(actions);
 }
 $("createBtn").addEventListener("click",openPicker);$("closePicker").addEventListener("click",()=>$("projectPicker").classList.remove("show"));
