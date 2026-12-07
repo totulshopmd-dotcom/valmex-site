@@ -52,6 +52,9 @@ public class MainActivity extends Activity {
         Button probe = new Button(this);
         probe.setText("Testează accesul interfețelor HP");
         probe.setOnClickListener(v -> probeInterfaces());
+        Button capabilities = new Button(this);
+        capabilities.setText("Citește capabilitățile scannerului HP");
+        capabilities.setOnClickListener(v -> readCapabilities());
         details = new TextView(this);
         details.setTextSize(13);
         details.setTextColor(0xff333333);
@@ -62,6 +65,7 @@ public class MainActivity extends Activity {
         root.addView(status);
         root.addView(refresh);
         root.addView(probe);
+        root.addView(capabilities);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
         IntentFilter filter = new IntentFilter();
@@ -171,6 +175,33 @@ public class MainActivity extends Activity {
         status.setText(claimed > 0
             ? "Accesul Android la interfețele proprietare HP a fost confirmat."
             : "Android nu a putut revendica interfețele proprietare HP.");
+    }
+
+
+    // Cerere LEDM numai pentru citirea capabilităților; nu pornește motorul scanerului.
+    private void readCapabilities() {
+        final UsbDevice d = currentDevice;
+        if (d == null || !usb.hasPermission(d)) {
+            status.setText("Conectează imprimanta HP și acordă permisiunea USB.");
+            return;
+        }
+        status.setText("Se citesc capabilitățile scannerului HP prin USB…");
+        new Thread(() -> {
+            try {
+                String xml = new HpLedmClient(usb, d).readScannerCapabilities();
+                final String report = "HP LEDM · SCANNER CAPABILITIES\n\n" +
+                    "Model: " + d.getProductName() + "\n" +
+                    "Interfață LEDM: FF/CC/00\n\n" +
+                    xml.substring(0, Math.min(xml.length(), 12000));
+                runOnUiThread(() -> {
+                    details.setText(report);
+                    status.setText("Scannerul HP a răspuns la cererea LEDM. Capabilitățile au fost citite.");
+                });
+            } catch (Exception e) {
+                final String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                runOnUiThread(() -> status.setText("Citirea LEDM nu a reușit: " + message));
+            }
+        }, "valmex-hp-ledm").start();
     }
 
     private String describe(UsbDevice d) {
