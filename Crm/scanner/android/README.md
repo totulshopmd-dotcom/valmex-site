@@ -24,3 +24,20 @@ Aplicația este un instrument de diagnostic pentru conectarea directă a imprima
 ## Limitare importantă
 
 Aceasta este versiunea de diagnostic, nu driverul de scanare. Nu trimite încă comenzi către scanner și nu generează PDF. După ce primim descriptorii reali ai modelului conectat, stabilim protocolul compatibil și apoi legătura dintre aplicația Android și fluxul CRM **Scanare → Previzualizare → Salvare**. Tipărirea prin OTG nu confirmă automat că protocolul de scanare este accesibil.
+
+## Android HP USB transport layer
+
+The Android project now includes `HpUsbTransport.java`, a low-level bulk-transfer
+transport built on the USB permission already granted by Android. It can open a
+selected interface, claim it, and exchange bulk IN/OUT data with bounded
+transfer sizes and timeouts.
+
+The transport intentionally does **not** select an HP interface or send
+LEDM/HPLIP commands by itself. The USB diagnostic showed three vendor-specific
+interfaces, but interface ownership alone does not identify which one carries
+the scanner protocol. The protocol profile must select the correct interface
+and command framing before scan commands are enabled.
+
+This is driver infrastructure only; it does not yet produce a scanned image or
+PDF. The next implementation stage is the HP LEDM-over-USB protocol/session
+layer, followed by image retrieval and PDF generation.
