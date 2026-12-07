@@ -109,6 +109,23 @@ h1{font-size:25px;margin:0 0 5px}h2{font-size:19px;margin:0 0 14px}.muted{color:
 .document-category-option:focus-visible{outline:3px solid rgba(227,6,19,.18);outline-offset:2px}
 @media(max-width:560px){.document-category-grid{grid-template-columns:1fr;gap:8px}.document-category-option{min-height:64px;padding:10px 12px}}
 
+
+/* Tablet and embedded CRM view: use the full available viewport */
+html,body{width:100%;min-width:0;max-width:100%;margin:0;overflow-x:hidden}
+main.wrap{display:block;width:100%;max-width:1300px;margin:0 auto;padding-left:clamp(12px,2.2vw,24px);padding-right:clamp(12px,2.2vw,24px)}
+@media (min-width:761px) and (max-width:1200px){
+ main.wrap{max-width:none;width:100%;padding:18px 18px}
+ .panel{width:100%;min-width:0}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .tabs{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+ .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+ main.wrap{width:100%;max-width:none;padding:15px 12px}
+ .panel,.stat{min-width:0}
+ .tabs{max-width:100%;overflow-x:auto}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <link rel="stylesheet" href="ui-components.css?v=20261206-4">
 </head>
