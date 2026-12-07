@@ -76,6 +76,128 @@ final class HpLedmClient {
         throw new IllegalStateException("Nicio adresă de capabilități nu a fost acceptată de HP. Teste: " + attempts);
     }
 
+
+    /** Starts one A4 platen scan through eSCL and returns the JPEG page bytes. */
+    byte[] scanA4Jpeg(int dpi, boolean color) throws Exception {
+        if (dpi != 150 && dpi != 300 && dpi != 600 && dpi != 1200)
+            throw new IllegalArgumentException("Rezoluția selectată nu este acceptată.");
+        int scannerInterface = findLedmScanInterface();
+        if (scannerInterface < 0)
+            throw new IllegalStateException("Interfața USB pentru scanare nu a fost găsită.");
+
+        String mode = color ? "RGB24" : "Grayscale8";
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<scan:ScanSettings xmlns:scan=\"http://schemas.hp.com/imaging/escl/2011/05/03\" " +
+                "xmlns:pwg=\"http://www.pwg.org/schemas/2010/12/sm\">" +
+                "<pwg:Version>2.63</pwg:Version>" +
+                "<scan:Intent>Document</scan:Intent>" +
+                "<pwg:InputSource>Platen</pwg:InputSource>" +
+                "<pwg:ScanRegions><pwg:ScanRegion>" +
+                "<pwg:Height>3508</pwg:Height><pwg:Width>2550</pwg:Width>" +
+                "<pwg:XOffset>0</pwg:XOffset><pwg:YOffset>0</pwg:YOffset>" +
+                "</pwg:ScanRegion></pwg:ScanRegions>" +
+                "<scan:DocumentFormatExt>image/jpeg</scan:DocumentFormatExt>" +
+                "<scan:XResolution>" + dpi + "</scan:XResolution>" +
+                "<scan:YResolution>" + dpi + "</scan:YResolution>" +
+                "<scan:ColorMode>" + mode + "</scan:ColorMode>" +
+                "</scan:ScanSettings>";
+
+        byte[] body = xml.getBytes(StandardCharsets.UTF_8);
+        String createHeaders = "POST /eSCL/ScanJobs HTTP/1.1\\r\\n" +
+                "Host: localhost\\r\\n" +
+                "User-Agent: VALMEX-Scanner/1.0\\r\\n" +
+                "Content-Type: text/xml; charset=utf-8\\r\\n" +
+                "Content-Length: " + body.length + "\\r\\n" +
+                "Connection: close\\r\\n\\r\\n";
+        byte[] createRequest = join(createHeaders.getBytes(StandardCharsets.US_ASCII), body);
+        byte[] createResponse;
+        try (HpUsbTransport transport = new HpUsbTransport(manager, device, scannerInterface)) {
+            transport.write(createRequest, 0, createRequest.length, 15000);
+            createResponse = readHttpResponse(transport);
+        }
+
+        HttpParts created = splitHttp(createResponse);
+        if (!created.status.contains(" 201 ") && !created.status.contains(" 200 "))
+            throw new IllegalStateException("Imprimanta nu a creat lucrarea de scanare: " + created.status +
+                    " " + new String(created.body, StandardCharsets.UTF_8));
+        String location = headerValue(created.headers, "location");
+        if (location == null || location.trim().isEmpty())
+            throw new IllegalStateException("HP a creat lucrarea, dar nu a returnat adresa Location.");
+        String nextPath = location.trim();
+        if (nextPath.startsWith("http://") || nextPath.startsWith("https://")) {
+            int slash = nextPath.indexOf('/', nextPath.indexOf("://") + 3);
+            nextPath = slash >= 0 ? nextPath.substring(slash) : "/";
+        }
+        while (nextPath.endsWith("/")) nextPath = nextPath.substring(0, nextPath.length() - 1);
+        nextPath += "/NextDocument";
+
+        long deadline = System.currentTimeMillis() + 90000L;
+        String lastStatus = "fără răspuns";
+        while (System.currentTimeMillis() < deadline) {
+            String get = "GET " + nextPath + " HTTP/1.1\\r\\n" +
+                    "Host: localhost\\r\\n" +
+                    "User-Agent: VALMEX-Scanner/1.0\\r\\n" +
+                    "Accept: image/jpeg, application/octet-stream\\r\\n" +
+                    "Connection: close\\r\\n\\r\\n";
+            byte[] response;
+            try (HpUsbTransport transport = new HpUsbTransport(manager, device, scannerInterface)) {
+                byte[] request = get.getBytes(StandardCharsets.US_ASCII);
+                transport.write(request, 0, request.length, 15000);
+                response = readHttpResponse(transport);
+            }
+            HttpParts page = splitHttp(response);
+            lastStatus = page.status;
+            if (page.status.contains(" 200 ")) {
+                if (page.body.length < 4 || (page.body[0] & 0xff) != 0xff || (page.body[1] & 0xff) != 0xd8)
+                    throw new IllegalStateException("HP a răspuns, dar datele primite nu sunt o imagine JPEG validă.");
+                return page.body;
+            }
+            if (page.status.contains(" 404 "))
+                throw new IllegalStateException("Lucrarea de scanare s-a încheiat fără să livreze o pagină.");
+            if (!page.status.contains(" 503 "))
+                throw new IllegalStateException("Eroare la preluarea paginii: " + page.status);
+            Thread.sleep(1200L);
+        }
+        throw new IllegalStateException("Scannerul nu a livrat pagina în timp util. Ultimul răspuns: " + lastStatus);
+    }
+
+    private static final class HttpParts {
+        final String status, headers;
+        final byte[] body;
+        HttpParts(String status, String headers, byte[] body) {
+            this.status = status; this.headers = headers; this.body = body;
+        }
+    }
+
+    private static HttpParts splitHttp(byte[] response) throws Exception {
+        byte[] separator = "\\r\\n\\r\\n".getBytes(StandardCharsets.US_ASCII);
+        int split = indexOf(response, separator);
+        if (split < 0) throw new IllegalStateException("Răspuns HTTP incomplet de la imprimantă.");
+        String headers = new String(response, 0, split, StandardCharsets.ISO_8859_1);
+        String status = headers.split("\\r\\n", 2)[0];
+        byte[] body = new byte[response.length - split - 4];
+        System.arraycopy(response, split + 4, body, 0, body.length);
+        if (headers.toLowerCase(Locale.ROOT).contains("transfer-encoding: chunked"))
+            body = decodeChunked(body);
+        return new HttpParts(status, headers, body);
+    }
+
+    private static String headerValue(String headers, String name) {
+        for (String line : headers.split("\\r\\n")) {
+            int colon = line.indexOf(':');
+            if (colon > 0 && line.substring(0, colon).trim().equalsIgnoreCase(name))
+                return line.substring(colon + 1).trim();
+        }
+        return null;
+    }
+
+    private static byte[] join(byte[] first, byte[] second) {
+        byte[] all = new byte[first.length + second.length];
+        System.arraycopy(first, 0, all, 0, first.length);
+        System.arraycopy(second, 0, all, first.length, second.length);
+        return all;
+    }
+
     private int findLedmScanInterface() {
         for (int i = 0; i < device.getInterfaceCount(); i++) {
             UsbInterface item = device.getInterface(i);
