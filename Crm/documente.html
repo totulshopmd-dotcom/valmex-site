@@ -127,7 +127,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
 const labels={contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
-let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false;
+let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false;
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
 function admin(){return ["admin","administrator"].includes(String(profile?.role||"").toLowerCase())}
@@ -135,9 +135,14 @@ async function init(){
  if(!db||!window.VALMEX_AUTH)throw Error("Serviciile CRM nu au fost încărcate.");
  const ctx=await window.VALMEX_AUTH.requireSession();if(!ctx)return;profile=ctx.profile;
  canManageDocs=admin()||profile.permissions.has("documents.manage");canSeeDocs=admin()||["documents.view","clients.view","projects.view"].every(key=>profile.permissions.has(key));
+ canSeeWarranties=admin()||profile.permissions.has("warranty.view");canSeeQuotes=admin()||profile.permissions.has("quotes.create");
  canManageFinance=admin()||profile.permissions.has("finance.revenue");canSeeFinance=canManageFinance||admin();
  if(!canSeeDocs){document.querySelector("main").innerHTML='<div class="panel">Pentru acest modul sunt necesare permisiunile Documente, Clienți și Proiecte. Accesul la date financiare rămâne separat.</div>';return}
  await loadClientsProjects();
+ document.querySelectorAll('[data-operation="garantie"]').forEach(el=>el.hidden=!canSeeWarranties);
+ document.querySelectorAll('[data-operation="contract"],[data-operation="deviz"],[data-operation="act_predare_primire"]').forEach(el=>el.hidden=!canSeeQuotes);
+ document.querySelectorAll('[data-view="generate"]').forEach(el=>el.hidden=!canSeeQuotes);
+ $("view-generate").hidden=!canSeeQuotes;
  document.querySelectorAll(".hub-choice").forEach(b=>b.addEventListener("click",()=>startDocumentFlow(b.dataset.operation)));
  $("hubPickerClose").addEventListener("click",()=>$("hubPicker").classList.remove("show"));
  $("changeDocumentType").addEventListener("click",()=>{$("documentWorkspace").classList.add("workflow-hidden");$("documentHubStart").classList.remove("workflow-hidden");$("clientSelect").value="";onClientChange();});
@@ -228,15 +233,14 @@ async function onProjectChange(){selectedProject=projects.find(p=>p.id===$("proj
 function clearProjectData(){docs=[];payments=[];warranties=[];quotes=[];quoteItems=[];activeQuote=null;contractValue=null;$("projectSummary").innerHTML='<span class="muted">Alege proiectul clientului.</span>';renderStats();renderDocs();renderPayments();$("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>';$("quoteInfo").textContent="Alege proiectul pentru a încărca ofertele acceptate."}
 async function loadProjectData(){
  const pid=selectedProject.id;
- const requests=[
-  db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,verified_at,verified_by,related_document_id,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}).limit(1000),
-  db.from("warranties").select("id,warranty_code,status").eq("project_id",pid).limit(100),
-  db.from("quotations").select("id,quotation_code,version,title,status,issue_date,valid_until,terms,notes,is_current,discount_percent,payment_schedule").eq("project_id",pid).eq("status","acceptata").order("created_at",{ascending:false})
- ];
- if(canSeeFinance){requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));requests.push(db.from("contracts").select("id,contract_value,status,version,created_at").eq("project_id",pid).neq("status","anulat").order("version",{ascending:false}).limit(50));}
- const results=await Promise.all(requests);
- if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;if(results[2].error)throw results[2].error;if(canSeeFinance&&results[3]?.error)throw results[3].error;if(canSeeFinance&&results[4]?.error)throw results[4].error;
- docs=results[0].data||[];warranties=results[1].data||[];quotes=results[2].data||[];payments=canSeeFinance?(results[3]?.data||[]):[];const contractRows=canSeeFinance?(results[4]?.data||[]):[];const signed=contractRows.find(x=>["semnat","executare","executat"].includes(x.status));contractValue=signed?Number(signed.contract_value):null;
+ const requests=[db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,verified_at,verified_by,related_document_id,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}).limit(1000)];
+ const requestKeys=["documents"];
+ if(canSeeWarranties){requests.push(db.from("warranties").select("id,warranty_code,status").eq("project_id",pid).limit(100));requestKeys.push("warranties")}
+ if(canSeeQuotes){requests.push(db.from("quotations").select("id,quotation_code,version,title,status,issue_date,valid_until,terms,notes,is_current,discount_percent,payment_schedule").eq("project_id",pid).eq("status","acceptata").order("created_at",{ascending:false}));requestKeys.push("quotations")}
+ if(canSeeFinance){requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));requestKeys.push("payments");requests.push(db.from("contracts").select("id,contract_value,status,version,created_at").eq("project_id",pid).neq("status","anulat").order("version",{ascending:false}).limit(50));requestKeys.push("contracts")}
+ const results=await Promise.all(requests),dataByKey={};
+ results.forEach((result,i)=>{if(result.error)throw result.error;dataByKey[requestKeys[i]]=result.data||[]});
+ docs=dataByKey.documents||[];warranties=dataByKey.warranties||[];quotes=dataByKey.quotations||[];payments=dataByKey.payments||[];const contractRows=dataByKey.contracts||[];const signed=contractRows.find(x=>["semnat","executare","executat"].includes(x.status));contractValue=signed?Number(signed.contract_value):null;
  $("projectSummary").innerHTML='<span><b>'+esc(selectedClient.client_code)+'</b> · '+esc(fullName(selectedClient))+'</span><span><b>'+esc(selectedProject.project_code)+'</b> · '+esc(selectedProject.title)+'</span><span>'+esc(selectedProject.address||selectedClient.address||"Adresă necompletată")+'</span>';
  $("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>'+quotes.map(q=>'<option value="'+q.id+'">'+esc(q.quotation_code)+' · v'+q.version+' · '+esc(q.title)+'</option>').join("");
  if(!canSeeFinance){$("paymentAccessNote").textContent="Accesul la încasări este limitat de permisiunile contului.";$("paymentRows").innerHTML='<tr><td colspan="5" class="empty">Nu ai permisiunea de vizualizare a încasărilor.</td></tr>'}
