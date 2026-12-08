@@ -176,6 +176,7 @@ const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maxi
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
 const labels={oferta_client:"Ofertă pentru client",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
 let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false,docCategoryFilter="all",previewDocumentRecord=null,previewBlob=null,previewUrl=null;
+let pdfGenerationInProgress=false;
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
 function admin(){return ["admin","administrator"].includes(String(profile?.role||"").toLowerCase())}
@@ -594,11 +595,15 @@ function quoteLinesHtml(items){
 function projectInfoHtml(){return '<div style="margin-top:25px;padding:14px;background:#f7f7f8;border-radius:8px;line-height:1.7;font-size:12px"><b>Beneficiar:</b> '+esc(fullName(selectedClient))+'<br><b>Telefon:</b> '+esc(selectedClient.phone)+'<br><b>Cod client:</b> '+esc(selectedClient.client_code)+'<br><b>Obiect:</b> '+esc(selectedProject.title)+'<br><b>Adresa:</b> '+esc(selectedProject.address||selectedClient.address||"—")+'<br><b>Cod proiect:</b> '+esc(selectedProject.project_code)+'<br><b>Tip proiect:</b> '+esc(selectedProject.work_type||"Acoperiș")+'</div>'}
 async function archiveGeneratedPdf(category,number,blob,extra={}){
  const filename=number+".pdf",path=selectedClient.id+"/"+selectedProject.id+"/documente/"+number+".pdf";
- const existing=docs.find(d=>d.project_id===selectedProject.id&&d.category===category&&d.document_number===number);
- const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:true});if(up)throw up;
+ // Verifică baza de date înainte de încărcare: un număr existent nu trebuie să suprascrie PDF-ul arhivat.
+ const {data:existing,error:existingError}=await db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,created_at,uploaded_by").eq("project_id",selectedProject.id).eq("category",category).eq("document_number",number).limit(1).maybeSingle();
+ if(existingError)throw existingError;
  if(existing){
-  return existing;
+  const cached=docs.find(d=>d.id===existing.id);
+  if(!cached){docs.unshift(existing);renderStats();renderDocs()}
+  return cached||existing;
  }
+ const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:false});if(up)throw up;
  const previous=docs.filter(d=>d.project_id===selectedProject.id&&d.category===category).sort((a,b)=>Number(b.version||1)-Number(a.version||1))[0]||null;
  const version=previous?Number(previous.version||1)+1:1;
  const payload={client_id:selectedClient.id,project_id:selectedProject.id,file_name:filename,storage_path:path,category,document_number:number,document_date:new Date().toISOString().slice(0,10),version,related_document_id:previous?.id||null,metadata:{...extra,previous_document_id:previous?.id||null},verification_status:"generated",uploaded_by:profile.id};
@@ -619,13 +624,15 @@ async function archiveGeneratedPdf(category,number,blob,extra={}){
  return saved;
 }
 async function makePdf(html,category,number,extra){
+ if(pdfGenerationInProgress)throw Error("Un alt document PDF se generează deja. Așteaptă finalizarea acestuia.");
  if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat. Reîncarcă pagina.");
+ pdfGenerationInProgress=true;
  const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.style.top="0";holder.innerHTML=html;document.body.appendChild(holder);
  try{
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["avoid-all","css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1000)throw Error("PDF-ul generat este incomplet.");
   const saved=await archiveGeneratedPdf(category,number,blob,extra);toast("PDF-ul a fost generat și arhivat în CRM. Poți descărca sau imprima după previzualizare.");switchView("documents");if(saved?.id)await openDocument(saved.id);
- }finally{holder.remove()}
+ }finally{holder.remove();pdfGenerationInProgress=false}
 }
 async function generateAdvanceConfirmation(){
  if(!canManageDocs||!selectedClient||!selectedProject){toast("Verifică permisiunile și selectarea clientului/proiectului.");return}
