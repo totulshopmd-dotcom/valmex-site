@@ -26,40 +26,55 @@
 #feedback{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:100;background:#171717;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 5px 25px #0003;display:none;max-width:calc(100% - 24px)}
 .modal{display:none;position:fixed;inset:0;background:#10131ab8;z-index:50;padding:18px;align-items:center;justify-content:center}.modal.show{display:flex}.dialog{width:min(850px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:15px}.dialoghead{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:15px 18px;display:flex;justify-content:space-between;align-items:center;z-index:2}.dialogbody{padding:18px}.close{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:21px}
 @media(max-width:760px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.hub-grid .actioncard{min-width:0;padding:13px 11px;gap:7px}.hub-grid .hub-choice strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere}.hub-grid .hub-choice span{font-size:12px;line-height:1.45;overflow-wrap:anywhere}.top{height:auto;min-height:58px;padding:10px 12px;gap:8px}.brand{font-size:18px}.brand small{display:none}.top a{font-size:12px}.wrap{padding:17px 11px}.head{flex-direction:column}.stats{grid-template-columns:1fr 1fr}.filters,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.cards{grid-template-columns:1fr}.modal{padding:0}.dialog{height:100%;max-height:100vh;border-radius:0}.dialogbody{padding:14px}.top{padding:0 13px}.head h1{font-size:23px}}
+
+/* VALMEX Document Center refresh */
+.page-head{align-items:center;margin:6px 0 18px}.page-head h1{font-size:28px}.page-head p{margin:5px 0 0;font-size:13px}.page-actions,.context-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.context-panel{margin-bottom:14px}.context-panel .filters{margin:0}.context-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}.context-bottom .summary{margin:0;padding:8px 0;background:transparent;gap:12px}.context-actions .btn{font-size:12px;padding:9px 11px}.doc-type-dialog{width:min(780px,100%)}.doc-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.doc-type-grid .actioncard{min-width:0;min-height:110px}.doc-type-grid .hub-choice strong{font-size:14px;line-height:1.35}.doc-type-grid .hub-choice span{font-size:12px;line-height:1.45}.doc-filter-grid{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(130px,1fr)) auto;gap:10px;align-items:end;margin:8px 0 16px}.doc-filter-grid .field label{font-size:11px}.doc-filter-grid .field input,.doc-filter-grid .field select{min-height:40px}.filter-reset-field .btn{min-height:40px;white-space:nowrap}.doc-category-tabs{display:flex;gap:7px;overflow-x:auto;padding:0 0 10px;margin-bottom:10px;border-bottom:1px solid var(--line);scrollbar-width:thin}.doc-filter{flex:0 0 auto;border:1px solid var(--line);border-radius:20px;background:#fff;color:#444;padding:8px 13px;font-size:12px;font-weight:700;cursor:pointer}.doc-filter.active{background:#171717;border-color:#171717;color:#fff}.list-caption{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:12px}.list-caption strong{font-size:14px}.desktop-doc-table table{min-width:800px}.doc-actions{display:flex;align-items:center;gap:6px}.doc-actions .btn{padding:7px 10px;font-size:11px;white-space:nowrap}.doc-more{position:relative}.doc-more summary{list-style:none;cursor:pointer;width:34px;height:32px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:1px;background:#fff}.doc-more summary::-webkit-details-marker{display:none}.doc-more[open] .doc-menu{display:grid}.doc-menu{display:none;position:absolute;right:0;top:36px;z-index:10;min-width:150px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0002}.doc-menu button{border:0;background:#fff;padding:9px 10px;text-align:left;border-radius:6px;cursor:pointer;font-size:12px}.doc-menu button:hover{background:#f4f5f7}.status-pill{display:inline-flex;padding:5px 8px;border-radius:20px;background:#f1f2f4;color:#444;font-size:11px;font-weight:700;white-space:nowrap}.doc-card-list{display:none}.doc-preview-dialog{width:min(1050px,100%);height:min(92vh,900px);display:flex;flex-direction:column}.doc-preview-body{display:flex;flex:1;min-height:0;flex-direction:column}.doc-preview-body iframe{width:100%;flex:1;min-height:350px;border:1px solid var(--line);border-radius:9px;background:#f4f5f7}.doc-preview-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px}.doc-preview-actions>div{display:flex;gap:8px}.doc-preview-actions .btn{min-width:100px}
+@media(max-width:1000px){.doc-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-filter-grid .search-field{grid-column:1/-1}.filter-reset-field{grid-column:1/-1}.filter-reset-field .btn{width:100%}}
+@media(max-width:760px){.page-head{align-items:flex-start;gap:12px}.page-head h1{font-size:23px}.page-actions{width:100%;display:grid;grid-template-columns:1.2fr 1fr 1fr}.page-actions .btn{padding:10px 8px;font-size:12px;min-height:42px}.context-bottom{align-items:stretch;flex-direction:column}.context-bottom .summary{font-size:12px;line-height:1.5}.context-actions{display:grid;grid-template-columns:1fr 1fr}.context-actions .btn{min-height:40px;text-align:center;display:flex;align-items:center;justify-content:center}.doc-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-type-grid .actioncard{min-height:100px;padding:12px}.doc-filter-grid{grid-template-columns:1fr 1fr;gap:8px}.doc-filter-grid .search-field{grid-column:1/-1}.doc-filter-grid .field input,.doc-filter-grid .field select{font-size:13px}.filter-reset-field{grid-column:1/-1}.desktop-doc-table{display:none}.doc-card-list{display:grid;gap:9px}.doc-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;min-width:0}.doc-card-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.doc-card-title{font-size:13px;line-height:1.4;overflow-wrap:anywhere}.doc-card-sub{font-size:11px;color:#747474;margin-top:4px;overflow-wrap:anywhere}.doc-card-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0;font-size:11px}.doc-card-meta span{min-width:0;overflow-wrap:anywhere}.doc-card-actions{display:flex;gap:7px;align-items:center}.doc-card-actions>.btn{flex:1}.doc-card .doc-more{flex:0 0 auto}.doc-preview-dialog{height:100%;max-height:100%;border-radius:0}.doc-preview-body{padding:10px}.doc-preview-body iframe{min-height:0}.doc-preview-actions{align-items:stretch;flex-direction:column}.doc-preview-actions>div{display:grid;grid-template-columns:1fr 1fr}.doc-preview-actions .btn{width:100%}.modal{padding:0}.dialog{height:100%;max-height:100vh;border-radius:0}.dialogbody{padding:14px}.top{padding-top:max(24px,env(safe-area-inset-top));min-height:84px;height:auto}.main-tabs{overflow-x:auto;flex-wrap:nowrap}.main-tabs .tab{flex:0 0 auto;padding:9px 11px;font-size:12px}}
 </style>
 <meta name="crm-shell" content="standalone">
 </head>
 <body>
 <header class="top"><div class="brand">VAL<span>MEX</span> <small style="font-size:10px;color:#bbb">BUSINESS SYSTEM</small></div><a href="dashboard.html">← Dashboard</a></header>
 <main class="wrap">
- <section id="documentHubStart" class="panel" style="margin-bottom:16px">
-  <div class="eyebrow">CENTRU DE DOCUMENTE VALMEX</div><h1 style="margin:6px 0 5px;font-size:24px">Ce document dorești să pregătești?</h1>
-  <p class="muted" style="margin:0 0 14px">Alege tipul documentului. Următorul pas este selectarea clientului și a proiectului.</p>
-  <div class="cards hub-grid">
-   <button class="actioncard hub-choice" data-operation="garantie" type="button"><strong>Certificat de garanție</strong><span class="muted">Emiterea certificatului pentru lucrări recepționate</span></button>
-   <button class="actioncard hub-choice" data-operation="contract" type="button"><strong>Contract</strong><span class="muted">Pregătirea contractului de antrepriză</span></button>
-   <button class="actioncard hub-choice" data-operation="deviz" type="button"><strong>Deviz</strong><span class="muted">Deviz din oferta acceptată</span></button>
-   <button class="actioncard hub-choice" data-operation="act_predare_primire" type="button"><strong>Act de predare-primire</strong><span class="muted">Confirmarea lucrărilor efectiv predate</span></button>
-   <button class="actioncard hub-choice" data-operation="avans" type="button"><strong>Avans</strong><span class="muted">Confirmare de încasare în două exemplare</span></button>
+ <div class="head page-head">
+  <div><div class="eyebrow">VALMEX BUSINESS SYSTEM</div><h1>Documente</h1><p class="muted">Documente, oferte, contracte și înregistrări asociate clienților și proiectelor.</p></div>
+  <div class="page-actions">
+   <button class="btn primary" id="changeDocumentType" type="button">＋ Creează document</button>
+   <button class="btn" id="scanDocumentButton" type="button">Scanează document</button>
+   <button class="btn" id="addDocumentButton" type="button">Adaugă fișier</button>
   </div>
-  <div class="cards hub-grid" style="margin-top:11px">
-   <button class="actioncard hub-choice" data-operation="scan_document" type="button"><strong>Scanează document</strong><span class="muted">Scanare directă cu imprimanta HP prin USB</span></button>
-   <button class="actioncard hub-choice" data-operation="upload_signed" type="button"><strong>Încarcă document semnat</strong><span class="muted">Contract sau act semnat și scanat</span></button>
-   <button class="actioncard hub-choice" data-operation="invoice" type="button"><strong>Factură / document</strong><span class="muted">Factură fiscală și alte acte</span></button>
-   <button class="actioncard hub-choice" data-operation="payment" type="button"><strong>Înregistrează încasare</strong><span class="muted">Sumă, dată și dovadă de plată</span></button>
-   <button class="actioncard hub-choice" data-operation="archive" type="button"><strong>Dosar complet client</strong><span class="muted">Descarcă toate documentele clientului</span></button>
-  </div>
- </section>
- <div id="documentWorkspace" class="workflow-hidden">
- <div class="head"><div><div class="eyebrow">ADMINISTRARE · DOSARUL PROIECTULUI</div><h1>Documente</h1><p class="muted">Generare, atașare și arhivare pentru fiecare client și proiect VALMEX.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="changeDocumentType" type="button">Schimbă documentul</button><a class="btn" href="garantii.html" style="text-decoration:none">Registrul certificatelor</a><button class="btn" id="reload">Reîncarcă datele</button></div></div>
- <section class="panel">
-  <div class="filters">
-   <div class="field"><label for="clientSelect">1. Selectează clientul</label><select id="clientSelect"><option value="">Se încarcă clienții...</option></select></div>
-   <div class="field"><label for="projectSelect">2. Selectează proiectul clientului</label><select id="projectSelect" disabled><option value="">Selectează mai întâi clientul</option></select></div>
-  </div>
-  <div class="summary" id="projectSummary"><span class="muted">Alege clientul și proiectul pentru a vedea dosarul.</span></div>
-  <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="downloadClientArchive" type="button" disabled>Descarcă dosarul complet al clientului (.ZIP)</button></div>
- </section>
+ </div>
+ <div id="documentHubStart" class="modal" role="dialog" aria-modal="true" aria-labelledby="documentTypeTitle">
+  <section class="dialog doc-type-dialog">
+   <div class="dialoghead"><div><strong id="documentTypeTitle">Creează un document</strong><div class="muted" style="font-size:12px;margin-top:4px">Alege documentul. Apoi selectezi clientul și proiectul.</div></div><button class="close" id="closeDocTypePicker" type="button" aria-label="Închide">×</button></div>
+   <div class="dialogbody">
+    <div class="doc-type-grid">
+     <button class="actioncard hub-choice" data-operation="avans" type="button"><strong>Confirmare de avans</strong><span class="muted">Două exemplare, suma se completează manual.</span></button>
+     <button class="actioncard hub-choice" data-operation="contract" type="button"><strong>Contract de antrepriză</strong><span class="muted">Din oferta acceptată și graficul de achitare.</span></button>
+     <button class="actioncard hub-choice" data-operation="deviz" type="button"><strong>Deviz de lucrări</strong><span class="muted">Pozițiile și prețurile din oferta acceptată.</span></button>
+     <button class="actioncard hub-choice" data-operation="act_predare_primire" type="button"><strong>Act de predare-primire</strong><span class="muted">Cantitățile efectiv predate și observațiile.</span></button>
+     <button class="actioncard hub-choice" data-operation="garantie" type="button"><strong>Certificat de garanție</strong><span class="muted">Pentru lucrări eligibile și recepționate.</span></button>
+     <button class="actioncard hub-choice" data-operation="upload_signed" type="button"><strong>Încarcă document semnat</strong><span class="muted">Asociază copia semnată cu contractul existent.</span></button>
+    </div>
+   </div>
+  </section>
+ </div>
+ <div id="documentWorkspace">
+  <section class="panel context-panel">
+   <div class="filters">
+    <div class="field"><label for="clientSelect">Client</label><select id="clientSelect"><option value="">Se încarcă clienții...</option></select></div>
+    <div class="field"><label for="projectSelect">Proiect</label><select id="projectSelect" disabled><option value="">Selectează mai întâi clientul</option></select></div>
+   </div>
+   <div class="context-bottom">
+    <div class="summary" id="projectSummary"><span class="muted">Selectează clientul și proiectul pentru a vedea dosarul.</span></div>
+    <div class="context-actions">
+     <button class="btn" id="downloadClientArchive" type="button" disabled>Descarcă dosarul ZIP</button>
+     <a class="btn" href="garantii.html">Registrul certificatelor</a>
+     <button class="btn" id="reload" type="button">Reîncarcă</button>
+    </div>
+   </div>
+  </section>
  <section class="stats">
   <div class="stat"><small>Documente în proiect</small><strong id="docCount">—</strong></div>
   <div class="stat"><small>Total încasat</small><strong id="paidTotal">—</strong></div>
@@ -67,15 +82,32 @@
   <div class="stat"><small>Sold rămas</small><strong id="remainingTotal">—</strong></div>
   <div class="stat"><small>Garanții VALMEX</small><strong id="warrantyCount">—</strong></div>
  </section>
- <nav class="tabs">
+ <nav class="tabs main-tabs" aria-label="Secțiuni Documente">
   <button class="tab active" data-view="documents">Dosar documente</button>
-  <button class="tab" data-view="upload">Adaugă document / încasare</button>
+  <button class="tab" data-view="upload">Adaugă fișier / încasare</button>
   <button class="tab" data-view="payments">Evidența plăților</button>
-  <button class="tab" data-view="generate">Generează documente</button>
+  <button class="tab" data-view="generate">Generează din ofertă</button>
  </nav>
  <section class="view active" id="view-documents">
-  <div class="panel"><div class="toolbar"><input id="docSearch" placeholder="Caută după denumire, număr sau categorie..."><button class="btn" id="clearSearch">Resetează</button></div>
-   <div class="tablewrap"><table><thead><tr><th>Document</th><th>Număr</th><th>Data</th><th>Versiune</th><th>Stare</th><th>Adăugat</th><th></th></tr></thead><tbody id="docRows"><tr><td colspan="6" class="empty">Selectează un proiect.</td></tr></tbody></table></div>
+  <div class="panel document-list-panel">
+   <nav class="doc-category-tabs" aria-label="Categorii documente">
+    <button type="button" class="doc-filter active" data-doc-filter="all">Toate</button>
+    <button type="button" class="doc-filter" data-doc-filter="offers">Oferte</button>
+    <button type="button" class="doc-filter" data-doc-filter="contracts">Contracte</button>
+    <button type="button" class="doc-filter" data-doc-filter="warranties">Certificate</button>
+    <button type="button" class="doc-filter" data-doc-filter="protocols">Procese-verbale</button>
+    <button type="button" class="doc-filter" data-doc-filter="other">Alte documente</button>
+   </nav>
+   <div class="doc-filter-grid">
+    <div class="field search-field"><label for="docSearch">Căutare</label><input id="docSearch" placeholder="Client, număr sau denumire document"></div>
+    <div class="field"><label for="docStatusFilter">Statut</label><select id="docStatusFilter"><option value="">Toate statutele</option><option value="generated">Generat</option><option value="uploaded">Încărcat</option><option value="verified">Verificat</option><option value="acceptata">Ofertă acceptată</option><option value="activa">Garanție activă</option><option value="expirata">Garanție expirată</option></select></div>
+    <div class="field"><label for="docDateFrom">De la data</label><input id="docDateFrom" type="date"></div>
+    <div class="field"><label for="docDateTo">Până la data</label><input id="docDateTo" type="date"></div>
+    <div class="field filter-reset-field"><label>&nbsp;</label><button class="btn" id="clearSearch" type="button">Resetează filtrele</button></div>
+   </div>
+   <div class="list-caption"><strong id="docListTitle">Toate documentele</strong><span class="muted" id="docListCount">0 înregistrări</span></div>
+   <div class="tablewrap desktop-doc-table"><table><thead><tr><th>Document</th><th>Număr</th><th>Client / proiect</th><th>Data</th><th>Statut</th><th>Acțiuni</th></tr></thead><tbody id="docRows"><tr><td colspan="6" class="empty">Selectează un proiect.</td></tr></tbody></table></div>
+   <div class="doc-card-list" id="docCards"><div class="empty">Selectează un proiect.</div></div>
   </div>
  </section>
  <section class="view" id="view-upload">
@@ -121,6 +153,15 @@
 </div>
 </main>
 <div class="modal" id="hubPicker"><section class="dialog"><div class="dialoghead"><div><strong id="hubPickerTitle">Selectează clientul</strong><div class="muted" style="font-size:12px;margin-top:4px" id="hubPickerHint">Alege clientul pentru document.</div></div><button class="close" id="hubPickerClose" type="button">×</button></div><div class="dialogbody"><input id="hubPickerSearch" placeholder="Caută după nume, telefon sau cod"><div id="hubPickerList" style="margin-top:13px"></div></div></section></div>
+<div class="modal" id="docPreviewModal" role="dialog" aria-modal="true" aria-labelledby="docPreviewTitle">
+ <section class="dialog doc-preview-dialog">
+  <div class="dialoghead"><div><strong id="docPreviewTitle">Previzualizare document</strong><div class="muted" id="docPreviewMeta" style="font-size:12px;margin-top:4px">Document arhivat în CRM</div></div><button class="close" id="closeDocPreview" type="button" aria-label="Închide previzualizarea">×</button></div>
+  <div class="dialogbody doc-preview-body">
+   <iframe id="docPreviewFrame" title="Previzualizare document VALMEX"></iframe>
+   <div class="doc-preview-actions"><span class="muted">Document salvat în dosarul proiectului.</span><div><button class="btn" id="downloadPreviewDoc" type="button">Descarcă</button><button class="btn primary" id="printPreviewDoc" type="button">Imprimă</button></div></div>
+  </div>
+ </section>
+</div>
 <div class="modal" id="contractModal"><section class="dialog"><div class="dialoghead"><strong>Contract de antrepriză VALMEX</strong><button class="close" id="closeContract">×</button></div><div class="dialogbody"><form id="contractForm"><div class="notice">Contractul preia automat oferta acceptată. Autorizația și proiectul tehnic nu sunt câmpuri obligatorii în acest formular. Situația legală a lucrării se verifică separat, după caz.</div><div class="formgrid"><div class="field"><label for="contractObjectType">Tipul proiectului *</label><select id="contractObjectType" required><option value="constructie_noua">Construcție nouă</option><option value="renovare">Renovare</option></select></div><div class="field"><label for="contractDate">Data contractului *</label><input id="contractDate" type="date" required></div><div class="field"><label for="contractStart">Începerea lucrărilor</label><input id="contractStart" type="date"></div><div class="field"><label for="contractEnd">Termen estimat de finalizare</label><input id="contractEnd" type="date"></div><div class="field full"><label for="contractNotes">Condiții / observații suplimentare</label><textarea id="contractNotes" maxlength="3000" placeholder="Condiții convenite cu beneficiarul"></textarea></div></div><h3 style="font-size:15px;margin:20px 0 8px">Graficul de achitare</h3><p class="muted" style="font-size:12px">Introdu tranșele convenite cu clientul. Totalul trebuie să coincidă cu valoarea ofertei acceptate.</p><div id="contractSchedule"></div><div class="summary" id="contractScheduleSummary"></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button type="button" class="btn" id="addScheduleRow">Adaugă tranșă</button><button type="submit" class="btn primary" id="contractSubmit">Generează contract PDF</button></div></form></div></section></div><div class="modal" id="handoverModal"><section class="dialog"><div class="dialoghead"><strong>Confirmă lucrările predate</strong><button class="close" id="closeHandover">×</button></div><div class="dialogbody"><form id="handoverForm"><div class="field"><label for="handoverDate">Data predării *</label><input id="handoverDate" type="date" required></div><div id="handoverItems" style="margin:14px 0"></div><div class="field"><label for="handoverNotes">Obiecții / observații ale clientului</label><textarea id="handoverNotes" maxlength="3000" placeholder="Dacă nu există obiecții, lasă câmpul gol."></textarea></div><div style="display:flex;justify-content:flex-end;margin-top:15px"><button class="btn primary" type="submit">Generează actul PDF</button></div></form></div></section></div>
 <div id="feedback" role="status" aria-live="polite"></div>
 <script>
