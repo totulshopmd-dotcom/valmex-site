@@ -388,8 +388,12 @@ async function openDocument(id,forPrint=false){
   previewDocumentRecord=d;previewBlob=data;previewUrl=URL.createObjectURL(data);
   $("docPreviewTitle").textContent=d.file_name||labels[d.category]||"Document VALMEX";
   $("docPreviewMeta").textContent=(labels[d.category]||d.category||"Document")+" · "+(d.document_number||"fără număr")+" · "+dateRO(d.document_date||d.created_at?.slice(0,10));
-  $("docPreviewFrame").src=previewUrl;$("docPreviewModal").classList.add("show");
-  if(forPrint)await printPreviewDocument();
+  const frame=$("docPreviewFrame");let frameReady=null;
+  if(forPrint&&!(window.VALMEXScanner&&typeof window.VALMEXScanner.printPdf==="function"&&String(data.type||"").toLowerCase().includes("pdf"))){
+   frameReady=new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;resolve()};frame.onload=finish;setTimeout(finish,1800)});
+  }else frame.onload=null;
+  frame.src=previewUrl;$("docPreviewModal").classList.add("show");
+  if(forPrint){if(frameReady)await frameReady;await printPreviewDocument();}
  }catch(e){toast("Fișierul nu a putut fi deschis: "+(e.message||String(e)))}
 }
 function closeDocumentPreview(){
