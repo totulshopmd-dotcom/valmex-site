@@ -100,6 +100,7 @@
       const file=new File([blob],"document-scanat-"+new Date().toISOString().slice(0,10)+".pdf",{type:"application/pdf"});
       const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
       if(!category.value){category.value="alt_document";category.dispatchEvent(new Event("change",{bubbles:true}));}
+      if(typeof form.reportValidity==="function"&&!form.reportValidity()){status("Completează câmpurile obligatorii ale documentului înainte de arhivare.");return;}
       status("Trimit documentul spre arhivare…");
       if(form.requestSubmit)form.requestSubmit();else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
     }catch(e){status("Eroare la pregătirea salvării: "+e.message);alert("Documentul nu a putut fi pregătit pentru salvare: "+e.message);}
