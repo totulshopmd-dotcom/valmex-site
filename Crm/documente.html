@@ -315,13 +315,24 @@ function onClientChange(){
 }
 async function onProjectChange(){selectedProject=projects.find(p=>p.id===$("projectSelect").value)||null;if(!selectedProject){clearProjectData();return}try{await loadProjectData()}catch(e){toast("Nu s-au putut încărca datele proiectului: "+e.message);throw e}}
 function clearProjectData(){docs=[];payments=[];warranties=[];quotes=[];quoteItems=[];activeQuote=null;contractValue=null;$("projectSummary").innerHTML='<span class="muted">Alege proiectul clientului.</span>';renderStats();renderDocs();renderPayments();$("quoteSelect").innerHTML='<option value="">Selectează oferta acceptată</option>';$("quoteInfo").textContent="Alege proiectul pentru a încărca ofertele acceptate."}
+async function fetchAllProjectRows(buildQuery,pageSize=1000){
+ const all=[];let from=0;
+ while(true){
+  const {data,error}=await buildQuery().range(from,from+pageSize-1);
+  if(error)throw error;
+  const page=data||[];all.push(...page);
+  if(page.length<pageSize)break;
+  from+=pageSize;
+ }
+ return {data:all,error:null};
+}
 async function loadProjectData(){
  const pid=selectedProject.id;
- const requests=[db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,verified_at,verified_by,related_document_id,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}).limit(1000)];
+ const requests=[fetchAllProjectRows(()=>db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,verified_at,verified_by,related_document_id,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}))];
  const requestKeys=["documents"];
- if(canSeeWarranties){requests.push(db.from("warranties").select("id,warranty_code,status,warranty_type,start_date,end_date,issued_at,created_at").eq("project_id",pid).limit(100));requestKeys.push("warranties")}
+ if(canSeeWarranties){requests.push(fetchAllProjectRows(()=>db.from("warranties").select("id,warranty_code,status,warranty_type,start_date,end_date,issued_at,created_at").eq("project_id",pid)));requestKeys.push("warranties")}
  if(canSeeQuotes){requestKeys.push("quotations");requests.push(Promise.resolve({data:[],error:null}))}
- if(canSeeFinance){requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));requestKeys.push("payments");requests.push(db.from("contracts").select("id,contract_value,status,version,created_at").eq("project_id",pid).neq("status","anulat").order("version",{ascending:false}).limit(50));requestKeys.push("contracts")}
+ if(canSeeFinance){requests.push(fetchAllProjectRows(()=>db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false})));requestKeys.push("payments");requests.push(db.from("contracts").select("id,contract_value,status,version,created_at").eq("project_id",pid).neq("status","anulat").order("version",{ascending:false}).limit(50));requestKeys.push("contracts")}
  const results=await Promise.all(requests),dataByKey={};
  results.forEach((result,i)=>{if(result.error)throw result.error;dataByKey[requestKeys[i]]=result.data||[]});
  docs=dataByKey.documents||[];warranties=dataByKey.warranties||[];quotes=[];if(canSeeQuotes){const {data:links,error:linkError}=await db.from("quotation_projects").select("quotation_id").eq("project_id",pid);if(linkError)throw linkError;const quoteIds=[...new Set([...(links||[]).map(x=>x.quotation_id)])];const {data:legacyQuotes,error:legacyError}=await db.from("quotations").select("id").eq("project_id",pid);if(legacyError)throw legacyError;for(const x of legacyQuotes||[])if(!quoteIds.includes(x.id))quoteIds.push(x.id);if(quoteIds.length){const {data:linkedQuotes,error:quoteError}=await db.from("quotations").select("id,quotation_code,version,title,status,issue_date,valid_until,terms,notes,is_current,discount_percent,payment_schedule").in("id",quoteIds).eq("status","acceptata").order("created_at",{ascending:false});if(quoteError)throw quoteError;quotes=linkedQuotes||[]}}payments=dataByKey.payments||[];const contractRows=dataByKey.contracts||[];const signed=contractRows.find(x=>["semnat","executare","executat"].includes(x.status));contractValue=signed?Number(signed.contract_value):null;
