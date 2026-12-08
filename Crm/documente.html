@@ -519,7 +519,13 @@ async function saveUpload(e){
    const {error:pe}=await db.from("payments").insert({project_id:selectedProject.id,amount,payment_date:paymentDate,method:$("paymentMethod").value||null,notes:$("docNotes").value.trim()||null,document_id:documentId,recorded_by:profile.id});
    if(pe){const cleanup=await cleanupFailedUpload(path,documentId);documentId=null;path=null;throw Error(pe.message+(cleanup.length?" · Curățarea automată nu a fost completă: "+cleanup.join("; "):" · Fișierul temporar a fost eliminat."))}
   }
-  $("uploadForm").reset();togglePaymentFields();await loadProjectData();switchView(isPayment?"payments":"documents");toast(isPayment?"Încasarea a fost înregistrată și soldul proiectului a fost actualizat.":"Documentul a fost arhivat la client și la proiect.");if(documentId)await openDocument(documentId);
+  const archivedDocumentId=documentId;
+  $("uploadForm").reset();togglePaymentFields();
+  if(archivedDocumentId)window.dispatchEvent(new CustomEvent("valmex:document-archived",{detail:{documentId:archivedDocumentId}}));
+  switchView(isPayment?"payments":"documents");
+  toast(isPayment?"Încasarea a fost înregistrată și soldul proiectului a fost actualizat.":"Documentul a fost arhivat la client și la proiect.");
+  try{await loadProjectData();}catch(refreshError){toast("Documentul a fost arhivat, dar lista nu s-a putut reîmprospăta. Apasă Reîncarcă.");}
+  if(archivedDocumentId){try{await openDocument(archivedDocumentId);}catch(openError){toast("Documentul este arhivat, dar previzualizarea nu s-a putut deschide.");}}
  }catch(err){
   let cleanup=[];
   if(path&&!documentId)cleanup=await cleanupFailedUpload(path,null);
