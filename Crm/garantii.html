@@ -227,9 +227,6 @@ async function saveWarrantyPdfToProject(w,project,client){
     if(saved)documents.unshift(saved);
    }
   }
-  const url=URL.createObjectURL(blob),link=document.createElement("a");
-  link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
   return {filename,path,reused:!!existing};
  }finally{host.remove()}
 }
@@ -254,7 +251,8 @@ async function generate(e){
   await new Promise(resolve=>setTimeout(resolve,150));
   const archived=await saveWarrantyPdfToProject(saved,selectedProject,selectedClient);
   await loadWarranties();
-  toast("Certificatul "+saved.warranty_code+" a fost generat, descărcat și arhivat automat în Documente → Garanție.");
+  openSaved(saved.id);
+  toast("Certificatul "+saved.warranty_code+" a fost generat și arhivat. Îl poți vizualiza, descărca sau imprima manual.");
  }catch(err){toast(issuedWarranty?"Certificatul "+issuedWarranty.warranty_code+" a fost emis, dar PDF-ul nu a putut fi arhivat automat: "+(err.message||String(err)):"Certificatul nu a fost emis: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Generează certificatul PDF"}
 }
 async function openSaved(id){
@@ -271,6 +269,7 @@ async function openSaved(id){
  }else if(savedPdf){
   const printBtn=document.createElement("button");printBtn.className="btn primary";printBtn.textContent="Imprimă certificatul";printBtn.onclick=()=>{if(window.VALMEXScanner&&typeof window.VALMEXScanner.printCurrentPage==="function")window.VALMEXScanner.printCurrentPage("Certificat "+(w.warranty_code||"VALMEX"));else window.print()};actions.appendChild(printBtn);
   const openBtn=document.createElement("button");openBtn.className="btn";openBtn.textContent="Deschide PDF arhivat";openBtn.onclick=async()=>{const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(savedPdf.storage_path,3600);if(error||!data?.signedUrl){toast("PDF-ul nu poate fi deschis: "+(error?.message||"link indisponibil"));return}window.open(data.signedUrl,"_blank","noopener")};actions.appendChild(openBtn);
+  const downloadBtn=document.createElement("button");downloadBtn.className="btn";downloadBtn.textContent="Descarcă PDF";downloadBtn.onclick=async()=>{try{const {data,error}=await db.storage.from("valmex-clienti").download(savedPdf.storage_path);if(error||!data)throw error||Error("Fișier indisponibil.");const url=URL.createObjectURL(data),link=document.createElement("a");link.href=url;link.download=savedPdf.file_name||w.warranty_code+".pdf";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(err){toast("PDF-ul nu poate fi descărcat: "+(err.message||String(err)))}};actions.appendChild(downloadBtn);
   const repairBtn=document.createElement("button");repairBtn.className="btn";repairBtn.textContent="Regenerează PDF arhivat";repairBtn.onclick=async()=>{repairBtn.disabled=true;try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);toast("PDF-ul a fost regenerat în arhivă.")}catch(err){toast("Regenerarea a eșuat: "+(err.message||String(err)))}finally{repairBtn.disabled=false}};actions.appendChild(repairBtn);
  }else{
   const repairBtn=document.createElement("button");repairBtn.className="btn primary";repairBtn.textContent="Regenerează și arhivează PDF";repairBtn.onclick=async()=>{repairBtn.disabled=true;repairBtn.textContent="Se generează...";try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();toast("PDF-ul "+w.warranty_code+" a fost regenerat și arhivat.");openSaved(w.id)}catch(err){toast("PDF-ul nu a putut fi arhivat: "+(err.message||String(err)))}finally{repairBtn.disabled=false;repairBtn.textContent="Regenerează și arhivează PDF"}};
