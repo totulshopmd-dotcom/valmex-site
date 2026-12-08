@@ -480,7 +480,7 @@ async function cleanupFailedUpload(path,documentId){
  return failures;
 }
 async function saveUpload(e){
- e.preventDefault();if(!selectedClient||!selectedProject){toast("Selectează clientul și proiectul.");return}
+ e.preventDefault();const uploadButton=$("uploadSubmit");if(uploadButton.disabled)return;if(!selectedClient||!selectedProject){toast("Selectează clientul și proiectul.");return}
  const category=$("docCategory").value,file=$("docFile").files[0],isPayment=category==="confirmare_plata",isSignedContract=category==="contract"&&$("signedCopy").checked;
  if(isPayment&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
  if(!isPayment&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
