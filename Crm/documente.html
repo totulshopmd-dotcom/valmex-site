@@ -533,13 +533,21 @@ async function downloadClientArchive(){
  try{
   const clientProjects=projects.filter(p=>p.client_id===selectedClient.id);
   if(!clientProjects.length)throw Error("Clientul nu are proiecte asociate.");
-  const {data:rows,error}=await db.from("documents").select("id,project_id,file_name,storage_path,category,document_number,document_date,created_at").eq("client_id",selectedClient.id).order("created_at",{ascending:true}).limit(5000);
-  if(error)throw error;
+  const fetchAllPages=async buildQuery=>{
+   const all=[];let from=0,pageSize=1000;
+   while(true){
+    const {data,error}=await buildQuery().range(from,from+pageSize-1);
+    if(error)throw error;
+    const page=data||[];all.push(...page);
+    if(page.length<pageSize)break;
+    from+=pageSize;
+   }
+   return all;
+  };
+  const rows=await fetchAllPages(()=>db.from("documents").select("id,project_id,file_name,storage_path,category,document_number,document_date,created_at").eq("client_id",selectedClient.id).order("created_at",{ascending:true}).order("id",{ascending:true}));
   let paymentRows=[];
   if(canSeeFinance){
-   const {data,error:paymentError}=await db.from("payments").select("id,project_id,amount,payment_date,method,notes,document_id,contract_id,created_at").in("project_id",clientProjects.map(p=>p.id)).order("payment_date",{ascending:true}).limit(5000);
-   if(paymentError)throw paymentError;
-   paymentRows=data||[];
+   paymentRows=await fetchAllPages(()=>db.from("payments").select("id,project_id,amount,payment_date,method,notes,document_id,contract_id,created_at").in("project_id",clientProjects.map(p=>p.id)).order("payment_date",{ascending:true}).order("id",{ascending:true}));
   }
   if(!rows?.length&&!paymentRows.length)throw Error("Nu există documente sau încasări arhivate pentru acest client.");
   const zip=new JSZip(),root=zip.folder((selectedClient.client_code||"Client")+"_"+fullName(selectedClient).replace(/[^a-zA-Z0-9_-]+/g,"_"));
