@@ -183,7 +183,10 @@ async function init(){
  canManageFinance=admin()||profile.permissions.has("finance.revenue");canSeeFinance=canManageFinance||admin();
  if(!canSeeDocs){document.querySelector("main").innerHTML='<div class="panel">Pentru acest modul sunt necesare permisiunile Documente, Clienți și Proiecte. Accesul la date financiare rămâne separat.</div>';return}
  await loadClientsProjects();
+ $("changeDocumentType").hidden=!canManageDocs;$("scanDocumentButton").hidden=!canManageDocs;$("addDocumentButton").hidden=!canManageDocs;
  document.querySelectorAll('[data-operation="garantie"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeWarranties));
+ document.querySelectorAll('[data-doc-filter="warranties"]').forEach(el=>el.hidden=!canSeeWarranties);
+ document.querySelectorAll('[data-view="upload"]').forEach(el=>el.hidden=!canManageDocs);
  document.querySelectorAll('[data-operation="contract"],[data-operation="deviz"],[data-operation="act_predare_primire"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeQuotes));
  document.querySelectorAll('[data-view="generate"]').forEach(el=>el.hidden=!canSeeQuotes);
  $("view-generate").classList.toggle("workflow-hidden",!canSeeQuotes);
@@ -478,7 +481,7 @@ async function saveUpload(e){
    const {error:pe}=await db.from("payments").insert({project_id:selectedProject.id,amount,payment_date:paymentDate,method:$("paymentMethod").value||null,notes:$("docNotes").value.trim()||null,document_id:documentId,recorded_by:profile.id});
    if(pe){const cleanup=await cleanupFailedUpload(path,documentId);documentId=null;path=null;throw Error(pe.message+(cleanup.length?" · Curățarea automată nu a fost completă: "+cleanup.join("; "):" · Fișierul temporar a fost eliminat."))}
   }
-  $("uploadForm").reset();togglePaymentFields();await loadProjectData();switchView(isPayment?"payments":"documents");toast(isPayment?"Încasarea a fost înregistrată și soldul proiectului a fost actualizat.":"Documentul a fost arhivat la client și la proiect.");
+  $("uploadForm").reset();togglePaymentFields();await loadProjectData();switchView(isPayment?"payments":"documents");toast(isPayment?"Încasarea a fost înregistrată și soldul proiectului a fost actualizat.":"Documentul a fost arhivat la client și la proiect.");if(documentId)await openDocument(documentId);
  }catch(err){
   let cleanup=[];
   if(path&&!documentId)cleanup=await cleanupFailedUpload(path,null);
@@ -580,7 +583,7 @@ async function makePdf(html,category,number,extra){
  try{
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["avoid-all","css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1000)throw Error("PDF-ul generat este incomplet.");
-  await archiveGeneratedPdf(category,number,blob,extra);toast("PDF-ul a fost generat și arhivat. Îl poți deschide din Documente când dorești.");switchView("documents");
+  const saved=await archiveGeneratedPdf(category,number,blob,extra);toast("PDF-ul a fost generat și arhivat în CRM. Poți descărca sau imprima după previzualizare.");switchView("documents");if(saved?.id)await openDocument(saved.id);
  }finally{holder.remove()}
 }
 async function generateAdvanceConfirmation(){
@@ -603,8 +606,8 @@ async function generateAdvanceConfirmation(){
   if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat.");
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1500)throw Error("PDF-ul nu a fost generat corect.");
-  await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
-  toast("Confirmarea avansului a fost generată în două exemplare și arhivată. O poți deschide din Documente când dorești.");switchView("documents");
+  const saved=await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
+  toast("Confirmarea avansului a fost generată și arhivată. Verifică PDF-ul înainte de descărcare sau imprimare.");switchView("documents");if(saved?.id)await openDocument(saved.id);
  }catch(e){console.error(e);toast("Nu s-a putut genera confirmarea avansului: "+(e.message||String(e)))}
  finally{holder.remove();if(btn)btn.disabled=false}
 }
@@ -694,10 +697,10 @@ async function generateContract(e){
   const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.innerHTML=pdfHtml;document.body.appendChild(holder);
   let blob;try{blob=await html2pdf().set({margin:0,filename:numberDoc+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob")}finally{holder.remove()}
   if(!blob||blob.size<1000)throw Error("PDF-ul contractului nu a putut fi generat.");
-  await archiveGeneratedPdf("contract",numberDoc,blob,{contract_id:contractId,quotation_id:activeQuote.id,version,contract_snapshot:snapshot,payment_schedule:schedule});
-  const linked=docs.find(d=>d.document_number===numberDoc);
+  const savedDoc=await archiveGeneratedPdf("contract",numberDoc,blob,{contract_id:contractId,quotation_id:activeQuote.id,version,contract_snapshot:snapshot,payment_schedule:schedule});
+  const linked=savedDoc||docs.find(d=>d.document_number===numberDoc);
   if(linked){const {error:linkError}=await db.from("contracts").update({document_id:linked.id}).eq("id",contractId);if(linkError)toast("Contractul este arhivat, dar legătura cu fișa contractului nu s-a putut salva: "+linkError.message)}
-  $("contractModal").classList.remove("show");toast("Contractul a fost generat și arhivat. Tipărește exemplarele pentru semnare și ștampilare.");await loadProjectData();switchView("documents");
+  $("contractModal").classList.remove("show");toast("Contractul a fost generat și arhivat. Verifică previzualizarea, apoi descarcă sau imprimă.");await loadProjectData();switchView("documents");if(linked?.id)await openDocument(linked.id);
  }catch(err){toast("Contractul nu a putut fi finalizat: "+(err.message||String(err))+" · Înregistrarea contractului poate exista deja în baza de date.");}
  finally{btn.disabled=false;btn.textContent="Generează contract PDF"}
 }
