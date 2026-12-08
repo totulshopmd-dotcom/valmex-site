@@ -23,6 +23,7 @@
     finance:['finance.revenue','finance.reports'],
     reports:['finance.reports','reports.view'],
     audit:'audit.view',
+    trash:'trash.view',
     settings:'settings.manage',
     cms:'cms.manage'
   });
@@ -30,6 +31,7 @@
   function canSeeModule(moduleId, profile) {
     if (!profile || profile.active !== true) return false;
     if (isAdmin(profile)) return true;
+    if (moduleId === 'trash') return Boolean(profile.permissions instanceof Set && profile.permissions.has('trash.view'));
     if (moduleId === 'personal-settings') return true;
     const required = MODULE_PERMISSION[moduleId];
     return Boolean(required && profile.permissions instanceof Set && (Array.isArray(required) ? required.some(key => profile.permissions.has(key)) : required.all ? required.all.every(key => profile.permissions.has(key)) : profile.permissions.has(required)));
