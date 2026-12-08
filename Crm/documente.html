@@ -103,6 +103,7 @@
    <div class="doc-filter-grid">
     <div class="field search-field"><label for="docSearch">Căutare</label><input id="docSearch" placeholder="Client, număr sau denumire document"></div>
     <div class="field"><label for="docStatusFilter">Statut</label><select id="docStatusFilter"><option value="">Toate statutele</option><option value="generated">Generat</option><option value="uploaded">Încărcat</option><option value="verified">Verificat</option><option value="acceptata">Ofertă acceptată</option><option value="activa">Garanție activă</option><option value="expirata">Garanție expirată</option><option value="pregatire">În pregătire</option><option value="anulata">Anulată</option></select></div>
+    <div class="field"><label for="docSortOrder">Sortare</label><select id="docSortOrder"><option value="date-desc">Cele mai noi</option><option value="date-asc">Cele mai vechi</option><option value="name-asc">Denumire A–Z</option><option value="name-desc">Denumire Z–A</option></select></div>
     <div class="field"><label for="docDateFrom">De la data</label><input id="docDateFrom" type="date"></div>
     <div class="field"><label for="docDateTo">Până la data</label><input id="docDateTo" type="date"></div>
     <div class="field filter-reset-field"><label>&nbsp;</label><button class="btn" id="clearSearch" type="button">Resetează filtrele</button></div>
@@ -194,7 +195,6 @@ async function init(){
  document.querySelectorAll('[data-operation="payment"]').forEach(el=>el.classList.toggle("workflow-hidden",!canManageFinance));
  document.querySelectorAll('[data-operation="garantie"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeWarranties));
  document.querySelectorAll('[data-doc-filter="warranties"]').forEach(el=>el.hidden=!canSeeWarranties);
- document.querySelectorAll('[data-view="upload"]').forEach(el=>el.hidden=!canManageDocs);
  document.querySelectorAll('[data-operation="contract"],[data-operation="deviz"],[data-operation="act_predare_primire"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeQuotes));
  document.querySelectorAll('[data-view="generate"]').forEach(el=>el.hidden=!canSeeQuotes);
  $("view-generate").classList.toggle("workflow-hidden",!canSeeQuotes);
@@ -204,7 +204,7 @@ async function init(){
  $("closeDocTypePicker").addEventListener("click",()=>$("documentHubStart").classList.remove("show"));
  $("scanDocumentButton").addEventListener("click",()=>startDocumentFlow("scan_document"));
 
- $("docStatusFilter").addEventListener("change",renderDocs);
+ $("docStatusFilter").addEventListener("change",renderDocs);$("docSortOrder").addEventListener("change",renderDocs);
  $("docDateFrom").addEventListener("change",renderDocs);$("docDateTo").addEventListener("change",renderDocs);
  document.querySelectorAll("[data-doc-filter]").forEach(b=>b.addEventListener("click",()=>{docCategoryFilter=b.dataset.docFilter;document.querySelectorAll("[data-doc-filter]").forEach(x=>x.classList.toggle("active",x===b));renderDocs()}));
  $("closeDocPreview").addEventListener("click",closeDocumentPreview);
@@ -216,7 +216,7 @@ async function init(){
  $("clientSelect").addEventListener("change",onClientChange);
  $("projectSelect").addEventListener("change",onProjectChange);
  $("docSearch").addEventListener("input",renderDocs);
- $("clearSearch").addEventListener("click",()=>{$("docSearch").value="";$("docStatusFilter").value="";$("docDateFrom").value="";$("docDateTo").value="";docCategoryFilter="all";document.querySelectorAll("[data-doc-filter]").forEach(x=>x.classList.toggle("active",x.dataset.docFilter==="all"));renderDocs()});
+ $("clearSearch").addEventListener("click",()=>{$("docSearch").value="";$("docStatusFilter").value="";$("docSortOrder").value="date-desc";$("docDateFrom").value="";$("docDateTo").value="";docCategoryFilter="all";document.querySelectorAll("[data-doc-filter]").forEach(x=>x.classList.toggle("active",x.dataset.docFilter==="all"));renderDocs()});
  $("reload").addEventListener("click",reloadAll);
  $("downloadClientArchive").addEventListener("click",downloadClientArchive);
  $("docCategory").addEventListener("change",togglePaymentFields);
@@ -367,7 +367,13 @@ function renderDocs(){
   if(dateFrom&&(!x.date||x.date<dateFrom))return false;
   if(dateTo&&(!x.date||x.date>dateTo))return false;
   return true;
- }).sort((a,b)=>String(b.date||b.created_at||"").localeCompare(String(a.date||a.created_at||"")));
+ });
+ const sortMode=$("docSortOrder").value||"date-desc";
+ rows.sort((a,b)=>{
+  if(sortMode.startsWith("name-")){const cmp=String(a.title||a.file_name||"").localeCompare(String(b.title||b.file_name||""),"ro",{sensitivity:"base"});return sortMode==="name-desc"?-cmp:cmp}
+  const cmp=String(a.date||a.created_at||"").localeCompare(String(b.date||b.created_at||""));
+  return sortMode==="date-asc"?cmp:-cmp;
+ });
  const titleMap={all:"Toate documentele",offers:"Oferte acceptate",contracts:"Contracte",warranties:"Certificate de garanție",protocols:"Procese-verbale",other:"Alte documente"};
  $("docListTitle").textContent=titleMap[docCategoryFilter]||titleMap.all;
  $("docListCount").textContent=rows.length+" înregistrări";
