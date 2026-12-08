@@ -491,7 +491,7 @@ async function saveUpload(e){
  const amount=Number($("paymentAmount").value),paymentDate=$("paymentDate").value;
  if(isPayment&&(!Number.isFinite(amount)||amount<=0||!paymentDate)){toast("Introdu suma și data încasării.");return}
  const btn=$("uploadSubmit");btn.disabled=true;btn.textContent="Se salvează...";
- let path=null,documentId=null,signedContract=null,originalContractDocument=null;
+ let path=null,documentId=null,signedContract=null,originalContractDocument=null,preserveUploadedFile=false;
  try{
   if(isSignedContract){
    const contractNumber=$("docNumber").value.trim();
@@ -509,7 +509,12 @@ async function saveUpload(e){
    const {error}=await db.storage.from("valmex-clienti").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;
    const metadata={issuer:$("docIssuer").value.trim()||null,notes:$("docNotes").value.trim()||null,original_name:file.name,document_stage:isSignedContract?"semnat_scanat":"original"};
    const {data,error:de}=await db.from("documents").insert({client_id:selectedClient.id,project_id:selectedProject.id,file_name:file.name,storage_path:path,category,document_number:$("docNumber").value.trim()||null,document_date:$("docDate").value||null,version:isSignedContract?2:1,related_document_id:originalContractDocument?.id||null,metadata,verification_status:"uploaded",uploaded_by:profile.id}).select("id").single();
-   if(de)throw de;documentId=data.id;
+   if(de){
+    const {data:recovered,error:recoveryError}=await db.from("documents").select("id").eq("storage_path",path).maybeSingle();
+    if(recoveryError){preserveUploadedFile=true;throw Error(de.message+" · Nu s-a putut verifica dacă înregistrarea a fost creată. Fișierul a fost păstrat pentru a evita pierderea unui document.");}
+    if(!recovered)throw de;
+    documentId=recovered.id;
+   }else documentId=data.id;
    if(isSignedContract){
     const {error:linkError}=await db.from("contracts").update({status:"semnat",document_id:documentId,signing_date:$("docDate").value||new Date().toISOString().slice(0,10)}).eq("id",signedContract.id);
     if(linkError){const cleanup=await cleanupFailedUpload(path,documentId);documentId=null;path=null;throw Error(linkError.message+(cleanup.length?" · Curățarea automată nu a fost completă: "+cleanup.join("; "):" · Fișierul temporar a fost eliminat."))}
@@ -528,7 +533,7 @@ async function saveUpload(e){
   if(archivedDocumentId){try{await openDocument(archivedDocumentId);}catch(openError){toast("Documentul este arhivat, dar previzualizarea nu s-a putut deschide.");}}
  }catch(err){
   let cleanup=[];
-  if(path&&!documentId)cleanup=await cleanupFailedUpload(path,null);
+  if(path&&!documentId&&!preserveUploadedFile)cleanup=await cleanupFailedUpload(path,null);
   toast("Nu s-a putut salva: "+(err.message||String(err))+(cleanup.length?" · "+cleanup.join("; "):""));
  }finally{btn.disabled=false;togglePaymentFields()}
 }
