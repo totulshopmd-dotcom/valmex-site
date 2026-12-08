@@ -481,6 +481,7 @@ async function cleanupFailedUpload(path,documentId){
 }
 async function saveUpload(e){
  e.preventDefault();const uploadButton=$("uploadSubmit");if(uploadButton.disabled)return;if(!selectedClient||!selectedProject){toast("Selectează clientul și proiectul.");return}
+ if(selectedProject.client_id!==selectedClient.id){toast("Proiectul selectat nu aparține clientului curent. Selectează din nou clientul și proiectul.");return}
  const category=$("docCategory").value,file=$("docFile").files[0],isPayment=category==="confirmare_plata",isSignedContract=category==="contract"&&$("signedCopy").checked;
  if(isPayment&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
  if(!isPayment&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
@@ -613,6 +614,7 @@ function quoteLinesHtml(items){
 }
 function projectInfoHtml(){return '<div style="margin-top:25px;padding:14px;background:#f7f7f8;border-radius:8px;line-height:1.7;font-size:12px"><b>Beneficiar:</b> '+esc(fullName(selectedClient))+'<br><b>Telefon:</b> '+esc(selectedClient.phone)+'<br><b>Cod client:</b> '+esc(selectedClient.client_code)+'<br><b>Obiect:</b> '+esc(selectedProject.title)+'<br><b>Adresa:</b> '+esc(selectedProject.address||selectedClient.address||"—")+'<br><b>Cod proiect:</b> '+esc(selectedProject.project_code)+'<br><b>Tip proiect:</b> '+esc(selectedProject.work_type||"Acoperiș")+'</div>'}
 async function archiveGeneratedPdf(category,number,blob,extra={}){
+ if(!selectedClient||!selectedProject||selectedProject.client_id!==selectedClient.id)throw Error("Clientul și proiectul selectate nu corespund. Reselectează proiectul înainte de arhivarea PDF-ului.");
  const filename=number+".pdf",path=selectedClient.id+"/"+selectedProject.id+"/documente/"+number+".pdf";
  // Verifică baza de date înainte de încărcare: un număr existent nu trebuie să suprascrie PDF-ul arhivat.
  const {data:existing,error:existingError}=await db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,created_at,uploaded_by").eq("project_id",selectedProject.id).eq("category",category).eq("document_number",number).limit(1).maybeSingle();
