@@ -56,6 +56,8 @@
      <button class="actioncard hub-choice" data-operation="act_predare_primire" type="button"><strong>Act de predare-primire</strong><span class="muted">Cantitățile efectiv predate și observațiile.</span></button>
      <button class="actioncard hub-choice" data-operation="garantie" type="button"><strong>Certificat de garanție</strong><span class="muted">Pentru lucrări eligibile și recepționate.</span></button>
      <button class="actioncard hub-choice" data-operation="upload_signed" type="button"><strong>Încarcă document semnat</strong><span class="muted">Asociază copia semnată cu contractul existent.</span></button>
+     <button class="actioncard hub-choice" data-operation="invoice" type="button"><strong>Factură / alt document</strong><span class="muted">Încarcă facturi și acte din afara generatorului.</span></button>
+     <button class="actioncard hub-choice" data-operation="payment" type="button"><strong>Înregistrează încasare</strong><span class="muted">Sumă, dată și metoda de plată.</span></button>
     </div>
    </div>
   </section>
@@ -70,7 +72,7 @@
     <div class="summary" id="projectSummary"><span class="muted">Selectează clientul și proiectul pentru a vedea dosarul.</span></div>
     <div class="context-actions">
      <button class="btn" id="downloadClientArchive" type="button" disabled>Descarcă dosarul ZIP</button>
-     <a class="btn" href="garantii.html">Registrul certificatelor</a>
+     <a class="btn warranty-register-link" href="garantii.html">Registrul certificatelor</a>
      <button class="btn" id="reload" type="button">Reîncarcă</button>
     </div>
    </div>
@@ -184,6 +186,12 @@ async function init(){
  if(!canSeeDocs){document.querySelector("main").innerHTML='<div class="panel">Pentru acest modul sunt necesare permisiunile Documente, Clienți și Proiecte. Accesul la date financiare rămâne separat.</div>';return}
  await loadClientsProjects();
  $("changeDocumentType").hidden=!canManageDocs;$("scanDocumentButton").hidden=!canManageDocs;$("addDocumentButton").hidden=!canManageDocs;
+ document.querySelectorAll(".warranty-register-link").forEach(el=>el.hidden=!canSeeWarranties);
+ document.querySelectorAll('[data-view="payments"]').forEach(el=>el.hidden=!canSeeFinance);
+ $("view-payments").classList.toggle("workflow-hidden",!canSeeFinance);
+ document.querySelectorAll('[data-view="upload"]').forEach(el=>el.hidden=!canManageDocs&&!canManageFinance);
+ const paymentOption=$("docCategory").querySelector('option[value="confirmare_plata"]');if(paymentOption)paymentOption.hidden=!canManageFinance;
+ document.querySelectorAll('[data-operation="payment"]').forEach(el=>el.classList.toggle("workflow-hidden",!canManageFinance));
  document.querySelectorAll('[data-operation="garantie"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeWarranties));
  document.querySelectorAll('[data-doc-filter="warranties"]').forEach(el=>el.hidden=!canSeeWarranties);
  document.querySelectorAll('[data-view="upload"]').forEach(el=>el.hidden=!canManageDocs);
@@ -226,7 +234,8 @@ async function init(){
 }
 function startDocumentFlow(operation){
  if(!canSeeDocs)return;
- if(["avans","contract","deviz","act_predare_primire","garantie","upload_signed","invoice","payment","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
+ if(["avans","contract","deviz","act_predare_primire","garantie","upload_signed","invoice","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
+ if(operation==="payment"&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
  hubOperation=operation;hubPickerStep="client";$("documentHubStart").classList.remove("show");$("hubPickerSearch").value="";$("hubPickerTitle").textContent="Selectează clientul";$("hubPickerHint").textContent="Alege clientul pentru documentul selectat.";renderHubPicker();$("hubPicker").classList.add("show");
 }
 function renderHubPicker(){
