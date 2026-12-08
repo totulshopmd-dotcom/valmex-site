@@ -42,7 +42,7 @@
   <div class="page-actions">
    <button class="btn primary" id="changeDocumentType" type="button">＋ Creează document</button>
    <button class="btn" id="scanDocumentButton" type="button">Scanează document</button>
-   <button class="btn" id="addDocumentButton" type="button">Adaugă fișier</button>
+   
   </div>
  </div>
  <div id="documentHubStart" class="modal" role="dialog" aria-modal="true" aria-labelledby="documentTypeTitle">
@@ -102,7 +102,7 @@
    </nav>
    <div class="doc-filter-grid">
     <div class="field search-field"><label for="docSearch">Căutare</label><input id="docSearch" placeholder="Client, număr sau denumire document"></div>
-    <div class="field"><label for="docStatusFilter">Statut</label><select id="docStatusFilter"><option value="">Toate statutele</option><option value="generated">Generat</option><option value="uploaded">Încărcat</option><option value="verified">Verificat</option><option value="acceptata">Ofertă acceptată</option><option value="activa">Garanție activă</option><option value="expirata">Garanție expirată</option></select></div>
+    <div class="field"><label for="docStatusFilter">Statut</label><select id="docStatusFilter"><option value="">Toate statutele</option><option value="generated">Generat</option><option value="uploaded">Încărcat</option><option value="verified">Verificat</option><option value="acceptata">Ofertă acceptată</option><option value="activa">Garanție activă</option><option value="expirata">Garanție expirată</option><option value="pregatire">În pregătire</option><option value="anulata">Anulată</option></select></div>
     <div class="field"><label for="docDateFrom">De la data</label><input id="docDateFrom" type="date"></div>
     <div class="field"><label for="docDateTo">Până la data</label><input id="docDateTo" type="date"></div>
     <div class="field filter-reset-field"><label>&nbsp;</label><button class="btn" id="clearSearch" type="button">Resetează filtrele</button></div>
@@ -185,7 +185,7 @@ async function init(){
  canManageFinance=admin()||profile.permissions.has("finance.revenue");canSeeFinance=canManageFinance||admin();
  if(!canSeeDocs){document.querySelector("main").innerHTML='<div class="panel">Pentru acest modul sunt necesare permisiunile Documente, Clienți și Proiecte. Accesul la date financiare rămâne separat.</div>';return}
  await loadClientsProjects();
- $("changeDocumentType").hidden=!canManageDocs;$("scanDocumentButton").hidden=!canManageDocs;$("addDocumentButton").hidden=!canManageDocs;
+ $("changeDocumentType").hidden=!canManageDocs;$("scanDocumentButton").hidden=!canManageDocs;
  document.querySelectorAll(".warranty-register-link").forEach(el=>el.hidden=!canSeeWarranties);
  document.querySelectorAll('[data-view="payments"]').forEach(el=>el.hidden=!canSeeFinance);
  $("view-payments").classList.toggle("workflow-hidden",!canSeeFinance);
@@ -203,7 +203,7 @@ async function init(){
  $("changeDocumentType").addEventListener("click",()=>$("documentHubStart").classList.add("show"));
  $("closeDocTypePicker").addEventListener("click",()=>$("documentHubStart").classList.remove("show"));
  $("scanDocumentButton").addEventListener("click",()=>startDocumentFlow("scan_document"));
- $("addDocumentButton").addEventListener("click",()=>startDocumentFlow("upload_document"));
+
  $("docStatusFilter").addEventListener("change",renderDocs);
  $("docDateFrom").addEventListener("change",renderDocs);$("docDateTo").addEventListener("change",renderDocs);
  document.querySelectorAll("[data-doc-filter]").forEach(b=>b.addEventListener("click",()=>{docCategoryFilter=b.dataset.docFilter;document.querySelectorAll("[data-doc-filter]").forEach(x=>x.classList.toggle("active",x===b));renderDocs()}));
@@ -273,7 +273,6 @@ async function handleHubPickerClick(e){
  if(hubOperation==="garantie"){
   location.href="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(project.id)+"&create=1";return;
  }
- switchView("generate");
  if(hubOperation==="upload_signed"||hubOperation==="invoice"||hubOperation==="payment"||hubOperation==="scan_document"||hubOperation==="upload_document"){
   switchView("upload");
   $("docCategory").value=hubOperation==="payment"?"confirmare_plata":hubOperation==="invoice"?"factura_fiscala":hubOperation==="upload_signed"?"contract":"alt_document";
@@ -282,8 +281,19 @@ async function handleHubPickerClick(e){
   if(hubOperation==="scan_document")$("docNotes").placeholder="Document scanat cu HP Smart Tank 520.";if(hubOperation==="upload_document")$("docNotes").placeholder="Descriere sau proveniență document.";
   return;
  }
- const action={contract:"openContract",deviz:"makeEstimate",act_predare_primire:"openHandover"}[hubOperation];
- const button=$(action);if(button)button.click();
+ switchView("generate");
+ if(["contract","deviz","act_predare_primire"].includes(hubOperation)){
+  if(!quotes.length){toast("Acest proiect nu are o ofertă acceptată asociată. Deschide Oferte pentru a verifica oferta.");return}
+  if(quotes.length===1){
+   $("quoteSelect").value=quotes[0].id;await selectQuote();
+   const action={contract:"openContract",deviz:"makeEstimate",act_predare_primire:"openHandover"}[hubOperation];
+   const button=$(action);if(button)button.click();
+  }else{
+   $("quoteInfo").textContent="Proiectul are "+quotes.length+" oferte acceptate. Selectează oferta corectă, apoi folosește acțiunea Contract, Deviz sau Act de predare-primire.";
+   $("quoteSelect").focus();
+  }
+  return;
+ }
 }
 async function loadClientsProjects(){
  const [cl,pr]=await Promise.all([
