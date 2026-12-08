@@ -202,7 +202,7 @@ async function handleHubPickerClick(e){
  selectedProject=project;$("clientSelect").value=selectedClient.id;onClientChange();$("projectSelect").value=project.id;
  $("hubPicker").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");$("documentHubStart").classList.add("workflow-hidden");
  await onProjectChange();
- if(hubOperation==="avans"){await generateAdvanceConfirmation();return;}
+ if(hubOperation==="avans"){switchView("documents");const existingReceipts=docs.filter(d=>d.category==="confirmare_avans");const promptText=(existingReceipts.length?"Există deja "+existingReceipts.length+" confirmări de avans în dosarul acestui proiect.\n\n":"")+"Deschiderea documentului nu va genera automat un PDF. Dorești să emiți o confirmare NOUĂ de avans?";if(!window.confirm(promptText))return;await generateAdvanceConfirmation();return;}
  if(hubOperation==="garantie"&&!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}
  if(["contract","deviz","act_predare_primire"].includes(hubOperation)&&!canSeeQuotes){toast("Contul nu are permisiunea de vizualizare a ofertelor.");return}
  if(hubOperation==="garantie"){
@@ -268,9 +268,10 @@ function renderDocs(){
   const state=({generated:"Generat",uploaded:"Încărcat",verified:"Verificat"})[d.verification_status]||"Încărcat";
   const stage=d.metadata?.document_stage==="semnat_scanat"?" · Semnat / scanat":"";
   const verify=canManageDocs&&d.verification_status!=="verified"?' <button class="btn" data-verify-doc="'+d.id+'">Verifică</button>':"";
-  return '<tr><td><b>'+esc(labels[d.category]||d.category||"Document")+'</b><br><small class="muted">'+esc(d.file_name)+'</small></td><td>'+esc(d.document_number||"—")+'</td><td>'+dateRO(d.document_date)+'</td><td>v'+Number(d.version||1)+'</td><td>'+state+stage+'</td><td>'+dateRO(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-open-doc="'+d.id+'">Deschide</button>'+verify+'</td></tr>';
+  return '<tr><td><b>'+esc(labels[d.category]||d.category||"Document")+'</b><br><small class="muted">'+esc(d.file_name)+'</small></td><td>'+esc(d.document_number||"—")+'</td><td>'+dateRO(d.document_date)+'</td><td>v'+Number(d.version||1)+'</td><td>'+state+stage+'</td><td>'+dateRO(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-open-doc="'+d.id+'">Deschide</button><button class="btn" data-print-doc="'+d.id+'">Imprimă</button>'+verify+'</td></tr>';
  }).join(""):'<tr><td colspan="7" class="empty">Nu există documente pentru filtrul selectat.</td></tr>';
  document.querySelectorAll("[data-open-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.openDoc)));
+ document.querySelectorAll("[data-print-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.printDoc,true)));
  document.querySelectorAll("[data-verify-doc]").forEach(b=>b.addEventListener("click",()=>verifyDocument(b.dataset.verifyDoc)));
 }
 async function verifyDocument(id){
@@ -278,11 +279,13 @@ async function verifyDocument(id){
  if(error){toast("Documentul nu a putut fi marcat ca verificat: "+error.message);return}
  const d=docs.find(x=>x.id===id);if(d){d.verification_status="verified";d.verified_at=new Date().toISOString();d.verified_by=profile.id}renderDocs();toast("Documentul a fost marcat ca verificat.");
 }
-async function openDocument(id){
+async function openDocument(id,forPrint=false){
  const d=docs.find(x=>x.id===id);if(!d)return;
  const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(d.storage_path,3600);
  if(error||!data?.signedUrl){toast("Fișierul nu a putut fi deschis: "+(error?.message||"link indisponibil"));return}
- window.open(data.signedUrl,"_blank","noopener");
+ const opened=window.open(data.signedUrl,"_blank","noopener");
+ if(forPrint&&!opened)toast("Browserul a blocat fereastra PDF. Permite ferestrele pop-up pentru VALMEX și încearcă din nou.");
+ else if(forPrint)toast("PDF-ul a fost deschis. Folosește opțiunea Imprimare din vizualizatorul PDF al browserului.");
 }
 function renderPayments(){
  if(!canSeeFinance)return;
