@@ -172,7 +172,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
-const labels={confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
+const labels={oferta_client:"Ofertă pentru client",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
 let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false,docCategoryFilter="all",previewDocumentRecord=null,previewBlob=null,previewUrl=null;
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
@@ -335,14 +335,21 @@ function renderDocs(){
  const clientText=[fullName(selectedClient),selectedClient?.client_code,selectedClient?.phone,selectedClient?.locality].filter(Boolean).join(" ");
  const projectText=[selectedProject?.project_code,selectedProject?.title,selectedProject?.address].filter(Boolean).join(" ");
  const documentRows=docs.map(d=>({kind:"document",id:d.id,category:d.category,title:labels[d.category]||d.category||"Document",file_name:d.file_name,number:d.document_number,date:d.document_date||d.created_at?.slice(0,10)||"",created_at:d.created_at,version:d.version,statusKey:d.verification_status||"uploaded",record:d}));
- const offerRows=quotes.map(q=>({kind:"offer",id:q.id,category:"oferta",title:q.title||"Ofertă acceptată",file_name:q.quotation_code,number:q.quotation_code,date:q.issue_date||"",created_at:q.issue_date||"",version:q.version,statusKey:"acceptata",record:q}));
- const warrantyRows=warranties.map(w=>({kind:"warranty",id:w.id,category:"garantie",title:"Certificat de garanție",file_name:w.warranty_type==="materiale"?"Garanție materiale":"Garanție VALMEX",number:w.warranty_code,date:w.issued_at?.slice(0,10)||w.start_date||"",created_at:w.created_at||"",version:1,statusKey:(w.status==="activa"&&w.end_date&&w.end_date<new Date().toISOString().slice(0,10))?"expirata":w.status||"pregatire",record:w}));
- let rows=[...documentRows,...offerRows,...warrantyRows];
- if(docCategoryFilter==="offers")rows=offerRows;
+ const offerPdfRows=documentRows.filter(d=>d.category==="oferta_client");
+ const linkedOfferPdfIds=new Set();
+ const offerRows=quotes.map(q=>{
+  const pdf=offerPdfRows.find(d=>!linkedOfferPdfIds.has(d.id)&&String(d.file_name||"").toLocaleLowerCase("ro").includes(String(q.quotation_code||"").toLocaleLowerCase("ro")));
+  if(pdf)linkedOfferPdfIds.add(pdf.id);
+  return {kind:"offer",id:q.id,category:"oferta",title:q.title||"Ofertă acceptată",file_name:q.quotation_code,number:q.quotation_code,date:q.issue_date||pdf?.date||"",created_at:q.issue_date||pdf?.created_at||"",version:q.version,statusKey:"acceptata",record:q,pdfDocument:pdf?.record||null};
+ });
+ const unlinkedOfferDocs=offerPdfRows.filter(d=>!linkedOfferPdfIds.has(d.id));
+ const warrantyRows=warranties.filter(w=>!docs.some(d=>warrantyCategories.includes(d.category)&&(d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"))).map(w=>({kind:"warranty",id:w.id,category:"garantie",title:"Certificat de garanție",file_name:w.warranty_type==="materiale"?"Garanție materiale":"Garanție VALMEX",number:w.warranty_code,date:w.issued_at?.slice(0,10)||w.start_date||"",created_at:w.created_at||"",version:1,statusKey:(w.status==="activa"&&w.end_date&&w.end_date<new Date().toISOString().slice(0,10))?"expirata":w.status||"pregatire",record:w}));
+ let rows=[...documentRows.filter(d=>d.category!=="oferta_client"),...offerRows,...unlinkedOfferDocs,...warrantyRows];
+ if(docCategoryFilter==="offers")rows=[...offerRows,...unlinkedOfferDocs];
  else if(docCategoryFilter==="contracts")rows=rows.filter(x=>x.kind==="document"&&x.category==="contract");
  else if(docCategoryFilter==="warranties")rows=rows.filter(x=>(x.kind==="warranty")||(x.kind==="document"&&warrantyCategories.includes(x.category)));
  else if(docCategoryFilter==="protocols")rows=rows.filter(x=>x.kind==="document"&&protocolCategories.includes(x.category));
- else if(docCategoryFilter==="other")rows=rows.filter(x=>x.kind==="document"&&x.category!=="contract"&&!warrantyCategories.includes(x.category)&&!protocolCategories.includes(x.category));
+ else if(docCategoryFilter==="other")rows=rows.filter(x=>x.kind==="document"&&x.category!=="contract"&&x.category!=="oferta_client"&&!warrantyCategories.includes(x.category)&&!protocolCategories.includes(x.category));
  rows=rows.filter(x=>{
   const content=[x.title,x.file_name,x.number,x.category,x.record?.metadata?.issuer,x.record?.metadata?.notes,clientText,projectText].join(" ").toLocaleLowerCase("ro");
   if(query&&!content.includes(query))return false;
@@ -356,7 +363,7 @@ function renderDocs(){
  $("docListCount").textContent=rows.length+" înregistrări";
  const statusText=value=>({generated:"Generat",uploaded:"Încărcat",verified:"Verificat",acceptata:"Acceptată",activa:"Activă",expirata:"Expirată",pregatire:"În pregătire",anulata:"Anulată"})[value]||value||"—";
  const actionHtml=x=>{
-  if(x.kind==="offer")return '<button type="button" class="btn primary" data-use-quote="'+esc(x.id)+'">Folosește oferta</button>';
+  if(x.kind==="offer")return '<div class="doc-actions">'+(x.pdfDocument?'<button type="button" class="btn" data-open-doc="'+esc(x.pdfDocument.id)+'">Vezi PDF</button>':"")+'<button type="button" class="btn primary" data-use-quote="'+esc(x.id)+'">Folosește oferta</button></div>';
   if(x.kind==="warranty")return '<a class="btn" href="garantii.html?client_id='+encodeURIComponent(selectedClient?.id||"")+'&project_id='+encodeURIComponent(selectedProject?.id||"")+'">Registrul</a>';
   const d=x.record,verify=canManageDocs&&d.verification_status!=="verified"?'<button type="button" data-verify-doc="'+esc(d.id)+'">Verifică documentul</button>':"";
   return '<div class="doc-actions"><button type="button" class="btn primary" data-open-doc="'+esc(d.id)+'">Vizualizează</button><details class="doc-more"><summary aria-label="Mai multe acțiuni">•••</summary><div class="doc-menu"><button type="button" data-download-doc="'+esc(d.id)+'">Descarcă PDF</button><button type="button" data-print-doc="'+esc(d.id)+'">Imprimă</button>'+verify+'</div></details></div>';
