@@ -2,6 +2,7 @@
   'use strict';
   w.VALMEX_MODULES = [
     // GENERAL
+    { id:'trash', title:'Coșul de gunoi', href:'cos.html', group:'', desc:'Arhivă recuperabilă a înregistrărilor CRM.' },
     { id:'dashboard', title:'Dashboard central', href:'dashboard.html', group:'General', desc:'Indicatori operaționali și acces rapid.' },
 
     // COMERCIAL — de la client la ofertă
@@ -55,6 +56,7 @@
     'notification-task': '<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/>',
     'notification-phone': '<path d="M7 3.5h3l1.5 4-2 1.5a14 14 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 5 5.7 2 2 0 0 1 7 3.5Z"/>',
     'notification-system': '<path d="m12 2.8 8 3v5.7c0 5.1-3.4 8.5-8 10.3-4.6-1.8-8-5.2-8-10.3V5.8Z"/><path d="m8.5 12.2 2.3 2.3 4.8-5"/>',
+    trash: '<path d="M3.5 7h17M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 10.5v6M14 10.5v6"/>',
     dashboard: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="3.5" width="7" height="4.5" rx="1.3"/><rect x="13.5" y="10.5" width="7" height="10" rx="1.3"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.3"/>',
     clients: '<path d="M16 20.5v-1.7a3.8 3.8 0 0 0-3.8-3.8H7.8A3.8 3.8 0 0 0 4 18.8v1.7"/><circle cx="10" cy="7.5" r="3.7"/><path d="M16.5 4.2a3.8 3.8 0 0 1 0 7.2M18 15.2a3.8 3.8 0 0 1 2 3.4v1.9"/>',
     'lead-tracker': '<path d="M4 19.5V5.8"/><path d="M4 19.5h16"/><path d="m7.5 15 3.2-3.3 2.7 2.1 4.8-6"/><path d="M15.5 7.8h2.7v2.7"/>',
