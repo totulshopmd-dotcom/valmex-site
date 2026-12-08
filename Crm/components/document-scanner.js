@@ -21,6 +21,11 @@
     checkBridge();
   }
   function status(t){const el=$("vmxScannerStatus");if(el)el.textContent=t;}
+  window.addEventListener("valmex:document-archived",function(){
+    pages=[];hidePdf();render();
+    const input=$("docFile");if(input)input.value="";
+    status("Documentul scanat a fost arhivat. Scanarea este pregătită pentru un document nou.");
+  });
   async function checkBridge(){
     if(window.VALMEXScanner&&typeof window.VALMEXScanner.scanPage==="function"){
       try{scannerReady=!!window.VALMEXScanner.isAvailable();status(scannerReady?"HP Smart Tank 520 conectată prin USB OTG.":"Conectează HP Smart Tank 520 prin USB OTG.");}
