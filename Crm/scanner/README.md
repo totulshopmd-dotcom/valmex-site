@@ -14,7 +14,7 @@ Deschide `VALMEX.ScannerBridge.csproj` în Visual Studio și construiește confi
 1. Rulează `Install-URLACL.bat` cu Run as administrator (o singură dată).
 2. Pornește `VALMEX.ScannerBridge.exe`.
 3. Lasă fereastra deschisă în timp ce folosești CRM-ul.
-4. În CRM → Documente → Adaugă document, verifică mesajul „Scanner detectat”.
+4. În CRM → Documente → Scanează document, verifică mesajul de conexiune al scannerului.
 
 ## Flux
 Scanare → previzualizare pagini → previzualizare PDF → salvare în proiectul selectat.
