@@ -315,30 +315,100 @@ function renderStats(){
  $("warrantyCount").textContent=warranties.length;
 }
 function renderDocs(){
- const q=$("docSearch").value.trim().toLocaleLowerCase("ro");
- const rows=docs.filter(d=>[d.file_name,labels[d.category]||d.category,d.document_number,d.metadata?.issuer].join(" ").toLocaleLowerCase("ro").includes(q));
- $("docRows").innerHTML=rows.length?rows.map(d=>{
-  const state=({generated:"Generat",uploaded:"Încărcat",verified:"Verificat"})[d.verification_status]||"Încărcat";
-  const stage=d.metadata?.document_stage==="semnat_scanat"?" · Semnat / scanat":"";
-  const verify=canManageDocs&&d.verification_status!=="verified"?' <button class="btn" data-verify-doc="'+d.id+'">Verifică</button>':"";
-  return '<tr><td><b>'+esc(labels[d.category]||d.category||"Document")+'</b><br><small class="muted">'+esc(d.file_name)+'</small></td><td>'+esc(d.document_number||"—")+'</td><td>'+dateRO(d.document_date)+'</td><td>v'+Number(d.version||1)+'</td><td>'+state+stage+'</td><td>'+dateRO(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-open-doc="'+d.id+'">Deschide</button><button class="btn" data-print-doc="'+d.id+'">Imprimă</button>'+verify+'</td></tr>';
- }).join(""):'<tr><td colspan="7" class="empty">Nu există documente pentru filtrul selectat.</td></tr>';
- document.querySelectorAll("[data-open-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.openDoc)));
- document.querySelectorAll("[data-print-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.printDoc,true)));
- document.querySelectorAll("[data-verify-doc]").forEach(b=>b.addEventListener("click",()=>verifyDocument(b.dataset.verifyDoc)));
+ const query=$("docSearch").value.trim().toLocaleLowerCase("ro");
+ const statusFilter=$("docStatusFilter").value;
+ const dateFrom=$("docDateFrom").value,dateTo=$("docDateTo").value;
+ const protocolCategories=["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie","proces_verbal_lucrari_ascunse","proces_verbal_faze_determinante"];
+ const warrantyCategories=["garantie","garantie_materiale"];
+ const clientText=[fullName(selectedClient),selectedClient?.client_code,selectedClient?.phone,selectedClient?.locality].filter(Boolean).join(" ");
+ const projectText=[selectedProject?.project_code,selectedProject?.title,selectedProject?.address].filter(Boolean).join(" ");
+ const documentRows=docs.map(d=>({kind:"document",id:d.id,category:d.category,title:labels[d.category]||d.category||"Document",file_name:d.file_name,number:d.document_number,date:d.document_date||d.created_at?.slice(0,10)||"",created_at:d.created_at,version:d.version,statusKey:d.verification_status||"uploaded",record:d}));
+ const offerRows=quotes.map(q=>({kind:"offer",id:q.id,category:"oferta",title:q.title||"Ofertă acceptată",file_name:q.quotation_code,number:q.quotation_code,date:q.issue_date||"",created_at:q.issue_date||"",version:q.version,statusKey:"acceptata",record:q}));
+ const warrantyRows=warranties.map(w=>({kind:"warranty",id:w.id,category:"garantie",title:"Certificat de garanție",file_name:w.warranty_type==="materiale"?"Garanție materiale":"Garanție VALMEX",number:w.warranty_code,date:w.issued_at?.slice(0,10)||w.start_date||"",created_at:w.created_at||"",version:1,statusKey:(w.status==="activa"&&w.end_date&&w.end_date<new Date().toISOString().slice(0,10))?"expirata":w.status||"pregatire",record:w}));
+ let rows=[...documentRows,...offerRows,...warrantyRows];
+ if(docCategoryFilter==="offers")rows=offerRows;
+ else if(docCategoryFilter==="contracts")rows=rows.filter(x=>x.kind==="document"&&x.category==="contract");
+ else if(docCategoryFilter==="warranties")rows=rows.filter(x=>(x.kind==="warranty")||(x.kind==="document"&&warrantyCategories.includes(x.category)));
+ else if(docCategoryFilter==="protocols")rows=rows.filter(x=>x.kind==="document"&&protocolCategories.includes(x.category));
+ else if(docCategoryFilter==="other")rows=rows.filter(x=>x.kind==="document"&&x.category!=="contract"&&!warrantyCategories.includes(x.category)&&!protocolCategories.includes(x.category));
+ rows=rows.filter(x=>{
+  const content=[x.title,x.file_name,x.number,x.category,x.record?.metadata?.issuer,x.record?.metadata?.notes,clientText,projectText].join(" ").toLocaleLowerCase("ro");
+  if(query&&!content.includes(query))return false;
+  if(statusFilter&&x.statusKey!==statusFilter)return false;
+  if(dateFrom&&(!x.date||x.date<dateFrom))return false;
+  if(dateTo&&(!x.date||x.date>dateTo))return false;
+  return true;
+ }).sort((a,b)=>String(b.date||b.created_at||"").localeCompare(String(a.date||a.created_at||"")));
+ const titleMap={all:"Toate documentele",offers:"Oferte acceptate",contracts:"Contracte",warranties:"Certificate de garanție",protocols:"Procese-verbale",other:"Alte documente"};
+ $("docListTitle").textContent=titleMap[docCategoryFilter]||titleMap.all;
+ $("docListCount").textContent=rows.length+" înregistrări";
+ const statusText=value=>({generated:"Generat",uploaded:"Încărcat",verified:"Verificat",acceptata:"Acceptată",activa:"Activă",expirata:"Expirată",pregatire:"În pregătire",anulata:"Anulată"})[value]||value||"—";
+ const actionHtml=x=>{
+  if(x.kind==="offer")return '<button type="button" class="btn primary" data-use-quote="'+esc(x.id)+'">Folosește oferta</button>';
+  if(x.kind==="warranty")return '<a class="btn" href="garantii.html?client_id='+encodeURIComponent(selectedClient?.id||"")+'&project_id='+encodeURIComponent(selectedProject?.id||"")+'">Registrul</a>';
+  const d=x.record,verify=canManageDocs&&d.verification_status!=="verified"?'<button type="button" data-verify-doc="'+esc(d.id)+'">Verifică documentul</button>':"";
+  return '<div class="doc-actions"><button type="button" class="btn primary" data-open-doc="'+esc(d.id)+'">Vizualizează</button><details class="doc-more"><summary aria-label="Mai multe acțiuni">•••</summary><div class="doc-menu"><button type="button" data-download-doc="'+esc(d.id)+'">Descarcă PDF</button><button type="button" data-print-doc="'+esc(d.id)+'">Imprimă</button>'+verify+'</div></details></div>';
+ };
+ const statusPill=x=>'<span class="status-pill">'+esc(statusText(x.statusKey))+'</span>';
+ const rowsHtml=rows.map(x=>{
+  const sub=x.kind==="document"?(x.record.metadata?.document_stage==="semnat_scanat"?"Semnat / scanat":"v"+Number(x.version||1)):x.kind==="offer"?"Versiunea "+Number(x.version||1):(x.record.warranty_type==="materiale"?"Materiale":"Lucrări")+" · "+dateRO(x.record.start_date)+" – "+dateRO(x.record.end_date);
+  return '<tr><td><b>'+esc(x.title)+'</b><br><small class="muted">'+esc(x.file_name||"")+'</small></td><td>'+esc(x.number||"—")+'<br><small class="muted">'+esc(sub)+'</small></td><td>'+esc(fullName(selectedClient)||"—")+'<br><small class="muted">'+esc(selectedProject?.project_code||"")+' · '+esc(selectedProject?.title||"")+'</small></td><td>'+dateRO(x.date)+'</td><td>'+statusPill(x)+'</td><td>'+actionHtml(x)+'</td></tr>';
+ }).join("");
+ $("docRows").innerHTML=rowsHtml||'<tr><td colspan="6" class="empty">'+(selectedProject?"Nu există documente pentru filtrele selectate.":"Selectează un client și un proiect pentru a încărca dosarul.")+'</td></tr>';
+ $("docCards").innerHTML=rows.map(x=>{
+  const sub=x.kind==="document"?(x.record.metadata?.document_stage==="semnat_scanat"?"Semnat / scanat":"v"+Number(x.version||1)):x.kind==="offer"?"Versiunea "+Number(x.version||1):(x.record.warranty_type==="materiale"?"Materiale":"Lucrări")+" · "+dateRO(x.record.start_date)+" – "+dateRO(x.record.end_date);
+  return '<article class="doc-card"><div class="doc-card-head"><div><div class="doc-card-title"><b>'+esc(x.title)+'</b></div><div class="doc-card-sub">'+esc(x.file_name||"")+' · '+esc(x.number||"—")+'</div></div>'+statusPill(x)+'</div><div class="doc-card-meta"><span><b>Client:</b> '+esc(fullName(selectedClient)||"—")+'</span><span><b>Data:</b> '+dateRO(x.date)+'</span><span><b>Proiect:</b> '+esc(selectedProject?.project_code||"—")+'</span><span><b>Detalii:</b> '+esc(sub)+'</span></div><div class="doc-card-actions">'+actionHtml(x)+'</div></article>';
+ }).join("")||'<div class="empty">'+(selectedProject?"Nu există documente pentru filtrele selectate.":"Selectează un client și un proiect pentru a încărca dosarul.")+'</div>';
+ const bind=host=>{
+  host.querySelectorAll("[data-open-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.openDoc)));
+  host.querySelectorAll("[data-download-doc]").forEach(b=>b.addEventListener("click",()=>downloadDocument(b.dataset.downloadDoc)));
+  host.querySelectorAll("[data-print-doc]").forEach(b=>b.addEventListener("click",()=>openDocument(b.dataset.printDoc,true)));
+  host.querySelectorAll("[data-verify-doc]").forEach(b=>b.addEventListener("click",()=>verifyDocument(b.dataset.verifyDoc)));
+  host.querySelectorAll("[data-use-quote]").forEach(b=>b.addEventListener("click",async()=>{switchView("generate");$("quoteSelect").value=b.dataset.useQuote;await selectQuote();}));
+ };
+ bind($("docRows"));bind($("docCards"));
 }
-async function verifyDocument(id){
- if(!canManageDocs)return;const {error}=await db.from("documents").update({verification_status:"verified",verified_at:new Date().toISOString(),verified_by:profile.id}).eq("id",id).eq("project_id",selectedProject.id);
- if(error){toast("Documentul nu a putut fi marcat ca verificat: "+error.message);return}
- const d=docs.find(x=>x.id===id);if(d){d.verification_status="verified";d.verified_at=new Date().toISOString();d.verified_by=profile.id}renderDocs();toast("Documentul a fost marcat ca verificat.");
+async function downloadDocument(id){
+ const d=docs.find(x=>x.id===id);if(!d)return;
+ try{
+  const {data,error}=await db.storage.from("valmex-clienti").download(d.storage_path);
+  if(error||!data)throw error||Error("Fișierul lipsește din arhivă.");
+  const url=URL.createObjectURL(data),a=document.createElement("a");a.href=url;a.download=d.file_name||"document-valmex.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){toast("Documentul nu poate fi descărcat: "+(e.message||String(e)))}
 }
 async function openDocument(id,forPrint=false){
  const d=docs.find(x=>x.id===id);if(!d)return;
- const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(d.storage_path,3600);
- if(error||!data?.signedUrl){toast("Fișierul nu a putut fi deschis: "+(error?.message||"link indisponibil"));return}
- const opened=window.open(data.signedUrl,"_blank","noopener");
- if(forPrint&&!opened)toast("Browserul a blocat fereastra PDF. Permite ferestrele pop-up pentru VALMEX și încearcă din nou.");
- else if(forPrint)toast("PDF-ul a fost deschis. Folosește opțiunea Imprimare din vizualizatorul PDF al browserului.");
+ try{
+  const {data,error}=await db.storage.from("valmex-clienti").download(d.storage_path);
+  if(error||!data)throw error||Error("Fișierul lipsește din arhivă.");
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewDocumentRecord=d;previewBlob=data;previewUrl=URL.createObjectURL(data);
+  $("docPreviewTitle").textContent=d.file_name||labels[d.category]||"Document VALMEX";
+  $("docPreviewMeta").textContent=(labels[d.category]||d.category||"Document")+" · "+(d.document_number||"fără număr")+" · "+dateRO(d.document_date||d.created_at?.slice(0,10));
+  $("docPreviewFrame").src=previewUrl;$("docPreviewModal").classList.add("show");
+  if(forPrint)await printPreviewDocument();
+ }catch(e){toast("Fișierul nu a putut fi deschis: "+(e.message||String(e)))}
+}
+function closeDocumentPreview(){
+ $("docPreviewModal").classList.remove("show");$("docPreviewFrame").src="about:blank";
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ previewUrl=null;previewBlob=null;previewDocumentRecord=null;
+}
+function downloadPreviewDocument(){
+ if(!previewBlob||!previewDocumentRecord)return;
+ const url=URL.createObjectURL(previewBlob),a=document.createElement("a");a.href=url;a.download=previewDocumentRecord.file_name||"document-valmex.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function printPreviewDocument(){
+ if(!previewBlob||!previewDocumentRecord){toast("Deschide mai întâi un document.");return}
+ try{
+  if(window.VALMEXScanner&&typeof window.VALMEXScanner.printPdf==="function"&&String(previewBlob.type||"").toLowerCase().includes("pdf")){
+   const bytes=new Uint8Array(await previewBlob.arrayBuffer());let binary="";
+   for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+   window.VALMEXScanner.printPdf(btoa(binary),previewDocumentRecord.file_name||"Document VALMEX");return;
+  }
+  const frame=$("docPreviewFrame");if(frame.contentWindow){frame.contentWindow.focus();frame.contentWindow.print();}
+  else toast("Previzualizarea nu este pregătită pentru imprimare.");
+ }catch(e){toast("Imprimarea nu a putut fi pornită: "+(e.message||String(e)))}
 }
 function renderPayments(){
  if(!canSeeFinance)return;
