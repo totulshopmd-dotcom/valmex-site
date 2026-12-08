@@ -296,11 +296,23 @@ function renderClients() {
     btn.addEventListener("click", () => deleteClient(btn.dataset.delete)));
 }
 
-function confirmClientDeletion(client, fullName) {
+async function confirmClientDeletion(client, fullName) {
+  const [projectResult, documentResult, quoteResult, measurementResult] = await Promise.all([
+    db.from("projects").select("id", {count:"exact",head:true}).eq("client_id",client.id).is("deleted_at",null),
+    db.from("documents").select("id", {count:"exact",head:true}).eq("client_id",client.id),
+    db.from("quotations").select("id", {count:"exact",head:true}).eq("client_id",client.id),
+    db.from("measurements").select("id", {count:"exact",head:true}).eq("client_id",client.id)
+  ]);
+  const failed=[projectResult,documentResult,quoteResult,measurementResult].find(x=>x.error);
+  if(failed){feedback("Nu s-au putut verifica înregistrările asociate. Clientul nu a fost arhivat: "+failed.error.message);return false;}
+  const projectCount=projectResult.count||0, documentCount=documentResult.count||0;
+  const quoteCount=quoteResult.count||0, measurementCount=measurementResult.count||0;
+  $("deleteConfirmTitle").textContent="Arhivează clientul?";
+  $("deleteConfirmText").textContent="Client: "+(client.client_code||"")+" – "+fullName+".\n\nVor fi mutate în Coș clientul și "+projectCount+" proiect(e) active. Se păstrează "+quoteCount+" oferte, "+measurementCount+" măsurători și "+documentCount+" documente, fără ștergere definitivă. Înregistrările arhivate pot fi restaurate din Dashboard; restaurarea clientului va readuce și proiectele arhivate împreună cu el.";
+  $("deleteYesBtn").textContent="Mută în Coș";
   return new Promise(resolve => {
-    $("deleteConfirmText").textContent = "Confirmați ștergerea clientului " + (client.client_code || "") + " – " + fullName + "? Înregistrarea va fi mutată în Coș și poate fi restaurată ulterior din Dashboard.";
     const overlay = $("deleteConfirmOverlay"), yes = $("deleteYesBtn"), no = $("deleteCancelBtn");
-    const finish = value => { overlay.classList.remove("show"); yes.removeEventListener("click", onYes); no.removeEventListener("click", onNo); resolve(value); };
+    const finish = value => { overlay.classList.remove("show"); yes.removeEventListener("click", onYes); no.removeEventListener("click", onNo); yes.textContent="Da, șterge"; resolve(value); };
     const onYes = () => finish(true), onNo = () => finish(false);
     yes.addEventListener("click", onYes); no.addEventListener("click", onNo); overlay.classList.add("show");
   });
@@ -325,7 +337,7 @@ async function deleteClient(id) {
     return;
   }
 
-  feedback("Clientul " + (client.client_code || fullName) + " a fost mutat în Coș. Îl poți restaura din Dashboard.");
+  feedback("Clientul și proiectele sale active au fost mutate în Coș. Restaurarea clientului va readuce și proiectele.");
   await loadClients();
 }
 
