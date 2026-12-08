@@ -606,7 +606,11 @@ async function archiveGeneratedPdf(category,number,blob,extra={}){
  let savedId=data?.id;
  if(error){
   const {data:recheck,error:checkError}=await db.from("documents").select("id").eq("project_id",selectedProject.id).eq("category",category).eq("document_number",number).limit(1).maybeSingle();
-  if(checkError||!recheck)throw error;
+  if(checkError||!recheck){
+   const {error:cleanupError}=await db.storage.from("valmex-clienti").remove([path]);
+   if(cleanupError)throw Error(error.message+" · Fișierul PDF a rămas în arhivă fără înregistrare: "+path+" · Curățarea a eșuat: "+cleanupError.message);
+   throw error;
+  }
   savedId=recheck.id;
  }
  const saved={...payload,id:savedId,created_at:new Date().toISOString()};
