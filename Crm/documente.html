@@ -171,7 +171,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
 const labels={confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
-let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false;
+let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false,docCategoryFilter="all",previewDocumentRecord=null,previewBlob=null,previewUrl=null;
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
 function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
 function admin(){return ["admin","administrator"].includes(String(profile?.role||"").toLowerCase())}
@@ -189,13 +189,23 @@ async function init(){
  $("view-generate").classList.toggle("workflow-hidden",!canSeeQuotes);
  document.querySelectorAll(".hub-choice").forEach(b=>b.addEventListener("click",()=>startDocumentFlow(b.dataset.operation)));
  $("hubPickerClose").addEventListener("click",()=>$("hubPicker").classList.remove("show"));
- $("changeDocumentType").addEventListener("click",()=>{$("documentWorkspace").classList.add("workflow-hidden");$("documentHubStart").classList.remove("workflow-hidden");$("clientSelect").value="";onClientChange();});
+ $("changeDocumentType").addEventListener("click",()=>$("documentHubStart").classList.add("show"));
+ $("closeDocTypePicker").addEventListener("click",()=>$("documentHubStart").classList.remove("show"));
+ $("scanDocumentButton").addEventListener("click",()=>startDocumentFlow("scan_document"));
+ $("addDocumentButton").addEventListener("click",()=>startDocumentFlow("upload_document"));
+ $("docStatusFilter").addEventListener("change",renderDocs);
+ $("docDateFrom").addEventListener("change",renderDocs);$("docDateTo").addEventListener("change",renderDocs);
+ document.querySelectorAll("[data-doc-filter]").forEach(b=>b.addEventListener("click",()=>{docCategoryFilter=b.dataset.docFilter;document.querySelectorAll("[data-doc-filter]").forEach(x=>x.classList.toggle("active",x===b));renderDocs()}));
+ $("closeDocPreview").addEventListener("click",closeDocumentPreview);
+ $("docPreviewModal").addEventListener("click",e=>{if(e.target===$("docPreviewModal"))closeDocumentPreview()});
+ $("downloadPreviewDoc").addEventListener("click",downloadPreviewDocument);
+ $("printPreviewDoc").addEventListener("click",printPreviewDocument);
  $("hubPickerSearch").addEventListener("input",renderHubPicker);
  $("hubPickerList").addEventListener("click",handleHubPickerClick);
  $("clientSelect").addEventListener("change",onClientChange);
  $("projectSelect").addEventListener("change",onProjectChange);
  $("docSearch").addEventListener("input",renderDocs);
- $("clearSearch").addEventListener("click",()=>{$("docSearch").value="";renderDocs()});
+ $("clearSearch").addEventListener("click",()=>{$("docSearch").value="";$("docStatusFilter").value="";$("docDateFrom").value="";$("docDateTo").value="";docCategoryFilter="all";document.querySelectorAll("[data-doc-filter]").forEach(x=>x.classList.toggle("active",x.dataset.docFilter==="all"));renderDocs()});
  $("reload").addEventListener("click",reloadAll);
  $("downloadClientArchive").addEventListener("click",downloadClientArchive);
  $("docCategory").addEventListener("change",togglePaymentFields);
@@ -212,7 +222,9 @@ async function init(){
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
 }
 function startDocumentFlow(operation){
- hubOperation=operation;hubPickerStep="client";$("hubPickerSearch").value="";$("hubPickerTitle").textContent="Selectează clientul";$("hubPickerHint").textContent="Alege clientul pentru documentul selectat.";renderHubPicker();$("hubPicker").classList.add("show");
+ if(!canSeeDocs)return;
+ if(["avans","contract","deviz","act_predare_primire","garantie","upload_signed","invoice","payment","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
+ hubOperation=operation;hubPickerStep="client";$("documentHubStart").classList.remove("show");$("hubPickerSearch").value="";$("hubPickerTitle").textContent="Selectează clientul";$("hubPickerHint").textContent="Alege clientul pentru documentul selectat.";renderHubPicker();$("hubPicker").classList.add("show");
 }
 function renderHubPicker(){
  const q=$("hubPickerSearch").value.trim().toLocaleLowerCase("ro");
@@ -231,7 +243,7 @@ async function handleHubPickerClick(e){
   selectedClient=clients.find(c=>c.id===clientButton.dataset.hubClient)||null;
   if(!selectedClient)return;
   if(hubOperation==="archive"){
-   $("hubPicker").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");$("documentHubStart").classList.add("workflow-hidden");
+   $("hubPicker").classList.remove("show");$("documentHubStart").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");
    $("clientSelect").value=selectedClient.id;onClientChange();$("downloadClientArchive").disabled=false;downloadClientArchive();return;
   }
   hubPickerStep="project";$("hubPickerSearch").value="";$("hubPickerTitle").textContent="Selectează proiectul";$("hubPickerHint").textContent="Proiecte asociate clientului "+fullName(selectedClient);renderHubPicker();return;
@@ -241,7 +253,7 @@ async function handleHubPickerClick(e){
  if(!projectButton)return;
  const project=projects.find(p=>p.id===projectButton.dataset.hubProject);if(!project)return;
  selectedProject=project;$("clientSelect").value=selectedClient.id;onClientChange();$("projectSelect").value=project.id;
- $("hubPicker").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");$("documentHubStart").classList.add("workflow-hidden");
+ $("hubPicker").classList.remove("show");$("documentHubStart").classList.remove("show");$("documentWorkspace").classList.remove("workflow-hidden");
  await onProjectChange();
  if(hubOperation==="avans"){switchView("documents");const existingReceipts=docs.filter(d=>d.category==="confirmare_avans");const promptText=(existingReceipts.length?"Există deja "+existingReceipts.length+" confirmări de avans în dosarul acestui proiect.\n\n":"")+"Deschiderea documentului nu va genera automat un PDF. Dorești să emiți o confirmare NOUĂ de avans?";if(!window.confirm(promptText))return;await generateAdvanceConfirmation();return;}
  if(hubOperation==="garantie"&&!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}
@@ -250,12 +262,12 @@ async function handleHubPickerClick(e){
   location.href="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(project.id)+"&create=1";return;
  }
  switchView("generate");
- if(hubOperation==="upload_signed"||hubOperation==="invoice"||hubOperation==="payment"||hubOperation==="scan_document"){
+ if(hubOperation==="upload_signed"||hubOperation==="invoice"||hubOperation==="payment"||hubOperation==="scan_document"||hubOperation==="upload_document"){
   switchView("upload");
   $("docCategory").value=hubOperation==="payment"?"confirmare_plata":hubOperation==="invoice"?"factura_fiscala":hubOperation==="upload_signed"?"contract":"alt_document";
   $("signedCopy").checked=hubOperation==="upload_signed";togglePaymentFields();
   if(hubOperation==="upload_signed")$("docNotes").placeholder="Document semnat și scanat; verifică numărul și data documentului.";
-  if(hubOperation==="scan_document")$("docNotes").placeholder="Document scanat cu HP Smart Tank 520.";
+  if(hubOperation==="scan_document")$("docNotes").placeholder="Document scanat cu HP Smart Tank 520.";if(hubOperation==="upload_document")$("docNotes").placeholder="Descriere sau proveniență document.";
   return;
  }
  const action={contract:"openContract",deviz:"makeEstimate",act_predare_primire:"openHandover"}[hubOperation];
@@ -283,7 +295,7 @@ async function loadProjectData(){
  const pid=selectedProject.id;
  const requests=[db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,verified_at,verified_by,related_document_id,created_at,uploaded_by").eq("project_id",pid).order("created_at",{ascending:false}).limit(1000)];
  const requestKeys=["documents"];
- if(canSeeWarranties){requests.push(db.from("warranties").select("id,warranty_code,status").eq("project_id",pid).limit(100));requestKeys.push("warranties")}
+ if(canSeeWarranties){requests.push(db.from("warranties").select("id,warranty_code,status,warranty_type,start_date,end_date,issued_at,created_at").eq("project_id",pid).limit(100));requestKeys.push("warranties")}
  if(canSeeQuotes){requestKeys.push("quotations");requests.push(Promise.resolve({data:[],error:null}))}
  if(canSeeFinance){requests.push(db.from("payments").select("id,amount,payment_date,method,notes,document_id,contract_id,created_at").eq("project_id",pid).order("payment_date",{ascending:false}).limit(1000));requestKeys.push("payments");requests.push(db.from("contracts").select("id,contract_value,status,version,created_at").eq("project_id",pid).neq("status","anulat").order("version",{ascending:false}).limit(50));requestKeys.push("contracts")}
  const results=await Promise.all(requests),dataByKey={};
