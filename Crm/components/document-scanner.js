@@ -1,7 +1,7 @@
 (function(){
   "use strict";
   const BRIDGE="http://127.0.0.1:17832";
-  let pages=[],pdfUrl=null,scannerReady=false;
+  let pages=[],pdfUrl=null,scannerReady=false,scanInProgress=false,scanTimeout=null;
   const $=id=>document.getElementById(id);
   const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function panel(){
@@ -31,27 +31,39 @@
     catch{scannerReady=false;status("Scanner Windows neconectat. Pornește VALMEX Scanner Bridge.");}
   }
   window.VALMEXScannerPageCallback=function(base64,dpi){
+    if(!scanInProgress||!base64)return;
+    scanInProgress=false;if(scanTimeout){clearTimeout(scanTimeout);scanTimeout=null;}
     pages.push({url:"data:image/jpeg;base64,"+base64,name:"HP Smart Tank 520 · "+dpi+" DPI",rotate:0});
     render();hidePdf();status("Pagina a fost scanată prin USB. Poți adăuga următoarea pagină.");
     const b=$("vmxScanHp");if(b){b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
   };
   window.VALMEXScannerStatusCallback=function(message){
-    status(message);
+    scanInProgress=false;if(scanTimeout){clearTimeout(scanTimeout);scanTimeout=null;}
+    status(message||"Scanarea a fost întreruptă.");
     const b=$("vmxScanHp");if(b){b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
   };
+  function finishScanTimeout(){
+    scanInProgress=false;scanTimeout=null;
+    status("Scanarea nu a răspuns în 120 de secunde. Verifică USB-ul și scannerul, apoi încearcă din nou.");
+    const b=$("vmxScanHp");if(b){b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
+  }
   async function scanHp(){
+    if(scanInProgress)return;
     const b=$("vmxScanHp");b.disabled=true;b.textContent="Se scanează…";status("Scanare în curs. Așteaptă finalizarea pe HP Smart Tank 520.");
+    scanInProgress=true;scanTimeout=setTimeout(finishScanTimeout,120000);
     if(window.VALMEXScanner&&typeof window.VALMEXScanner.scanPage==="function"){
       try{window.VALMEXScanner.scanPage(Number($("vmxDpi").value||300));}
-      catch(e){status("Eroare scanare: "+e.message);b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
+      catch(e){scanInProgress=false;if(scanTimeout){clearTimeout(scanTimeout);scanTimeout=null;}status("Eroare scanare: "+e.message);b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
       return;
     }
+    const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),120000);
     try{
-      const r=await fetch(BRIDGE+"/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dpi:Number($("vmxDpi").value||300)})});
+      const r=await fetch(BRIDGE+"/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dpi:Number($("vmxDpi").value||300)}),signal:controller.signal});
       const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"Scanarea nu a reușit.");
+      if(!d.imageData)throw Error("Scannerul nu a returnat imaginea paginii.");
       pages.push({url:"data:"+d.mimeType+";base64,"+d.imageData,name:d.fileName,rotate:0});render();status("Pagina a fost scanată. Poți adăuga alte pagini.");
-    }catch(e){status("Eroare scanare: "+e.message);alert("VALMEX Scanner: "+e.message);}
-    finally{b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
+    }catch(e){status(e.name==="AbortError"?"Conexiunea cu scannerul a expirat după 120 de secunde.": "Eroare scanare: "+e.message);alert("VALMEX Scanner: "+(e.name==="AbortError"?"Conexiunea a expirat. Verifică scannerul și încearcă din nou.":e.message));}
+    finally{clearTimeout(requestTimeout);scanInProgress=false;if(scanTimeout){clearTimeout(scanTimeout);scanTimeout=null;}b.disabled=false;b.textContent="Scanează cu HP Smart Tank 520";}
   }
   function fileToDataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
   function render(){
