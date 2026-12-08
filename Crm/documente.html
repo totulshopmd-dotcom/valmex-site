@@ -677,14 +677,27 @@ async function generateEstimate(){
  const content=projectInfoHtml()+'<p style="margin-top:25px;font-size:12px">Deviz aferent ofertei '+esc(activeQuote.quotation_code)+' · versiunea '+activeQuote.version+'</p>'+quoteLinesHtml(quoteItems)+discountLine+'<div style="text-align:right;margin-top:10px;font-size:15px;font-weight:bold">Total deviz: '+money(total)+'</div><p style="margin-top:20px;font-size:11px;color:#666">Pozițiile sunt preluate din oferta acceptată. Reducerea generală este aplicată asupra subtotalului. Prezentarea nu defalcă costurile interne de materiale și manoperă.</p>';
  await makePdf(docShell("DEVIZ DE LUCRĂRI",number,content), "deviz",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,total});
 }
-function openContract(){
+async function openContract(){
  if(!selectedProject||!activeQuote||!quoteItems.length){toast("Selectează proiectul și oferta acceptată.");return}
  if(!canManageDocs){toast("Nu ai permisiunea de a genera contracte.");return}
  $("contractDate").value=new Date().toISOString().slice(0,10);
  $("contractStart").value=selectedProject.estimated_start||"";
  $("contractEnd").value=selectedProject.estimated_end||"";
  $("contractNotes").value="";
- const savedSchedule=Array.isArray(activeQuote.payment_schedule)?activeQuote.payment_schedule:[];
+ $("contractObjectType").value="renovare";
+ let savedSchedule=Array.isArray(activeQuote.payment_schedule)?activeQuote.payment_schedule:[];
+ let draft=null;
+ const {data:drafts,error:draftError}=await db.from("contracts").select("id,contract_code,status,document_id,quotation_id,created_at,start_date,end_date,notes,object_type,payment_schedule").eq("project_id",selectedProject.id).eq("status","pregatire").is("document_id",null).eq("quotation_id",activeQuote.id).order("version",{ascending:false}).limit(1);
+ if(draftError){toast("Nu s-a putut verifica un contract rămas în pregătire: "+draftError.message);return}
+ draft=drafts?.[0]||null;
+ if(draft){
+  if(draft.created_at)$("contractDate").value=String(draft.created_at).slice(0,10);
+  $("contractStart").value=draft.start_date||"";
+  $("contractEnd").value=draft.end_date||"";
+  $("contractNotes").value=draft.notes||"";
+  $("contractObjectType").value=draft.object_type||"renovare";
+  if(Array.isArray(draft.payment_schedule)&&draft.payment_schedule.length)savedSchedule=draft.payment_schedule;
+ }
  if(!savedSchedule.length){toast("Graficul de achitare lipsește din ofertă. Deschide Oferte → Editează oferta, completează tranșele și salvează.");return}
  $("contractSchedule").innerHTML="";
  savedSchedule.forEach(x=>addScheduleRow(x.label,x.amount));
@@ -692,6 +705,7 @@ function openContract(){
  $("addScheduleRow").hidden=true;
  updateScheduleSummary();
  $("contractModal").classList.add("show");
+ if(draft)toast("A fost găsit contractul "+draft.contract_code+" rămas în pregătire. Datele salvate au fost restabilite; la generare se continuă aceeași versiune.");
 }
 function addScheduleRow(label="",amount=0){
  const row=document.createElement("div");row.className="formgrid schedule-row";row.style.marginBottom="8px";
