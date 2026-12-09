@@ -377,13 +377,13 @@ function recalculateOfferModal(q){
  const close=()=>modal.remove();modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);modal.onclick=e=>{if(e.target===modal)close()};
  modal.querySelector('#rr-save').onclick=async()=>{
   const btn=modal.querySelector('#rr-save');btn.disabled=true;btn.textContent='Se salvează…';
-  let createdQuoteId=null,uploadedPdfPath=null,previousArchived=false;
+  let createdQuoteId=null,uploadedPdfPath=null,previousArchived=false,currentQuote=null;
   try{
    const lines=getLines();
    if(!lines.length||lines.some(x=>!x.name||!(x.quantity>0)||!Number.isFinite(x.quantity)||x.unit_price<0||!Number.isFinite(x.unit_price)))throw new Error('Completează corect denumirea, cantitatea și prețul tuturor pozițiilor.');
    const total=Number(lines.reduce((sum,x)=>sum+(x.sign==='-'?-1:1)*x.quantity*x.unit_price,0).toFixed(2));
    if(total<0)throw new Error('Totalul ofertei nu poate fi negativ.');
-   const currentQuote=records.find(x=>x.quotation_code===q.quotation_code&&x.is_current);if(!currentQuote)throw new Error('Nu am găsit versiunea actuală care trebuie înlocuită.');const nextVersion=Math.max(0,...records.filter(x=>x.quotation_code===q.quotation_code).map(x=>Number(x.version)||0))+1;const ok=await showOfferConfirm('Confirmare recalculare','Se va crea versiunea v'+nextVersion+' pornind de la versiunea selectată v'+Number(q.version||1)+' pentru '+q.quotation_code+'. Versiunea actuală v'+Number(currentQuote.version||1)+' va rămâne în istoric. Continui?','Creează versiunea');
+   currentQuote=records.find(x=>x.quotation_code===q.quotation_code&&x.is_current);if(!currentQuote)throw new Error('Nu am găsit versiunea actuală care trebuie înlocuită.');const nextVersion=Math.max(0,...records.filter(x=>x.quotation_code===q.quotation_code).map(x=>Number(x.version)||0))+1;const ok=await showOfferConfirm('Confirmare recalculare','Se va crea versiunea v'+nextVersion+' pornind de la versiunea selectată v'+Number(q.version||1)+' pentru '+q.quotation_code+'. Versiunea actuală v'+Number(currentQuote.version||1)+' va rămâne în istoric. Continui?','Creează versiunea');
    if(!ok){btn.disabled=false;btn.textContent='Salvează versiunea și PDF-ul';return;}
    const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user)throw new Error('Sesiunea CRM a expirat. Autentifică-te din nou.');
    
