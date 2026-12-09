@@ -305,7 +305,7 @@ async function getOfferPdf(q){
  if(!q.client_id||!q.project_id||!q.quotation_code)throw new Error('Oferta fără asociere client/proiect/cod.');
  const base='clients/'+q.client_id+'/projects/'+q.project_id+'/';
  const versionPath=Number(q.version||1)>1?base+q.quotation_code+'-v'+Number(q.version)+'-oferta-client.pdf':null;
- const paths=[...(versionPath?[versionPath]:[]),base+q.quotation_code+'-oferta-client.pdf',base+q.quotation_code+'-oferta-comuna.pdf'];
+ const paths=versionPath?[versionPath]:[base+q.quotation_code+'-oferta-client.pdf',base+q.quotation_code+'-oferta-comuna.pdf'];
  let lastError=null;
  for(const path of paths){
   const {data,error}=await db.storage.from('valmex-clienti').download(path);
