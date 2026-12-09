@@ -377,6 +377,7 @@ function recalculateOfferModal(q){
  const close=()=>modal.remove();modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);modal.onclick=e=>{if(e.target===modal)close()};
  modal.querySelector('#rr-save').onclick=async()=>{
   const btn=modal.querySelector('#rr-save');btn.disabled=true;btn.textContent='Se salvează…';
+  let createdQuoteId=null,uploadedPdfPath=null,previousArchived=false;
   try{
    const lines=getLines();
    if(!lines.length||lines.some(x=>!x.name||!(x.quantity>0)||!Number.isFinite(x.quantity)||x.unit_price<0||!Number.isFinite(x.unit_price)))throw new Error('Completează corect denumirea, cantitatea și prețul tuturor pozițiilor.');
@@ -387,8 +388,8 @@ function recalculateOfferModal(q){
    const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user)throw new Error('Sesiunea CRM a expirat. Autentifică-te din nou.');
    const nextVersion=Number(q.version||1)+1;
    const quotePayload={quotation_code:q.quotation_code,version:nextVersion,client_id:q.client_id,project_id:q.project_id,title:q.title,status:'ciorna',issue_date:new Date().toISOString().slice(0,10),valid_until:q.valid_until||null,discount_percent:0,notes:[q.notes||'', 'Recalculare din versiunea v'+Number(q.version||1)+'.'].filter(Boolean).join('\n'),terms:q.terms||null,payment_schedule:null,is_current:true};
-   const {error:archiveCurrentError}=await db.from('quotations').update({is_current:false,updated_at:new Date().toISOString()}).eq('id',q.id);if(archiveCurrentError)throw archiveCurrentError;
-   const {data:newQuote,error:insertError}=await db.from('quotations').insert(quotePayload).select('id').single();if(insertError){await db.from('quotations').update({is_current:true,updated_at:new Date().toISOString()}).eq('id',q.id);throw insertError;}
+   const {error:archiveCurrentError}=await db.from('quotations').update({is_current:false,updated_at:new Date().toISOString()}).eq('id',q.id);if(archiveCurrentError)throw archiveCurrentError;previousArchived=true;
+   const {data:newQuote,error:insertError}=await db.from('quotations').insert(quotePayload).select('id').single();if(insertError)throw insertError;createdQuoteId=newQuote.id;
    const itemPayload=lines.map((x,i)=>({quotation_id:newQuote.id,name:x.name,description:x.sign==='-'?'Excludere / ajustare negativă':'Ajustare pozitivă',quantity:x.quantity,unit:x.unit,unit_price:x.unit_price,discount_percent:0,line_total:Number(((x.sign==='-'?-1:1)*x.quantity*x.unit_price).toFixed(2)),position:i+1}));
    const {error:itemError}=await db.from('quotation_items').insert(itemPayload);
    if(itemError){await db.from('quotations').delete().eq('id',newQuote.id);throw itemError;}
@@ -396,13 +397,18 @@ function recalculateOfferModal(q){
    if(!window.html2pdf)throw new Error('Generatorul PDF nu s-a încărcat. Reîncarcă pagina și încearcă din nou.');
    const wrap=document.createElement('div');wrap.innerHTML=html;wrap.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(wrap);
    let pdfBlob;try{pdfBlob=await html2pdf().set({margin:8,filename:q.quotation_code+'-v'+nextVersion+'-oferta-client.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(wrap.firstElementChild).outputPdf('blob');}finally{wrap.remove();}
-   const path='clients/'+q.client_id+'/projects/'+q.project_id+'/'+q.quotation_code+'-v'+nextVersion+'-oferta-client.pdf';
+   const path='clients/'+q.client_id+'/projects/'+q.project_id+'/'+q.quotation_code+'-v'+nextVersion+'-oferta-client.pdf';uploadedPdfPath=path;
    const {error:uploadError}=await db.storage.from('valmex-clienti').upload(path,pdfBlob,{contentType:'application/pdf',upsert:true});if(uploadError)throw uploadError;
    const {error:docError}=await db.from('documents').insert({client_id:q.client_id,project_id:q.project_id,file_name:q.quotation_code+'-v'+nextVersion+'-oferta-client.pdf',storage_path:path,category:'oferta_client',version:nextVersion,uploaded_by:user.id,metadata:{quotation_id:newQuote.id,quotation_code:q.quotation_code,quotation_version:nextVersion}});
-   if(docError)console.warn('PDF încărcat; indexarea în Documente nu a reușit:',docError);
+   if(docError)throw new Error('PDF-ul a fost încărcat, dar nu a putut fi înregistrat în Documente: '+docError.message);
    alert('Recalcularea a fost salvată ca versiunea v'+nextVersion+'. PDF-ul nou este arhivat. Oferta anterioară a rămas în istoric.');
    close();location.reload();
-  }catch(err){alert('Recalcularea nu a fost finalizată: '+(err.message||err));btn.disabled=false;btn.textContent='Salvează versiunea și PDF-ul';}
+  }catch(err){
+   if(uploadedPdfPath){const {error:cleanupError}=await db.storage.from('valmex-clienti').remove([uploadedPdfPath]);if(cleanupError)console.warn('Nu s-a putut curăța PDF-ul incomplet:',cleanupError);}
+   if(createdQuoteId){const {error:itemCleanupError}=await db.from('quotation_items').delete().eq('quotation_id',createdQuoteId);if(itemCleanupError)console.warn('Nu s-au putut curăța pozițiile versiunii incomplete:',itemCleanupError);const {error:quoteCleanupError}=await db.from('quotations').delete().eq('id',createdQuoteId);if(quoteCleanupError)console.warn('Nu s-a putut șterge versiunea incompletă:',quoteCleanupError);}
+   if(previousArchived){const {error:restoreError}=await db.from('quotations').update({is_current:true,updated_at:new Date().toISOString()}).eq('id',q.id);if(restoreError)console.error('Nu s-a putut restabili versiunea anterioară ca actuală:',restoreError);}
+   alert('Recalcularea nu a fost finalizată: '+(err.message||err)+'. Am încercat să păstrez versiunea anterioară ca ofertă actuală.');btn.disabled=false;btn.textContent='Salvează versiunea și PDF-ul';
+  }
  };
 }
 
