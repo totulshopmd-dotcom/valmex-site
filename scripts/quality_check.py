@@ -219,7 +219,7 @@ if JS_FILES:
         if result.returncode:
             detail = (result.stderr or result.stdout).strip().splitlines()
             fail(f"JavaScript syntax error: {js_file.relative_to(ROOT)}: " +
-                 (detail[-1] if detail else "node --check failed"))
+                 (" | ".join(detail[:5]) if detail else "node --check failed"))
     if not any("JavaScript syntax error" in e for e in ERRORS):
         print(f"PASS: JavaScript syntax ({len(JS_FILES)} files)")
 
