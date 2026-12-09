@@ -135,7 +135,28 @@ header.top{display:none!important;}
 .offer-confirm-continue{background:#b42318;color:#fff}
 .offer-menu-item[data-offer-action="unaccept"]{color:#b42318!important}
 .offer-menu-item[data-offer-action="unaccept"]:before{background:#b42318;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6m0-6-6 6'/%3E%3C/svg%3E")}
-</style></head><body><div id="app"><div class="wrap">Se încarcă registrul...</div></div>
+</style>
+<style id="offer-recalculate-action-polish">
+/* Acțiunea de recalculare: pictogramă clară și accent vizual discret. */
+.offer-menu-item[data-offer-action="recalculate"]{
+  color:#b42318!important;
+  font-weight:700!important;
+  background:#fffafa!important;
+}
+.offer-menu-item[data-offer-action="recalculate"]:before{
+  background-color:#e30613!important;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8'/%3E%3C/svg%3E")!important;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8'/%3E%3C/svg%3E")!important;
+  mask-size:17px 17px!important;
+  -webkit-mask-size:17px 17px!important;
+}
+.offer-menu-item[data-offer-action="recalculate"]:hover{
+  background:#fff0f0!important;
+  color:#a3161d!important;
+}
+</style>
+
+</head><body><div id="app"><div class="wrap">Se încarcă registrul...</div></div>
 <script>
 (async()=>{const root=document.getElementById('app');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=v=>Number(v||0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
 try{const ctx=await Promise.race([VALMEX_AUTH.requireSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Verificarea sesiunii durează prea mult. Verifică conexiunea și reîncarcă modulul.')),20000))]);if(!ctx)return;const {profile}=ctx;if(!VALMEX_PERMISSIONS.canSeeModule('quotations',profile)){root.innerHTML='<div class="wrap">Acces restricționat.</div>';return}
