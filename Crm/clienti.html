@@ -308,7 +308,7 @@ async function confirmClientDeletion(client, fullName) {
   const projectCount=projectResult.count||0, documentCount=documentResult.count||0;
   const quoteCount=quoteResult.count||0, measurementCount=measurementResult.count||0;
   $("deleteConfirmTitle").textContent="Arhivează clientul?";
-  $("deleteConfirmText").textContent="Client: "+(client.client_code||"")+" – "+fullName+".\n\nVor fi mutate în Coș clientul și "+projectCount+" proiect(e) active. Se păstrează "+quoteCount+" oferte, "+measurementCount+" măsurători și "+documentCount+" documente, fără ștergere definitivă. Înregistrările arhivate pot fi restaurate din Dashboard; restaurarea clientului va readuce și proiectele arhivate împreună cu el.";
+  $("deleteConfirmText").textContent="Client: "+(client.client_code||"")+" – "+fullName+".\n\nVor fi mutate în Coș clientul și "+projectCount+" proiect(e) active. Măsurătorile, documentele, ofertele, contractele, plățile, garanțiile, fotografiile, sarcinile și activitățile asociate se păstrează cu identificatorii și legăturile existente. Nu se șterg fișierele din stocarea privată. Restaurarea clientului readuce proiectele arhivate împreună cu el, iar dosarul asociat rămâne disponibil în fișele active.";
   $("deleteYesBtn").textContent="Mută în Coș";
   return new Promise(resolve => {
     const overlay = $("deleteConfirmOverlay"), yes = $("deleteYesBtn"), no = $("deleteCancelBtn");
