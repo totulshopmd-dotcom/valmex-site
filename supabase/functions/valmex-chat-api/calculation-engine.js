@@ -39,7 +39,7 @@
     if (slopes === 3) {
       const ridge = Math.max(0, g.L - g.W / 2);
       const sidePlanes = (g.L + ridge) * sidePlanesDepth;
-      const rearHipPlane = 0.5 * g.W * g.hipLength;
+      const rearHipPlane = 0.5 * g.W * sidePlanesDepth;
       return sidePlanes + rearHipPlane;
     }
 
@@ -47,7 +47,7 @@
     if (slopes === 4) {
       const ridge = Math.max(0, g.L - g.W);
       const sideTrapezoids = (g.L + ridge) * sidePlanesDepth;
-      const hipTriangles = g.W * g.hipLength;
+      const hipTriangles = g.W * sidePlanesDepth;
       return sideTrapezoids + hipTriangles;
     }
     return 0;
