@@ -105,13 +105,17 @@ async function loadBase(){
  db.from("documents").select("id,project_id,file_name,storage_path,category,document_number,metadata,created_at").in("category",["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie","garantie"]).order("created_at",{ascending:false}).limit(3000)
  ]);
  if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;if(pp.error)throw pp.error;if(docs.error)throw docs.error;
- projects=pr.data||[];clients=cl.data||[];contracts=ct.data||[];profiles=pp.data||[];documents=docs.data||[];
+ projects=pr.data||[];clients=cl.data||[];contracts=(ct.data||[]).filter(isActiveClientProjectLink);profiles=pp.data||[];documents=(docs.data||[]).filter(isActiveClientProjectLink);
+}
+function isActiveClientProjectLink(row){
+ if(row?.project_id){const project=projects.find(p=>p.id===row.project_id);return !!project&&clients.some(c=>c.id===project.client_id);}
+ return !!row?.client_id&&clients.some(c=>c.id===row.client_id);
 }
 async function loadWarranties(){
  $("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Se încarcă...</td></tr>';
  const {data,error}=await db.from("warranties").select("id,warranty_code,client_id,project_id,contract_id,warranty_type,work_category,acceptance_date,acceptance_document_id,start_date,end_date,warranty_terms,coverage_details,exclusions,status,created_at,created_by,issued_at,cancelled_at,cancellation_reason").order("created_at",{ascending:false}).limit(1000);
  if(error){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu s-a putut încărca registrul.</td></tr>';toast("Eroare la încărcarea garanțiilor: "+error.message);return}
- warranties=data||[];renderRows();
+ warranties=(data||[]).filter(isActiveClientProjectLink);renderRows();
 }
 function renderRows(){
  const q=$("search").value.trim().toLocaleLowerCase("ro");
