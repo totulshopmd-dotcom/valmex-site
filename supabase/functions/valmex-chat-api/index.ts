@@ -912,6 +912,29 @@ Deno.serve(async (req) => {
       });
     }
 
+    if (action === "staff_delete_offer_intake") {
+      const intakeId = String(body.intake_id || "");
+      if (!intakeId) return reply(400, { error: "Lipsește solicitarea." });
+      const { data: intake, error: readError } = await admin.from("chat_offer_intakes")
+        .select("id,conversation_id,created_by,status,extracted_data").eq("id", intakeId).maybeSingle();
+      if (readError || !intake) return reply(404, { error: "Solicitarea nu a fost găsită." });
+      if (String(intake.status || "").toLowerCase() === "convertita" ||
+          intake.extracted_data?.converted_quotation_id) {
+        return reply(409, { error: "Solicitarea a fost deja transformată în ofertă și nu poate fi ștearsă aici." });
+      }
+      const { data: conversation, error: conversationError } = await admin.from("chat_conversations")
+        .select("assigned_to").eq("id", intake.conversation_id).maybeSingle();
+      if (conversationError) throw conversationError;
+      const isAdmin = ["admin","administrator"].includes(String(staff.role || "").toLowerCase());
+      if (!isAdmin && intake.created_by !== staff.id && conversation?.assigned_to && conversation.assigned_to !== staff.id)
+        return reply(403, { error: "Nu ai acces la această solicitare." });
+      const { data: deleted, error: deleteError } = await admin.from("chat_offer_intakes")
+        .delete().eq("id", intakeId).neq("status", "convertita").select("id").maybeSingle();
+      if (deleteError) throw deleteError;
+      if (!deleted) return reply(409, { error: "Solicitarea nu mai este disponibilă sau a fost deja transformată în ofertă." });
+      return reply(200, { success: true, deleted_id: deleted.id, conversation_preserved: true });
+    }
+
     if (action === "staff_update_offer_intake_status") {
       const intakeId = String(body.intake_id || "");
       const nextStatus = String(body.status || "");
