@@ -1084,9 +1084,12 @@ async function loadTrash(){
  host.innerHTML='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px">Tip</th><th style="text-align:left;padding:10px">Înregistrare</th><th style="text-align:left;padding:10px">Data ștergerii</th><th style="padding:10px">Acțiune</th></tr></thead><tbody>'+rows.map(x=>'<tr><td style="padding:10px;border-top:1px solid #eee">'+(x.type==="client"?"Client":"Proiect")+'</td><td style="padding:10px;border-top:1px solid #eee">'+escapeTrash(x.label)+'</td><td style="padding:10px;border-top:1px solid #eee">'+new Date(x.deleted_at).toLocaleString("ro-RO")+'</td><td style="padding:10px;border-top:1px solid #eee;text-align:center"><button class="btn" data-restore-type="'+x.type+'" data-restore-id="'+x.id+'">Restaurează</button></td></tr>').join("")+'</tbody></table>';
  host.querySelectorAll("[data-restore-id]").forEach(btn=>btn.addEventListener("click",async()=>{
   btn.disabled=true;btn.textContent="Se restaurează...";
-  const {error}=await db.rpc("restore_crm_record",{p_type:btn.dataset.restoreType,p_id:btn.dataset.restoreId});
+  const {data,error}=await db.rpc("restore_crm_record",{p_type:btn.dataset.restoreType,p_id:btn.dataset.restoreId});
   if(error){btn.disabled=false;btn.textContent="Restaurează";$("notice").textContent="Restaurarea a eșuat: "+error.message;return;}
-  $("notice").textContent="Înregistrarea a fost restaurată.";await loadTrash();
+  const restored=data?.preserved_records||{};
+  const labels=[["măsurători",restored.measurements],["documente",restored.documents],["contracte",restored.contracts],["plăți",restored.payments],["garanții",restored.warranties],["fotografii",restored.photos],["materiale",restored.materials],["oferte",restored.quotations],["sarcini",restored.tasks],["intervenții",restored.interventions]].filter(([,n])=>Number(n)>0).map(([name,n])=>n+" "+name);
+  const summary=btn.dataset.restoreType==="client"?"Clientul și "+Number(data?.restored_projects||0)+" proiect(e) au fost restaurate.":"Proiectul a fost restaurat.";
+  $("notice").textContent=summary+(labels.length?" Înregistrări asociate păstrate: "+labels.join(", ")+".":" Nu au fost găsite înregistrări asociate.");await loadTrash();
  }));
 }
 function escapeTrash(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
