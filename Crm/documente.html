@@ -528,8 +528,23 @@ async function saveUpload(e){
     documentId=recovered.id;
    }else documentId=data.id;
    if(isSignedContract){
-    const {error:linkError}=await db.from("contracts").update({status:"semnat",document_id:documentId,signing_date:$("docDate").value||new Date().toISOString().slice(0,10)}).eq("id",signedContract.id);
-    if(linkError){const cleanup=await cleanupFailedUpload(path,documentId);documentId=null;path=null;throw Error(linkError.message+(cleanup.length?" · Curățarea automată nu a fost completă: "+cleanup.join("; "):" · Fișierul temporar a fost eliminat."))}
+    const signingDate=$("docDate").value||new Date().toISOString().slice(0,10);
+    const {error:linkError}=await db.from("contracts").update({status:"semnat",document_id:documentId,signing_date:signingDate}).eq("id",signedContract.id);
+    if(linkError){
+     // Un răspuns de eroare poate apărea și după ce baza de date a aplicat actualizarea.
+     // Verifică legătura înainte de a șterge PDF-ul încărcat.
+     const {data:linkCheck,error:checkError}=await db.from("contracts").select("document_id,status,signing_date").eq("id",signedContract.id).maybeSingle();
+     if(checkError){
+      preserveUploadedFile=true;
+      throw Error(linkError.message+" · Nu s-a putut verifica legătura contractului. PDF-ul a fost păstrat pentru a evita pierderea documentului; verifică arhiva înainte de o nouă încărcare.");
+     }
+     if(linkCheck?.document_id===documentId&&linkCheck.status==="semnat"){
+      // Legătura a fost salvată; continuă fluxul ca succes chiar dacă răspunsul inițial a fost întrerupt.
+     }else{
+      const cleanup=await cleanupFailedUpload(path,documentId);documentId=null;path=null;
+      throw Error(linkError.message+(cleanup.length?" · Curățarea automată nu a fost completă: "+cleanup.join("; "):" · Fișierul temporar a fost eliminat."));
+     }
+    }
    }
   }
   if(isPayment){
