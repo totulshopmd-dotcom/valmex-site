@@ -1,77 +1,95 @@
 (function (root) {
   "use strict";
   function roofGeometry(state) {
-    const L = Number(state.length) + 2 * Number(state.eave);
-    const W = Number(state.width) + 2 * Number(state.eave);
+    const sideA = Number(state.length) + 2 * Number(state.eave);
+    const sideB = Number(state.width) + 2 * Number(state.eave);
     const pitch = Number(state.pitch) * Math.PI / 180;
-    if (!L || !W || !Number.isFinite(pitch) || Math.cos(pitch) <= 0) return null;
-    const isHip = Number(state.slopes) === 4;
-    const halfSpan = (isHip ? Math.min(L, W) : W) / 2;
-    const ridgeLength = isHip ? Math.max(0, Math.max(L, W) - Math.min(L, W)) : Math.max(0, L - W);
+    if (!Number.isFinite(sideA) || !Number.isFinite(sideB) || sideA <= 0 || sideB <= 0 ||
+        !Number.isFinite(pitch) || pitch < 0 || pitch >= Math.PI / 2) return null;
+
+    // Normalize the footprint so swapping the entered length and width cannot
+    // change the geometry. L is always the long side; W is the short side.
+    const L = Math.max(sideA, sideB);
+    const W = Math.min(sideA, sideB);
+    const slopes = Number(state.slopes);
+    const halfSpan = W / 2;
     const slopeDepth = halfSpan / Math.cos(pitch);
     const rise = halfSpan * Math.tan(pitch);
-    return { L, W, pitch, halfSpan, ridgeLength, slopeDepth, rise };
+    const ridgeLength = slopes === 1 ? 0 :
+      slopes === 2 ? L :
+      slopes === 3 ? Math.max(0, L - W / 2) :
+      slopes === 4 ? Math.max(0, L - W) : 0;
+    const hipLength = Math.sqrt(2 * halfSpan ** 2 + rise ** 2);
+    return { L, W, pitch, halfSpan, ridgeLength, slopeDepth, rise, hipLength };
   }
   function area(state) {
     const g = roofGeometry(state);
     if (!g) return 0;
-    const longSide = g.L, shortSide = g.W;
-    const slopeDepth = shortSide / 2 / Math.cos(g.pitch);
-    if (Number(state.slopes) === 1) return longSide * shortSide / Math.cos(g.pitch);
-    if (Number(state.slopes) === 2) return 2 * g.L * slopeDepth;
-    if (Number(state.slopes) === 3) {
-      // Fronton la capătul din față; capătul opus este închis printr-o apă triunghiulară.
+    const slopes = Number(state.slopes);
+    const footprint = g.L * g.W;
+    const sidePlanesDepth = g.slopeDepth;
+
+    // 1 and 2 slopes: one or two rectangular planes.
+    if (slopes === 1) return footprint / Math.cos(g.pitch);
+    if (slopes === 2) return footprint / Math.cos(g.pitch);
+
+    // 3 slopes: two side trapezoids plus one rear hip triangle.
+    // The hip plane is steeper than the side planes; its true slant height
+    // is calculated diagonally in plan and vertically.
+    if (slopes === 3) {
       const ridge = Math.max(0, g.L - g.W / 2);
-      const sidePlanes = 2 * ((g.L + ridge) / 2) * slopeDepth;
-      const rearPlane = shortSide * slopeDepth / 2;
-      return sidePlanes + rearPlane;
+      const sidePlanes = (g.L + ridge) * sidePlanesDepth;
+      const rearHipPlane = 0.5 * g.W * g.hipLength;
+      return sidePlanes + rearHipPlane;
     }
-    if (Number(state.slopes) === 4) {
-      const ridge = Math.max(0, longSide - shortSide);
-      const trapezoids = 2 * ((longSide + ridge) / 2) * slopeDepth;
-      const triangles = 2 * (shortSide * slopeDepth / 2);
-      return trapezoids + triangles;
+
+    // 4 slopes: two side trapezoids plus two triangular hip-end planes.
+    if (slopes === 4) {
+      const ridge = Math.max(0, g.L - g.W);
+      const sideTrapezoids = (g.L + ridge) * sidePlanesDepth;
+      const hipTriangles = g.W * g.hipLength;
+      return sideTrapezoids + hipTriangles;
     }
     return 0;
   }
   function wood(state) {
     const g = roofGeometry(state), A = area(state);
-    if (!g) return { rafters: 0, counter: 0, battens: 0, total: 0 };
-    const longSide = Number(state.slopes) === 4 ? Math.max(g.L, g.W) : g.L, shortSide = Number(state.slopes) === 4 ? Math.min(g.L, g.W) : g.W;
+    if (!g) return { rafters: 0, counter: 0, battens: 0, total: 0,
+      rafterLengthTotal: 0, counterLengthTotal: 0, battenLengthTotal: 0 };
+    const longSide = g.L, shortSide = g.W;
+    const slopes = Number(state.slopes);
     const sectionRafter = .05 * .15, sectionCounter = .05 * .03, sectionBatten = .10 * .03;
     let rafterLengthTotal = 0, counterLengthTotal = 0, battenLengthTotal = 0;
-    if (Number(state.slopes) === 1) {
-      const pairs = Math.ceil(longSide / .8) + 1;
-      rafterLengthTotal = pairs * (shortSide / Math.cos(g.pitch));
+
+    if (slopes === 1) {
+      const rafterLines = Math.ceil(longSide / .8) + 1;
+      rafterLengthTotal = rafterLines * (shortSide / Math.cos(g.pitch));
       counterLengthTotal = rafterLengthTotal;
       const rows = Math.ceil((shortSide / Math.cos(g.pitch)) / .30) + 1;
       battenLengthTotal = rows * longSide;
-    } else if (Number(state.slopes) === 2) {
-      const pairs = Math.ceil(longSide / .8) + 1;
-      rafterLengthTotal = pairs * 2 * g.slopeDepth;
+    } else if (slopes === 2) {
+      const rafterPairs = Math.ceil(longSide / .8) + 1;
+      rafterLengthTotal = rafterPairs * 2 * g.slopeDepth;
       counterLengthTotal = rafterLengthTotal;
       const rows = Math.ceil(g.slopeDepth / .30) + 1;
       battenLengthTotal = rows * 2 * longSide;
-    } else if (Number(state.slopes) === 3) {
-      const ridge = Math.max(0, longSide - shortSide / 2);
-      const sidePairs = Math.ceil(longSide / .8) + 1;
-      const rearHip = Math.sqrt((shortSide / 2) ** 2 + (shortSide / 2) ** 2 + (g.halfSpan * Math.tan(g.pitch)) ** 2);
-      rafterLengthTotal = sidePairs * 2 * g.slopeDepth + rearHip * 2;
+    } else if (slopes === 3) {
+      const sideRafterLines = Math.ceil(longSide / .8) + 1;
+      rafterLengthTotal = sideRafterLines * 2 * g.slopeDepth + 2 * g.hipLength;
       counterLengthTotal = rafterLengthTotal;
       battenLengthTotal = A / .30;
-    } else if (Number(state.slopes) === 4) {
+    } else if (slopes === 4) {
       const ridge = Math.max(0, longSide - shortSide);
       const commonPairs = Math.ceil(ridge / .8) + 1;
       const commonLength = commonPairs * 2 * g.slopeDepth;
-      const hipPlan = Math.sqrt((shortSide / 2) ** 2 + (shortSide / 2) ** 2);
-      const hipLength = Math.sqrt(hipPlan ** 2 + g.rise ** 2);
-      const hipTotal = 4 * hipLength;
+      const hipTotal = 4 * g.hipLength;
       const endRafters = Math.ceil((shortSide / 2) / .8) * 2;
       const endCommonLength = endRafters * g.slopeDepth;
       rafterLengthTotal = commonLength + hipTotal + endCommonLength;
       counterLengthTotal = rafterLengthTotal;
       battenLengthTotal = A / .30;
     }
+
     const rafters = rafterLengthTotal * sectionRafter;
     const counter = counterLengthTotal * sectionCounter;
     const battens = battenLengthTotal * sectionBatten;
