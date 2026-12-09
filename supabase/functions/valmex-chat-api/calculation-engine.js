@@ -22,7 +22,7 @@
     const hipLength = Math.sqrt(2 * halfSpan ** 2 + rise ** 2);
     return { L, W, pitch, halfSpan, ridgeLength, slopeDepth, rise, hipLength };
   }
-  function area(state) {
+  function geometricArea(state) {
     const g = roofGeometry(state);
     if (!g) return 0;
     const slopes = Number(state.slopes);
@@ -52,8 +52,16 @@
     }
     return 0;
   }
+  // VALMEX tile allowance: 3 slopes +2.5%, 4 slopes +5%.
+  // 1- and 2-slope roofs keep the exact geometric area.
+  function area(state) {
+    const baseArea = geometricArea(state);
+    const slopes = Number(state.slopes);
+    const wasteFactor = slopes === 3 ? 1.025 : slopes === 4 ? 1.05 : 1;
+    return baseArea * wasteFactor;
+  }
   function wood(state) {
-    const g = roofGeometry(state), A = area(state);
+    const g = roofGeometry(state), A = geometricArea(state);
     if (!g) return { rafters: 0, counter: 0, battens: 0, total: 0,
       rafterLengthTotal: 0, counterLengthTotal: 0, battenLengthTotal: 0 };
     const longSide = g.L, shortSide = g.W;
@@ -175,5 +183,5 @@
       slabArea, slabVolume, concreteCost, slabExtras,
       slabCost, firstPayment, financedBalance, monthlyBase, lastMonthly };
   }
-  root.VALMEX_CALC = Object.freeze({ roofGeometry, area, wood, commissions, costs });
+  root.VALMEX_CALC = Object.freeze({ roofGeometry, geometricArea, area, wood, commissions, costs });
 })(globalThis);
