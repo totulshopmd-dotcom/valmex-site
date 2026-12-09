@@ -194,8 +194,37 @@ async function editRecord(type,id){
 }
 async function deleteRecord(type,id){
  if(!isAdmin){alert("Doar administratorul poate șterge înregistrări.");return}
- if(!confirm("Confirmi ștergerea acestei înregistrări? Operația poate fi ireversibilă."))return;
  const tableName=tableNames[type];
+ // Nu permite ștergerea contractelor/documentelor care au legături financiare sau arhivistice.
+ if(type==="contract"){
+  const [docResult,paymentResult,warrantyResult]=await Promise.all([
+   db.from("documents").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("category","contract").eq("document_number",(projectContracts.find(c=>c.id===id)||{}).contract_code||""),
+   db.from("payments").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("contract_id",id),
+   db.from("warranties").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("contract_id",id)
+  ]);
+  const failed=[docResult,paymentResult,warrantyResult].find(x=>x.error);
+  if(failed){alert("Nu s-au putut verifica legăturile contractului. Ștergerea a fost anulată: "+failed.error.message);return}
+  const contract=projectContracts.find(c=>c.id===id);
+  if(contract?.document_id||(docResult.count||0)>0||(paymentResult.count||0)>0||(warrantyResult.count||0)>0){
+   alert("Contractul are documente, plăți sau garanții asociate. Ștergerea directă este blocată pentru a păstra istoricul și legăturile. Arhivează sau gestionează aceste înregistrări prin fluxul dedicat.");
+   return;
+  }
+ }
+ if(type==="document"){
+  const [contractResult,paymentResult,childResult,parentResult]=await Promise.all([
+   db.from("contracts").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("document_id",id),
+   db.from("payments").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("document_id",id),
+   db.from("documents").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("related_document_id",id),
+   db.from("documents").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("id",id).not("related_document_id","is",null)
+  ]);
+  const failed=[contractResult,paymentResult,childResult,parentResult].find(x=>x.error);
+  if(failed){alert("Nu s-au putut verifica legăturile documentului. Ștergerea a fost anulată: "+failed.error.message);return}
+  if((contractResult.count||0)>0||(paymentResult.count||0)>0||(childResult.count||0)>0||(parentResult.count||0)>0){
+   alert("Documentul este legat de un contract, o plată sau o altă versiune de document. Ștergerea directă este blocată pentru a păstra istoricul și accesul la fișiere.");
+   return;
+  }
+ }
+ if(!confirm("Confirmi ștergerea acestei înregistrări? Operația poate fi ireversibilă."))return;
  let storagePath=null;
  if(type==="photo"||type==="document"){
   const {data,error}=await db.from(tableName).select("storage_path,category").eq("id",id).eq("project_id",pid).maybeSingle();
