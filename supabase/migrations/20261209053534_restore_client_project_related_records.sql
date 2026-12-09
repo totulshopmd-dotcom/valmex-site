@@ -22,6 +22,12 @@ declare
   v_interventions integer := 0;
   v_reminders integer := 0;
   v_activities integer := 0;
+  v_chat_conversations integer := 0;
+  v_chat_ai_reports integer := 0;
+  v_financial_summaries integer := 0;
+  v_quotation_links integer := 0;
+  v_work_sessions integer := 0;
+  v_work_session_totals integer := 0;
 begin
   if auth.uid() is null then
     raise exception 'Autentificare necesară.' using errcode = '42501';
@@ -89,6 +95,18 @@ begin
       where r.client_id = p_id or r.project_id in (select p.id from public.projects p where p.client_id = p_id);
     select count(*) into v_activities from public.activities a
       where a.client_id = p_id or a.project_id in (select p.id from public.projects p where p.client_id = p_id);
+    select count(*) into v_chat_conversations from public.chat_conversations cc
+      where cc.client_id = p_id or cc.project_id in (select p.id from public.projects p where p.client_id = p_id);
+    select count(*) into v_chat_ai_reports from public.chat_ai_reports cr
+      where cr.client_id = p_id or cr.project_id in (select p.id from public.projects p where p.client_id = p_id);
+    select count(*) into v_financial_summaries from public.contract_financial_summary fs
+      where fs.project_id in (select p.id from public.projects p where p.client_id = p_id);
+    select count(*) into v_quotation_links from public.quotation_projects qp
+      where qp.project_id in (select p.id from public.projects p where p.client_id = p_id);
+    select count(*) into v_work_sessions from public.work_sessions ws
+      where ws.project_id in (select p.id from public.projects p where p.client_id = p_id);
+    select count(*) into v_work_session_totals from public.work_session_totals wst
+      where wst.project_id in (select p.id from public.projects p where p.client_id = p_id);
 
     return jsonb_build_object(
       'success', true, 'type', p_type, 'id', p_id,
@@ -97,7 +115,10 @@ begin
         'measurements',v_measurements,'documents',v_documents,'contracts',v_contracts,
         'payments',v_payments,'warranties',v_warranties,'photos',v_photos,
         'materials',v_materials,'quotations',v_quotations,'tasks',v_tasks,
-        'interventions',v_interventions,'reminders',v_reminders,'activities',v_activities
+        'interventions',v_interventions,'reminders',v_reminders,'activities',v_activities,
+        'chat_conversations',v_chat_conversations,'chat_ai_reports',v_chat_ai_reports,
+        'financial_summaries',v_financial_summaries,'quotation_links',v_quotation_links,
+        'work_sessions',v_work_sessions,'work_session_totals',v_work_session_totals
       )
     );
 
@@ -123,6 +144,12 @@ begin
     select count(*) into v_interventions from public.interventions where project_id = p_id;
     select count(*) into v_reminders from public.crm_reminders where project_id = p_id;
     select count(*) into v_activities from public.activities where project_id = p_id;
+    select count(*) into v_chat_conversations from public.chat_conversations where project_id = p_id;
+    select count(*) into v_chat_ai_reports from public.chat_ai_reports where project_id = p_id;
+    select count(*) into v_financial_summaries from public.contract_financial_summary where project_id = p_id;
+    select count(*) into v_quotation_links from public.quotation_projects where project_id = p_id;
+    select count(*) into v_work_sessions from public.work_sessions where project_id = p_id;
+    select count(*) into v_work_session_totals from public.work_session_totals where project_id = p_id;
 
     return jsonb_build_object(
       'success', true, 'type', p_type, 'id', p_id,
@@ -130,7 +157,10 @@ begin
         'measurements',v_measurements,'documents',v_documents,'contracts',v_contracts,
         'payments',v_payments,'warranties',v_warranties,'photos',v_photos,
         'materials',v_materials,'quotations',v_quotations,'tasks',v_tasks,
-        'interventions',v_interventions,'reminders',v_reminders,'activities',v_activities
+        'interventions',v_interventions,'reminders',v_reminders,'activities',v_activities,
+        'chat_conversations',v_chat_conversations,'chat_ai_reports',v_chat_ai_reports,
+        'financial_summaries',v_financial_summaries,'quotation_links',v_quotation_links,
+        'work_sessions',v_work_sessions,'work_session_totals',v_work_session_totals
       )
     );
   else
