@@ -191,11 +191,11 @@ const quotations=await fetchAllPages(()=>db.from('quotations').select('id,quotat
 async function fetchByIds(table,select,key,ids){const unique=[...new Set((ids||[]).filter(Boolean))];const all=[];for(let i=0;i<unique.length;i+=200){const chunk=unique.slice(i,i+200);all.push(...await fetchAllPages(()=>db.from(table).select(select).in(key,chunk)));}return all;}
 const [quotationItems,clientRows,projectRows]=await Promise.all([
  fetchByIds('quotation_items','quotation_id,name,quantity,unit,unit_price,discount_percent,line_total,position','quotation_id',quotations.map(q=>q.id)),
- fetchByIds('clients','id,first_name,last_name,client_code,phone,locality,address','id',quotations.map(q=>q.client_id)),
- fetchByIds('projects','id,project_code,title,address','id',quotations.map(q=>q.project_id))
+ fetchByIds('clients','id,first_name,last_name,client_code,phone,locality,address,deleted_at','id',quotations.map(q=>q.client_id)),
+ fetchByIds('projects','id,project_code,title,address,deleted_at','id',quotations.map(q=>q.project_id))
 ]);
-const clients=new Map(clientRows.map(x=>[x.id,x])),projects=new Map(projectRows.map(x=>[x.id,x])),items=new Map();quotationItems.forEach(x=>{if(!items.has(x.quotation_id))items.set(x.quotation_id,[]);items.get(x.quotation_id).push(x)});
-const records=quotations.map(q=>{const it=items.get(q.id)||[],subtotal=it.reduce((s,x)=>s+Number(x.line_total||0),0),total=subtotal*(1-Number(q.discount_percent||0)/100);return{...q,client:clients.get(q.client_id),project:projects.get(q.project_id),items:it,total}});
+const clients=new Map(clientRows.filter(x=>!x.deleted_at).map(x=>[x.id,x])),projects=new Map(projectRows.filter(x=>!x.deleted_at).map(x=>[x.id,x])),items=new Map();quotationItems.forEach(x=>{if(!items.has(x.quotation_id))items.set(x.quotation_id,[]);items.get(x.quotation_id).push(x)});
+const records=quotations.filter(q=>clients.has(q.client_id)&&projects.has(q.project_id)).map(q=>{const it=items.get(q.id)||[],subtotal=it.reduce((s,x)=>s+Number(x.line_total||0),0),total=subtotal*(1-Number(q.discount_percent||0)/100);return{...q,client:clients.get(q.client_id),project:projects.get(q.project_id),items:it,total}});
 const internalDocsByProject=new Map();
 if(canInternalCosts){
  const projectIds=[...new Set(records.map(q=>q.project_id).filter(Boolean))];
