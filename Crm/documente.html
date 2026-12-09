@@ -32,6 +32,8 @@
 @media(max-width:1000px){.doc-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-filter-grid .search-field{grid-column:1/-1}.filter-reset-field{grid-column:1/-1}.filter-reset-field .btn{width:100%}}
 @media(min-width:761px) and (max-width:920px){.doc-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-filter-grid .search-field{grid-column:1/-1}.filter-reset-field{grid-column:1/-1}.filter-reset-field .btn{width:100%}.desktop-doc-table{display:none}.doc-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.page-head{align-items:flex-start;flex-direction:column}.page-actions{width:100%}.doc-card-actions{flex-wrap:wrap}}
 @media(max-width:760px){.page-head{align-items:flex-start;gap:12px}.page-head h1{font-size:23px}.page-actions{width:100%;display:grid;grid-template-columns:1.2fr 1fr}.page-actions .btn{padding:10px 8px;font-size:12px;min-height:42px}.context-bottom{align-items:stretch;flex-direction:column}.context-bottom .summary{font-size:12px;line-height:1.5}.context-actions{display:grid;grid-template-columns:1fr 1fr}.context-actions .btn{min-height:40px;text-align:center;display:flex;align-items:center;justify-content:center}.doc-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-type-grid .actioncard{min-height:100px;padding:12px}.doc-filter-grid{grid-template-columns:1fr 1fr;gap:8px}.doc-filter-grid .search-field{grid-column:1/-1}.doc-filter-grid .field input,.doc-filter-grid .field select{font-size:13px}.filter-reset-field{grid-column:1/-1}.desktop-doc-table{display:none}.doc-card-list{display:grid;gap:9px}.doc-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;min-width:0}.doc-card-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.doc-card-title{font-size:13px;line-height:1.4;overflow-wrap:anywhere}.doc-card-sub{font-size:11px;color:#747474;margin-top:4px;overflow-wrap:anywhere}.doc-card-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0;font-size:11px}.doc-card-meta span{min-width:0;overflow-wrap:anywhere}.doc-card-actions{display:flex;gap:7px;align-items:center}.doc-card-actions>.btn{flex:1}.doc-card .doc-more{flex:0 0 auto}.doc-preview-dialog{height:100%;max-height:100%;border-radius:0}.doc-preview-body{padding:10px}.doc-preview-body iframe{min-height:0}.doc-preview-actions{align-items:stretch;flex-direction:column}.doc-preview-actions>div{display:grid;grid-template-columns:1fr 1fr}.doc-preview-actions .btn{width:100%}.modal{padding:0}.dialog{height:100%;max-height:100vh;border-radius:0}.dialogbody{padding:14px}.top{padding-top:max(24px,env(safe-area-inset-top));min-height:84px;height:auto}.main-tabs{overflow-x:auto;flex-wrap:nowrap}.main-tabs .tab{flex:0 0 auto;padding:9px 11px;font-size:12px}}
+
+.note-row{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;display:grid;grid-template-columns:82px minmax(0,1.5fr) minmax(0,1fr) 95px 125px 34px;gap:8px;align-items:end}.note-row .field label{font-size:10px}.note-row input,.note-row select{width:100%;min-width:0;min-height:38px;border:1px solid #dfe2e6;border-radius:8px;padding:8px;background:#fff}.note-row .note-description{grid-column:2/6}.note-row .note-remove{height:36px;width:34px;border:1px solid #e4e4e4;background:#fff;border-radius:8px;color:#b00000;font-weight:800}.note-row .note-line-total{grid-column:2/6;text-align:right;font-size:12px;font-weight:700;color:#333}.note-row .note-sign{font-weight:800}@media(max-width:760px){.note-row{grid-template-columns:72px 1fr 1fr;gap:7px}.note-row .note-title{grid-column:2/4}.note-row .note-description{grid-column:1/4}.note-row .note-line-total{grid-column:1/3}.note-row .note-remove{grid-column:3;grid-row:4;justify-self:end}}
 </style>
 <meta name="crm-shell" content="standalone">
 </head>
@@ -54,6 +56,7 @@
      <button class="actioncard hub-choice" data-operation="avans" type="button"><strong>Confirmare de avans</strong><span class="muted">Două exemplare, suma se completează manual.</span></button>
      <button class="actioncard hub-choice" data-operation="contract" type="button"><strong>Contract de antrepriză</strong><span class="muted">Din oferta acceptată și graficul de achitare.</span></button>
      <button class="actioncard hub-choice" data-operation="deviz" type="button"><strong>Deviz de lucrări</strong><span class="muted">Pozițiile și prețurile din oferta acceptată.</span></button>
+     <button class="actioncard hub-choice" data-operation="nota_recalculare" type="button"><strong>Notiță / Recalculare ofertă</strong><span class="muted">Adaugă sau scade poziții, livrare și recalculează totalul.</span></button>
      <button class="actioncard hub-choice" data-operation="act_predare_primire" type="button"><strong>Act de predare-primire</strong><span class="muted">Cantitățile efectiv predate și observațiile.</span></button>
      <button class="actioncard hub-choice" data-operation="garantie" type="button"><strong>Certificat de garanție</strong><span class="muted">Pentru lucrări eligibile și recepționate.</span></button>
      <button class="actioncard hub-choice" data-operation="upload_signed" type="button"><strong>Încarcă document semnat</strong><span class="muted">Asociază copia semnată cu contractul existent.</span></button>
@@ -167,6 +170,29 @@
  </section>
 </div>
 <div class="modal" id="contractModal"><section class="dialog"><div class="dialoghead"><strong>Contract de antrepriză VALMEX</strong><button class="close" id="closeContract">×</button></div><div class="dialogbody"><form id="contractForm"><div class="notice">Contractul preia automat oferta acceptată. Autorizația și proiectul tehnic nu sunt câmpuri obligatorii în acest formular. Situația legală a lucrării se verifică separat, după caz.</div><div class="formgrid"><div class="field"><label for="contractObjectType">Tipul proiectului *</label><select id="contractObjectType" required><option value="constructie_noua">Construcție nouă</option><option value="renovare">Renovare</option></select></div><div class="field"><label for="contractDate">Data contractului *</label><input id="contractDate" type="date" required></div><div class="field"><label for="contractStart">Începerea lucrărilor</label><input id="contractStart" type="date"></div><div class="field"><label for="contractEnd">Termen estimat de finalizare</label><input id="contractEnd" type="date"></div><div class="field full"><label for="contractNotes">Condiții / observații suplimentare</label><textarea id="contractNotes" maxlength="3000" placeholder="Condiții convenite cu beneficiarul"></textarea></div></div><h3 style="font-size:15px;margin:20px 0 8px">Graficul de achitare</h3><p class="muted" style="font-size:12px">Introdu tranșele convenite cu clientul. Totalul trebuie să coincidă cu valoarea ofertei acceptate.</p><div id="contractSchedule"></div><div class="summary" id="contractScheduleSummary"></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button type="button" class="btn" id="addScheduleRow">Adaugă tranșă</button><button type="submit" class="btn primary" id="contractSubmit">Generează contract PDF</button></div></form></div></section></div><div class="modal" id="handoverModal"><section class="dialog"><div class="dialoghead"><strong>Confirmă lucrările predate</strong><button class="close" id="closeHandover">×</button></div><div class="dialogbody"><form id="handoverForm"><div class="field"><label for="handoverDate">Data predării *</label><input id="handoverDate" type="date" required></div><div id="handoverItems" style="margin:14px 0"></div><div class="field"><label for="handoverNotes">Obiecții / observații ale clientului</label><textarea id="handoverNotes" maxlength="3000" placeholder="Dacă nu există obiecții, lasă câmpul gol."></textarea></div><div style="display:flex;justify-content:flex-end;margin-top:15px"><button class="btn primary" type="submit">Generează actul PDF</button></div></form></div></section></div>
+<div class="modal" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+ <section class="dialog">
+  <div class="dialoghead"><div><strong id="noteModalTitle">Notiță / Recalculare ofertă</strong><div class="muted" style="font-size:12px;margin-top:4px">Document de lucru cu total calculat automat.</div></div><button class="close" id="closeNoteModal" type="button" aria-label="Închide">×</button></div>
+  <div class="dialogbody">
+   <form id="noteForm">
+    <div class="formgrid">
+     <div class="field full"><label for="noteTitle">Titlul documentului *</label><input id="noteTitle" maxlength="180" required value="Recalculare ofertă"></div>
+     <div class="field full"><label for="noteDescription">Descriere generală</label><textarea id="noteDescription" maxlength="3000" placeholder="Descrierea modificărilor sau condițiilor convenite."></textarea></div>
+     <div class="field full"><label for="noteDelivery">Livrare / adresă / condiții</label><input id="noteDelivery" maxlength="500" placeholder="Detalii despre livrare"></div>
+     <div class="field"><label for="noteDeliveryPrice">Cost livrare (MDL)</label><input id="noteDeliveryPrice" type="number" min="0" step="0.01" value="0"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 9px"><strong>Poziții și ajustări</strong><button class="btn" id="addNoteRow" type="button">＋ Adaugă poziție</button></div>
+    <div id="noteRows" style="display:grid;gap:9px"></div>
+    <div class="summary" id="noteSummary" style="display:block;margin-top:14px">
+     <div style="display:flex;justify-content:space-between;gap:10px"><span>Total poziții</span><b id="noteLinesTotal">0,00 MDL</b></div>
+     <div style="display:flex;justify-content:space-between;gap:10px;margin-top:7px"><span>Livrare</span><b id="noteDeliveryTotal">0,00 MDL</b></div>
+     <div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ddd;padding-top:10px;margin-top:10px;font-size:17px"><strong>Total recalculat</strong><strong id="noteGrandTotal">0,00 MDL</strong></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" id="cancelNote" type="button">Anulează</button><button class="btn primary" id="generateNotePdf" type="submit">Generează PDF și arhivează</button></div>
+   </form>
+  </div>
+ </section>
+</div>
 <div id="feedback" role="status" aria-live="polite"></div>
 <script>
 const db=window.VALMEX_DB;
@@ -174,7 +200,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
-const labels={oferta_client:"Ofertă pentru client",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
+const labels={oferta_client:"Ofertă pentru client",nota_recalculare:"Notiță / Recalculare ofertă",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
 let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false,docCategoryFilter="all",previewDocumentRecord=null,previewBlob=null,previewUrl=null;
 let pdfGenerationInProgress=false;
 function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
@@ -232,11 +258,17 @@ async function init(){
  $("addScheduleRow").addEventListener("click",()=>addScheduleRow());
  $("closeHandover").addEventListener("click",()=>$("handoverModal").classList.remove("show"));
  $("handoverForm").addEventListener("submit",generateHandover);
+ $("closeNoteModal").addEventListener("click",closeNoteEditor);$("cancelNote").addEventListener("click",closeNoteEditor);
+ $("addNoteRow").addEventListener("click",()=>addNoteRow());
+ $("noteRows").addEventListener("input",updateNoteTotals);$("noteRows").addEventListener("change",updateNoteTotals);
+ $("noteRows").addEventListener("click",e=>{const b=e.target.closest("[data-remove-note-row]");if(b){b.closest(".note-row").remove();updateNoteTotals()}});
+ $("noteDeliveryPrice").addEventListener("input",updateNoteTotals);
+ $("noteForm").addEventListener("submit",generateNotePdf);
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
 }
 function startDocumentFlow(operation){
  if(!canSeeDocs)return;
- if(["avans","contract","deviz","act_predare_primire","garantie","upload_signed","invoice","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
+ if(["avans","contract","deviz","nota_recalculare","act_predare_primire","garantie","upload_signed","invoice","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
  if(operation==="payment"&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
  hubOperation=operation;hubPickerStep="client";$("documentHubStart").classList.remove("show");$("hubPickerSearch").value="";$("hubPickerTitle").textContent="Selectează clientul";$("hubPickerHint").textContent="Alege clientul pentru documentul selectat.";renderHubPicker();$("hubPicker").classList.add("show");
 }
@@ -275,6 +307,7 @@ async function handleHubPickerClick(e){
  if(hubOperation==="garantie"){
   location.href="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(project.id)+"&create=1";return;
  }
+ if(hubOperation==="nota_recalculare"){openNoteEditor();return;}
  if(hubOperation==="upload_signed"||hubOperation==="invoice"||hubOperation==="payment"||hubOperation==="scan_document"||hubOperation==="upload_document"){
   switchView("upload");
   $("docCategory").value=hubOperation==="payment"?"confirmare_plata":hubOperation==="invoice"?"factura_fiscala":hubOperation==="upload_signed"?"contract":"alt_document";
@@ -706,6 +739,77 @@ async function generateAdvanceConfirmation(){
  }catch(e){console.error(e);toast("Nu s-a putut genera confirmarea avansului: "+(e.message||String(e)))}
  finally{holder.remove();if(btn)btn.disabled=false}
 }
+
+function closeNoteEditor(){$("noteModal").classList.remove("show")}
+function addNoteRow(item={}){
+ const row=document.createElement("div");row.className="note-row";
+ const sign=item.sign==="-"?"-":"+";
+ row.innerHTML='<div class="field"><label>Operație</label><select class="note-sign"><option value="+" '+(sign==="+"?"selected":"")+'>＋ Plus</option><option value="-" '+(sign==="-"?"selected":"")+' >− Minus</option></select></div>'+
+  '<div class="field note-title"><label>Titlu poziție *</label><input class="note-item-title" maxlength="180" required placeholder="Ex. Material / lucrare" value="'+esc(item.title||"")+'"></div>'+
+  '<div class="field"><label>Cantitate</label><input class="note-qty" type="number" min="0" step="0.001" value="'+(Number.isFinite(Number(item.quantity))?Number(item.quantity):1)+'"></div>'+
+  '<div class="field"><label>Preț unitar (MDL)</label><input class="note-price" type="number" min="0" step="0.01" value="'+(Number.isFinite(Number(item.unit_price))?Number(item.unit_price):0)+'"></div>'+
+  '<button class="note-remove" type="button" data-remove-note-row aria-label="Șterge poziția">×</button>'+
+  '<div class="field note-description"><label>Descriere</label><input class="note-item-description" maxlength="500" placeholder="Detalii poziție" value="'+esc(item.description||"")+'"></div>'+
+  '<div class="note-line-total">Total poziție: 0,00 MDL</div>';
+ $("noteRows").appendChild(row);updateNoteTotals();
+}
+function collectNoteRows(){
+ return [...$("noteRows").querySelectorAll(".note-row")].map(row=>{
+  const sign=row.querySelector(".note-sign").value==="-"?"-":"+";
+  const quantity=Number(row.querySelector(".note-qty").value||0),unitPrice=Number(row.querySelector(".note-price").value||0);
+  return {sign,title:row.querySelector(".note-item-title").value.trim(),description:row.querySelector(".note-item-description").value.trim(),quantity,unit_price:unitPrice,line_total:quantity*unitPrice* (sign==="-"?-1:1)};
+ });
+}
+function updateNoteTotals(){
+ const rows=collectNoteRows();let lines=0;
+ [...$("noteRows").querySelectorAll(".note-row")].forEach((row,i)=>{
+  const value=rows[i]?.line_total||0;lines+=value;
+  row.querySelector(".note-line-total").textContent="Total poziție: "+(value<0?"−":"")+money(Math.abs(value));
+ });
+ const delivery=Math.max(0,Number($("noteDeliveryPrice").value)||0);
+ $("noteLinesTotal").textContent=(lines<0?"−":"")+money(Math.abs(lines));
+ $("noteDeliveryTotal").textContent=money(delivery);
+ $("noteGrandTotal").textContent=(lines+delivery<0?"−":"")+money(Math.abs(lines+delivery));
+}
+function openNoteEditor(){
+ if(!canManageDocs||!selectedClient||!selectedProject||selectedProject.client_id!==selectedClient.id){toast("Selectează un client și proiect valid.");return}
+ $("noteTitle").value="Recalculare ofertă";
+ $("noteDescription").value="";$("noteDelivery").value="";$("noteDeliveryPrice").value="0";$("noteRows").innerHTML="";
+ const previous=docs.filter(d=>d.category==="nota_recalculare").sort((a,b)=>Number(b.version||0)-Number(a.version||0))[0];
+ const saved=previous?.metadata?.note_snapshot;
+ if(saved&&Array.isArray(saved.items)&&saved.items.length){
+  $("noteTitle").value=saved.title||"Recalculare ofertă";$("noteDescription").value=saved.description||"";
+  $("noteDelivery").value=saved.delivery||"";$("noteDeliveryPrice").value=Number(saved.delivery_price||0);
+  saved.items.forEach(addNoteRow);
+  toast("Am încărcat pozițiile din ultima notiță arhivată. Modifică-le și generează o versiune nouă.");
+ }else addNoteRow();
+ updateNoteTotals();$("noteModal").classList.add("show");
+}
+async function generateNotePdf(e){
+ e.preventDefault();
+ if(!canManageDocs||!selectedClient||!selectedProject||selectedProject.client_id!==selectedClient.id){toast("Selectează un client și proiect valid.");return}
+ const title=$("noteTitle").value.trim(),description=$("noteDescription").value.trim(),delivery=$("noteDelivery").value.trim();
+ const deliveryPrice=Math.max(0,Number($("noteDeliveryPrice").value)||0),items=collectNoteRows();
+ if(!title){toast("Completează titlul documentului.");return}
+ if(!items.length||items.some(x=>!x.title||!Number.isFinite(x.quantity)||x.quantity<0||!Number.isFinite(x.unit_price)||x.unit_price<0)){toast("Verifică titlurile, cantitățile și prețurile pozițiilor.");return}
+ const linesTotal=items.reduce((sum,x)=>sum+x.line_total,0),total=linesTotal+deliveryPrice;
+ const previous=docs.filter(d=>d.category==="nota_recalculare").sort((a,b)=>Number(b.version||0)-Number(a.version||0))[0];
+ const version=Number(previous?.version||0)+1,number=documentNumber("NOTA");
+ const rows=items.map((x,i)=>'<tr><td style="padding:9px;border-bottom:1px solid #eee">'+(i+1)+'. '+esc(x.title)+(x.description?'<br><small style="color:#777">'+esc(x.description)+'</small>':"")+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+x.quantity.toLocaleString("ro-MD")+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+money(x.unit_price)+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+(x.sign==="-"?"−":"＋")+' '+money(Math.abs(x.line_total))+'</td></tr>').join("");
+ const content=projectInfoHtml()+
+  '<div style="margin-top:20px;padding:12px;background:#f7f7f8;border-radius:8px;font-size:12px"><b>Titlu:</b> '+esc(title)+'<br><b>Versiune:</b> '+version+(delivery?'<br><b>Livrare:</b> '+esc(delivery):"")+(description?'<br><b>Descriere:</b> '+esc(description):"")+'</div>'+
+  '<table style="width:100%;border-collapse:collapse;margin-top:18px;font-size:11px"><thead><tr style="background:#f2f3f5"><th style="padding:10px;text-align:left">Poziție / descriere</th><th style="padding:10px;text-align:right">Cantitate</th><th style="padding:10px;text-align:right">Preț unitar</th><th style="padding:10px;text-align:right">Valoare (+ / −)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div style="margin-top:18px;text-align:right;font-size:12px">Total poziții: <b>'+(linesTotal<0?"−":"")+money(Math.abs(linesTotal))+'</b><br>Livrare: <b>'+money(deliveryPrice)+'</b><div style="font-size:17px;margin-top:9px;border-top:2px solid #e30613;padding-top:10px"><b>TOTAL RECALCULAT: '+(total<0?"−":"")+money(Math.abs(total))+'</b></div></div>'+
+  '<p style="margin-top:18px;font-size:10px;color:#777">Document de lucru pentru recalcularea ofertei. Pozițiile marcate cu minus se scad din total. Această notiță nu înlocuiește contractul sau devizul acceptat.</p>';
+ const snapshot={title,description,delivery,delivery_price:deliveryPrice,items,total,lines_total:linesTotal,version};
+ try{
+  $("generateNotePdf").disabled=true;$("generateNotePdf").textContent="Se generează PDF...";
+  await makePdf(docShell("NOTIȚĂ / RECALCULARE OFERTĂ",number,content), "nota_recalculare",number,{note_snapshot:snapshot,version,total,previous_note_id:previous?.id||null});
+  closeNoteEditor();
+ }catch(err){toast("Notița nu a putut fi generată: "+(err.message||String(err)))}
+ finally{$("generateNotePdf").disabled=false;$("generateNotePdf").textContent="Generează PDF și arhivează"}
+}
+
 async function generateEstimate(){
  if(!canManageDocs){toast("Nu ai permisiunea de a genera devize.");return}
  if(!selectedProject||!activeQuote||!quoteItems.length){toast("Selectează proiectul și o ofertă acceptată cu poziții.");return}
