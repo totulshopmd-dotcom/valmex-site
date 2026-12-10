@@ -5,15 +5,13 @@
   'use strict';
   const STYLE = `
 #vm-phone-dock{position:fixed;right:22px;bottom:22px;z-index:2147482000;font:13px Inter,Arial,sans-serif;color:#20242c}
-#vm-phone-trigger{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 15px 6px 7px;border:1px solid #ffffff25;border-radius:18px;background:linear-gradient(145deg,#25272d,#111318);color:#fff;box-shadow:0 12px 34px #10182840;cursor:pointer;transition:transform .18s,box-shadow .18s}
-#vm-phone-trigger:hover{transform:translateY(-2px);box-shadow:0 16px 38px #10182855}
-#vm-phone-trigger:focus-visible{outline:3px solid #e30613;outline-offset:3px}
-#vm-phone-trigger .vm-phone-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#fa2633,#c90010);font-size:19px;box-shadow:0 5px 14px #e3061340}
-#vm-phone-trigger strong{display:block;font-size:12px;text-align:left}
-#vm-phone-trigger small{display:block;margin-top:4px;color:#bfc3ca;font-size:10px;text-align:left}
-#vm-phone-chevron{color:#aeb4be;font-size:15px;transition:transform .18s}
-#vm-phone-trigger[aria-expanded="true"] #vm-phone-chevron{transform:rotate(180deg)}
-#vm-phone-badge{display:none;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#e30613;color:#fff;font-size:10px;font-weight:800}
+#vm-phone-trigger{position:relative;display:grid;place-items:center;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:#e30613;color:#fff;box-shadow:0 8px 24px #10182835;cursor:pointer;transition:transform .18s,box-shadow .18s}
+#vm-phone-trigger:hover{transform:translateY(-2px);box-shadow:0 12px 30px #10182845}
+#vm-phone-trigger:focus-visible{outline:3px solid #e30613;outline-offset:4px}
+#vm-phone-trigger .vm-phone-symbol{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-size:0}
+#vm-phone-trigger .vm-phone-symbol svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vm-phone-trigger strong,#vm-phone-trigger small,#vm-phone-chevron{display:none!important}
+#vm-phone-badge{position:absolute;top:-3px;right:-3px;display:none;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border:2px solid #fff;border-radius:20px;background:#20242c;color:#fff;font-size:10px;font-weight:800}
 #vm-phone-badge.show{display:inline-flex}
 #vm-phone-panel{position:absolute;right:0;bottom:70px;width:min(390px,calc(100vw - 24px));max-height:min(620px,78dvh);overflow:auto;background:#fff;border:1px solid #e8eaee;border-radius:20px;box-shadow:0 24px 70px #10182835;transform-origin:bottom right;animation:vmPhonePanelIn .18s ease-out}
 #vm-phone-panel[hidden]{display:none}
@@ -37,7 +35,7 @@
 .vm-phone-empty{padding:13px 17px;color:#9299a4;font-size:11px;line-height:1.5}
 .vm-phone-notice{display:block;padding:11px 17px;border-top:1px solid #f0f1f3;text-decoration:none;color:inherit}.vm-phone-notice:hover{background:#fafbfc}.vm-phone-notice.unread{background:#fff8f8}
 .vm-phone-notice b{display:block;font-size:11px}.vm-phone-notice span{display:block;margin-top:4px;color:#747c87;font-size:10px;line-height:1.4}
-@media(max-width:600px){#vm-phone-dock{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}#vm-phone-trigger{min-height:54px;padding:5px 12px 5px 6px;border-radius:17px}#vm-phone-trigger .vm-phone-symbol{width:40px;height:40px}#vm-phone-panel{bottom:66px;right:0;width:min(370px,calc(100vw - 28px));max-height:75dvh}.vm-phone-actions{gap:7px;padding:12px}.vm-phone-action{min-height:76px;padding:10px}}
+@media(max-width:600px){#vm-phone-dock{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}#vm-phone-trigger{width:54px;height:54px}#vm-phone-trigger .vm-phone-symbol svg{width:25px;height:25px}#vm-phone-panel{bottom:66px;right:0;width:min(370px,calc(100vw - 28px));max-height:75dvh}.vm-phone-actions{gap:7px;padding:12px}.vm-phone-action{min-height:76px;padding:10px}}
 @media(prefers-reduced-motion:reduce){#vm-phone-trigger,#vm-phone-panel,.vm-phone-action{transition:none;animation:none}}
 `;
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -67,8 +65,8 @@
         <div class="vm-phone-section">APELURI RECENTE</div><div id="vm-phone-calls"><div class="vm-phone-empty">Istoricul apare după instalarea schemei telefoniei.</div></div>
         <div class="vm-phone-section">NOTIFICĂRI TELEFONICE <span id="vm-phone-notice-count"></span></div><div id="vm-phone-notices"><div class="vm-phone-empty">Se verifică notificările…</div></div>
       </section>
-      <button type="button" id="vm-phone-trigger" aria-expanded="false" aria-controls="vm-phone-panel">
-        <span class="vm-phone-symbol" aria-hidden="true">☎</span><span><strong>Telefonie</strong><small id="vm-phone-trigger-sub">Operator neconectat</small></span><span id="vm-phone-badge">0</span><span id="vm-phone-chevron" aria-hidden="true">⌃</span>
+      <button type="button" id="vm-phone-trigger" aria-label="Deschide telefonia VALMEX" title="Telefonie" aria-expanded="false" aria-controls="vm-phone-panel">
+        <span class="vm-phone-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h3l2 5-2.2 1.8a15 15 0 0 0 5.4 5.4L15 14l5 2v3a2 2 0 0 1-2.2 2A17.8 17.8 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg></span><span id="vm-phone-badge">0</span>
       </button>`;
     document.body.appendChild(dock);
     const panel=dock.querySelector('#vm-phone-panel'),trigger=dock.querySelector('#vm-phone-trigger');
