@@ -21,8 +21,62 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
 .formactions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap}
 #feedback{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:100;background:#171717;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 5px 25px #0003;display:none;max-width:calc(100% - 24px)}
 .preview{border:1px solid var(--line);border-radius:12px;padding:22px;background:#fff;margin-top:18px}.previewhead{display:flex;justify-content:space-between;gap:15px;border-bottom:3px solid var(--red);padding-bottom:14px}.preview h2{font-size:22px;margin:0}.preview h3{font-size:15px;margin:22px 0 9px}.previewgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.previewitem{padding:9px;background:#f7f7f8;border-radius:7px}.previewitem small{display:block;color:#777;font-size:10px;margin-bottom:4px}.previewitem strong{font-size:12px;white-space:pre-wrap}.signature{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin-top:45px}.signature div{border-top:1px solid #333;padding-top:8px;font-size:11px}.qrwrap{display:flex;flex-direction:column;align-items:center;gap:5px}.qrwrap small{font-size:9px;color:#777}
+.language-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.language-panel,.materials-panel{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff;min-width:0}
+.language-panel h3,.materials-panel h3{margin:0 0 12px;font-size:14px}
+.language-panel .field,.materials-panel .field{margin-bottom:11px}
+.language-panel textarea,.materials-panel textarea{min-height:92px;font-size:13px;line-height:1.45}
+.section-note{font-size:11px;color:#666;line-height:1.45;margin:5px 0 0}
+.warranty-document{width:210mm;margin:0 auto;background:#fff;color:#202124}
+.warranty-page{box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;max-height:297mm;margin:0;padding:10mm;overflow:hidden;background:#fff;color:#202124;font-family:Arial,Helvetica,sans-serif;page-break-after:always;break-after:page}
+.warranty-page:last-child{page-break-after:auto;break-after:auto}
+.warranty-page .previewhead{align-items:center;margin:0 0 3mm;padding-bottom:3mm;border-bottom:3px solid var(--red)}
+.warranty-page .qrwrap{gap:1mm}
+.warranty-page .qrwrap canvas,.warranty-page .qrwrap img{width:18mm;height:18mm}
+.warranty-page .qrwrap small{font-size:7pt}
+.warranty-title{text-align:center;margin:3mm 0 3.5mm}
+.warranty-title .eyebrow{font-size:7.5pt;letter-spacing:1.4px}
+.warranty-title h2{font-size:17pt;line-height:1.15;margin:1mm 0 0;color:#171717}
+.warranty-title .cert-number{font-size:8.5pt;color:#555;margin-top:1mm}
+.warranty-section{margin:2.4mm 0}
+.warranty-section h3{font-size:8.7pt;line-height:1.15;margin:0 0 1.2mm;padding-bottom:1mm;border-bottom:1px solid #e30613;color:#222}
+.warranty-section p,.warranty-section .section-copy{font-size:7.8pt;line-height:1.25;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.warranty-page .previewgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2mm 2.5mm}
+.warranty-page .previewitem{padding:1.2mm;background:#f7f7f8;border-radius:1.2mm;min-width:0}
+.warranty-page .previewitem small{font-size:6.6pt;line-height:1.1;margin-bottom:.5mm}
+.warranty-page .previewitem strong{display:block;font-size:7.8pt;line-height:1.15;white-space:pre-wrap;overflow-wrap:anywhere}
+.warranty-period{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm}
+.warranty-period .previewitem{text-align:center}
+.warranty-period .previewitem strong{font-size:9pt}
+.warranty-highlight{border-left:2px solid #e30613;padding:1.7mm 2mm;background:#fafafa;font-size:7.8pt;line-height:1.25}
+.warranty-page .signature{margin-top:4mm;gap:14mm}
+.warranty-page .signature div{font-size:7.5pt;padding-top:1.5mm}
+.warranty-page .warranty-footer{display:flex;justify-content:space-between;gap:6mm;margin-top:3mm;padding-top:1.5mm;border-top:1px solid #ddd;font-size:6.8pt;color:#666}
+@media(max-width:700px){.language-grid{grid-template-columns:1fr}.language-panel,.materials-panel{padding:12px}}
+
 @media(max-width:700px){.wrap{padding:18px 12px}.head{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.grid,.previewgrid{grid-template-columns:1fr}.overlay{padding:0}.dialog{height:100%;max-height:100vh;border-radius:0}.dialogbody{padding:15px}.top{padding:0 14px}.preview{padding:13px}}
-@media print{html,body{width:100%;height:auto!important;min-height:0!important;background:#fff!important}.top,.wrap,.overlay,#feedback,.no-print{display:none!important}#printArea{display:block!important;position:static!important;width:100%;height:auto!important;min-height:0!important;background:#fff;padding:0}.preview{box-sizing:border-box;display:block;border:0;border-radius:0;margin:0;padding:10mm;min-height:0!important;height:auto!important;font-size:10pt!important;break-inside:avoid;page-break-inside:avoid}.previewhead{padding-bottom:4mm}.previewhead>div:first-child>div:first-child{font-size:26px!important}.preview h2{font-size:19pt!important}.preview h3{font-size:11pt!important;margin:3.5mm 0 1.5mm!important;break-after:avoid;page-break-after:avoid}.preview p{font-size:9.5pt!important;line-height:1.35!important;margin:1.5mm 0!important}.previewgrid{gap:2mm 4mm!important}.previewitem{padding:2mm!important;break-inside:avoid;page-break-inside:avoid}.previewitem small{font-size:8pt!important}.previewitem strong{font-size:9pt!important}.previewhead .qrwrap canvas,.previewhead .qrwrap img{width:20mm!important;height:20mm!important}.previewhead .qrwrap small{font-size:7pt!important}.preview>div[style*="text-align:center"]{margin:4mm 0 3mm!important}.signature{margin-top:9mm!important;padding-top:0!important;gap:18mm!important;break-inside:avoid;page-break-inside:avoid}.signature div{font-size:9pt!important}.preview>div[style*="border-top:1px solid #ddd"]{margin-top:6mm!important;padding-top:2mm!important;font-size:8pt!important}@page{size:A4;margin:0}}
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body{width:210mm!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
+ .top,.wrap,.overlay,#feedback,.no-print{display:none!important}
+ #printArea{display:block!important;position:static!important;width:210mm!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
+ #printArea .warranty-document{display:block!important;width:210mm!important;margin:0!important;padding:0!important}
+ #printArea .warranty-page{box-sizing:border-box!important;display:block!important;position:relative!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:10mm!important;border:0!important;border-radius:0!important;background:#fff!important;overflow:hidden!important;break-after:page!important;page-break-after:always!important}
+ #printArea .warranty-page:last-of-type{break-after:auto!important;page-break-after:auto!important}
+ #printArea .preview:not(.warranty-page){box-sizing:border-box;display:block;border:0;border-radius:0;margin:0;padding:10mm;min-height:0!important;height:auto!important;font-size:10pt!important;break-inside:avoid;page-break-inside:avoid}
+ .previewhead{padding-bottom:4mm}
+ .preview h2{font-size:19pt!important}
+ .preview h3{font-size:9pt!important;margin:2.5mm 0 1mm!important;break-after:avoid;page-break-after:avoid}
+ .preview p{font-size:8pt!important;line-height:1.25!important;margin:1mm 0!important}
+ .previewgrid{gap:1.4mm 3mm!important}
+ .previewitem{padding:1.2mm!important;break-inside:avoid;page-break-inside:avoid}
+ .previewitem small{font-size:7pt!important}
+ .previewitem strong{font-size:8pt!important}
+ .previewhead .qrwrap canvas,.previewhead .qrwrap img{width:18mm!important;height:18mm!important}
+ .previewhead .qrwrap small{font-size:7pt!important}
+ .signature{margin-top:5mm!important;padding-top:0!important;gap:18mm!important;break-inside:avoid;page-break-inside:avoid}
+ .signature div{font-size:8pt!important}
+}
 #printArea{display:none}
 </style>
 <meta name="crm-shell" content="standalone">
@@ -47,24 +101,63 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
  </div></section></div>
 
 <div class="overlay" id="editorOverlay"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle"><div class="dialoghead"><div><strong id="editorTitle">Date certificat de garanție</strong><div class="muted" id="selectedProjectLabel" style="font-size:12px;margin-top:4px"></div></div><button class="close" id="closeEditor" aria-label="Închide">×</button></div><div class="dialogbody">
- <div class="notice">Certificatul oficial se emite numai de administrator, pentru un proiect finalizat și recepționat. Sunt obligatorii data recepției și documentul de predare/recepție aplicabil lucrării. Procesul-verbal formal se solicită numai când procedura legală îl impune. Durata prestabilită este de 5 ani.</div>
+ <div class="notice">Certificatul oficial se emite numai de administrator pentru un proiect finalizat și recepționat. PDF-ul nou are 2 pagini A4: română pe față și rusă pe verso. Pentru imprimare față-verso, selectează întoarcerea pe latura lungă. Garanția VALMEX pentru execuția lucrărilor este de 5 ani; garanțiile materialelor rămân distincte și se înscriu numai pe baza documentelor producătorului.</div>
  <form id="warrantyForm" style="margin-top:16px">
   <div class="grid">
    <div class="field"><label>Client</label><input id="clientName" readonly></div><div class="field"><label>Cod client</label><input id="clientCode" readonly></div>
    <div class="field"><label>Proiect</label><input id="projectName" readonly></div><div class="field"><label>Cod proiect</label><input id="projectCode" readonly></div>
    <div class="field"><label>Telefon</label><input id="clientPhone" readonly></div><div class="field"><label>Adresa lucrării</label><input id="projectAddress" readonly></div>
-   <div class="field"><label>Categoria lucrării *</label><select id="workCategory" required><option value="">Selectează categoria</option><option value="acoperis">Acoperiș</option></select></div>
+   <div class="field"><label>Categoria lucrării *</label><select id="workCategory" required>
+    <option value="">Selectează categoria</option>
+    <option value="acoperis">Acoperiș</option>
+    <option value="fatada_decorativa">Fațadă decorativă</option>
+    <option value="fatada_amk">Fațadă AMK</option>
+    <option value="pavaj">Pavaj</option>
+    <option value="gard">Gard</option>
+    <option value="poarta">Poartă</option>
+    <option value="renovare">Renovări exterioare</option>
+    <option value="alta">Altă lucrare contractată</option>
+   </select></div>
    <div class="field"><label>Contract asociat</label><select id="contractId"><option value="">Fără contract asociat</option></select></div>
    <div class="field"><label>Data recepției lucrării *</label><input id="acceptanceDate" type="date" required></div>
-   <div class="field full"><label>Document de predare / recepție *</label><select id="acceptanceDocumentId" required><option value="">Selectează documentul din dosarul proiectului</option></select></div>
-   <div class="field"><label>Durata garanției</label><input value="5 ani" readonly></div>
+   <div class="field"><label>Durata garanției pentru execuție</label><input value="5 ani" readonly></div>
    <div class="field"><label>Data expirării</label><input id="endDate" type="date" readonly></div>
-   <div class="field full"><label>Condițiile garanției *</label><textarea id="terms" required maxlength="8000" placeholder="Condițiile contractuale și legale aplicabile..."></textarea></div>
-   <div class="field full"><label>Ce acoperă garanția *</label><textarea id="coverage" required maxlength="8000" placeholder="Descriere exactă a lucrărilor, materialelor sau defectelor acoperite..."></textarea></div>
-   <div class="field full"><label>Excluderi și limite</label><textarea id="exclusions" maxlength="8000" placeholder="Numai excluderile justificate și prevăzute în documentele aplicabile..."></textarea></div>
+   <div class="field full"><label>Document de predare / recepție *</label><select id="acceptanceDocumentId" required><option value="">Selectează documentul din dosarul proiectului</option></select></div>
+  </div>
+
+  <div style="margin-top:20px">
+   <h3 style="margin:0 0 5px">Conținutul certificatului – două limbi, același PDF</h3>
+   <p class="section-note">Completează și verifică ambele versiuni. PDF-ul va avea pagina 1 în română și pagina 2 în rusă. Garanția de 5 ani se referă la execuția lucrărilor VALMEX.</p>
+   <div class="language-grid">
+    <section class="language-panel">
+     <h3>Română – pagina 1</h3>
+     <div class="field"><label>Condițiile garanției *</label><textarea id="terms" required maxlength="2400"></textarea></div>
+     <div class="field"><label>Lucrări acoperite *</label><textarea id="coverage" required maxlength="1800"></textarea></div>
+     <div class="field"><label>Excluderi și limite *</label><textarea id="exclusions" required maxlength="1800"></textarea></div>
+    </section>
+    <section class="language-panel">
+     <h3>Русский – страница 2</h3>
+     <div class="field"><label>Условия гарантии *</label><textarea id="termsRu" required maxlength="2400"></textarea></div>
+     <div class="field"><label>Какие работы покрываются *</label><textarea id="coverageRu" required maxlength="1800"></textarea></div>
+     <div class="field"><label>Исключения и ограничения *</label><textarea id="exclusionsRu" required maxlength="1800"></textarea></div>
+    </section>
+  </div>
+
+  <section class="materials-panel" style="margin-top:14px">
+   <h3>Materiale și garanțiile producătorilor / Материалы и гарантии производителей</h3>
+   <p class="section-note">Aceste informații sunt distincte de garanția de execuție VALMEX. Completează doar caracteristici și termene confirmate în documentele producătorului. / Эти сведения отделены от гарантии на работы VALMEX. Указывайте только данные и сроки, подтверждённые документами производителя.</p>
+   <div class="language-grid">
+    <div class="field"><label>Materiale montate – RO</label><textarea id="materialsDetails" maxlength="1200" placeholder="Material, producător, model, grosime, strat protector, culoare, lot..."></textarea></div>
+    <div class="field"><label>Установленные материалы – RU</label><textarea id="materialsDetailsRu" maxlength="1200" placeholder="Материал, производитель, модель, толщина, защитный слой, цвет, партия..."></textarea></div>
+    <div class="field"><label>Garanția producătorului – RO</label><textarea id="manufacturerWarrantyTerms" maxlength="1200" placeholder="Termenul și condițiile exact cum sunt prevăzute în documentul producătorului..."></textarea></div>
+    <div class="field"><label>Гарантия производителя – RU</label><textarea id="manufacturerWarrantyTermsRu" maxlength="1200" placeholder="Срок и условия согласно документу производителя..."></textarea></div>
+   </div>
+   <div class="field" style="margin-top:10px"><label>Referința documentului producătorului / Ссылка на документ производителя</label><input id="manufacturerWarrantyReference" maxlength="300" placeholder="Denumire document, număr, emitent sau fișier din dosarul proiectului"></div>
+  </section>
+  <div class="grid" style="margin-top:14px">
    <div class="field"><label>Responsabil proiect</label><input id="projectManager" readonly></div><div class="field"><label>Emitent certificat</label><input id="issuer" readonly></div>
   </div>
-  <div class="formactions"><button type="button" class="btn" id="cancelEditor">Anulează</button><button type="submit" class="btn primary" id="generateBtn">Generează certificatul PDF</button></div>
+  <div class="formactions"><button type="button" class="btn" id="cancelEditor">Anulează</button><button type="submit" class="btn primary" id="generateBtn">Generează PDF bilingv RO / RU</button></div>
  </form>
  </div></section></div>
 <div id="printArea"></div><div id="feedback" role="status" aria-live="polite"></div>
@@ -103,7 +196,7 @@ async function loadBase(){
   db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).limit(3000),
   db.from("contracts").select("id,contract_code,client_id,project_id,title,status,warranty_terms,signing_date,start_date,end_date").limit(3000),
   db.from("profiles").select("id,full_name,role,active").eq("active",true).limit(1000),
- db.from("documents").select("id,project_id,file_name,storage_path,category,document_number,metadata,created_at").in("category",["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie","garantie"]).order("created_at",{ascending:false}).limit(3000)
+ db.from("documents").select("id,project_id,file_name,storage_path,category,document_number,metadata,created_at,version,related_document_id").in("category",["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie","garantie"]).order("created_at",{ascending:false}).limit(3000)
  ]);
  if(pr.error)throw pr.error;if(cl.error)throw cl.error;if(ct.error)throw ct.error;if(pp.error)throw pp.error;if(docs.error)throw docs.error;
  projects=pr.data||[];clients=cl.data||[];contracts=(ct.data||[]).filter(isActiveClientProjectLink);profiles=pp.data||[];documents=(docs.data||[]).filter(isActiveClientProjectLink);
@@ -114,7 +207,7 @@ function isActiveClientProjectLink(row){
 }
 async function loadWarranties(){
  $("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Se încarcă...</td></tr>';
- const {data,error}=await db.from("warranties").select("id,warranty_code,client_id,project_id,contract_id,warranty_type,work_category,acceptance_date,acceptance_document_id,start_date,end_date,warranty_terms,coverage_details,exclusions,status,created_at,created_by,issued_at,cancelled_at,cancellation_reason").order("created_at",{ascending:false}).limit(1000);
+ const {data,error}=await db.from("warranties").select("id,warranty_code,client_id,project_id,contract_id,warranty_type,work_category,acceptance_date,acceptance_document_id,start_date,end_date,warranty_terms,coverage_details,exclusions,warranty_terms_ru,coverage_details_ru,exclusions_ru,materials_details,materials_details_ru,manufacturer_warranty_terms,manufacturer_warranty_terms_ru,manufacturer_warranty_reference,status,created_at,created_by,issued_at,cancelled_at,cancellation_reason").order("created_at",{ascending:false}).limit(1000);
  if(error){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu s-a putut încărca registrul.</td></tr>';toast("Eroare la încărcarea garanțiilor: "+error.message);return}
  warranties=(data||[]).filter(isActiveClientProjectLink);renderRows();
 }
@@ -152,12 +245,51 @@ function chooseProject(id){
  selectedClient=clients.find(c=>c.id===selectedProject.client_id);if(!selectedClient){toast("Clientul asociat proiectului nu a fost găsit.");return}
  $("projectPicker").classList.remove("show");populateEditor();
 }
+function inferWorkCategory(value){
+ const s=String(value||"").toLocaleLowerCase("ro").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ if(s.includes("amk"))return "fatada_amk";
+ if(s.includes("acoper"))return "acoperis";
+ if(s.includes("fatad"))return "fatada_decorativa";
+ if(s.includes("pavaj"))return "pavaj";
+ if(s.includes("gard"))return "gard";
+ if(s.includes("poart"))return "poarta";
+ if(s.includes("renov"))return "renovare";
+ return "";
+}
+function warrantyDefaults(category){
+ const termsRo="VALMEX acordă o garanție de 5 ani pentru execuția lucrărilor indicate în prezentul certificat, în limitele contractului, ofertei acceptate și devizului. Termenul începe la data recepției la terminarea lucrărilor. În această perioadă, VALMEX examinează notificările beneficiarului și înlătură, pe cheltuială proprie, neajunsurile și defectele imputabile executării necorespunzătoare a lucrărilor, în condițiile contractului și ale legislației aplicabile. Pentru lucrările care intră sub incidența Codului urbanismului și construcțiilor se aplică, după caz, articolele 225–226.";
+ const termsRu="VALMEX предоставляет гарантию сроком 5 лет на выполнение работ, указанных в настоящем сертификате, в пределах договора, принятого предложения и сметы. Срок исчисляется с даты приёмки завершённых работ. В течение этого срока VALMEX рассматривает уведомления заказчика и за свой счёт устраняет недостатки и дефекты, относимые к ненадлежащему выполнению работ, в соответствии с договором и применимым законодательством. Для работ, подпадающих под действие Кодекса градостроительства и строительства, применяются, в соответствующих случаях, статьи 225–226.";
+ const exclusionsRo="Garanția pentru execuție nu acoperă defectele a căror cauză este independentă de lucrările VALMEX și este stabilită în urma examinării: intervenții sau modificări ulterioare efectuate de beneficiar ori terți; deteriorări mecanice după recepție; deformări sau tasări ale elementelor existente care nu au fost incluse în lucrările contractate; exploatare sau întreținere contrară instrucțiunilor; defecte provocate de materiale furnizate de beneficiar ori de lucrări executate de terți; evenimente excepționale independente de execuție. Excluderile se aplică numai în măsura în care există legătură cauzală cu defectul reclamat și nu limitează drepturile legale ale beneficiarului.";
+ const exclusionsRu="Гарантия на выполнение работ не распространяется на дефекты, причина которых не связана с работами VALMEX и установлена в результате проверки: последующие вмешательства или изменения, выполненные заказчиком либо третьими лицами; механические повреждения после приёмки; деформации или просадки существующих элементов, не входивших в согласованный объём работ; эксплуатация или обслуживание с нарушением инструкций; дефекты, вызванные материалами заказчика или работами третьих лиц; чрезвычайные события, не связанные с выполнением работ. Исключения применяются только при наличии причинной связи с заявленным дефектом и не ограничивают законные права заказчика.";
+ const coverage={
+  acoperis:["Sunt acoperite operațiunile de montaj ale învelitorii și accesoriilor prevăzute în contract/deviz, inclusiv fixările, îmbinările, racordurile și etanșările executate de VALMEX, în limita lucrărilor recepționate.","Покрываются работы по монтажу кровельного покрытия и комплектующих, предусмотренных договором/сметой, включая крепления, соединения, примыкания и герметизацию, выполненные VALMEX, в пределах принятых работ."],
+  fatada_decorativa:["Sunt acoperite lucrările de pregătire, montaj și finisare a fațadei decorative, numai pentru straturile, sistemele și operațiunile incluse în contract/deviz și executate de VALMEX.","Покрываются подготовительные, монтажные и отделочные работы по декоративному фасаду только в отношении слоёв, систем и операций, включённых в договор/смету и выполненных VALMEX."],
+  fatada_amk:["Sunt acoperite lucrările de montaj al sistemului de fațadă AMK, al elementelor de fixare și al îmbinărilor incluse în contract/deviz și executate de VALMEX.","Покрываются работы по монтажу фасадной системы AMK, крепёжных элементов и соединений, включённых в договор/смету и выполненных VALMEX."],
+  pavaj:["Sunt acoperite lucrările de pregătire a stratului suport, montaj și finisare a pavajului, numai în măsura în care acestea sunt prevăzute în contract/deviz și executate de VALMEX.","Покрываются работы по подготовке основания, укладке и завершению мощения только в той части, которая предусмотрена договором/сметой и выполнена VALMEX."],
+  gard:["Sunt acoperite lucrările de montaj și fixare a gardului și a elementelor aferente, în limitele operațiunilor incluse în contract/deviz și executate de VALMEX.","Покрываются работы по монтажу и креплению ограждения и относящихся к нему элементов в пределах операций, включённых в договор/смету и выполненных VALMEX."],
+  poarta:["Sunt acoperite lucrările de montaj și reglare a porții și a elementelor aferente, numai pentru operațiunile incluse în contract/deviz și executate de VALMEX.","Покрываются работы по монтажу и регулировке ворот и относящихся к ним элементов только в пределах операций, включённых в договор/смету и выполненных VALMEX."],
+  renovare:["Sunt acoperite numai operațiunile de renovare exterioară descrise în contract/deviz și executate efectiv de VALMEX.","Покрываются только работы по наружному ремонту, описанные в договоре/смете и фактически выполненные VALMEX."],
+  alta:["Sunt acoperite exclusiv operațiunile descrise expres în contract/deviz și executate de VALMEX, identificate în prezentul certificat.","Покрываются исключительно операции, прямо указанные в договоре/смете, выполненные VALMEX и перечисленные в настоящем сертификате."]
+ };
+ const chosen=coverage[category]||coverage.alta;
+ return {terms:termsRo,termsRu:termsRu,coverage:chosen[0],coverageRu:chosen[1],exclusions:exclusionsRo,exclusionsRu:exclusionsRu};
+}
+let currentWarrantyDefaults=null;
+function applyWarrantyDefaults(category,force){
+ const next=warrantyDefaults(category);
+ const pairs=[["terms","terms"],["termsRu","termsRu"],["coverage","coverage"],["coverageRu","coverageRu"],["exclusions","exclusions"],["exclusionsRu","exclusionsRu"]];
+ pairs.forEach(pair=>{
+  const field=$(pair[0]),key=pair[1];
+  if(force||!field.value||currentWarrantyDefaults&&field.value===currentWarrantyDefaults[key])field.value=next[key];
+ });
+ currentWarrantyDefaults=next;
+}
 function populateEditor(){
  const p=selectedProject,c=selectedClient;
  $("clientName").value=fullName(c);$("clientCode").value=c.client_code||"";
  $("projectName").value=p.title;$("projectCode").value=p.project_code;
  $("clientPhone").value=c.phone||"";$("projectAddress").value=p.address||c.address||c.locality||"";
- const managerName="";$("projectManager").value=profiles.find(x=>x.id===p.manager_id)?.full_name||"Neatribuit";
+ $("projectManager").value=profiles.find(x=>x.id===p.manager_id)?.full_name||"Neatribuit";
  $("issuer").value=profile.full_name;
  $("selectedProjectLabel").textContent=p.project_code+" · "+fullName(c);
  const acceptanceDocs=documents.filter(x=>x.project_id===p.id&&["act_predare_primire","act_receptie","proces_verbal_receptie","protocol_receptie","receptie"].includes(x.category));
@@ -166,12 +298,18 @@ function populateEditor(){
  const matching=contracts.filter(x=>x.project_id===p.id);
  $("contractId").innerHTML='<option value="">Fără contract asociat</option>'+matching.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.contract_code)+' · '+esc(x.title)+'</option>').join("");
  const contract=matching.find(x=>x.status==="semnat")||matching[0];
- if(contract){$("contractId").value=contract.id;if(contract.warranty_terms&&!$("terms").value)$("terms").value=contract.warranty_terms}
- $("acceptanceDate").value="";$("endDate").value="";$("workCategory").value="";
- 
- $("coverage").value="";$("exclusions").value="";
+ if(contract)$("contractId").value=contract.id;
+ ["terms","termsRu","coverage","coverageRu","exclusions","exclusionsRu","materialsDetails","materialsDetailsRu","manufacturerWarrantyTerms","manufacturerWarrantyTermsRu","manufacturerWarrantyReference"].forEach(id=>$(id).value="");
+ $("acceptanceDate").value="";$("endDate").value="";
+ const inferred=inferWorkCategory(p.work_type||p.title);$("workCategory").value=inferred;
+ currentWarrantyDefaults=null;applyWarrantyDefaults(inferred,true);
  $("editorOverlay").classList.add("show");
 }
+function addYearsISO(date,years){
+ const [y,m,d]=date.split("-").map(Number),targetYear=y+years,lastDay=new Date(targetYear,m,0).getDate();
+ return [targetYear,String(m).padStart(2,"0"),String(Math.min(d,lastDay)).padStart(2,"0")].join("-");
+}
+
 function makeCode(id){return "VMX-G-"+new Date().getFullYear()+"-"+id.replace(/-/g,"").slice(0,10).toUpperCase()}
 function updateDurationRules(){
  const type=$("warrantyType").value,years=Number($("durationYears").value||5);
@@ -194,74 +332,185 @@ function syncWarrantyEnd(){
 }
 async function saveWarrantyPdfToProject(w,project,client){
  if(typeof html2pdf!=="function")throw new Error("Generatorul PDF nu este disponibil. Reîncarcă pagina și încearcă din nou.");
- const source=$("printArea").querySelector(".preview");
+ const source=$("printArea").querySelector(".warranty-document")||$("printArea").querySelector(".preview");
  if(!source)throw new Error("Certificatul nu este pregătit pentru generarea PDF.");
+ const bilingual=isBilingualWarranty(w);
+ const existing=documents.find(d=>d.project_id===project.id&&d.category==="garantie"&&(d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"));
+ if(existing&&!bilingual)throw new Error("Certificatul a fost emis în formatul anterior. PDF-ul original se păstrează nemodificat.");
  const host=document.createElement("div");
- host.style.cssText="position:fixed;left:-12000px;top:0;width:210mm;background:#fff;z-index:-1";
- if(!source.querySelector("[data-valmex-pdf-icon]")){const sourceIcon=document.createElement("img");sourceIcon.src=window.VALMEX_PDF_BRAND_SRC;sourceIcon.alt="VALMEX";sourceIcon.setAttribute("data-valmex-pdf-icon","1");sourceIcon.style.cssText="width:14mm;height:14mm;object-fit:contain;flex:0 0 14mm";const sourceHeader=source.querySelector(".previewhead");if(sourceHeader)sourceHeader.insertBefore(sourceIcon,sourceHeader.firstChild);}
+ host.style.cssText="position:fixed;left:-12000px;top:0;width:210mm;margin:0;padding:0;background:#fff;z-index:-1";
  const clone=source.cloneNode(true);
- clone.style.cssText="box-sizing:border-box;display:block;width:210mm;height:auto;min-height:0;margin:0;padding:10mm;border:0;border-radius:0;background:#fff;color:#202124;font-family:Arial,sans-serif;font-size:10pt";
- const warrantyHeader=clone.querySelector(".previewhead");if(warrantyHeader&&!warrantyHeader.querySelector("[data-valmex-pdf-icon]")){const icon=document.createElement("img");icon.src=window.VALMEX_PDF_BRAND_SRC;icon.alt="VALMEX";icon.setAttribute("data-valmex-pdf-icon","1");icon.style.cssText="width:14mm;height:14mm;object-fit:contain;flex:0 0 14mm";warrantyHeader.insertBefore(icon,warrantyHeader.firstChild);}
- const signatures=clone.querySelector(".signature");if(signatures)signatures.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:18mm;margin-top:9mm;padding-top:0";
- clone.querySelectorAll("canvas").forEach(canvas=>{try{const img=document.createElement("img");img.src=canvas.toDataURL("image/png");img.style.cssText="width:26mm;height:26mm";canvas.replaceWith(img)}catch(e){}});
+ clone.style.cssText="box-sizing:border-box;display:block;width:210mm;height:auto;min-height:0;margin:0;padding:0;border:0;background:#fff;color:#202124;font-family:Arial,sans-serif";
+ const pages=Array.from(clone.querySelectorAll(".warranty-page"));
+ pages.forEach((page,index)=>{
+  page.style.cssText="box-sizing:border-box;display:block;position:relative;width:210mm;height:297mm;min-height:297mm;max-height:297mm;margin:0;padding:10mm;overflow:hidden;border:0;border-radius:0;background:#fff;color:#202124;font-family:Arial,Helvetica,sans-serif;page-break-after:"+(index===pages.length-1?"auto":"always")+";break-after:"+(index===pages.length-1?"auto":"page");
+ });
+ clone.querySelectorAll("canvas").forEach(canvas=>{try{const img=document.createElement("img");img.src=canvas.toDataURL("image/png");img.style.cssText="width:18mm;height:18mm;object-fit:contain";canvas.replaceWith(img)}catch(e){}});
  host.appendChild(clone);document.body.appendChild(host);
  try{
-  const filename=w.warranty_code+".pdf";
   await window.VALMEX_PDF_WAIT_FOR_IMAGES(host);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const overflowing=pages.find(page=>page.scrollHeight>page.clientHeight+8);
+  if(bilingual&&overflowing)throw new Error("Conținutul paginii "+(pages.indexOf(overflowing)+1)+" depășește o foaie A4. Redu textul din formular.");
+  const filename=existing?.file_name||w.warranty_code+".pdf";
+  const path=existing?.storage_path||project.client_id+"/"+project.id+"/documente/"+filename;
   const blob=await html2pdf().set({
    margin:0,filename,
    image:{type:"jpeg",quality:0.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,windowWidth:794},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,windowWidth:794,imageTimeout:15000},
    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-   pagebreak:{mode:["avoid-all","css","legacy"]}
+   pagebreak:{mode:["css","legacy"],after:bilingual?".warranty-page:first-child":".preview"}
   }).from(clone).outputPdf("blob");
   if(!blob||blob.size<1000)throw new Error("Fișierul PDF generat este gol sau incomplet.");
-  const path=project.client_id+"/"+project.id+"/documente/"+w.warranty_code+".pdf";
-  const existing=documents.find(d=>d.project_id===project.id&&d.category==="garantie"&&d.file_name===filename);
-  const {error:uploadError}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:true});
+  const pdfBytes=await blob.arrayBuffer();
+  const pdfText=new TextDecoder().decode(pdfBytes);
+  const pageCount=(pdfText.match(/\/Type\s*\/Page\b/g)||[]).length;
+  if(bilingual&&pageCount!==2)throw new Error("PDF-ul trebuie să conțină exact 2 pagini A4 (RO și RU). Au fost detectate "+pageCount+".");
+  if(!bilingual&&pageCount!==1)throw new Error("PDF-ul istoric trebuie să păstreze o singură pagină.");
+  const {error:uploadError}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:!!existing});
   if(uploadError)throw uploadError;
   if(!existing){
+   const metadata={
+    warranty_id:w.id,document_stage:"original",
+    languages:bilingual?["ro","ru"]:["ro"],
+    page_count:pageCount,
+    print_mode:bilingual?"duplex-long-edge":"simplex",
+    guarantee_execution_years:5,
+    manufacturer_warranty_separate:true
+   };
    const {error:insertError}=await db.from("documents").insert({
     client_id:project.client_id,project_id:project.id,file_name:filename,
     storage_path:path,category:"garantie",document_number:w.warranty_code,
-    metadata:{warranty_id:w.id,document_stage:"original"},verification_status:"generated",uploaded_by:profile.id
+    document_date:w.acceptance_date||w.start_date,metadata,verification_status:"generated",
+    uploaded_by:profile.id,version:1
    });
    if(insertError){
-    const {data:recheck,error:checkError}=await db.from("documents").select("id,file_name,storage_path,category,project_id").eq("project_id",project.id).eq("category","garantie").eq("file_name",filename).limit(1).maybeSingle();
+    const {data:recheck,error:checkError}=await db.from("documents").select("id,file_name,storage_path,category,project_id,metadata,created_at,version,related_document_id").eq("project_id",project.id).eq("category","garantie").eq("file_name",filename).limit(1).maybeSingle();
     if(checkError||!recheck)throw insertError;
     documents=documents.filter(d=>d.id!==recheck.id);documents.unshift(recheck);
    }else{
-    const {data:saved}=await db.from("documents").select("id,file_name,storage_path,category,project_id").eq("project_id",project.id).eq("category","garantie").eq("file_name",filename).limit(1).maybeSingle();
+    const {data:saved}=await db.from("documents").select("id,file_name,storage_path,category,project_id,metadata,created_at,version,related_document_id").eq("project_id",project.id).eq("category","garantie").eq("file_name",filename).limit(1).maybeSingle();
     if(saved)documents.unshift(saved);
    }
   }
-  return {filename,path,reused:!!existing};
+  return {filename,path,pageCount,bilingual,reused:!!existing};
  }finally{host.remove()}
 }
-function certificateMarkup(w,project,client,issuer){
+function isBilingualWarranty(w){
+ return !!(w&&w.warranty_terms_ru&&w.coverage_details_ru);
+}
+function warrantyBrandHeader(qrId,qrLabel){
+ return '<div class="previewhead"><div style="display:flex;align-items:center;gap:9px"><img data-valmex-pdf-icon="1" src="'+window.VALMEX_PDF_BRAND_SRC+'" alt="VALMEX" style="width:14mm;height:14mm;object-fit:contain;flex:0 0 14mm"><div><div style="font-size:25px;font-weight:900;letter-spacing:-1px">VAL<span style="color:#e30613">MEX</span></div><div style="font-size:9px;letter-spacing:2px;color:#777;margin-top:3px">ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE</div></div></div><div class="qrwrap"><div id="'+qrId+'"></div><small>'+esc(qrLabel)+'</small></div></div>';
+}
+function legacyCertificateMarkup(w,project,client,issuer){
  const contract=contracts.find(x=>x.id===w.contract_id);
  const category=({acoperis:"Acoperiș",fatada_decorativa:"Fațadă decorativă",fatada_amk:"Fațadă AMK"})[w.work_category]||w.work_category||project.work_type||"—";
  return '<article class="preview"><div class="previewhead"><div style="display:flex;align-items:center;gap:9px"><img data-valmex-pdf-icon="1" src="'+window.VALMEX_PDF_BRAND_SRC+'" alt="VALMEX" style="width:14mm;height:14mm;object-fit:contain;flex:0 0 14mm"><div><div style="font-size:25px;font-weight:900;letter-spacing:-1px">VAL<span style="color:#e30613">MEX</span></div><div style="font-size:9px;letter-spacing:2px;color:#777;margin-top:3px">ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE</div></div></div><div class="qrwrap"><div id="certificateQr"></div><small>Verificare certificat</small></div></div><div style="text-align:center;margin:10mm 0 7mm"><div style="font-size:10px;letter-spacing:2px;color:#e30613;font-weight:bold">DOCUMENT DE GARANȚIE</div><h2 style="margin:8px 0">CERTIFICAT DE GARANȚIE</h2><div style="font-size:12px;color:#555">Nr. '+esc(w.warranty_code)+'</div></div><h3>1. Beneficiar și lucrare</h3><div class="previewgrid">'+[['Beneficiar',fullName(client)],['Cod client',client.client_code],['Adresă lucrare',project.address||client.address||client.locality],['Proiect',project.title],['Cod proiect',project.project_code],['Categoria lucrării',category],['Contract',contract?.contract_code||"Nespecificat"]].map(x=>'<div class="previewitem"><small>'+esc(x[0])+'</small><strong>'+esc(x[1]||"—")+'</strong></div>').join("")+'</div><h3>2. Perioada de garanție</h3><div class="previewgrid"><div class="previewitem"><small>Data recepției / început</small><strong>'+dateRO(w.acceptance_date||w.start_date)+'</strong></div><div class="previewitem"><small>Durata</small><strong>5 ani</strong></div><div class="previewitem"><small>Data expirării</small><strong>'+dateRO(w.end_date)+'</strong></div></div><h3>3. Condiții de garanție</h3><p style="font-size:12px;line-height:1.7;white-space:pre-wrap">'+esc(w.warranty_terms)+'</p><h3>4. Lucrări acoperite</h3><p style="font-size:12px;line-height:1.7;white-space:pre-wrap">'+esc(w.coverage_details)+'</p><h3>5. Excluderi și limite</h3><p style="font-size:12px;line-height:1.7;white-space:pre-wrap">'+esc(w.exclusions||"Nu sunt indicate excluderi suplimentare în acest certificat.")+'</p><div class="signature"><div>Beneficiar<br><br>Nume, semnătură și data</div><div>VALMEX<br><br>'+esc(issuer)+'<br>Fondator VALMEX</div></div><div style="display:flex;justify-content:space-between;align-items:end;border-top:1px solid #ddd;margin-top:10mm;padding-top:8px;font-size:9px;color:#777"><span>VALMEX · valmex.md</span><span>'+esc(w.warranty_code)+'</span></div></article>';
+}
+function certificatePageMarkup(w,project,client,issuer,language){
+ const ro=language==="ro";
+ const t=ro?{
+  qr:"Verificare certificat",eyebrow:"CERTIFICAT DE GARANȚIE · PAGINA 1/2",title:"CERTIFICAT DE GARANȚIE",
+  beneficiary:"Beneficiar",clientCode:"Cod client",phone:"Telefon",address:"Adresa lucrării",project:"Proiect",projectCode:"Cod proiect",category:"Categoria lucrării",contract:"Contract",
+  period:"Perioada garanției pentru execuție VALMEX",start:"Data începerii",end:"Data expirării",duration:"Durata",years:"5 ani",
+  terms:"Condițiile garanției",coverage:"Lucrări acoperite",materials:"Materiale și produse montate",manufacturer:"Garanția producătorului",reference:"Document de referință",
+  noMaterials:"Materialele se identifică în deviz, factură și documentele de livrare ale proiectului. Termenele producătorilor se aplică separat, numai conform documentelor oficiale aferente produselor.",
+  noManufacturer:"Nu a fost introdus un termen distinct al producătorului. Nu se presupune și nu se extinde prin prezentul certificat un termen de garanție pentru material.",
+  noReference:"Nu a fost indicată o referință de document.",manufacturerNote:"Condițiile producătorului se aplică separat de garanția de execuție VALMEX și se interpretează conform documentului oficial al producătorului.",
+  exclusions:"Situații neacoperite de garanția comercială pentru execuție",procedure:"Cum se solicită garanția",
+  procedureText:"Beneficiarul transmite codul certificatului, adresa obiectului și descrierea defectului la +373 780 26212 sau Valmex.md@gmail.com. VALMEX înregistrează solicitarea, examinează cauza și comunică măsurile aplicabile. Defectele imputabile execuției se remediază în condițiile legii și ale contractului.",
+  clientSign:"Beneficiar · Nume, semnătură și data",valmexSign:"VALMEX · Reprezentant autorizat",footer:"PAGINA 1/2 · ROMÂNĂ"
+ }:{
+  qr:"Проверка сертификата",eyebrow:"ГАРАНТИЙНЫЙ СЕРТИФИКАТ · СТРАНИЦА 2/2",title:"ГАРАНТИЙНЫЙ СЕРТИФИКАТ",
+  beneficiary:"Заказчик",clientCode:"Код клиента",phone:"Телефон",address:"Адрес объекта",project:"Проект",projectCode:"Код проекта",category:"Категория работ",contract:"Договор",
+  period:"Гарантийный срок на работы VALMEX",start:"Дата начала",end:"Дата окончания",duration:"Срок",years:"5 лет",
+  terms:"Условия гарантии",coverage:"Работы, на которые распространяется гарантия",materials:"Установленные материалы и изделия",manufacturer:"Гарантия производителя",reference:"Документ-основание",
+  noMaterials:"Материалы указываются в смете, счёте и документах поставки по проекту. Гарантийные сроки производителей применяются отдельно и только на основании официальных документов на соответствующую продукцию.",
+  noManufacturer:"Отдельный гарантийный срок производителя не указан. Настоящий сертификат не предполагает и не продлевает гарантийный срок на материал.",
+  noReference:"Ссылка на документ не указана.",manufacturerNote:"Условия производителя действуют отдельно от гарантии на выполнение работ VALMEX и применяются согласно официальному документу производителя.",
+  exclusions:"Случаи, не покрываемые коммерческой гарантией на выполнение работ",procedure:"Как обратиться по гарантии",
+  procedureText:"Заказчик сообщает номер сертификата, адрес объекта и описание дефекта по телефону +373 780 26212 или по адресу Valmex.md@gmail.com. VALMEX регистрирует обращение, проверяет причину и сообщает применимые меры. Недостатки, относимые к выполнению работ, устраняются в соответствии с законом и договором.",
+  clientSign:"Заказчик · Ф.И.О., подпись и дата",valmexSign:"VALMEX · Уполномоченный представитель",footer:"СТРАНИЦА 2/2 · РУССКИЙ"
+ };
+ const categoryNames=ro?{
+  acoperis:"Acoperiș",fatada_decorativa:"Fațadă decorativă",fatada_amk:"Fațadă AMK",pavaj:"Pavaj",gard:"Gard",poarta:"Poartă",renovare:"Renovare exterioară",alta:"Altă lucrare"
+ }:{
+  acoperis:"Кровля",fatada_decorativa:"Декоративный фасад",fatada_amk:"Фасад AMK",pavaj:"Мощение",gard:"Ограждение",poarta:"Ворота",renovare:"Наружный ремонт",alta:"Другие работы"
+ };
+ const category=categoryNames[w.work_category]||w.work_category||project.work_type||"—";
+ const details=ro?w.materials_details:(w.materials_details_ru||w.materials_details);
+ const manufacturer=ro?w.manufacturer_warranty_terms:(w.manufacturer_warranty_terms_ru||w.manufacturer_warranty_terms);
+ const dateFormat=ro?dateRO:(v=>v?new Date(v+"T00:00:00").toLocaleDateString("ru-RU"):"—");
+ const clientRows=[
+  [t.beneficiary,fullName(client)],[t.clientCode,client.client_code],[t.phone,client.phone],
+  [t.address,project.address||client.address||client.locality],[t.project,project.title],[t.projectCode,project.project_code],
+  [t.category,category],[t.contract,contracts.find(x=>x.id===w.contract_id)?.contract_code||"—"]
+ ];
+ const infoHtml=clientRows.map(x=>'<div class="previewitem"><small>'+esc(x[0])+'</small><strong>'+esc(x[1]||"—")+'</strong></div>').join("");
+ const dataForMaterials=details||t.noMaterials;
+ const dataForManufacturer=manufacturer||t.noManufacturer;
+ const exclusions=ro?w.exclusions:w.exclusions_ru;
+ const qrId=ro?"certificateQrRo":"certificateQrRu";
+ return '<article class="preview warranty-page" lang="'+(ro?"ro":"ru")+'">'+
+  warrantyBrandHeader(qrId,t.qr)+
+  '<div class="warranty-title"><div class="eyebrow">'+t.eyebrow+'</div><h2>'+t.title+'</h2><div class="cert-number">Nr. / № '+esc(w.warranty_code)+'</div></div>'+
+  '<div class="warranty-section"><h3>1. '+(ro?"Beneficiar și identificarea lucrării":"Заказчик и сведения о работах")+'</h3><div class="previewgrid">'+infoHtml+'</div></div>'+
+  '<div class="warranty-section"><h3>2. '+t.period+'</h3><div class="warranty-period"><div class="previewitem"><small>'+t.start+'</small><strong>'+dateFormat(w.acceptance_date||w.start_date)+'</strong></div><div class="previewitem"><small>'+t.duration+'</small><strong>'+t.years+'</strong></div><div class="previewitem"><small>'+t.end+'</small><strong>'+dateFormat(w.end_date)+'</strong></div></div><div class="warranty-highlight" style="margin-top:1.5mm">'+(ro?"Garanția de 5 ani privește execuția lucrărilor VALMEX. Garanțiile materialelor sunt distincte.":"Пятилетняя гарантия относится к выполнению работ VALMEX. Гарантии на материалы являются отдельными.")+'</div></div>'+
+  '<div class="warranty-section"><h3>3. '+t.terms+'</h3><p>'+esc(ro?w.warranty_terms:w.warranty_terms_ru)+'</p></div>'+
+  '<div class="warranty-section"><h3>4. '+t.coverage+'</h3><p>'+esc(ro?w.coverage_details:w.coverage_details_ru)+'</p></div>'+
+  '<div class="warranty-section"><h3>5. '+t.materials+'</h3><p>'+esc(dataForMaterials)+'</p><p style="margin-top:1mm">'+esc(t.manufacturerNote)+'</p><div style="margin-top:1mm"><strong style="font-size:7.5pt">'+esc(t.manufacturer)+': </strong><span style="font-size:7.5pt;white-space:pre-wrap">'+esc(dataForManufacturer)+'</span></div><div style="margin-top:.8mm"><strong style="font-size:7pt">'+esc(t.reference)+': </strong><span style="font-size:7pt">'+esc(w.manufacturer_warranty_reference||t.noReference)+'</span></div></div>'+
+  '<div class="warranty-section"><h3>6. '+t.exclusions+'</h3><p>'+esc(exclusions||"—")+'</p></div>'+
+  '<div class="warranty-section"><h3>7. '+t.procedure+'</h3><p>'+esc(t.procedureText)+'</p></div>'+
+  '<div class="signature"><div>'+esc(t.clientSign)+'<br><br>____________________________</div><div>'+esc(t.valmexSign)+'<br>'+esc(issuer)+'<br>____________________________</div></div>'+
+  '<div class="warranty-footer"><span>VALMEX · valmex.md · +373 780 26212</span><span>'+esc(w.warranty_code)+' · '+t.footer+'</span></div>'+
+ '</article>';
+}
+function certificateMarkup(w,project,client,issuer){
+ if(!isBilingualWarranty(w))return legacyCertificateMarkup(w,project,client,issuer);
+ return '<div class="warranty-document">'+certificatePageMarkup(w,project,client,issuer,"ro")+certificatePageMarkup(w,project,client,issuer,"ru")+'</div>';
+}
+function renderCertificateQrs(w){
+ if(!window.QRCode||!w?.warranty_code)return;
+ const value="https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(w.warranty_code);
+ ["certificateQr","certificateQrRo","certificateQrRu"].forEach(id=>{
+  const node=$(id);if(!node)return;node.innerHTML="";
+  new QRCode(node,{text:value,width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
+ });
 }
 async function generate(e){
  e.preventDefault();if(!selectedProject||!selectedClient)return;
  const acceptanceDate=$("acceptanceDate").value,category=$("workCategory").value,acceptanceDocumentId=$("acceptanceDocumentId").value;
  if(!acceptanceDate||!category||!acceptanceDocumentId){toast("Selectează categoria, data recepției și documentul de predare/recepție.");return}
  if(acceptanceDate>new Date().toISOString().slice(0,10)){toast("Data recepției nu poate fi în viitor.");return}
- const terms=$("terms").value.trim(),coverage=$("coverage").value.trim();
- if(!terms||!coverage){toast("Completează condițiile și lucrările acoperite de garanție.");return}
+ const terms=$("terms").value.trim(),coverage=$("coverage").value.trim(),exclusions=$("exclusions").value.trim();
+ const termsRu=$("termsRu").value.trim(),coverageRu=$("coverageRu").value.trim(),exclusionsRu=$("exclusionsRu").value.trim();
+ if(!terms||!coverage||!termsRu||!coverageRu||!exclusions||!exclusionsRu){toast("Completează condițiile, lucrările acoperite și excluderile în ambele limbi.");return}
  const btn=$("generateBtn");btn.disabled=true;btn.textContent="Se înregistrează...";let issuedWarranty=null;
  try{
-  const {data,error}=await db.rpc("valmex_issue_warranty",{p_project_id:selectedProject.id,p_client_id:selectedClient.id,p_contract_id:$("contractId").value||null,p_work_category:category,p_acceptance_date:acceptanceDate,p_acceptance_document_id:acceptanceDocumentId,p_warranty_terms:terms,p_coverage_details:coverage,p_exclusions:$("exclusions").value.trim()||null});
-  if(error)throw error;const saved=data;issuedWarranty=saved;
-  $("editorOverlay").classList.remove("show");$("printArea").innerHTML=certificateMarkup(saved,selectedProject,selectedClient,profile.full_name);
-  if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(saved.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
-  await new Promise(resolve=>setTimeout(resolve,150));
+  const {data,error}=await db.rpc("valmex_issue_warranty",{
+   p_project_id:selectedProject.id,p_client_id:selectedClient.id,p_contract_id:$("contractId").value||null,
+   p_work_category:category,p_acceptance_date:acceptanceDate,p_acceptance_document_id:acceptanceDocumentId,
+   p_warranty_terms:terms,p_coverage_details:coverage,p_exclusions:exclusions,
+   p_warranty_terms_ru:termsRu,p_coverage_details_ru:coverageRu,p_exclusions_ru:exclusionsRu,
+   p_materials_details:$("materialsDetails").value.trim()||null,
+   p_materials_details_ru:$("materialsDetailsRu").value.trim()||null,
+   p_manufacturer_warranty_terms:$("manufacturerWarrantyTerms").value.trim()||null,
+   p_manufacturer_warranty_terms_ru:$("manufacturerWarrantyTermsRu").value.trim()||null,
+   p_manufacturer_warranty_reference:$("manufacturerWarrantyReference").value.trim()||null
+  });
+  if(error)throw error;
+  const saved=data;issuedWarranty=saved;
+  $("editorOverlay").classList.remove("show");
+  $("printArea").innerHTML=certificateMarkup(saved,selectedProject,selectedClient,profile.full_name);
+  renderCertificateQrs(saved);
+  await new Promise(resolve=>setTimeout(resolve,180));
   const archived=await saveWarrantyPdfToProject(saved,selectedProject,selectedClient);
   await loadWarranties();
   openSaved(saved.id);
-  toast("Certificatul "+saved.warranty_code+" a fost generat și arhivat. Îl poți vizualiza, descărca sau imprima manual.");
- }catch(err){toast(issuedWarranty?"Certificatul "+issuedWarranty.warranty_code+" a fost emis, dar PDF-ul nu a putut fi arhivat automat: "+(err.message||String(err)):"Certificatul nu a fost emis: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Generează certificatul PDF"}
+  toast("Certificatul "+saved.warranty_code+" a fost generat și arhivat în PDF bilingv RO/RU, 2 pagini A4.");
+ }catch(err){
+  toast(issuedWarranty?"Certificatul "+issuedWarranty.warranty_code+" a fost emis, dar PDF-ul nu a putut fi arhivat automat: "+(err.message||String(err)):"Certificatul nu a fost emis: "+(err.message||String(err)));
+ }finally{btn.disabled=false;btn.textContent="Generează PDF bilingv RO / RU"}
 }
 async function printWarrantyPreview(title){
  try{await window.VALMEX_PDF_WAIT_FOR_IMAGES($("printArea"));}
@@ -273,23 +522,38 @@ async function openSaved(id){
  const w=warranties.find(x=>x.id===id);if(!w){toast("Certificatul nu a fost găsit.");return}
  selectedProject=projects.find(p=>p.id===w.project_id);selectedClient=clients.find(c=>c.id===w.client_id);
  if(!selectedProject||!selectedClient){toast("Datele proiectului sau clientului nu sunt disponibile.");return}
+ const bilingual=isBilingualWarranty(w);
  $("printArea").innerHTML=certificateMarkup(w,selectedProject,selectedClient,profile.full_name);
  $("printArea").style.display="block";
- if(window.QRCode)new QRCode($("certificateQr"),{text:"https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(w.warranty_code),width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
- const savedPdf=documents.find(d=>d.project_id===w.project_id&&d.category==="garantie"&&(d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"));
+ renderCertificateQrs(w);
+ const matches=documents.filter(d=>d.project_id===w.project_id&&d.category==="garantie"&&(d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"));
+ matches.sort((a,b)=>{
+  const aBilingual=Array.isArray(a.metadata?.languages)&&a.metadata.languages.includes("ru")?1:0;
+  const bBilingual=Array.isArray(b.metadata?.languages)&&b.metadata.languages.includes("ru")?1:0;
+  return bBilingual-aBilingual||String(b.created_at||"").localeCompare(String(a.created_at||""));
+ });
+ const savedPdf=matches[0]||null;
  const actions=document.createElement("div");actions.className="no-print formactions";actions.style.cssText="justify-content:flex-start;margin:14px 0";
  if(!w.issued_at){
   const warning=document.createElement("div");warning.className="notice";warning.style.marginTop="10px";warning.textContent="Această înregistrare nu are dată oficială de emitere. Nu poate fi tratată sau regenerată ca certificat emis. Verifică documentele și folosește procedura oficială de emitere.";actions.appendChild(warning);
- }else if(savedPdf){
-  const printBtn=document.createElement("button");printBtn.className="btn primary";printBtn.textContent="Imprimă certificatul";printBtn.onclick=()=>printWarrantyPreview("Certificat "+(w.warranty_code||"VALMEX"));actions.appendChild(printBtn);
-  const openBtn=document.createElement("button");openBtn.className="btn";openBtn.textContent="Deschide PDF arhivat";openBtn.onclick=async()=>{const tab=window.open("about:blank","_blank");if(!tab){toast("Browserul a blocat deschiderea filei. Permite ferestrele pop-up pentru valmex.md și încearcă din nou.");return}tab.document.title="Se deschide certificatul VALMEX…";tab.document.body.innerHTML="<p style=\"font:14px Arial,sans-serif;padding:24px\">Se încarcă certificatul PDF…</p>";try{const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(savedPdf.storage_path,3600);if(error||!data?.signedUrl)throw error||Error("Link PDF indisponibil.");tab.location.href=data.signedUrl}catch(err){try{tab.close()}catch(e){}toast("PDF-ul nu poate fi deschis: "+(err.message||"link indisponibil"))}};actions.appendChild(openBtn);
-  const downloadBtn=document.createElement("button");downloadBtn.className="btn";downloadBtn.textContent="Descarcă PDF";downloadBtn.onclick=async()=>{try{const {data,error}=await db.storage.from("valmex-clienti").download(savedPdf.storage_path);if(error||!data)throw error||Error("Fișier indisponibil.");const url=URL.createObjectURL(data),link=document.createElement("a");link.href=url;link.download=savedPdf.file_name||w.warranty_code+".pdf";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(err){toast("PDF-ul nu poate fi descărcat: "+(err.message||String(err)))}};actions.appendChild(downloadBtn);
-  const repairBtn=document.createElement("button");repairBtn.className="btn";repairBtn.textContent="Regenerează PDF arhivat";repairBtn.onclick=async()=>{repairBtn.disabled=true;try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);toast("PDF-ul a fost regenerat în arhivă.")}catch(err){toast("Regenerarea a eșuat: "+(err.message||String(err)))}finally{repairBtn.disabled=false}};actions.appendChild(repairBtn);
  }else{
-  const repairBtn=document.createElement("button");repairBtn.className="btn primary";repairBtn.textContent="Regenerează și arhivează PDF";repairBtn.onclick=async()=>{repairBtn.disabled=true;repairBtn.textContent="Se generează...";try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();toast("PDF-ul "+w.warranty_code+" a fost regenerat și arhivat.");openSaved(w.id)}catch(err){toast("PDF-ul nu a putut fi arhivat: "+(err.message||String(err)))}finally{repairBtn.disabled=false;repairBtn.textContent="Regenerează și arhivează PDF"}};
-  actions.appendChild(repairBtn);
-  const printBtn=document.createElement("button");printBtn.className="btn";printBtn.textContent="Imprimă direct";printBtn.onclick=()=>printWarrantyPreview("Certificat VALMEX");actions.appendChild(printBtn);
-  const warning=document.createElement("div");warning.className="notice";warning.style.marginTop="10px";warning.textContent="În registru există certificatul, dar PDF-ul nu este arhivat. Poți reface fișierul din datele salvate, fără a emite un certificat nou.";actions.appendChild(warning);
+  if(savedPdf){
+   const printBtn=document.createElement("button");printBtn.className="btn primary";printBtn.textContent="Imprimă certificatul";printBtn.onclick=()=>printWarrantyPreview("Certificat "+(w.warranty_code||"VALMEX"));actions.appendChild(printBtn);
+   const openBtn=document.createElement("button");openBtn.className="btn";openBtn.textContent="Deschide PDF arhivat";openBtn.onclick=async()=>{const tab=window.open("about:blank","_blank");if(!tab){toast("Browserul a blocat deschiderea filei. Permite ferestrele pop-up pentru valmex.md și încearcă din nou.");return}tab.document.title="Se deschide certificatul VALMEX…";tab.document.body.innerHTML="<p style=\"font:14px Arial,sans-serif;padding:24px\">Se încarcă certificatul PDF…</p>";try{const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(savedPdf.storage_path,3600);if(error||!data?.signedUrl)throw error||Error("Link PDF indisponibil.");tab.location.href=data.signedUrl}catch(err){try{tab.close()}catch(e){}toast("PDF-ul nu poate fi deschis: "+(err.message||"link indisponibil"))}};actions.appendChild(openBtn);
+   const downloadBtn=document.createElement("button");downloadBtn.className="btn";downloadBtn.textContent="Descarcă PDF";downloadBtn.onclick=async()=>{try{const {data,error}=await db.storage.from("valmex-clienti").download(savedPdf.storage_path);if(error||!data)throw error||Error("Fișier indisponibil.");const url=URL.createObjectURL(data),link=document.createElement("a");link.href=url;link.download=savedPdf.file_name||w.warranty_code+".pdf";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(err){toast("PDF-ul nu poate fi descărcat: "+(err.message||String(err)))}};actions.appendChild(downloadBtn);
+   if(bilingual){
+    const repairBtn=document.createElement("button");repairBtn.className="btn";repairBtn.textContent="Regenerează PDF bilingv";repairBtn.onclick=async()=>{repairBtn.disabled=true;try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);toast("PDF-ul bilingv a fost regenerat în arhivă.")}catch(err){toast("Regenerarea a eșuat: "+(err.message||String(err)))}finally{repairBtn.disabled=false}};actions.appendChild(repairBtn);
+   }else{
+    const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent="Certificat emis înaintea formatului bilingv RO/RU. PDF-ul istoric și datele emise se păstrează nemodificate.";actions.appendChild(note);
+   }
+  }else if(bilingual){
+   const repairBtn=document.createElement("button");repairBtn.className="btn primary";repairBtn.textContent="Generează și arhivează PDF bilingv";repairBtn.onclick=async()=>{repairBtn.disabled=true;repairBtn.textContent="Se generează...";try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();toast("PDF-ul bilingv "+w.warranty_code+" a fost generat și arhivat.");openSaved(w.id)}catch(err){toast("PDF-ul nu a putut fi arhivat: "+(err.message||String(err)))}finally{repairBtn.disabled=false;repairBtn.textContent="Generează și arhivează PDF bilingv"}};actions.appendChild(repairBtn);
+  }else{
+   const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent="Certificatul este o înregistrare istorică în format românesc. Nu îl transformăm automat într-un certificat bilingv și nu modificăm termenii emiterii inițiale.";actions.appendChild(note);
+  }
+ }
+ if(bilingual){
+  const printNote=document.createElement("div");printNote.className="section-note";printNote.style.width="100%";printNote.textContent="Imprimare față-verso: pagina 1 RO, pagina 2 RU. Selectează A4 și întoarcere pe latura lungă (long edge).";actions.appendChild(printNote);
  }
  const closeBtn=document.createElement("button");closeBtn.className="btn";closeBtn.textContent="Închide certificatul";closeBtn.onclick=()=>{$("printArea").style.display="none";$("printArea").innerHTML=""};actions.appendChild(closeBtn);
  $("printArea").appendChild(actions);
@@ -301,8 +565,8 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 $("pickerList").addEventListener("click",e=>{const p=e.target.closest("[data-project]"),c=e.target.closest("[data-client]"),back=e.target.closest("[data-back-clients]");if(p)chooseProject(p.dataset.project);if(c)renderClientProjects(c.dataset.client);if(back)openPicker()});
 $("warrantyRows").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openSaved(b.dataset.open)});
 $("warrantyForm").addEventListener("submit",generate);
-$("contractId").addEventListener("change",()=>{const c=contracts.find(x=>x.id===$("contractId").value);if(c?.warranty_terms)$("terms").value=c.warranty_terms});
-$("acceptanceDate").addEventListener("change",()=>{const d=$("acceptanceDate").value;if(!d){$("endDate").value="";return}const x=new Date(d+"T00:00:00");x.setFullYear(x.getFullYear()+5);$("endDate").value=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")});
+$("workCategory").addEventListener("change",()=>applyWarrantyDefaults($("workCategory").value,false));
+$("acceptanceDate").addEventListener("change",()=>{const d=$("acceptanceDate").value;$("endDate").value=d?addYearsISO(d,5):""});
 $("projectPicker").addEventListener("click",e=>{if(e.target===$("projectPicker"))$("projectPicker").classList.remove("show")});
 $("editorOverlay").addEventListener("click",e=>{if(e.target===$("editorOverlay"))$("editorOverlay").classList.remove("show")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("projectPicker").classList.remove("show");$("editorOverlay").classList.remove("show")}});
