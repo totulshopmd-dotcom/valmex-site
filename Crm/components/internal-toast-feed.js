@@ -26,7 +26,25 @@ function init(){
    host.append(el);while(host.children.length>3)host.firstChild.remove();
    setTimeout(()=>{el.style.transition='opacity .4s';el.style.opacity='0';setTimeout(()=>el.remove(),450)},5000);
   }
-  async function unread(id){try{const {data,error}=await db.from('chat_conversations').select('staff_unread_count,status').eq('id',id).maybeSingle();return !error&&data&&Number(data.staff_unread_count)>0&&data.status!=='inchis';}catch(e){return false;}}
+  async function unread(id){
+   try{
+    const {data:conversation,error}=await db.from('chat_conversations').select('staff_unread_count,status,client_id,project_id').eq('id',id).maybeSingle();
+    if(error||!conversation||Number(conversation.staff_unread_count)<=0||conversation.status==='inchis')return false;
+    if(conversation.client_id){
+     const {data:client,error:clientError}=await db.from('clients').select('deleted_at').eq('id',conversation.client_id).maybeSingle();
+     if(clientError||!client||client.deleted_at)return false;
+    }
+    if(conversation.project_id){
+     const {data:project,error:projectError}=await db.from('projects').select('deleted_at,client_id').eq('id',conversation.project_id).maybeSingle();
+     if(projectError||!project||project.deleted_at)return false;
+     if(project.client_id){
+      const {data:client,error:clientError}=await db.from('clients').select('deleted_at').eq('id',project.client_id).maybeSingle();
+      if(clientError||!client||client.deleted_at)return false;
+     }
+    }
+    return true;
+   }catch(e){return false;}
+  }
   function stop(id){const p=pending.get(id);if(p){clearTimeout(p.timer);pending.delete(id);}}
   function schedule(id){const p=pending.get(id);if(!p)return;p.timer=setTimeout(async()=>{if(!(await unread(id))){stop(id);return;}if(p.count>=3){stop(id);return;}p.count++;toast(p.row,true);schedule(id);},60000);}
   const seen=new Set();let connectedOnce=false,lastConnectedAt=null;
