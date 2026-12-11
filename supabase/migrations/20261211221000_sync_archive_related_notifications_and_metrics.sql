@@ -42,8 +42,8 @@ begin
     from public.crm_reminders r
     where (p_type = 'client' and r.client_id = p_id)
        or r.project_id in (select id from linked_projects)
-       or (r.entity_type = 'client' and p_type = 'client' and r.entity_id = p_id::text)
-       or (r.entity_type = 'project' and r.entity_id in (select id::text from linked_projects))
+       or (r.entity_type = 'client' and p_type = 'client' and r.entity_id = p_id)
+       or (r.entity_type = 'project' and r.entity_id in (select id from linked_projects))
        or r.quotation_id in (select id from linked_quotations)
   ),
   linked_conversations as (
