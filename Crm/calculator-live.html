@@ -746,7 +746,7 @@ async function makePrintdocBlob(){
 }
 async function makePdfBlob(kind='client'){
  if(kind==='internal'&&!requireInternalCosts())throw new Error('Accesul la costurile interne nu este permis.');
- makePdf(kind,false);
+ await makePdf(kind,false);
  return makePrintdocBlob();
 }
 async function makeClientPdfBlob(){return makePdfBlob('client');}
@@ -954,7 +954,7 @@ $('settingsBtn').onclick=renderSettings;
 
 
 
-function makeSinglePdf(kind,shouldPrint=true){
+async function makeSinglePdf(kind,shouldPrint=true){
  if(kind==='internal'&&!requireInternalCosts())return;
  const c=costs(),w=wood();
  let title=kind==='client'?'OFERTĂ VALMEX – '+(state.type==='turnkey'?'ACOPERIȘ LA CHEIE':state.type==='install'?'MONTARE ACOPERIȘ':'MATERIALE'):'CALCUL INTERN VALMEX – CONFIDENȚIAL';
@@ -1000,6 +1000,7 @@ function makeSinglePdf(kind,shouldPrint=true){
  $('printdoc').innerHTML=body;
  // Logo-ul este inclus direct în HTML-ul fiecărei pagini, nu inserat condiționat într-un .pdf-sheet.
  if(shouldPrint){
+  await window.VALMEX_PDF_WAIT_FOR_IMAGES($('printdoc'));
   const previousTitle=document.title;
   const safePart=value=>String(value||'').normalize('NFC').replace(/[\\/:*?"<>|]/g,' ').replace(/\\s+/g,' ').trim();
   const client=safePart(state.clientName)||'Client fara nume';
@@ -1133,18 +1134,19 @@ function pricingSummaryAppendixHtml(kind){
   '<table><thead>'+tableHead+'</thead><tbody>'+rows+'</tbody></table>'+financialBox+
   '</section>';
 }
-function makePdf(kind,shouldPrint=true){
+async function makePdf(kind,shouldPrint=true){
  if(kind==='internal'&&!requireInternalCosts())return;
  if(!packageFinalized||!offerProjects.length)return makeSinglePdf(kind,shouldPrint);
  const original=JSON.parse(JSON.stringify(state)),sections=[];
  try{
-  offerProjects.forEach((project,i)=>{
+  for(let i=0;i<offerProjects.length;i++){
+   const project=offerProjects[i];
    Object.assign(state,stateDefaults(),project);
    pdfPackageProjectIndex=i;
    state.payment='cash';state.firstPayment=0;state.hasAdvance=false;
-   makeSinglePdf(kind,false);
+   await makeSinglePdf(kind,false);
    sections.push('<section class="pdf-sheet project-sheet" data-project="'+(i+1)+'">'+$('printdoc').innerHTML+'</section>');
-  });
+  }
   pdfPackageProjectIndex=-1;
   if(kind==='internal'||offerProjects.length>1)sections.push(pricingSummaryAppendixHtml(kind));
   sections.push(materialsAppendixHtml());
@@ -1154,6 +1156,7 @@ function makePdf(kind,shouldPrint=true){
   Object.assign(state,stateDefaults(),original);
  }
  if(shouldPrint){
+  await window.VALMEX_PDF_WAIT_FOR_IMAGES($('printdoc'));
   const previousTitle=document.title;
   document.title='VALMEX - '+(kind==='internal'?'Calcul intern - ':'Oferta comuna - ')+(offerProjects[0]?.clientName||'Client');
   const restore=()=>{document.title=previousTitle;window.removeEventListener('afterprint',restore)};
