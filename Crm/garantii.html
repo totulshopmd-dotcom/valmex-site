@@ -232,7 +232,7 @@ function renderRows(){
  $("soonCount").textContent=warranties.filter(w=>w.issued_at&&w.status==="activa"&&new Date(w.end_date+"T00:00:00")>=now&&new Date(w.end_date+"T00:00:00")<=soon).length;
  $("totalCount").textContent=warranties.length;
  if(!filtered.length){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu există certificate înregistrate.</td></tr>';return}
- $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Execuție VALMEX",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.issued_at?w.status:"Înregistrare neemisă")+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Verifică</button><button class="btn danger" data-delete="'+esc(w.id)+'" style="display:'+(['admin','administrator'].includes(String(profile?.role||'').toLowerCase())?'inline-flex':'none')+'">Șterge</button></td></tr>'}).join("");
+ $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Execuție VALMEX",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.issued_at?w.status:"Înregistrare neemisă")+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Verifică</button><button class="btn danger" data-delete="'+esc(w.id)+'" style="display:'+(['admin','administrator'].includes(String(profile?.role||'').toLowerCase())?'inline-flex':'none')+'">'+(w.issued_at?(w.status==="activa"?"Anulează":"Emisă · protejată"):"Șterge")+'</button></td></tr>'}).join("");
 }
 function openPicker(){pickerTab="clients";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="clients"));$("pickerSearch").value="";renderPicker();$("projectPicker").classList.add("show")}
 function renderPicker(){
@@ -511,10 +511,33 @@ async function printWarrantyPreview(title){
  if(window.VALMEXScanner&&typeof window.VALMEXScanner.printCurrentPage==="function")window.VALMEXScanner.printCurrentPage(title||"Certificat VALMEX");
  else window.print();
 }
+async function askWarrantyCancelReason(code){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:18px";
+  const box=document.createElement("section");box.style.cssText="width:min(460px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.24);font:14px Arial,sans-serif";
+  const title=document.createElement("h3");title.textContent="Anulare certificat "+code;title.style.cssText="margin:0 0 10px;font-size:19px;color:#202124";
+  const note=document.createElement("p");note.textContent="Certificatul emis nu se șterge. Anularea se înregistrează în istoricul VALMEX. Introdu motivul anulării.";note.style.cssText="margin:0 0 12px;line-height:1.5;color:#4b5563";
+  const input=document.createElement("textarea");input.rows=3;input.placeholder="Motivul anulării (obligatoriu)";input.style.cssText="box-sizing:border-box;width:100%;resize:vertical;border:1px solid #d1d5db;border-radius:10px;padding:12px;font:14px Arial,sans-serif";
+  const error=document.createElement("div");error.style.cssText="display:none;color:#b91c1c;margin-top:8px";
+  const row=document.createElement("div");row.style.cssText="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Renunță";cancel.style.cssText="border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:10px;padding:11px 16px;font-weight:700";
+  const yes=document.createElement("button");yes.type="button";yes.textContent="Confirmă anularea";yes.style.cssText="border:0;background:#16a34a;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700";
+  const finish=value=>{overlay.remove();resolve(value)};cancel.onclick=()=>finish(null);yes.onclick=()=>{const value=input.value.trim();if(!value){error.textContent="Completează motivul anulării.";error.style.display="block";input.focus();return}finish(value)};
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null)});
+  box.append(title,note,input,error,row);row.append(cancel,yes);overlay.append(box);document.body.append(overlay);input.focus();
+ });
+}
 async function deleteWarranty(id){
  if(!["admin","administrator"].includes(String(profile?.role||"").toLowerCase())){toast("Doar administratorul poate șterge certificate.");return}
  const w=warranties.find(x=>x.id===id);if(!w)return;
- if(!await confirmDeleteGreen("Ștergi certificatul "+w.warranty_code+" și PDF-ul arhivat asociat din dosarul proiectului și al clientului? Operația nu poate fi anulată."))return;
+ if(w.issued_at){
+  if(w.status!=="activa"){toast("Certificatul emis nu poate fi șters. Doar certificatele active pot fi anulate; istoricul se păstrează.");return}
+  const reason=await askWarrantyCancelReason(w.warranty_code);if(!reason)return;
+  const {error}=await db.rpc("valmex_cancel_warranty",{p_warranty_id:id,p_reason:reason});
+  if(error){toast("Anularea certificatului a eșuat: "+error.message);return}
+  await loadWarranties();toast("Certificatul a fost anulat. PDF-ul și istoricul au fost păstrate.");return;
+ }
+ if(!await confirmDeleteGreen("Confirmi ștergerea definitivă a înregistrării neemise "+w.warranty_code+"?"))return;
  const linked=documents.filter(d=>d.project_id===w.project_id&&d.category==="garantie"&&(d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"));
  for(const d of linked){if(d.storage_path){const {error}=await db.storage.from("valmex-clienti").remove([d.storage_path]);if(error){toast("PDF-ul nu a putut fi șters din arhivă: "+error.message);return}}}
  if(linked.length){const {error}=await db.from("documents").delete().in("id",linked.map(d=>d.id));if(error){toast("Nu s-a putut elimina înregistrarea PDF: "+error.message);return}}
