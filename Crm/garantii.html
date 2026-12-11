@@ -197,6 +197,7 @@ async function saveWarrantyPdfToProject(w,project,client){
  if(!source)throw new Error("Certificatul nu este pregătit pentru generarea PDF.");
  const host=document.createElement("div");
  host.style.cssText="position:fixed;left:-12000px;top:0;width:210mm;background:#fff;z-index:-1";
+ if(!source.querySelector("[data-valmex-pdf-icon]")){const sourceIcon=document.createElement("img");sourceIcon.src="https://valmex.md/favicon-96x96.png";sourceIcon.alt="VALMEX";sourceIcon.setAttribute("data-valmex-pdf-icon","1");sourceIcon.style.cssText="width:14mm;height:14mm;object-fit:contain;flex:0 0 14mm";const sourceHeader=source.querySelector(".previewhead");if(sourceHeader)sourceHeader.insertBefore(sourceIcon,sourceHeader.firstChild);}
  const clone=source.cloneNode(true);
  clone.style.cssText="box-sizing:border-box;display:block;width:210mm;height:auto;min-height:0;margin:0;padding:9mm 11mm;border:0;border-radius:0;background:#fff;color:#202124;font-family:Arial,sans-serif;font-size:10pt";
  const warrantyHeader=clone.querySelector(".previewhead");if(warrantyHeader&&!warrantyHeader.querySelector("[data-valmex-pdf-icon]")){const icon=document.createElement("img");icon.src="https://valmex.md/favicon-96x96.png";icon.alt="VALMEX";icon.setAttribute("data-valmex-pdf-icon","1");icon.style.cssText="width:14mm;height:14mm;object-fit:contain;flex:0 0 14mm";warrantyHeader.insertBefore(icon,warrantyHeader.firstChild);}
