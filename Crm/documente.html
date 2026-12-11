@@ -703,11 +703,16 @@ async function archiveGeneratedPdf(category,number,blob,extra={}){
  renderStats();renderDocs();
  return saved;
 }
+function addValmexPdfIcon(html){
+ const icon="<img src=\"https://valmex.md/favicon-96x96.png\" alt=\"VALMEX\" style=\"width:42px;height:42px;object-fit:contain;flex:0 0 42px;margin-right:14px\">";
+ if(/<header\b/i.test(html))return html.replace(/<header\b([^>]*)>/gi,match=>match+icon);
+ return "<div style=\"display:flex;align-items:center;gap:10px;margin:0 0 12px\">"+icon+"</div>"+html;
+}
 async function makePdf(html,category,number,extra){
  if(pdfGenerationInProgress)throw Error("Un alt document PDF se generează deja. Așteaptă finalizarea acestuia.");
  if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat. Reîncarcă pagina.");
  pdfGenerationInProgress=true;
- const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.style.top="0";holder.innerHTML=html;document.body.appendChild(holder);
+ const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.style.top="0";holder.innerHTML=addValmexPdfIcon(html);document.body.appendChild(holder);
  try{
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["avoid-all","css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1000)throw Error("PDF-ul generat este incomplet.");
