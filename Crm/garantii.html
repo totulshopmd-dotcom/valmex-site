@@ -211,6 +211,19 @@ async function loadWarranties(){
  if(error){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu s-a putut încărca registrul.</td></tr>';toast("Eroare la încărcarea garanțiilor: "+error.message);return}
  warranties=(data||[]).filter(isActiveClientProjectLink);renderRows();
 }
+async function confirmDeleteGreen(message){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.48);display:flex;align-items:center;justify-content:center;padding:18px";
+  const box=document.createElement("section");box.style.cssText="width:min(420px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.24);font:14px Arial,sans-serif";
+  const title=document.createElement("h3");title.textContent="Confirmare ștergere";title.style.cssText="margin:0 0 10px;font-size:19px;color:#202124";
+  const body=document.createElement("p");body.textContent=message;body.style.cssText="margin:0 0 20px;line-height:1.5;color:#4b5563";
+  const row=document.createElement("div");row.style.cssText="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Anulează";cancel.style.cssText="border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:10px;padding:11px 16px;font-weight:700";
+  const yes=document.createElement("button");yes.type="button";yes.textContent="Da, șterge";yes.style.cssText="border:0;background:#16a34a;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700";
+  const finish=value=>{overlay.remove();resolve(value)};cancel.onclick=()=>finish(false);yes.onclick=()=>finish(true);overlay.addEventListener("click",e=>{if(e.target===overlay)finish(false)});
+  box.append(title,body);row.append(cancel,yes);box.append(row);overlay.append(box);document.body.append(overlay);
+ });
+}
 function renderRows(){
  const q=$("search").value.trim().toLocaleLowerCase("ro");
  const filtered=warranties.filter(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return [w.warranty_code,fullName(c),c?.client_code,p?.project_code,p?.title].join(" ").toLocaleLowerCase("ro").includes(q)});
@@ -219,7 +232,7 @@ function renderRows(){
  $("soonCount").textContent=warranties.filter(w=>w.issued_at&&w.status==="activa"&&new Date(w.end_date+"T00:00:00")>=now&&new Date(w.end_date+"T00:00:00")<=soon).length;
  $("totalCount").textContent=warranties.length;
  if(!filtered.length){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu există certificate înregistrate.</td></tr>';return}
- $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Execuție VALMEX",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.issued_at?w.status:"Înregistrare neemisă")+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Verifică</button></td></tr>'}).join("");
+ $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Execuție VALMEX",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.issued_at?w.status:"Înregistrare neemisă")+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Verifică</button><button class="btn danger" data-delete="'+esc(w.id)+'">Șterge</button></td></tr>'}).join("");
 }
 function openPicker(){pickerTab="clients";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="clients"));$("pickerSearch").value="";renderPicker();$("projectPicker").classList.add("show")}
 function renderPicker(){
@@ -498,6 +511,17 @@ async function printWarrantyPreview(title){
  if(window.VALMEXScanner&&typeof window.VALMEXScanner.printCurrentPage==="function")window.VALMEXScanner.printCurrentPage(title||"Certificat VALMEX");
  else window.print();
 }
+async function deleteWarranty(id){
+ if(!["admin","administrator"].includes(String(profile?.role||"").toLowerCase())){toast("Doar administratorul poate șterge certificate.");return}
+ const w=warranties.find(x=>x.id===id);if(!w)return;
+ if(!await confirmDeleteGreen("Ștergi certificatul "+w.warranty_code+" și PDF-ul arhivat asociat din dosarul proiectului și al clientului? Operația nu poate fi anulată."))return;
+ const linked=documents.filter(d=>d.project_id===w.project_id&&d.category==="garantie"&&(d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"));
+ for(const d of linked){if(d.storage_path){const {error}=await db.storage.from("valmex-clienti").remove([d.storage_path]);if(error){toast("PDF-ul nu a putut fi șters din arhivă: "+error.message);return}}}
+ if(linked.length){const {error}=await db.from("documents").delete().in("id",linked.map(d=>d.id));if(error){toast("Nu s-a putut elimina înregistrarea PDF: "+error.message);return}}
+ const {error}=await db.from("warranties").delete().eq("id",id).eq("project_id",w.project_id);
+ if(error){toast("Certificatul nu a putut fi șters: "+error.message);return}
+ documents=documents.filter(d=>!linked.some(x=>x.id===d.id));warranties=warranties.filter(x=>x.id!==id);renderRows();toast("Certificatul și PDF-ul asociat au fost șterse.");
+}
 async function openSaved(id){
  const w=warranties.find(x=>x.id===id);if(!w){toast("Certificatul nu a fost găsit.");return}
  selectedProject=projects.find(p=>p.id===w.project_id);selectedClient=clients.find(c=>c.id===w.client_id);
@@ -522,14 +546,11 @@ async function openSaved(id){
    const openBtn=document.createElement("button");openBtn.className="btn";openBtn.textContent="Deschide PDF arhivat";openBtn.onclick=async()=>{const tab=window.open("about:blank","_blank");if(!tab){toast("Browserul a blocat deschiderea filei. Permite ferestrele pop-up pentru valmex.md și încearcă din nou.");return}tab.document.title="Se deschide certificatul VALMEX…";tab.document.body.innerHTML="<p style=\"font:14px Arial,sans-serif;padding:24px\">Se încarcă certificatul PDF…</p>";try{const {data,error}=await db.storage.from("valmex-clienti").createSignedUrl(savedPdf.storage_path,3600);if(error||!data?.signedUrl)throw error||Error("Link PDF indisponibil.");tab.location.href=data.signedUrl}catch(err){try{tab.close()}catch(e){}toast("PDF-ul nu poate fi deschis: "+(err.message||"link indisponibil"))}};actions.appendChild(openBtn);
    const downloadBtn=document.createElement("button");downloadBtn.className="btn";downloadBtn.textContent="Descarcă PDF";downloadBtn.onclick=async()=>{try{const {data,error}=await db.storage.from("valmex-clienti").download(savedPdf.storage_path);if(error||!data)throw error||Error("Fișier indisponibil.");const url=URL.createObjectURL(data),link=document.createElement("a");link.href=url;link.download=savedPdf.file_name||w.warranty_code+".pdf";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(err){toast("PDF-ul nu poate fi descărcat: "+(err.message||String(err)))}};actions.appendChild(downloadBtn);
    if(bilingual){
-    const repairBtn=document.createElement("button");repairBtn.className="btn";repairBtn.textContent="Regenerează PDF bilingv";repairBtn.onclick=async()=>{repairBtn.disabled=true;try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);toast("PDF-ul bilingv a fost regenerat în arhivă.")}catch(err){toast("Regenerarea a eșuat: "+(err.message||String(err)))}finally{repairBtn.disabled=false}};actions.appendChild(repairBtn);
    }else{
     const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent="Certificat emis înaintea formatului bilingv RO/RU. PDF-ul istoric și datele emise se păstrează nemodificate.";actions.appendChild(note);
    }
   }else if(bilingual){
-   const repairBtn=document.createElement("button");repairBtn.className="btn primary";repairBtn.textContent="Generează și arhivează PDF bilingv";repairBtn.onclick=async()=>{repairBtn.disabled=true;repairBtn.textContent="Se generează...";try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();toast("PDF-ul bilingv "+w.warranty_code+" a fost generat și arhivat.");openSaved(w.id)}catch(err){toast("PDF-ul nu a putut fi arhivat: "+(err.message||String(err)))}finally{repairBtn.disabled=false;repairBtn.textContent="Generează și arhivează PDF bilingv"}};actions.appendChild(repairBtn);
   }else{
-   const repairBtn=document.createElement("button");repairBtn.className="btn primary";repairBtn.textContent="Regenerează PDF-ul original";repairBtn.onclick=async()=>{repairBtn.disabled=true;repairBtn.textContent="Se generează...";try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();toast("PDF-ul original românesc a fost restaurat în arhivă, fără modificarea certificatului emis.");openSaved(w.id)}catch(err){toast("PDF-ul original nu a putut fi restaurat: "+(err.message||String(err)))}finally{repairBtn.disabled=false;repairBtn.textContent="Regenerează PDF-ul original"}};actions.appendChild(repairBtn);
    const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent="Certificatul este o înregistrare istorică în format românesc. La restaurare se generează numai PDF-ul original, fără traducere sau schimbarea condițiilor emise.";actions.appendChild(note);
   }
  }
@@ -544,7 +565,7 @@ $("closeEditor").addEventListener("click",()=>$("editorOverlay").classList.remov
 $("pickerSearch").addEventListener("input",renderPicker);$("search").addEventListener("input",renderRows);$("reloadBtn").addEventListener("click",async()=>{await loadBase();await loadWarranties()});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{pickerTab="clients";document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("pickerSearch").value="";renderPicker()}));
 $("pickerList").addEventListener("click",e=>{const p=e.target.closest("[data-project]"),c=e.target.closest("[data-client]"),back=e.target.closest("[data-back-clients]");if(p)chooseProject(p.dataset.project);if(c)renderClientProjects(c.dataset.client);if(back)openPicker()});
-$("warrantyRows").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openSaved(b.dataset.open)});
+$("warrantyRows").addEventListener("click",e=>{const del=e.target.closest("[data-delete]");if(del){deleteWarranty(del.dataset.delete);return}const b=e.target.closest("[data-open]");if(b)openSaved(b.dataset.open)});
 $("warrantyForm").addEventListener("submit",generate);
 $("workCategory").addEventListener("change",()=>applyWarrantyDefaults($("workCategory").value,false));
 $("acceptanceDate").addEventListener("change",()=>{const d=$("acceptanceDate").value;$("endDate").value=d?addYearsISO(d,5):""});
