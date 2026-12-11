@@ -1120,7 +1120,7 @@ function scheduleDashboardRealtimeRefresh(){
 }
 function setupDashboardRealtimeSync(userId){
  if(dashboardRealtimeChannel){db.removeChannel(dashboardRealtimeChannel);dashboardRealtimeChannel=null;}
- const tables=["clients","projects","tasks","contracts","payments","quotations","crm_notifications"];
+ const tables=["clients","projects","tasks","contracts","payments","quotations","quotation_projects","quotation_items","crm_notifications"];
  let channel=db.channel("valmex-dashboard-live-"+userId);
  tables.forEach(table=>{
   channel=channel.on("postgres_changes",{event:"*",schema:"public",table},scheduleDashboardRealtimeRefresh);
