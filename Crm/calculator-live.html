@@ -994,6 +994,8 @@ function makeSinglePdf(kind,shouldPrint=true){
   if(kind==='client'&&state.slab==='yes')body+='<p>Volumul betonului este geometric; grinzile, golurile, pierderile și elementele structurale se stabilesc separat conform proiectului tehnic.</p>';
   body+='<p style="margin-top:40px"><strong><span style="color:#171717">VAL</span><span style="color:#e30613">MEX</span></strong> · Valmex.md@gmail.com</p>';
  $('printdoc').innerHTML=body;
+ const pdfBrandIcon=document.createElement('img');pdfBrandIcon.src="https://valmex.md/favicon-96x96.png";pdfBrandIcon.alt="VALMEX";pdfBrandIcon.style.cssText="position:absolute;top:2mm;left:2mm;width:11mm;height:11mm;object-fit:contain;z-index:2";
+ const firstPdfSheet=$('printdoc').querySelector('.pdf-sheet');if(firstPdfSheet){if(getComputedStyle(firstPdfSheet).position==='static')firstPdfSheet.style.position='relative';firstPdfSheet.prepend(pdfBrandIcon);}
  if(shouldPrint){
   const previousTitle=document.title;
   const safePart=value=>String(value||'').normalize('NFC').replace(/[\\/:*?"<>|]/g,' ').replace(/\\s+/g,' ').trim();
