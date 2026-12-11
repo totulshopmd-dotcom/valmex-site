@@ -12,6 +12,51 @@ function key(name:string):string{
   return raw;
 }
 
+async function activeClient(admin:any,id:string):Promise<boolean>{
+  const {data,error}=await admin.from("clients").select("id,deleted_at").eq("id",id).maybeSingle();
+  if(error)throw error;
+  return !!data&&!data.deleted_at;
+}
+async function activeProject(admin:any,id:string):Promise<boolean>{
+  const {data,error}=await admin.from("projects").select("id,deleted_at,client_id").eq("id",id).maybeSingle();
+  if(error)throw error;
+  if(!data||data.deleted_at)return false;
+  return !data.client_id||await activeClient(admin,data.client_id);
+}
+async function activeReminderContext(admin:any,r:any):Promise<boolean>{
+  if(r.client_id&&!(await activeClient(admin,r.client_id)))return false;
+  if(r.project_id&&!(await activeProject(admin,r.project_id)))return false;
+  if(r.entity_type==="task"&&r.entity_id){
+    const {data:task,error}=await admin.from("tasks").select("id,status,project_id,client_id").eq("id",r.entity_id).maybeSingle();
+    if(error)throw error;
+    if(!task||["finalizata","anulata"].includes(String(task.status||"")))return false;
+    if(task.project_id&&!(await activeProject(admin,task.project_id)))return false;
+    if(task.client_id&&!(await activeClient(admin,task.client_id)))return false;
+  }
+  if(r.lead_event_id){
+    const {data:lead,error}=await admin.from("lead_events").select("id").eq("id",r.lead_event_id).maybeSingle();
+    if(error)throw error;
+    if(!lead)return false;
+  }
+  if(r.quotation_id){
+    const {data:quote,error}=await admin.from("quotations").select("id,client_id,project_id").eq("id",r.quotation_id).maybeSingle();
+    if(error)throw error;
+    if(!quote)return false;
+    if(quote.client_id&&!(await activeClient(admin,quote.client_id)))return false;
+    const projectIds:string[]=[];
+    if(quote.project_id)projectIds.push(quote.project_id);
+    const {data:links,error:linksError}=await admin.from("quotation_projects").select("project_id").eq("quotation_id",quote.id);
+    if(linksError)throw linksError;
+    (links||[]).forEach((x:any)=>{if(x.project_id)projectIds.push(x.project_id)});
+    if(projectIds.length){
+      let hasActive=false;
+      for(const id of [...new Set(projectIds)])if(await activeProject(admin,id)){hasActive=true;break;}
+      if(!hasActive)return false;
+    }
+  }
+  return true;
+}
+
 Deno.serve(async(req:Request)=>{
   if(req.method!=="POST")return json({error:"Method not allowed"},405);
   const secret=Deno.env.get("VALMEX_CRON_SECRET");
@@ -25,6 +70,15 @@ Deno.serve(async(req:Request)=>{
     const results=[];
     for(const reminder of rows||[]){
       try{
+        if(!(await activeReminderContext(admin,reminder))){
+          const now=new Date().toISOString();
+          const {error:cancelError}=await admin.from("crm_reminders").update({
+            status:"cancelled",notification_sent:true,notified_at:now,claimed_at:null,updated_at:now
+          }).eq("id",reminder.id);
+          if(cancelError)throw cancelError;
+          results.push({id:reminder.id,success:true,skipped:"Linked CRM record is no longer active"});
+          continue;
+        }
         const {data:admins,error:adminError}=await admin.from("profiles")
           .select("id").eq("active",true).in("role",["admin","administrator"]);
         if(adminError)throw adminError;
