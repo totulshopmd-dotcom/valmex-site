@@ -310,26 +310,6 @@ function addYearsISO(date,years){
  return [targetYear,String(m).padStart(2,"0"),String(Math.min(d,lastDay)).padStart(2,"0")].join("-");
 }
 
-function makeCode(id){return "VMX-G-"+new Date().getFullYear()+"-"+id.replace(/-/g,"").slice(0,10).toUpperCase()}
-function updateDurationRules(){
- const type=$("warrantyType").value,years=Number($("durationYears").value||5);
- const materialOnly=type==="materiale";
- $("manufacturerBasisWrap").hidden=!(materialOnly&&years<5);
- $("manufacturerBasis").required=materialOnly&&years<5;
- [...$("durationYears").options].filter(o=>Number(o.value)<5).forEach(o=>o.disabled=!materialOnly);
- if(!materialOnly&&years<5)$("durationYears").value="5";
- $("durationRule").textContent=materialOnly
-  ?"Termenul sub 5 ani este permis numai cu documentarea duratei de uzură naturală indicate de producător conform standardelor."
-  :"Pentru lucrările de construcții supuse art. 225 din Codul urbanismului și construcțiilor se aplică termenul de 5 ani.";
-}
-function addYearsISO(date,years){
- const [y,m,d]=date.split("-").map(Number),targetYear=y+years,lastDay=new Date(targetYear,m,0).getDate();
- return [targetYear,String(m).padStart(2,"0"),String(Math.min(d,lastDay)).padStart(2,"0")].join("-");
-}
-function syncWarrantyEnd(){
- const start=$("startDate").value,years=Number($("durationYears").value||5);
- $("endDate").value=start?addYearsISO(start,years):"";
-}
 async function saveWarrantyPdfToProject(w,project,client){
  if(typeof html2pdf!=="function")throw new Error("Generatorul PDF nu este disponibil. Reîncarcă pagina și încearcă din nou.");
  const source=$("printArea").querySelector(".warranty-document")||$("printArea").querySelector(".preview");
