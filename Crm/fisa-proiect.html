@@ -285,15 +285,30 @@ async function loadPhotos(){let a=await getRows("project_photos","id,file_name,s
  const cards=await Promise.all(a.map(async x=>{try{const url=await signedUrl(x.storage_path);return `<div class="photo"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${esc(x.file_name)}" loading="lazy"></a><div><b>${cell(x.stage||x.photo_category)}</b><br>${cell(x.file_name)}${x.description?`<br><span>${cell(x.description)}</span>`:""}${x.location_description?`<br><span class="muted">Loc: ${cell(x.location_description)}</span>`:""}<br><span class="muted">${x.photo_date?new Date(x.photo_date).toLocaleString("ro-RO"):"Dată indisponibilă"}</span><br><a href="${url}" target="_blank" rel="noopener">Deschide fotografia</a>${canManageRecord("photo")||isAdmin?`<div>${adminActions("photo",x.id).replace("<td>","").replace("</td>","")}</div>`:""}</div></div>`}catch(e){return `<div class="photo"><div>Nu se poate afișa fotografia</div><div>${cell(x.file_name)}<br>${esc(e.message)}${isAdmin?`<div>${adminActions("photo",x.id).replace("<td>","").replace("</td>","")}</div>`:""}</div></div>`}}));$("photoRows").innerHTML=cards.join("")}
 async function loadDocuments(){
  let a=await getRows("documents","id,file_name,storage_path,category,document_number,document_date,version,metadata,related_document_id,created_at");
- $("nDocuments").textContent=a.length;
- $("documentRows").innerHTML=a.length?(await Promise.all(a.map(async x=>{
+ const {data:warrantyRows,error:warrantyError}=await db.from("warranties")
+  .select("id,warranty_code,warranty_type,work_category,start_date,end_date,status,issued_at,created_at")
+  .eq("project_id",pid).not("issued_at","is",null).order("issued_at",{ascending:false});
+ if(warrantyError)throw warrantyError;
+ const issuedWarranties=warrantyRows||[];
+ const missingWarrantyPdfs=issuedWarranties.filter(w=>!a.some(d=>d.category==="garantie"&&(
+  d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"
+ )));
+ $("nDocuments").textContent=a.length+missingWarrantyPdfs.length;
+ const storedRows=await Promise.all(a.map(async x=>{
   let url="#";const bucket=x.category==="calcul_intern"?"valmex-internal":"valmex-clienti";
   try{url=await signedUrl(x.storage_path,bucket)}catch(e){}
   const stage=x.metadata?.document_stage==="semnat_scanat"?"Copie semnată / scanată":x.metadata?.document_stage==="original"?"Document original":"";
   const relation=x.related_document_id?" · asociat cu documentul original":"";
   const details=[x.document_number?"Nr. "+x.document_number:"",x.document_date?fmtDate(x.document_date):"",stage].filter(Boolean).join(" · ");
   return `<div class="doc"><div><b>${cell(x.file_name)}</b><div class="muted">${cell(x.category==="calcul_intern"?"Calcul intern · CONFIDENȚIAL":x.category)}${details?" · "+esc(details):""}${relation} · ${x.created_at?new Date(x.created_at).toLocaleDateString("ro-RO"):"—"}</div></div>${url!=="#"?`<a href="${url}" target="_blank" rel="noopener">Deschide documentul</a>`:`<span class="muted">Fișier indisponibil sau link nereușit</span>`}${canManageRecord("document")||isAdmin?adminActions("document",x.id):""}</div>`;
- }))).join(""):'<div class="empty">Nu există documente.</div>';
+ }));
+ const virtualWarrantyRows=missingWarrantyPdfs.map(w=>{
+  const title=w.warranty_type==="materiale"?"Garanție materiale":"Certificat de garanție VALMEX";
+  const details=[w.warranty_code,w.work_category||"",w.issued_at?fmtDate(w.issued_at):""].filter(Boolean).join(" · ");
+  const href="garantii.html?certificate="+encodeURIComponent(w.id);
+  return `<div class="doc warranty-document-missing"><div><b>${cell(title)} · ${cell(w.warranty_code)}</b><div class="muted">${cell(details)} · PDF-ul nu este încă arhivat în Documente</div></div><a class="btn" href="${href}">Deschide / arhivează PDF</a></div>`;
+ });
+ $("documentRows").innerHTML=storedRows.concat(virtualWarrantyRows).join("")||'<div class="empty">Nu există documente.</div>';
 }
 async function loadTasks(){let a=await getRows("tasks","id,title,assigned_to,priority,due_at,status");table("taskRows",a,x=>[x.title,profiles.find(p=>p.id===x.assigned_to)?.full_name,x.priority,x.due_at?new Date(x.due_at).toLocaleString("ro-RO"):"—",x.status].map(v=>`<td>${cell(v)}</td>`).join("")+adminActions("task",x.id))}
 async function loadFinance(){
