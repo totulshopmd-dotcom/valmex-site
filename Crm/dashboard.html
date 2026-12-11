@@ -1483,6 +1483,15 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
     if(pageFile==='oferte.html'){
      style.textContent+='header.top{display:none!important}';
     }
+    if(pageFile==='fisa-proiect.html'){
+     style.textContent+='html,html body,body{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;transform:none!important;left:0!important;overflow-x:hidden!important}body{margin:0!important}main.wrap{position:relative!important;left:0!important;right:auto!important;float:none!important;display:block!important;width:100%!important;min-width:0!important;max-width:1300px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(12px,2.2vw,24px)!important;padding-right:clamp(12px,2.2vw,24px)!important}';
+     doc.documentElement.style.setProperty('margin-left','0','important');
+     doc.body.style.setProperty('margin','0','important');
+     doc.body.style.setProperty('margin-left','0','important');
+     doc.body.style.setProperty('padding-left','0','important');
+     doc.body.style.setProperty('width','100%','important');
+     frame.contentWindow.scrollTo(0,0);
+    }
     if(pageFile==='index.html'){
      style.textContent+='.phone-app .workspace{grid-template-columns:minmax(0,1fr)!important}.phone-app .sidebar{display:none!important}.phone-app .content{max-width:none!important;padding:22px 26px!important}.phone-app .topbar{padding:0 22px!important}';
     }
