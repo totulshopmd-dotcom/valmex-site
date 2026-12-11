@@ -927,23 +927,45 @@ $("removeAvatar").addEventListener("click",async()=>{
 function recentDate(v){if(!v)return "Dată indisponibilă";const d=new Date(v);return isNaN(d.getTime())?"Dată indisponibilă":d.toLocaleString("ro-RO",{dateStyle:"short",timeStyle:"short"});}
 async function loadQuoteSummary(){
  const host=$("quoteSummary");if(!host)return;
- let data;try{data=await dashboardFetchAll(()=>db.from("quotations").select("status"));}catch(error){host.innerHTML='<div class="recent-empty">Analiza ofertelor nu poate fi încărcată: '+escapeTrash(error.message||error)+'</div>';return;}
- const statuses=(data||[]).map(x=>x.status||"Fără status"),counts={};statuses.forEach(s=>counts[s]=(counts[s]||0)+1);
+ let quotations,projects,clients,links;
+ try{
+  [quotations,projects,clients,links]=await Promise.all([
+   dashboardFetchAll(()=>db.from("quotations").select("id,status,client_id,project_id")),
+   dashboardFetchAll(()=>db.from("projects").select("id,client_id").is("deleted_at",null)),
+   dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null)),
+   dashboardFetchAll(()=>db.from("quotation_projects").select("quotation_id,project_id"))
+  ]);
+ }catch(error){host.innerHTML='<div class="recent-empty">Analiza ofertelor nu poate fi încărcată: '+escapeTrash(error.message||error)+'</div>';return;}
+ const activeClients=new Set(clients.map(x=>x.id));
+ const activeProjects=new Set(projects.filter(x=>activeClients.has(x.client_id)).map(x=>x.id));
+ const linksByQuote=new Map();
+ links.forEach(x=>{if(!linksByQuote.has(x.quotation_id))linksByQuote.set(x.quotation_id,[]);linksByQuote.get(x.quotation_id).push(x.project_id);});
+ const visible=quotations.filter(q=>{
+  if(q.client_id&&!activeClients.has(q.client_id))return false;
+  const projectIds=[...new Set([q.project_id,...(linksByQuote.get(q.id)||[])].filter(Boolean))];
+  return projectIds.length?projectIds.some(id=>activeProjects.has(id)):(!q.client_id||activeClients.has(q.client_id));
+ });
+ const statuses=visible.map(x=>x.status||"Fără status"),counts={};statuses.forEach(s=>counts[s]=(counts[s]||0)+1);
  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]),total=statuses.length,max=Math.max(1,...entries.map(x=>x[1]));
- if(!entries.length){host.innerHTML='<div class="recent-empty">Nu există oferte înregistrate.</div>';return;}
- host.innerHTML=entries.slice(0,8).map(([s,n])=>'<div class="quote-summary-card"><small>'+escapeTrash(s)+'</small><strong>'+n+'</strong><div class="qbar"><div class="qfill" style="width:'+Math.round(n/max*100)+'%"></div></div><small>'+Math.round(n/total*100)+'% din oferte</small></div>').join("");
+ if(!entries.length){host.innerHTML='<div class="recent-empty">Nu există oferte active asociate clienților sau proiectelor disponibile.</div>';return;}
+ host.innerHTML=entries.slice(0,8).map(([s,n])=>'<div class="quote-summary-card"><small>'+escapeTrash(s)+'</small><strong>'+n+'</strong><div class="qbar"><div class="qfill" style="width:'+Math.round(n/max*100)+'%"></div></div><small>'+Math.round(n/total*100)+'% din oferte active</small></div>').join("");
 }
 async function loadProjectPipeline(){
  const host=$("projectPipeline");if(!host)return;
  const stages=[{key:"planificare",name:"Planificare",color:"#E30613"},{key:"in_lucru",name:"În lucru",color:"#f5a300"},{key:"finalizat",name:"Finalizat",color:"#17a34a"},{key:"suspendat",name:"Suspendat",color:"#9ca3af"},{key:"anulat",name:"Anulat",color:"#64748b"}];
  try{
-  const data=await dashboardFetchAll(()=>db.from("projects").select("status").is("deleted_at",null));
+  const [projects,clients]=await Promise.all([
+   dashboardFetchAll(()=>db.from("projects").select("status,client_id").is("deleted_at",null)),
+   dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
+  ]);
+  const activeClients=new Set(clients.map(x=>x.id));
+  const data=projects.filter(p=>activeClients.has(p.client_id));
   const counts=Object.fromEntries(stages.map(x=>[x.key,0]));
   data.forEach(p=>{if(Object.prototype.hasOwnProperty.call(counts,p.status))counts[p.status]++;});
   const total=data.length,circ=2*Math.PI*36;let offset=0;
   const circles=stages.filter(x=>counts[x.key]>0).map(x=>{const len=counts[x.key]/Math.max(total,1)*circ;const el='<circle cx="50" cy="50" r="36" fill="none" stroke="'+x.color+'" stroke-width="11" stroke-dasharray="'+Math.max(0,len-1)+' '+(circ-len+1)+'" stroke-dashoffset="'+(-offset)+'"/>';offset+=len;return el;}).join("");
   const legend=stages.map(x=>'<li><i style="--stage-color:'+x.color+'"></i><span>'+x.name+'</span><b>'+counts[x.key]+'</b><small>'+(total?Math.round(counts[x.key]/total*100):0)+'%</small></li>').join("");
-  host.innerHTML='<div class="dashboard-donut-layout"><div class="dashboard-donut"><svg viewBox="0 0 100 100" role="img" aria-label="Distribuția proiectelor">'+circles+'</svg><div><strong>'+total+'</strong><small>Proiecte</small></div></div><ul class="dashboard-donut-legend">'+legend+'</ul></div>';
+  host.innerHTML='<div class="dashboard-donut-layout"><div class="dashboard-donut"><svg viewBox="0 0 100 100" role="img" aria-label="Distribuția proiectelor">'+circles+'</svg><div><strong>'+total+'</strong><small>Proiecte active</small></div></div><ul class="dashboard-donut-legend">'+legend+'</ul></div>';
  }catch(err){host.innerHTML='<div class="recent-empty">Distribuția proiectelor nu poate fi încărcată: '+escapeTrash(err.message||err)+'</div>';}
 }
 async function loadDashboardChatAlerts(){
@@ -995,13 +1017,15 @@ async function loadTodayItems(){
   dashboardFetchAll(()=>db.from("projects").select("id,client_id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null)),
   dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
  ]);
- const activeProjectIds=new Set(projects.map(p=>p.id)),activeClientIds=new Set(activeClients.map(c=>c.id));
- const isActiveRelated=row=>row.project_id?activeProjectIds.has(row.project_id)&&activeClientIds.has(projects.find(p=>p.id===row.project_id)?.client_id):row.client_id?activeClientIds.has(row.client_id):true;
+ const activeClientIds=new Set(activeClients.map(c=>c.id));
+ const visibleProjects=projects.filter(p=>activeClientIds.has(p.client_id));
+ const activeProjectIds=new Set(visibleProjects.map(p=>p.id));
+ const isActiveRelated=row=>row.project_id?activeProjectIds.has(row.project_id):row.client_id?activeClientIds.has(row.client_id):true;
  const rows=[];
  let followups=[];try{followups=await dashboardFetchAll(()=>db.from("quotations").select("id,quotation_code,title,status,notes,created_at,client_id,project_id").order("created_at",{ascending:false}));}catch(followupError){console.warn("Reminderele ofertelor nu au putut fi citite",followupError);}
  followups.filter(isActiveRelated).forEach(q=>{const m=String(q.notes||"").match(/\\?\[\[VMXFU:(.*?)\\?\]\]/);if(!m)return;let fu={};try{fu=JSON.parse(m[1])}catch{return}if(!fu.reminder||["acceptat","refuzat"].includes(String(fu.stage||"").toLowerCase()))return;const d=new Date(fu.reminder);if(!isNaN(d)&&d<limit&&d>=overdueLimit)rows.push({kind:"followup",id:q.id,title:(q.quotation_code||"Ofertă")+" · "+(fu.action||q.title||"Revenire client"),date:d,status:fu.stage,href:"oferte.html?quote="+encodeURIComponent(q.id),overdue:d<now});});
  tasks.filter(isActiveRelated).forEach(t=>{if(!t.due_at||["finalizat","completed","done","anulat","cancelled"].includes(String(t.status||"").toLowerCase()))return;const d=new Date(t.due_at);if(!isNaN(d)&&d<limit&&d>=overdueLimit)rows.push({kind:"task",title:t.title||"Sarcină",date:d,status:t.status,priority:t.priority,href:"sarcini.html",overdue:d<now});});
- projects.forEach(p=>{const d=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;if(d&& !isNaN(d)&&d>=today&&d<limit&&p.status!=="finalizat"&&p.status!=="anulat")rows.push({kind:"project",title:p.title||p.project_code,date:d,status:p.status,href:"proiecte.html",overdue:false});});
+ visibleProjects.forEach(p=>{const d=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;if(d&& !isNaN(d)&&d>=today&&d<limit&&p.status!=="finalizat"&&p.status!=="anulat")rows.push({kind:"project",title:p.title||p.project_code,date:d,status:p.status,href:"proiecte.html",overdue:false});});
  // Creează notificări feed idempotente pentru termene apropiate, cu preferințele utilizatorului.
  try{
   const {data:{user}}=await db.auth.getUser();
@@ -1062,17 +1086,66 @@ function dashboardSvgIcon(id){
 }
 async function loadRecentActivity(){
  const host=$("recentActivity");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
- const [cl,pr]=await Promise.all([
+ const [cl,pr,activeClientRows]=await Promise.all([
   db.from("clients").select("id,client_code,first_name,last_name,locality,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(6),
-  db.from("projects").select("id,project_code,title,status,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(6)
+  db.from("projects").select("id,client_id,project_code,title,status,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(30),
+  dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
  ]);
- if(cl.error&&pr.error){host.innerHTML='<div class="recent-empty">Activitatea nu a putut fi încărcată. Verifică permisiunile.</div>';return;}
- const rows=[...(cl.data||[]).map(x=>({type:"client",title:[x.first_name,x.last_name].filter(Boolean).join(" ")||"Client",code:x.client_code,place:x.locality,date:x.created_at})),...(pr.data||[]).map(x=>({type:"project",title:x.title||"Proiect",code:x.project_code,status:x.status,date:x.created_at}))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,3);
+ if(cl.error||pr.error||activeClientRows.error){host.innerHTML='<div class="recent-empty">Activitatea nu a putut fi încărcată. Verifică permisiunile.</div>';return;}
+ const activeClientIds=new Set(activeClientRows.data.map(x=>x.id));
+ const rows=[...(cl.data||[]).map(x=>({type:"client",title:[x.first_name,x.last_name].filter(Boolean).join(" ")||"Client",code:x.client_code,place:x.locality,date:x.created_at})),...(pr.data||[]).filter(x=>activeClientIds.has(x.client_id)).map(x=>({type:"project",title:x.title||"Proiect",code:x.project_code,status:x.status,date:x.created_at}))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,3);
  if(!rows.length){host.innerHTML='<div class="recent-empty">Nu există înregistrări recente.</div>';return;}
  host.innerHTML=rows.map(x=>{const iconId=x.type==="client"?"activity-client":"activity-project";const iconClass=x.type==="client"?"recent-icon--client":"recent-icon--project";return '<a class="recent-row '+x.type+'" href="'+(x.type==="client"?"clienti.html":"proiecte.html")+'"><span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.code||"")+(x.place?" · "+escapeTrash(x.place):x.status?" · "+escapeTrash(x.status):"")+' · '+recentDate(x.date)+'</small></span><span class="recent-tag">'+(x.type==="client"?"Client":"Proiect")+'</span></a>';}).join("");
 }
 $("refreshActivity")?.addEventListener("click",loadRecentActivity);
-async function countRows(table,id){let query=db.from(table).select("*",{count:"exact",head:true});if(table==="clients"||table==="projects")query=query.is("deleted_at",null);const {count,error}=await query;const el=$(id);if(el)el.textContent=error?"—":String(count??0);return !error}
+let dashboardRealtimeChannel=null,dashboardRefreshTimer=null,dashboardRefreshRunning=false;
+function scheduleDashboardRealtimeRefresh(){
+ if(dashboardRefreshTimer)clearTimeout(dashboardRefreshTimer);
+ dashboardRefreshTimer=setTimeout(async()=>{
+  if(dashboardRefreshRunning){scheduleDashboardRealtimeRefresh();return;}
+  dashboardRefreshRunning=true;
+  try{
+   const tasks=[
+    countRows("clients","clientsCount"),countRows("projects","projectsCount"),
+    countRows("tasks","tasksCount"),countRows("contracts","contractsCount"),
+    loadRecentActivity(),loadProjectPipeline(),loadTodayItems(),loadDashboardChatAlerts()
+   ];
+   if(!$("analyticsSection")?.hidden)tasks.push(loadDashboardAnalytics(),loadMonthlyKpis(),loadActiveDeals());
+   if(!$("quoteSummarySection")?.hidden)tasks.push(loadQuoteSummary());
+   if(isAdmin)tasks.push(loadTrash());
+   await Promise.all(tasks);
+  }catch(error){console.warn("Dashboard realtime refresh failed",error);}
+  finally{dashboardRefreshRunning=false;}
+ },350);
+}
+function setupDashboardRealtimeSync(userId){
+ if(dashboardRealtimeChannel){db.removeChannel(dashboardRealtimeChannel);dashboardRealtimeChannel=null;}
+ const tables=["clients","projects","tasks","contracts","payments","quotations","crm_notifications"];
+ let channel=db.channel("valmex-dashboard-live-"+userId);
+ tables.forEach(table=>{
+  channel=channel.on("postgres_changes",{event:"*",schema:"public",table},scheduleDashboardRealtimeRefresh);
+ });
+ dashboardRealtimeChannel=channel.subscribe();
+}
+async function countRows(table,id){
+ const el=$(id);if(!el)return true;
+ if(table==="tasks"||table==="contracts"){
+  try{
+   const [rows,projects,clients]=await Promise.all([
+    dashboardFetchAll(()=>db.from(table).select("project_id,client_id")),
+    dashboardFetchAll(()=>db.from("projects").select("id,client_id").is("deleted_at",null)),
+    dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
+   ]);
+   const activeClients=new Set(clients.map(x=>x.id));
+   const activeProjects=new Set(projects.filter(x=>activeClients.has(x.client_id)).map(x=>x.id));
+   const visible=rows.filter(x=>x.project_id?activeProjects.has(x.project_id):x.client_id?activeClients.has(x.client_id):true);
+   el.textContent=String(visible.length);return true;
+  }catch(error){el.textContent="—";console.warn("Dashboard count failed for "+table,error);return false;}
+ }
+ let query=db.from(table).select("*",{count:"exact",head:true});
+ if(table==="clients"||table==="projects")query=query.is("deleted_at",null);
+ const {count,error}=await query;el.textContent=error?"—":String(count??0);return !error;
+}
 
 async function loadTrash(){
  const section=$("trashSection"),host=$("trashContent");
@@ -1132,6 +1205,7 @@ async function refreshDashboardNavigationBadges(){try{const {data:{user}}=await 
 document.querySelectorAll("[data-permission]").forEach(el=>{const key=el.dataset.permission;const aliases=key==="tasks.manage"?["tasks.manage","tasks.view_all"]:key==="materials.view"?["materials.view","materials.manage"]:key==="warranty.view"?["warranty.view"]: [key];const all=(el.dataset.permissionsAll||"").split(",").map(x=>x.trim()).filter(Boolean);el.hidden=!(isAdmin||(all.length?all.every(permission=>granted.has(permission)):aliases.some(permission=>granted.has(permission))));});
  const canViewAnalytics=window.VALMEX_PERMISSIONS.canSeeModule("finance",p);if(!canViewAnalytics){const a=$("analyticsSection"),d=$("activeDealsSection");if(a)a.hidden=true;if(d)d.hidden=true;}const results=await Promise.all([countRows("clients","clientsCount"),countRows("projects","projectsCount"),countRows("tasks","tasksCount"),countRows("contracts","contractsCount"),loadRecentActivity(),loadProjectPipeline(),loadTodayItems(),loadDashboardChatAlerts(),canViewAnalytics?loadDashboardAnalytics():Promise.resolve(),canViewAnalytics?loadActiveDeals():Promise.resolve()],canViewAnalytics?loadMonthlyKpis():Promise.resolve());
  if(isAdmin){const qs=$('quoteSummarySection');if(qs)qs.hidden=false;await Promise.all([loadTrash(),loadQuoteSummary()]);}
+ setupDashboardRealtimeSync(session.user.id);
  if(results.some(x=>!x))$("notice").textContent="Unele statistici nu sunt disponibile pentru rolul curent. Permisiunile bazei de date rămân decisive.";
 }
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.replace("index.html")});
