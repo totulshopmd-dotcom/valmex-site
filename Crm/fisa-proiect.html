@@ -521,9 +521,10 @@ async function setupProjectSheetLiveSync(){
  channel=channel
   .on("postgres_changes",{event:"*",schema:"public",table:"projects",filter:"id=eq."+pid},scheduleProjectSheetRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"clients",filter:"id=eq."+(project?.client_id||"")},scheduleProjectSheetRefresh);
- ["measurements","project_materials","project_photos","documents","tasks","contracts","payments","warranties","interventions","quotations"].forEach(table=>{
+ ["measurements","project_materials","project_photos","documents","tasks","contracts","payments","warranties","interventions","quotations","quotation_projects"].forEach(table=>{
   channel=channel.on("postgres_changes",{event:"*",schema:"public",table,filter:"project_id=eq."+pid},scheduleProjectSheetRefresh);
  });
+ channel=channel.on("postgres_changes",{event:"*",schema:"public",table:"quotation_items"},scheduleProjectSheetRefresh);
  projectSheetLiveChannel=channel.subscribe();
 }
 initialize().then(setupProjectSheetLiveSync).catch(error=>say("Sincronizarea fișei nu a pornit: "+error.message));
