@@ -33,10 +33,39 @@ const secretKey = keyFromEnv("SUPABASE_SECRET_KEYS");
 const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const authClient = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
+async function isActiveChatConversation(conversationId: string): Promise<boolean> {
+  const { data: conversation, error } = await admin.from("chat_conversations")
+    .select("client_id,project_id").eq("id", conversationId).maybeSingle();
+  if (error) throw error;
+  if (!conversation) return false;
+
+  if (conversation.client_id) {
+    const { data: client, error: clientError } = await admin.from("clients")
+      .select("id,deleted_at").eq("id", conversation.client_id).maybeSingle();
+    if (clientError) throw clientError;
+    if (!client || client.deleted_at) return false;
+  }
+
+  if (conversation.project_id) {
+    const { data: project, error: projectError } = await admin.from("projects")
+      .select("id,deleted_at,client_id").eq("id", conversation.project_id).maybeSingle();
+    if (projectError) throw projectError;
+    if (!project || project.deleted_at) return false;
+    if (project.client_id) {
+      const { data: client, error: clientError } = await admin.from("clients")
+        .select("id,deleted_at").eq("id", project.client_id).maybeSingle();
+      if (clientError) throw clientError;
+      if (!client || client.deleted_at) return false;
+    }
+  }
+  return true;
+}
 
 async function persistCrmNotifications(ids: string[], eventType: string, title: string, message: string, targetUrl: string, dedupeKey: string, payload: Record<string, unknown> = {}) {
   if (!ids.length) return;
   try {
+    if (eventType === "chat" && payload.conversation_id &&
+        !(await isActiveChatConversation(String(payload.conversation_id)))) return;
     const { data: prefs, error: prefError } = await admin.from("crm_notification_preferences")
       .select("user_id,chat,lead,offer,followup,task,project,push_enabled").in("user_id", ids);
     if (prefError) throw prefError;
@@ -56,6 +85,9 @@ async function persistCrmNotifications(ids: string[], eventType: string, title: 
 }
 
 async function notifyVisitorChatMessage(message: string, conversationId: string, messageId: string, onlyRecipientIds?: string[]) {
+  if (!(await isActiveChatConversation(conversationId))) {
+    return { sent: 0, failed: 0, recipients: 0, devices: 0 };
+  }
   return await sendValmexFcm(
     admin,
     "chat",
