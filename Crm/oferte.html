@@ -491,6 +491,7 @@ document.getElementById('list').addEventListener('click',async ev=>{const b=ev.t
  offersLiveChannel=db.channel('valmex-offers-live-'+profile.id)
   .on('postgres_changes',{event:'*',schema:'public',table:'quotations'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'quotation_projects'},scheduleOffersLiveRefresh)
+  .on('postgres_changes',{event:'*',schema:'public',table:'quotation_items'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'clients'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'projects'},scheduleOffersLiveRefresh)
   .subscribe();
