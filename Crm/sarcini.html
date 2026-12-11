@@ -48,7 +48,22 @@ try{$("save").disabled=true;if(manager){payload.project_id=$("project").value||n
 if(id){let upd=db.from("tasks").update(payload).eq("id",id);const {error}=await upd;if(error)throw error}else{payload.created_by=user.id;if(!manager)throw Error("Doar administratorul și responsabilul de șantier pot crea sarcini.");payload.project_id=$("project").value||null;payload.client_id=payload.project_id?(projects.find(p=>p.id===payload.project_id)?.client_id||null):null;payload.assigned_to=$("assigned").value||null;const {error}=await db.from("tasks").insert(payload);if(error)throw error}
 close();msg("Sarcina a fost salvată.");await init()}catch(err){msg("Salvare eșuată: "+err.message)}finally{$("save").disabled=false}}
 async function removeTask(id){if(!manager)return;if(!confirm("Ștergi definitiv această sarcină?"))return;const {error}=await db.from("tasks").delete().eq("id",id);if(error)msg("Ștergere eșuată: "+error.message);else{msg("Sarcina a fost ștearsă.");await init()}}
-$("add").onclick=()=>openTask();$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=init;$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=render;db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});init();
+$("add").onclick=()=>openTask();$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=init;$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=render;db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
+let taskLiveChannel=null,taskLiveTimer=null;
+function scheduleTaskLiveRefresh(){
+ if(taskLiveTimer)clearTimeout(taskLiveTimer);
+ taskLiveTimer=setTimeout(()=>init().catch(error=>msg("Actualizarea sarcinilor a eșuat: "+error.message)),350);
+}
+async function setupTaskLiveSync(){
+ const {data:{user},error}=await db.auth.getUser();if(error||!user)return;
+ if(taskLiveChannel)db.removeChannel(taskLiveChannel);
+ taskLiveChannel=db.channel("valmex-tasks-live-"+user.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"tasks"},scheduleTaskLiveRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"projects"},scheduleTaskLiveRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"clients"},scheduleTaskLiveRefresh)
+  .subscribe();
+}
+init().then(setupTaskLiveSync).catch(error=>msg("Sincronizarea sarcinilor nu a pornit: "+error.message));
 </script><script src="components/reminders.js?v=20261202-r3"></script><script src="components/persistent-nav.js?v=20261204-offercountfix"></script><script src="action-icons.js?v=20261206-4" defer></script>
 <link rel="stylesheet" href="ui-components.css?v=20261206-3">
 </body></html>
