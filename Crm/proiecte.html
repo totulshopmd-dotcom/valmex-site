@@ -344,7 +344,20 @@ $("closeModal").addEventListener("click",closeModal);$("cancelBtn").addEventList
 $("projectOverlay").addEventListener("click",e=>{if(e.target===$("projectOverlay"))closeModal();});
 $("search").addEventListener("input",renderProjects);$("statusFilter").addEventListener("change",renderProjects);$("refreshBtn").addEventListener("click",loadProjects);
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html");});
-if(storage)initialize();
+let projectLiveChannel=null,projectLiveTimer=null;
+function scheduleProjectLiveRefresh(){
+ if(projectLiveTimer)clearTimeout(projectLiveTimer);
+ projectLiveTimer=setTimeout(async()=>{try{await Promise.all([loadClients(),loadProjects()]);}catch(error){feedback("Actualizarea proiectelor a eșuat: "+error.message);}},300);
+}
+async function setupProjectLiveSync(){
+ const {data:{user},error}=await db.auth.getUser();if(error||!user)return;
+ if(projectLiveChannel)db.removeChannel(projectLiveChannel);
+ projectLiveChannel=db.channel("valmex-projects-live-"+user.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"projects"},scheduleProjectLiveRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"clients"},scheduleProjectLiveRefresh)
+  .subscribe();
+}
+if(storage){initialize().then(setupProjectLiveSync).catch(error=>feedback("Inițializarea sincronizării a eșuat: "+error.message));}
 </script>
 <script src="components/persistent-nav.js?v=20261204-offercountfix"></script>
 <script src="action-icons.js?v=20261206-4" defer></script>
