@@ -125,6 +125,14 @@ async function createRoofOfferPdf(conversationId: string, estimate: any) {
   const red = rgb(0.89, 0.02, 0.08);
   const dark = rgb(0.12, 0.13, 0.15);
   const gray = rgb(0.42, 0.45, 0.49);
+  try {
+    const iconResponse = await fetch("https://valmex.md/favicon-96x96.png");
+    if (iconResponse.ok) {
+      const iconBytes = new Uint8Array(await iconResponse.arrayBuffer());
+      const iconImage = await pdf.embedPng(iconBytes);
+      page.drawImage(iconImage, { x: 515, y: 796, width: 36, height: 36 });
+    }
+  } catch (iconError) { console.warn("VALMEX PDF icon could not be loaded", iconError); }
   const draw = (value: string, x: number, y: number, size = 11, font = regular, color = dark) =>
     page.drawText(pdfSafeText(value), { x, y, size, font, color });
   page.drawRectangle({ x: 0, y: 790, width: 595.28, height: 51.89, color: dark });
