@@ -192,6 +192,21 @@ async function editRecord(type,id){
  if(error||!data){alert("Înregistrarea nu a putut fi încărcată.");return}
  editingRecord={type,id,data};openForm(type,data);
 }
+async function confirmDeleteGreen(message){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");
+  overlay.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.48);display:flex;align-items:center;justify-content:center;padding:18px";
+  const box=document.createElement("section");box.style.cssText="width:min(420px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.24);font:14px Arial,sans-serif";
+  const title=document.createElement("h3");title.textContent="Confirmare ștergere";title.style.cssText="margin:0 0 10px;font-size:19px;color:#202124";
+  const body=document.createElement("p");body.textContent=message;body.style.cssText="margin:0 0 20px;line-height:1.5;color:#4b5563";
+  const row=document.createElement("div");row.style.cssText="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Anulează";cancel.style.cssText="border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:10px;padding:11px 16px;font-weight:700";
+  const yes=document.createElement("button");yes.type="button";yes.textContent="Da, șterge";yes.style.cssText="border:0;background:#16a34a;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700";
+  const finish=value=>{overlay.remove();resolve(value)};cancel.onclick=()=>finish(false);yes.onclick=()=>finish(true);
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(false)});
+  box.append(title,body);row.append(cancel,yes);box.append(row);overlay.append(box);document.body.append(overlay);
+ });
+}
 async function deleteRecord(type,id){
  if(!isAdmin){alert("Doar administratorul poate șterge înregistrări.");return}
  const tableName=tableNames[type];
@@ -224,12 +239,20 @@ async function deleteRecord(type,id){
    return;
   }
  }
- if(!confirm("Confirmi ștergerea acestei înregistrări? Operația poate fi ireversibilă."))return;
+ if(!await confirmDeleteGreen("Confirmi ștergerea acestei înregistrări? Pentru certificat va fi eliminat și PDF-ul arhivat asociat."))return;
  let storagePath=null;
  if(type==="photo"||type==="document"){
   const {data,error}=await db.from(tableName).select("storage_path,category").eq("id",id).eq("project_id",pid).maybeSingle();
   if(error||!data){alert("Fișierul nu a putut fi identificat.");return}
   storagePath={path:data.storage_path,bucket:data.category==="calcul_intern"?"valmex-internal":"valmex-clienti"};
+ }
+ if(type==="warranty"){
+  const warranty=projectWarranties.find(x=>x.id===id),code=warranty?.warranty_code||"";
+  const {data:linkedDocs,error:linkedError}=await db.from("documents").select("id,storage_path,metadata,document_number,file_name").eq("project_id",pid).eq("category","garantie");
+  if(linkedError){alert("Nu s-au putut verifica PDF-urile certificatului: "+linkedError.message);return}
+  const docs=(linkedDocs||[]).filter(d=>d.metadata?.warranty_id===id||d.document_number===code||d.file_name===code+".pdf");
+  for(const doc of docs){if(doc.storage_path){const {error:storageError}=await db.storage.from("valmex-clienti").remove([doc.storage_path]);if(storageError){alert("PDF-ul nu a putut fi șters din arhivă. Certificatul a fost păstrat: "+storageError.message);return}}}
+  if(docs.length){const {error:docsError}=await db.from("documents").delete().in("id",docs.map(d=>d.id)).eq("project_id",pid);if(docsError){alert("Nu s-a putut elimina înregistrarea PDF: "+docsError.message);return}}
  }
  const {error}=await db.from(tableName).delete().eq("id",id).eq("project_id",pid);
  if(error){alert("Nu s-a putut șterge înregistrarea: "+error.message);return}
