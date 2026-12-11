@@ -164,7 +164,7 @@
  }
  async function showOpenedReminder(reminderId){
   if(!reminderId||!db||!userId)return;
-  const {data:r,error}=await db.from('crm_reminders').select('id,title,message,due_at,status,reminder_kind,entity_type,source_type,target_url,project_id,quotation_id,client_id').eq('id',reminderId).maybeSingle();
+  const {data:r,error}=await db.from('crm_reminders').select('id,title,message,due_at,status,reminder_kind,entity_type,entity_id,source_type,target_url,project_id,quotation_id,client_id,lead_event_id').eq('id',reminderId).maybeSingle();
   if(error||!r)return;
   // A previously delivered deep link must not reopen a reminder for an archived CRM record.
   if(r.client_id){
@@ -178,6 +178,26 @@
     const {data:parent,error:parentError}=await db.from('clients').select('id,deleted_at').eq('id',project.client_id).maybeSingle();
     if(parentError||!parent||parent.deleted_at)return;
    }
+  }
+  if(r.entity_type==='task'&&r.entity_id){
+   const {data:task,error:taskError}=await db.from('tasks').select('id,status,project_id,client_id').eq('id',r.entity_id).maybeSingle();
+   if(taskError||!task||['finalizata','anulata'].includes(String(task.status||'')))return;
+   if(task.project_id){
+    const {data:taskProject,error:taskProjectError}=await db.from('projects').select('id,deleted_at,client_id').eq('id',task.project_id).maybeSingle();
+    if(taskProjectError||!taskProject||taskProject.deleted_at)return;
+    if(taskProject.client_id){
+     const {data:parent,error:parentError}=await db.from('clients').select('id,deleted_at').eq('id',taskProject.client_id).maybeSingle();
+     if(parentError||!parent||parent.deleted_at)return;
+    }
+   }
+   if(task.client_id){
+    const {data:taskClient,error:taskClientError}=await db.from('clients').select('id,deleted_at').eq('id',task.client_id).maybeSingle();
+    if(taskClientError||!taskClient||taskClient.deleted_at)return;
+   }
+  }
+  if(r.lead_event_id){
+   const {data:lead,error:leadError}=await db.from('lead_events').select('id').eq('id',r.lead_event_id).maybeSingle();
+   if(leadError||!lead)return;
   }
   if(r.quotation_id){
    const {data:quote,error:quoteError}=await db.from('quotations').select('id,client_id,project_id').eq('id',r.quotation_id).maybeSingle();
