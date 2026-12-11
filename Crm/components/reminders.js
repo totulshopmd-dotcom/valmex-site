@@ -166,6 +166,43 @@
   if(!reminderId||!db||!userId)return;
   const {data:r,error}=await db.from('crm_reminders').select('id,title,message,due_at,status,reminder_kind,entity_type,source_type,target_url,project_id,quotation_id,client_id').eq('id',reminderId).maybeSingle();
   if(error||!r)return;
+  // A previously delivered deep link must not reopen a reminder for an archived CRM record.
+  if(r.client_id){
+   const {data:client,error:clientError}=await db.from('clients').select('id,deleted_at').eq('id',r.client_id).maybeSingle();
+   if(clientError||!client||client.deleted_at)return;
+  }
+  if(r.project_id){
+   const {data:project,error:projectError}=await db.from('projects').select('id,deleted_at,client_id').eq('id',r.project_id).maybeSingle();
+   if(projectError||!project||project.deleted_at)return;
+   if(project.client_id){
+    const {data:parent,error:parentError}=await db.from('clients').select('id,deleted_at').eq('id',project.client_id).maybeSingle();
+    if(parentError||!parent||parent.deleted_at)return;
+   }
+  }
+  if(r.quotation_id){
+   const {data:quote,error:quoteError}=await db.from('quotations').select('id,client_id,project_id').eq('id',r.quotation_id).maybeSingle();
+   if(quoteError||!quote)return;
+   if(quote.client_id){
+    const {data:client,error:clientError}=await db.from('clients').select('id,deleted_at').eq('id',quote.client_id).maybeSingle();
+    if(clientError||!client||client.deleted_at)return;
+   }
+   const projectIds=[quote.project_id].filter(Boolean);
+   const {data:links,error:linksError}=await db.from('quotation_projects').select('project_id').eq('quotation_id',quote.id);
+   if(linksError)return;
+   (links||[]).forEach(x=>{if(x.project_id)projectIds.push(x.project_id)});
+   if(projectIds.length){
+    const {data:projects,error:projectsError}=await db.from('projects').select('id,deleted_at,client_id').in('id',[...new Set(projectIds)]);
+    if(projectsError)return;
+    const activeProjects=(projects||[]).filter(x=>!x.deleted_at);
+    let hasActive= false;
+    for(const project of activeProjects){
+     if(!project.client_id){hasActive=true;break;}
+     const {data:client,error:clientError}=await db.from('clients').select('id,deleted_at').eq('id',project.client_id).maybeSingle();
+     if(!clientError&&client&&!client.deleted_at){hasActive=true;break;}
+    }
+    if(!hasActive)return;
+   }
+  }
   let panel=d.getElementById('vmx-opened-reminder');
   if(!panel){
    panel=d.createElement('aside');panel.id='vmx-opened-reminder';
