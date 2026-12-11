@@ -497,7 +497,36 @@ $("dataForm").addEventListener("submit",async e=>{e.preventDefault();const form=
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id==="sec-"+b.dataset.tab))}));
 $("reload").addEventListener("click",initialize);
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html")});
-initialize();
+let projectSheetLiveChannel=null,projectSheetLiveTimer=null;
+function scheduleProjectSheetRefresh(){
+ if(projectSheetLiveTimer)clearTimeout(projectSheetLiveTimer);
+ projectSheetLiveTimer=setTimeout(async()=>{
+  try{
+   const {data:current,error}=await db.from("projects").select("deleted_at,client_id").eq("id",pid).maybeSingle();
+   if(error)throw error;
+   if(!current||current.deleted_at){location.reload();return;}
+   if(current.client_id){
+    const {data:parent,error:parentError}=await db.from("clients").select("deleted_at").eq("id",current.client_id).maybeSingle();
+    if(parentError)throw parentError;
+    if(!parent||parent.deleted_at){location.reload();return;}
+   }
+   await initialize();
+  }catch(error){say("Sincronizarea fișei proiectului a eșuat: "+error.message);}
+ },350);
+}
+async function setupProjectSheetLiveSync(){
+ const {data:{user},error}=await db.auth.getUser();if(error||!user||!pid)return;
+ if(projectSheetLiveChannel)db.removeChannel(projectSheetLiveChannel);
+ let channel=db.channel("valmex-project-sheet-live-"+pid);
+ channel=channel
+  .on("postgres_changes",{event:"*",schema:"public",table:"projects",filter:"id=eq."+pid},scheduleProjectSheetRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"clients",filter:"id=eq."+(project?.client_id||"")},scheduleProjectSheetRefresh);
+ ["measurements","project_materials","project_photos","documents","tasks","contracts","payments","warranties","interventions","quotations"].forEach(table=>{
+  channel=channel.on("postgres_changes",{event:"*",schema:"public",table,filter:"project_id=eq."+pid},scheduleProjectSheetRefresh);
+ });
+ projectSheetLiveChannel=channel.subscribe();
+}
+initialize().then(setupProjectSheetLiveSync).catch(error=>say("Sincronizarea fișei nu a pornit: "+error.message));
 </script>
 <script src="components/persistent-nav.js?v=20261211-iframefix"></script>
 <script src="action-icons.js?v=20261206-5" defer></script>
