@@ -460,7 +460,19 @@ $("refreshBtn").addEventListener("click",loadClients);
 db.auth.onAuthStateChange((event,session)=>{
   if(event==="SIGNED_OUT" || !session) location.replace("index.html");
 });
-if (storage) initialize();
+let clientLiveChannel=null,clientLiveTimer=null;
+function scheduleClientLiveRefresh(){
+ if(clientLiveTimer)clearTimeout(clientLiveTimer);
+ clientLiveTimer=setTimeout(()=>loadClients().catch(error=>feedback("Actualizarea clienților a eșuat: "+error.message)),300);
+}
+async function setupClientLiveSync(){
+ const {data:{user},error}=await db.auth.getUser();if(error||!user)return;
+ if(clientLiveChannel)db.removeChannel(clientLiveChannel);
+ clientLiveChannel=db.channel("valmex-clients-live-"+user.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"clients"},scheduleClientLiveRefresh)
+  .subscribe();
+}
+if(storage){initialize().then(setupClientLiveSync).catch(error=>feedback("Inițializarea sincronizării a eșuat: "+error.message));}
 </script>
 <script src="components/persistent-nav.js?v=20261204-offercountfix"></script>
 <script src="action-icons.js?v=20261206-4" defer></script>
