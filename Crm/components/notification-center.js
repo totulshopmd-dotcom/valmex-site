@@ -22,7 +22,7 @@ async function mount(ctx){
  }
  await loadPrefs();
  d.getElementById('vmn-filters').querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;render()}));await load();
- const {data:userData}=await db.auth.getUser();if(userData?.user){const channel=db.channel('crm-notification-feed-'+userData.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'crm_notifications',filter:'recipient_id=eq.'+userData.user.id},()=>load()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'crm_notifications',filter:'recipient_id=eq.'+userData.user.id},()=>load()).subscribe();w.__VALMEX_NOTIFICATION_CHANNEL=channel;}
+ const {data:userData}=await db.auth.getUser();if(userData?.user){const channel=db.channel('crm-notification-feed-'+userData.user.id).on('postgres_changes',{event:'*',schema:'public',table:'crm_notifications',filter:'recipient_id=eq.'+userData.user.id},()=>load()).subscribe();w.__VALMEX_NOTIFICATION_CHANNEL=channel;}
 }
 w.VALMEX_NOTIFICATION_CENTER={mount};
 })(window,document);
