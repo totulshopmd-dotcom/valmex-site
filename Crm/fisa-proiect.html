@@ -207,9 +207,35 @@ async function confirmDeleteGreen(message){
   box.append(title,body);row.append(cancel,yes);box.append(row);overlay.append(box);document.body.append(overlay);
  });
 }
+async function askWarrantyCancelReason(code){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:18px";
+  const box=document.createElement("section");box.style.cssText="width:min(460px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.24);font:14px Arial,sans-serif";
+  const title=document.createElement("h3");title.textContent="Anulare certificat "+code;title.style.cssText="margin:0 0 10px;font-size:19px;color:#202124";
+  const note=document.createElement("p");note.textContent="Certificatul emis nu se șterge. Anularea se înregistrează în istoricul VALMEX. Introdu motivul anulării.";note.style.cssText="margin:0 0 12px;line-height:1.5;color:#4b5563";
+  const input=document.createElement("textarea");input.rows=3;input.placeholder="Motivul anulării (obligatoriu)";input.style.cssText="box-sizing:border-box;width:100%;resize:vertical;border:1px solid #d1d5db;border-radius:10px;padding:12px;font:14px Arial,sans-serif";
+  const error=document.createElement("div");error.style.cssText="display:none;color:#b91c1c;margin-top:8px";
+  const row=document.createElement("div");row.style.cssText="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Renunță";cancel.style.cssText="border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:10px;padding:11px 16px;font-weight:700";
+  const yes=document.createElement("button");yes.type="button";yes.textContent="Confirmă anularea";yes.style.cssText="border:0;background:#16a34a;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700";
+  const finish=value=>{overlay.remove();resolve(value)};cancel.onclick=()=>finish(null);yes.onclick=()=>{const value=input.value.trim();if(!value){error.textContent="Completează motivul anulării.";error.style.display="block";input.focus();return}finish(value)};
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null)});
+  box.append(title,note,input,error,row);row.append(cancel,yes);overlay.append(box);document.body.append(overlay);input.focus();
+ });
+}
 async function deleteRecord(type,id){
  if(!isAdmin){alert("Doar administratorul poate șterge înregistrări.");return}
  const tableName=tableNames[type];
+ if(type==="warranty"){
+  const warranty=projectWarranties.find(x=>x.id===id);
+  if(warranty?.issued_at){
+   if(warranty.status!=="activa"){alert("Certificatul emis nu poate fi șters. Doar certificatele active pot fi anulate; istoricul se păstrează.");return}
+   const reason=await askWarrantyCancelReason(warranty.warranty_code);if(!reason)return;
+   const {error}=await db.rpc("valmex_cancel_warranty",{p_warranty_id:id,p_reason:reason});
+   if(error){alert("Anularea certificatului a eșuat: "+error.message);return}
+   say("Certificatul "+warranty.warranty_code+" a fost anulat. PDF-ul și istoricul au fost păstrate.");await initialize();return;
+  }
+ }
  // Nu permite ștergerea contractelor/documentelor care au legături financiare sau arhivistice.
  if(type==="contract"){
   const [docResult,paymentResult,warrantyResult]=await Promise.all([
@@ -385,7 +411,7 @@ async function associatePayment(paymentId){
  say("Asocierea plății a fost actualizată.");
  await loadFinance();
 }
-async function loadWarranty(){let a=await getRows("warranties","id,warranty_code,warranty_type,start_date,end_date,status,issued_at");projectWarranties=a||[];table("warrantyRows",a,x=>[x.warranty_code,x.warranty_type,fmtDate(x.start_date),fmtDate(x.end_date),x.status].map(v=>`<td>${cell(v)}</td>`).join()+`<td><a class="btn light" href="garantii.html?certificate=${encodeURIComponent(x.id)}">Deschide / Verifică</a>${canManageRecord("warranty")||isAdmin?adminActions("warranty",x.id).replace("<td>","").replace("</td>",""):""}</td>`);let b=await getRows("interventions","id,intervention_code,title,priority,scheduled_at,status,assigned_to,warranty_id");table("interventionRows",b,x=>[x.intervention_code,x.title,x.priority,x.scheduled_at?new Date(x.scheduled_at).toLocaleString("ro-RO"):"—",x.status,profiles.find(p=>p.id===x.assigned_to)?.full_name].map(v=>`<td>${cell(v)}</td>`).join("")+adminActions("intervention",x.id))}
+async function loadWarranty(){let a=await getRows("warranties","id,warranty_code,warranty_type,start_date,end_date,status,issued_at");projectWarranties=a||[];table("warrantyRows",a,x=>[x.warranty_code,x.warranty_type,fmtDate(x.start_date),fmtDate(x.end_date),x.status].map(v=>`<td>${cell(v)}</td>`).join()+`<td><a class="btn light" href="garantii.html?certificate=${encodeURIComponent(x.id)}">Deschide / Verifică</a>${isAdmin?(x.issued_at?(x.status==="activa"?` <button class="btn light" type="button" onclick="deleteRecord('warranty','${x.id}')">Anulează</button>`:` <button class="btn light" type="button" disabled>Emisă · protejată</button>`):` <button class="btn light" type="button" onclick="deleteRecord('warranty','${x.id}')">Șterge</button>`):""}</td>`);let b=await getRows("interventions","id,intervention_code,title,priority,scheduled_at,status,assigned_to,warranty_id");table("interventionRows",b,x=>[x.intervention_code,x.title,x.priority,x.scheduled_at?new Date(x.scheduled_at).toLocaleString("ro-RO"):"—",x.status,profiles.find(p=>p.id===x.assigned_to)?.full_name].map(v=>`<td>${cell(v)}</td>`).join("")+adminActions("intervention",x.id))}
 const fields={
  project:[["title","Denumirea proiectului","text"],["work_type","Tip lucrare","text"],["status","Status","select","planificare|in_lucru|finalizat|suspendat|anulat"],["address","Adresa obiectivului","text"],["estimated_start","Început estimat","date"],["estimated_end","Finalizare estimată","date"],["manager_id","Responsabil proiect","person"]],
  measurement:[["measurement_code","Cod măsurătoare","text"],["work_type","Tip lucrare","text"],["measurement_date","Data măsurării","date"],["length_m","Lungime (m)","number"],["width_m","Lățime (m)","number"],["height_m","Înălțime (m)","number"],["area_m2","Suprafață (m²)","number"],["slope_degrees","Pantă (grade)","number"],["technical_details","Detalii tehnice (JSON opțional)","textarea"],["notes","Note","textarea"]],
