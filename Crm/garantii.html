@@ -219,7 +219,7 @@ function renderRows(){
  $("soonCount").textContent=warranties.filter(w=>w.issued_at&&w.status==="activa"&&new Date(w.end_date+"T00:00:00")>=now&&new Date(w.end_date+"T00:00:00")<=soon).length;
  $("totalCount").textContent=warranties.length;
  if(!filtered.length){$("warrantyRows").innerHTML='<tr><td colspan="7" class="empty">Nu există certificate înregistrate.</td></tr>';return}
- $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Manoperă",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.issued_at?w.status:"Înregistrare neemisă")+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Verifică</button></td></tr>'}).join("");
+ $("warrantyRows").innerHTML=filtered.map(w=>{const c=clients.find(x=>x.id===w.client_id),p=projects.find(x=>x.id===w.project_id);return '<tr><td class="code">'+esc(w.warranty_code)+'</td><td>'+esc(fullName(c)||"Client indisponibil")+'</td><td>'+esc(p?.title||"Proiect indisponibil")+'<br><small class="muted">'+esc(p?.project_code||"")+'</small></td><td>'+esc(({manopera:"Execuție VALMEX",materiale:"Materiale",completa:"Completă",alta:"Alta"})[w.warranty_type]||w.warranty_type)+'</td><td>'+dateRO(w.start_date)+' – '+dateRO(w.end_date)+'</td><td><span class="pill">'+esc(w.issued_at?w.status:"Înregistrare neemisă")+'</span></td><td><button class="btn" data-open="'+esc(w.id)+'">Deschide / Verifică</button></td></tr>'}).join("");
 }
 function openPicker(){pickerTab="clients";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="clients"));$("pickerSearch").value="";renderPicker();$("projectPicker").classList.add("show")}
 function renderPicker(){
@@ -339,7 +339,7 @@ async function saveWarrantyPdfToProject(w,project,client){
    image:{type:"jpeg",quality:0.98},
    html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,windowWidth:794,imageTimeout:15000},
    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-   pagebreak:{mode:["css","legacy"],after:bilingual?".warranty-page:first-child":".preview"}
+   pagebreak:{mode:["css","legacy"],after:bilingual?[".warranty-page:first-child"]:[".preview"]}
   }).from(clone).outputPdf("blob");
   if(!blob||blob.size<1000)throw new Error("Fișierul PDF generat este gol sau incomplet.");
   const pdfBytes=await blob.arrayBuffer();
