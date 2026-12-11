@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="components/reminders.js?v=20261202-r3"></script>
 <style>
 :root{--red:#e30613;--ink:#171717;--muted:#777;--line:#e7e7e7;--bg:#f4f5f7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202124;font-family:Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0!important;margin-left:0!important;padding-left:0!important;width:100%!important;min-width:0!important;max-width:100%!important;background:var(--bg);color:#202124;font-family:Arial,sans-serif}
 button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:var(--ink);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-size:22px;font-weight:900}.brand span{color:var(--red)}.top a{color:#fff;text-decoration:none}
 .wrap{max-width:1300px;margin:auto;padding:22px 16px}.heading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
@@ -499,6 +499,6 @@ $("reload").addEventListener("click",initialize);
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html")});
 initialize();
 </script>
-<script src="components/persistent-nav.js?v=20261204-offercountfix"></script>
+<script src="components/persistent-nav.js?v=20261211-iframefix"></script>
 <script src="action-icons.js?v=20261206-5" defer></script>
 </body></html>
