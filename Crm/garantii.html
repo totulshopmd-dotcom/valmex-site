@@ -529,7 +529,8 @@ async function openSaved(id){
   }else if(bilingual){
    const repairBtn=document.createElement("button");repairBtn.className="btn primary";repairBtn.textContent="Generează și arhivează PDF bilingv";repairBtn.onclick=async()=>{repairBtn.disabled=true;repairBtn.textContent="Se generează...";try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();toast("PDF-ul bilingv "+w.warranty_code+" a fost generat și arhivat.");openSaved(w.id)}catch(err){toast("PDF-ul nu a putut fi arhivat: "+(err.message||String(err)))}finally{repairBtn.disabled=false;repairBtn.textContent="Generează și arhivează PDF bilingv"}};actions.appendChild(repairBtn);
   }else{
-   const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent="Certificatul este o înregistrare istorică în format românesc. Nu îl transformăm automat într-un certificat bilingv și nu modificăm termenii emiterii inițiale.";actions.appendChild(note);
+   const repairBtn=document.createElement("button");repairBtn.className="btn primary";repairBtn.textContent="Regenerează PDF-ul original";repairBtn.onclick=async()=>{repairBtn.disabled=true;repairBtn.textContent="Se generează...";try{await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();toast("PDF-ul original românesc a fost restaurat în arhivă, fără modificarea certificatului emis.");openSaved(w.id)}catch(err){toast("PDF-ul original nu a putut fi restaurat: "+(err.message||String(err)))}finally{repairBtn.disabled=false;repairBtn.textContent="Regenerează PDF-ul original"}};actions.appendChild(repairBtn);
+   const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent="Certificatul este o înregistrare istorică în format românesc. La restaurare se generează numai PDF-ul original, fără traducere sau schimbarea condițiilor emise.";actions.appendChild(note);
   }
  }
  if(bilingual){
