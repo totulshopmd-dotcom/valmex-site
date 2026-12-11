@@ -714,6 +714,7 @@ async function makePdf(html,category,number,extra){
  pdfGenerationInProgress=true;
  const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.style.top="0";holder.innerHTML=addValmexPdfIcon(html);document.body.appendChild(holder);
  try{
+  await window.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["avoid-all","css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1000)throw Error("PDF-ul generat este incomplet.");
   const saved=await archiveGeneratedPdf(category,number,blob,extra);toast("PDF-ul a fost generat și arhivat în CRM. Poți descărca sau imprima după previzualizare.");switchView("documents");if(saved?.id)await openDocument(saved.id);
@@ -737,6 +738,7 @@ async function generateAdvanceConfirmation(){
  const btn=document.querySelector('[data-operation="avans"]');if(btn)btn.disabled=true;
  try{
   if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat.");
+  await window.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1500)throw Error("PDF-ul nu a fost generat corect.");
   const saved=await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
