@@ -483,6 +483,7 @@ function manualOfferModal(){
  const fmt=n=>Number(n||0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2});
  const lineRows=[];
  function addLine(x={name:'',description:'',quantity:1,unit:'buc',unit_price:0}){
+  if(host.querySelectorAll('.line').length>=100){alert('O ofertă poate conține maximum 100 de poziții.');return;}
   const el=document.createElement('div');el.className='line';
   el.innerHTML='<input class="wide" data-k="name" maxlength="180" placeholder="Denumire poziție"><textarea class="description" data-k="description" rows="2" maxlength="1000" placeholder="Descriere (opțional)"></textarea><input data-k="quantity" type="number" min="0.001" step="any" value="'+offerEscape(x.quantity??1)+'" aria-label="Cantitate"><input data-k="unit" maxlength="20" value="'+offerEscape(x.unit||'buc')+'" aria-label="Unitate"><input data-k="unit_price" type="number" min="0" step=".01" value="'+offerEscape(x.unit_price??0)+'" aria-label="Preț unitar"><button type="button" aria-label="Șterge poziția" style="border:0;background:#fff0f0;color:#b42318;border-radius:8px;padding:9px">×</button>';
   for(const k of ['name','description'])el.querySelector('[data-k="'+k+'"]').value=x[k]||'';
