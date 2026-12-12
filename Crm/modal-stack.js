@@ -55,7 +55,7 @@
        e.preventDefault();e.stopImmediatePropagation();send('VALMEX_MODAL_OPEN',{url:u.href,label:form.dataset.moduleTitle||'Modul VALMEX'});
       }
      },true);
-     document.addEventListener('click',e=>{if(e.target.closest('a,button,input,select,textarea,[contenteditable=true]'))send('VALMEX_MODAL_DIRTY',{dirty:true})},true);
+     document.addEventListener('input',e=>{if(e.target.closest('input,select,textarea,[contenteditable=true]'))send('VALMEX_MODAL_DIRTY',{dirty:true})},true);
      document.addEventListener('submit',()=>send('VALMEX_MODAL_DIRTY',{dirty:false}),true);
      document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();send('VALMEX_MODAL_CLOSE')}},true);
      const oldOpen=window.open;window.open=function(url){try{const u=new URL(url,location.href);if(u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')){send('VALMEX_MODAL_OPEN',{url:u.href,label:'Modul VALMEX'});return null}}catch(e){}return oldOpen.apply(this,arguments)};
