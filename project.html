@@ -12,12 +12,12 @@
 <meta property="og:description" content="Alege lucrările, configurează proiectul și discută cu consultantul VALMEX.">
 <meta property="og:image" content="https://valmex.md/images/acoperisuri/acoperis-finisat2.png">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="/valmex-v3.css?v=20261121-accordion">
+<link rel="stylesheet" href="/valmex-v3.css?v=20261212-project-unify">
 <link rel="stylesheet" href="/valmex-compat.css?v=20261120-footer">
-<link rel="stylesheet" href="/valmex-responsive.css?v=20261122-before-after-lead">
+<link rel="stylesheet" href="/valmex-responsive.css?v=20261212-project-unify">
 <style>
 :root{--vp-red:#e30613;--vp-ink:#15171c;--vp-muted:#68707d;--vp-line:#e7e9ed;--vp-soft:#f5f6f8;--vp-white:#fff}
-html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family:inherit}
+html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family:Inter,Arial,Helvetica,sans-serif!important}h1,h2,h3,h4,p,button,input,select,textarea{font-family:Inter,Arial,Helvetica,sans-serif}
 #mainHeader{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--vp-line)}
 #mainHeader .brand{font-size:42px;font-weight:950;letter-spacing:-2px;text-decoration:none;color:#15171c}
 #mainHeader .brand span:last-child{color:var(--vp-red)}
@@ -146,11 +146,13 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
 </head>
 <body>
 <header id="mainHeader">
-  <a class="brand" href="/" aria-label="VALMEX"><span>Val</span><span>mex</span></a>
+  <a class="brand" href="/index.html" aria-label="Valmex"><span>Val</span><span>mex</span></a>
   <nav id="nav" aria-label="Meniu principal">
-    <a href="/">Acasă</a><a href="/acoperis.html">Acoperișuri</a><a href="/fatade.html">Fațade</a><a href="/amk.html">AMK</a><a href="/proiecte.html">Proiecte</a><a href="/project.html" class="project-current" aria-current="page">Proiectul meu</a><a href="/contact.html">Contact</a>
+    <div class="dd"><a href="/#servicii" class="dd-t">Servicii</a><div class="dd-m"><a href="/acoperis.html">Acoperișuri</a><a href="/fatade.html">Fațade</a><a href="/amk.html">Fațade AMK</a></div></div>
+    <a href="/#rate">Rate 0%</a><a href="/project.html" class="project-current" aria-current="page">Proiectul meu</a><a href="/proiecte.html">Proiecte</a><a href="/produse.html">Produse</a><a href="/blog.html">Blog</a><a href="/despre.html">Despre</a><a href="/contact.html">Contact</a>
+    <div class="dd"><a href="/#calculatoare" class="dd-t">Calculatoare</a><div class="dd-m"><a href="/calculator-acoperis.html">Calculator acoperiș</a><a href="/calculator-fatada.html">Calculator fațadă</a><a href="/calculator-amk.html">Calculator AMK</a></div></div>
   </nav>
-  <a class="vp-btn" href="#configurator" style="min-height:40px;padding:0 15px">Începe proiectul</a>
+  <a class="header-cta openLeadModal" href="/contact.html" data-service="Oferta Rapida">Solicită ofertă</a>
   <button class="menu" id="menu" aria-label="Deschide meniul">☰</button>
 </header>
 
@@ -333,6 +335,7 @@ $('vpSubmit').addEventListener('click',async function(){
 document.addEventListener('DOMContentLoaded',function(){var menu=$('menu'),nav=$('nav');if(menu&&nav)menu.addEventListener('click',function(){nav.classList.toggle('open');});});
 })();
 </script>
+<script src="/valmex.js?v=20261212-snow1" defer></script>
 <script src="/auto-tracker.js?v=20261203-attribution2" defer></script>
 </body>
 </html>
