@@ -276,6 +276,7 @@ async function openProjectContextFromUrl(){
  selectedClient=targetClient;selectedProject=targetProject;
  $("clientSelect").value=targetClient.id;onClientChange();$("projectSelect").value=targetProject.id;
  await onProjectChange();
+ if(operation==="hub_show"){$("documentHubStart").classList.add("show");return;}
  if(!operation)return;
  if(operation==="garantie"){
   if(!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}
@@ -304,6 +305,15 @@ async function openProjectContextFromUrl(){
 function startDocumentFlow(operation){
  if(!canSeeDocs)return;
  if(["avans","contract","deviz","nota_recalculare","act_predare_primire","garantie","upload_signed","invoice","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
+ if(selectedClient&&selectedProject){
+  if(operation==="garantie"){if(!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}location.href="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(selectedProject.id)+"&create=1";return}
+  if(["contract","deviz","act_predare_primire"].includes(operation)&&!canSeeQuotes){toast("Contul nu are permisiunea de vizualizare a ofertelor.");return}
+  if(operation==="avans"){const existingReceipts=docs.filter(d=>d.category==="confirmare_avans");const promptText=(existingReceipts.length?"Există deja "+existingReceipts.length+" confirmări de avans în dosarul acestui proiect.\\n\\n":"")+"Dorești să emiți o confirmare NOUĂ de avans?";if(window.confirm(promptText))await generateAdvanceConfirmation();return}
+  if(operation==="nota_recalculare"){openNoteEditor();return}
+  if(["upload_signed","invoice","payment","scan_document","upload_document"].includes(operation)){switchView("upload");$("docCategory").value=operation==="payment"?"confirmare_plata":operation==="invoice"?"factura_fiscala":operation==="upload_signed"?"contract":"alt_document";$("signedCopy").checked=operation==="upload_signed";togglePaymentFields();if(operation==="scan_document")$("docNotes").placeholder="Document scanat și atașat direct la fișa proiectului.";return}
+  if(["contract","deviz","act_predare_primire"].includes(operation)){if(!quotes.length){toast("Acest proiect nu are o ofertă acceptată asociată. Verifică registrul ofertelor.");return}switchView("generate");if(quotes.length===1){$("quoteSelect").value=quotes[0].id;await selectQuote();const action={contract:"openContract",deviz:"makeEstimate",act_predare_primire:"openHandover"}[operation];$(action)?.click()}else{$("quoteInfo").textContent="Proiectul are "+quotes.length+" oferte acceptate. Selectează oferta corectă pentru document."; $("quoteSelect").focus()}return}
+ }
+
  if(operation==="payment"&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
  hubOperation=operation;hubPickerStep="client";$("documentHubStart").classList.remove("show");$("hubPickerSearch").value="";$("hubPickerTitle").textContent="Selectează clientul";$("hubPickerHint").textContent="Alege clientul pentru documentul selectat.";renderHubPicker();$("hubPicker").classList.add("show");
 }
