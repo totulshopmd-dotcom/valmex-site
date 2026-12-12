@@ -101,3 +101,12 @@ Nu se aplică încă modificări SQL în producție. Auditul disponibil din repo
 - Comparația GitHub confirmă ramura fără divergență față de `main`; schimbările sunt izolate în ramura de mentenanță.
 - Verificare statică a fișierelor modificate și a cheilor de permisiuni.
 - Nu s-au executat teste browser, teste RLS negative, teste Storage sau operații pe baza Supabase live.
+
+
+### Continuare audit — securitatea selectorilor Client/Proiect
+- Verificată lista completă a migrărilor SQL urmărite în repository-ul ramurii. Nu este inclusă migrarea inițială/schema completă care definește politicile RLS pentru tabelele `clients` și `projects`; migrările disponibile inspectate nu oferă o funcție de tip `can_access_client/project` și nici politica completă de atribuire.
+- Confirmat din codul CRM că `clients.assigned_to` este câmpul de atribuire al clientului, iar `projects.manager_id` este responsabilul proiectului. Aceste câmpuri nu demonstrează singure întreaga regulă de acces; nu este sigur să presupunem că `created_by` sau `manager_id` acordă automat acces la client/proiect.
+- Documentația internă de audit a navigării precizează că RLS nu a fost verificat pentru fiecare tabel. Prin urmare, selectorii nu trebuie construiți pe presupunerea că interogările directe din browser sunt suficient de restrânse.
+- Decizie tehnică: nu se adaugă acum o regulă SQL inventată și nu se expun selectoare care ar putea lista date din afara domeniului utilizatorului. Pentru implementarea sigură este necesară citirea politicilor live din Supabase (pg_policies, funcțiile helper și grants) sau includerea migrărilor istorice complete în repository.
+- Până la obținerea acestor definiții, fluxul existent de ofertă manuală rămâne neschimbat în UI și baza activă. Nu s-a aplicat nicio migrare în producție.
+- Următorul pas după confirmarea modelului live: modificare coordonată UI + RPC, cu client existent/creare explicită, proiect existent/creare explicită, verificare de apartenență client-proiect și refuz server-side pentru orice înregistrare inaccesibilă.
