@@ -22,7 +22,7 @@ begin
   from public.profiles
   where id=p_actor_id and active=true;
 
-  if lower(coalesce(v_role,'')) not in ('admin','administrator') then
+  if v_role is distinct from 'administrator' then
     raise exception 'Acces permis doar administratorului activ.' using errcode='42501';
   end if;
 
