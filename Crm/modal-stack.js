@@ -1,0 +1,150 @@
+/* VALMEX CRM – centralized modal stack
+ * Keeps the previous CRM view alive while opening child modules above it.
+ */
+(()=> {
+ 'use strict';
+ const overlay=document.getElementById('dashboard-module-overlay');
+ const wrap=document.getElementById('dashboard-module-frame-wrap');
+ const firstFrame=document.getElementById('dashboard-module-frame');
+ const title=document.getElementById('dashboard-module-title');
+ const loading=document.getElementById('dashboard-module-loading');
+ const closeButton=document.getElementById('dashboard-module-close');
+ if(!overlay||!wrap||!firstFrame||!title||!loading||!closeButton||window.__VALMEX_MODAL_STACK__)return;
+ window.__VALMEX_MODAL_STACK__=true;
+
+ const moduleNames={
+  'clienti.html':'Clienți și solicitări','oferte.html':'Oferte','proiecte.html':'Proiecte',
+  'sarcini.html':'Sarcini și termene','chat.html':'Chat VALMEX','lead-tracker.html':'Solicitări website',
+  'calculator-live.html':'Calculator LIVE','rapoarte.html':'Rapoarte și analiză',
+  'contracte.html':'Contracte','financiar.html':'Financiar','materiale.html':'Materiale și aprovizionare',
+  'pontaj.html':'Pontaj','documente.html':'Documente','garantii.html':'Garanții',
+  'interventii.html':'Intervenții','fisa-proiect.html':'Fișa proiectului',
+  'angajati.html':'Angajați','setari.html':'Configurări','audit.html':'Jurnal de audit',
+  'admin.html':'CMS Website','native-push-admin.html':'Notificări website',
+  'auto-lead-tracker.html':'Auto Lead Tracker','index.html':'Telefonie'
+ };
+ const stack=[];
+ let previousFocus=null;
+ let suppressNextPop=false;
+ const isCrmUrl=u=>u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')&&u.pathname.toLowerCase().endsWith('.html');
+
+ function decorateFrame(entry){
+  const f=entry.frame;
+  try{
+   const doc=f.contentDocument;
+   if(!doc)return;
+   if(!doc.getElementById('valmex-modal-stack-bridge')){
+    const bridge=doc.createElement('script');
+    bridge.id='valmex-modal-stack-bridge';
+    bridge.textContent=`(()=> {
+     if(window.__VALMEX_MODAL_BRIDGE__)return;window.__VALMEX_MODAL_BRIDGE__=true;
+     const send=(type,extra={})=>{try{parent.postMessage({type,...extra},location.origin)}catch(e){}};
+     document.addEventListener('click',e=>{
+      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      const a=e.target.closest&&e.target.closest('a[href]');
+      if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
+      let u;try{u=new URL(a.href,location.href)}catch{return}
+      if(!u.pathname.toLowerCase().includes('/crm/')||!u.pathname.toLowerCase().endsWith('.html')||u.href===location.href)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      send('VALMEX_MODAL_OPEN',{url:u.href,label:(a.querySelector('b')?.textContent||a.textContent||'').replace(/\\s+/g,' ').trim()});
+     },true);
+     document.addEventListener('submit',e=>{
+      const form=e.target;if(!(form instanceof HTMLFormElement)||!form.action)return;
+      let u;try{u=new URL(form.action,location.href)}catch{return}
+      if(u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')&&u.pathname.toLowerCase().endsWith('.html')){
+       e.preventDefault();e.stopImmediatePropagation();send('VALMEX_MODAL_OPEN',{url:u.href,label:form.dataset.moduleTitle||'Modul VALMEX'});
+      }
+     },true);
+     document.addEventListener('click',e=>{if(e.target.closest('a,button,input,select,textarea,[contenteditable=true]'))send('VALMEX_MODAL_DIRTY',{dirty:true})},true);
+     document.addEventListener('submit',()=>send('VALMEX_MODAL_DIRTY',{dirty:false}),true);
+     document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();send('VALMEX_MODAL_CLOSE')}},true);
+     const oldOpen=window.open;window.open=function(url){try{const u=new URL(url,location.href);if(u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')){send('VALMEX_MODAL_OPEN',{url:u.href,label:'Modul VALMEX'});return null}}catch(e){}return oldOpen.apply(this,arguments)};
+    })();`;
+    (doc.head||doc.documentElement).appendChild(bridge);
+   }
+   if(!doc.getElementById('dashboard-popup-content-only')){
+    const style=doc.createElement('style');style.id='dashboard-popup-content-only';
+    style.textContent='html,body{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{margin-left:0!important;padding-left:0!important}#vm-globalbar,#vm-nav-mobile-trigger,#vm-nav-shade,#vmSidebar,#vmShade,.vm-side,.vm-shade,.vm-top{display:none!important}main.wrap{display:block!important;width:100%!important;max-width:1300px!important;min-width:0!important;margin:0 auto!important;padding-left:clamp(12px,2.2vw,24px)!important;padding-right:clamp(12px,2.2vw,24px)!important}#valmexApp .vm-app{grid-template-columns:minmax(0,1fr)!important}#valmexApp .vm-main{width:100%!important;min-width:0!important;margin-left:0!important}#valmexApp .vm-content{width:100%!important;max-width:none!important;min-width:0!important;padding:24px!important}';
+    const file=new URL(f.src).pathname.split('/').pop().toLowerCase();
+    if(file==='oferte.html')style.textContent+='header.top{display:none!important}';
+    if(file==='fisa-proiect.html')style.textContent+='html,html body,body{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;transform:none!important;left:0!important;overflow-x:hidden!important}main.wrap{position:relative!important;left:0!important;float:none!important;display:block!important;width:100%!important;min-width:0!important;max-width:1300px!important;margin:0 auto!important;padding-left:clamp(12px,2.2vw,24px)!important;padding-right:clamp(12px,2.2vw,24px)!important}';
+    if(file==='index.html')style.textContent+='.phone-app .workspace{grid-template-columns:minmax(0,1fr)!important}.phone-app .sidebar{display:none!important}.phone-app .content{max-width:none!important;padding:22px 26px!important}.phone-app .topbar{padding:0 22px!important}';
+    doc.head.appendChild(style);
+   }
+   if(stack[stack.length-1]===entry&&doc.title)title.textContent=doc.title.replace(/^VALMEX(?: CRM)?\\s*[–|:]\\s*/i,'').trim()||entry.label;
+  }catch(err){console.warn('VALMEX popup bridge:',err)}
+ }
+
+ function createFrame(){
+  const f=document.createElement('iframe');
+  f.className='valmex-modal-stack-frame';f.title='Modul CRM VALMEX';f.loading='eager';f.referrerPolicy='same-origin';
+  f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f5f7;display:none';
+  wrap.appendChild(f);return f;
+ }
+ function pushHistory(){try{history.pushState({valmexModalStack:true,depth:stack.length},'','#crm-popup-'+stack.length)}catch(e){}}
+ function openModule(url,label){
+  if(!(url instanceof URL))url=new URL(url,location.href);
+  if(!isCrmUrl(url))return;
+  if(!stack.length)previousFocus=document.activeElement;
+  const sidebar=document.getElementById('sidebar'),shade=document.querySelector('.dash-menu-shade'),menuButton=document.getElementById('menuBtn');
+  if(sidebar)sidebar.classList.remove('open');if(shade)shade.classList.remove('on');
+  if(menuButton){menuButton.classList.remove('dash-hidden');menuButton.setAttribute('aria-expanded','false')}
+  const file=url.pathname.split('/').pop().toLowerCase();
+  const entry={frame:stack.length?createFrame():firstFrame,label:moduleNames[file]||label||'Modul VALMEX',dirty:false};
+  stack.forEach(x=>x.frame.style.display='none');
+  entry.frame.style.display='block';entry.frame.style.position='absolute';entry.frame.style.inset='0';
+  stack.push(entry);pushHistory();
+  title.textContent=entry.label;loading.hidden=false;
+  overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  const target=new URL(url.href);target.searchParams.set('popup','1');
+  if(file==='oferte.html')target.searchParams.set('ui_version','20261206-offer-unaccept-1');
+  entry.frame.onload=()=>{loading.hidden=false;decorateFrame(entry);loading.hidden=true};
+  entry.frame.src=target.href;closeButton.focus({preventScroll:true});
+ }
+ function closeTop(fromHistory=false,force=false){
+  const entry=stack[stack.length-1];if(!entry)return;
+  if(entry.dirty&&!force&&!confirm('Există modificări care pot fi nesalvate. Închideți această fereastră?'))return;
+  stack.pop();entry.frame.onload=null;entry.frame.src='about:blank';
+  if(entry.frame!==firstFrame)entry.frame.remove();
+  if(!fromHistory){suppressNextPop=true;try{history.back()}catch(e){suppressNextPop=false}}
+  const previous=stack[stack.length-1];
+  if(previous){
+   previous.frame.style.display='block';title.textContent=previous.label;
+   try{const doc=previous.frame.contentDocument;if(doc&&doc.title)title.textContent=doc.title.replace(/^VALMEX(?: CRM)?\\s*[–|:]\\s*/i,'').trim()||previous.label}catch(e){}
+   loading.hidden=true;
+  }else{
+   overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';
+   firstFrame.src='about:blank';loading.hidden=true;
+   if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus({preventScroll:true});
+  }
+ }
+ closeButton.addEventListener('click',()=>closeTop(false));
+ overlay.addEventListener('click',e=>{if(e.target===overlay)closeTop(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length){e.preventDefault();closeTop(false)}});
+ window.addEventListener('popstate',()=>{if(suppressNextPop){suppressNextPop=false;return}if(stack.length)closeTop(true)});
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin)return;
+  const entry=stack.find(x=>x.frame.contentWindow===event.source);if(!entry)return;
+  const d=event.data||{};
+  if(d.type==='VALMEX_MODAL_OPEN'&&d.url){try{openModule(new URL(d.url),d.label)}catch(e){}}
+  else if(d.type==='VALMEX_MODAL_CLOSE'){if(entry===stack[stack.length-1])closeTop(false)}
+  else if(d.type==='VALMEX_MODAL_DIRTY'){entry.dirty=!!d.dirty}
+  else if(d.type==='VALMEX_OPEN_PHONE'&&d.action==='dial'){
+   const phone=String(d.phone||'').replace(/[^0-9+]/g,'');
+   if(!/^\\+?373[0-9]{8}$/.test(phone)&&!/^0[0-9]{8}$/.test(phone))return;
+   const target=new URL('phone/index.html',location.href);target.searchParams.set('action','dial');target.searchParams.set('phone',phone);
+   if(d.clientId)target.searchParams.set('client_id',String(d.clientId));if(d.offerId)target.searchParams.set('offer_id',String(d.offerId));
+   openModule(target,'Telefonie');
+  }
+ });
+ document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
+  let u;try{u=new URL(a.href,location.href)}catch(e){return}
+  if(!isCrmUrl(u)||u.pathname===location.pathname)return;
+  if(u.pathname.toLowerCase().endsWith('/index.html')&&!u.pathname.toLowerCase().endsWith('/phone/index.html'))return;
+  e.preventDefault();e.stopImmediatePropagation();openModule(u,a.querySelector('b')?.textContent||a.textContent.replace(/\\s+/g,' ').trim());
+ },true);
+ // Expose a single navigation entry point for legacy CRM modules.
+ window.VALMEX_OPEN_MODAL_MODULE=(url,label)=>openModule(new URL(url,location.href),label);
+})();
