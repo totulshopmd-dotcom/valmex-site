@@ -41,7 +41,7 @@
     root.style.boxSizing = "border-box"; root.style.width = "794px"; root.style.maxWidth = "794px";
     root.style.margin = "0 auto"; root.style.background = "#fff"; root.style.color = "#20242a";
     root.style.fontFamily = "Arial,Helvetica,sans-serif";
-    root.querySelectorAll("[data-valmex-pdf-keep]").forEach(function (node) {
+    root.querySelectorAll("[data-valmex-pdf-keep], table tr, footer").forEach(function (node) {
       node.style.breakInside = "avoid"; node.style.pageBreakInside = "avoid";
     });
     return root;
