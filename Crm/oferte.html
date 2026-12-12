@@ -165,12 +165,13 @@ root.innerHTML='<header class="top"><div class="brand">VAL<span>MEX</span> · CR
 document.getElementById('dash').onclick=()=>location.href='dashboard.html';document.getElementById('out').onclick=()=>VALMEX_AUTH.signOut();
 const db=VALMEX_DB;
 const isAdmin=String(profile.role||'').toLowerCase()==='administrator';
-let canInternalCosts=isAdmin,canLiveCalculator=isAdmin;
+let canInternalCosts=isAdmin,canLiveCalculator=isAdmin,canManualOfferPdf=isAdmin;
 if(!isAdmin){
  const {data:permissionRows,error:permissionError}=await db.from('employee_permissions').select('permission_key').eq('employee_id',profile.id).eq('granted',true);
  if(permissionError)throw new Error('Permisiunile pentru calculul intern nu au putut fi verificate.');
  canInternalCosts=(permissionRows||[]).some(x=>x.permission_key==='quotes.internal_costs');
  canLiveCalculator=(permissionRows||[]).some(x=>x.permission_key==='calculator.access');
+ canManualOfferPdf=(permissionRows||[]).some(x=>x.permission_key==='quotes.pdf_client');
 }
 if(window.VALMEX_REMINDERS)window.VALMEX_REMINDERS.init({db,userId:profile.id});
 const CHAT_API='https://qejnbbzhpvfjeqzwotwt.supabase.co/functions/v1/valmex-chat-api',CHAT_KEY='sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov';
@@ -563,7 +564,7 @@ function manualOfferModal(){
   }
  };
 }
-document.getElementById('createManualOffer').addEventListener('click',manualOfferModal);
+document.getElementById('createManualOffer').addEventListener('click',()=>{if(!canManualOfferPdf){alert('Contul nu are permisiunea quotes.pdf_client pentru generarea și arhivarea PDF-urilor de ofertă.');return;}manualOfferModal();});
 document.getElementById('list').addEventListener('click',async ev=>{const b=ev.target.closest('[data-offer-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();const q=records.find(x=>x.id===b.dataset.id);if(!q)return;await markOfferViewed(q.id);const phone=(q.client?.phone||'').trim();if(b.dataset.offerAction==='print'){openOfferPrintChoice(q);return;}if(b.dataset.offerAction==='internal-open'){
  try{
   if(!canInternalCosts)throw new Error('Accesul la calculul intern nu este permis.');
