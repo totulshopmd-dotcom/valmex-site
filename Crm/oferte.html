@@ -528,8 +528,8 @@ function manualOfferModal(){
    const c=compute();
    if(!c.lines.length||c.lines.some(x=>!x.name||!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isFinite(x.unit_price)||x.unit_price<0))throw new Error('Completează corect denumirea, cantitatea și prețul fiecărei poziții.');
    if(c.subtotal<=0)throw new Error('Totalul pozițiilor trebuie să fie mai mare decât zero.');
-   if(c.discount>c.subtotal||c.advance>c.sale)throw new Error('Reducerea sau avansul depășește suma disponibilă.');
-   const discountPercent=c.discount>0?c.discount/c.clientTotal*100:0;
+   const discountRaw=String($m('mo-discount').value||'').trim();if(discountRaw!==''&&($m('mo-discount-type').value==='percent'&&Number(discountRaw)>100||$m('mo-discount-type').value==='amount'&&Number(discountRaw)>c.subtotal))throw new Error('Reducerea depășește valoarea permisă.');if(c.advance>c.sale)throw new Error('Avansul depășește valoarea ofertei după reducere.');
+   const discountBase=c.subtotal+(c.payment==='installments'&&c.payer==='client'?c.commission:0);const discountPercent=c.discount>0?c.discount/discountBase*100:0;
    const items=c.lines.map((x,i)=>({item_type:'lucrare',name:x.name,description:x.description||null,quantity:x.quantity,unit:x.unit,unit_price:x.unit_price,discount_percent:0,position:i+1}));
    if(c.payment==='installments'&&c.payer==='client'&&c.commission>0.004)items.push({item_type:'serviciu',name:'Comision de intermediere – finanțare ('+fmt(c.percent)+'%)',description:'Comision calculat conform setărilor de finanțare VALMEX.',quantity:1,unit:'serviciu',unit_price:Number(c.commission.toFixed(2)),discount_percent:0,position:items.length+1});
    const schedule=c.payment==='installments'?[{type:'valmex_manual_installments',months:c.months,commission_percent:c.percent,commission_amount:Number(c.commission.toFixed(2)),commission_payer:c.payer,advance:Number(c.advance.toFixed(2)),financed_balance:Number(c.balance.toFixed(2)),monthly_payment:Number(c.monthly.toFixed(2)),last_payment:Number(c.last.toFixed(2)),client_total:Number(c.clientTotal.toFixed(2))}]:[];
@@ -556,7 +556,7 @@ function manualOfferModal(){
    close();location.reload();
   }catch(error){
    if(pdfPath){const {error:cleanup}=await db.storage.from('valmex-clienti').remove([pdfPath]);if(cleanup)console.warn('PDF incomplet rămas în arhivă:',cleanup);}
-   if(result?.quotation_id){await db.from('documents').delete().eq('metadata->>quotation_id',result.quotation_id);await db.from('quotation_items').delete().eq('quotation_id',result.quotation_id);await db.from('quotations').delete().eq('id',result.quotation_id);}
+   if(result?.quotation_id){await db.from('documents').delete().eq('metadata->>quotation_id',result.quotation_id);await db.from('quotation_items').delete().eq('quotation_id',result.quotation_id);await db.from('quotations').delete().eq('id',result.quotation_id);}if(result?.project_id){await db.from('projects').update({deleted_at:new Date().toISOString(),deleted_by:profile.id}).eq('id',result.project_id);}if(result?.created_client&&result?.client_id){await db.from('clients').update({deleted_at:new Date().toISOString(),deleted_by:profile.id}).eq('id',result.client_id);}
    btn.disabled=false;btn.textContent='Generează PDF și salvează oferta';
    alert('Oferta nu a fost finalizată: '+(error.message||error));
   }
