@@ -500,7 +500,7 @@ async function generate(e){
   const archived=await saveWarrantyPdfToProject(saved,selectedProject,selectedClient);
   await loadWarranties();
   openSaved(saved.id);
-  toast("Certificatul "+saved.warranty_code+" a fost generat și arhivat în PDF bilingv RO/RU, 2 pagini A4.");
+  toast("Certificatul "+saved.warranty_code+" a fost generat și atașat fișei proiectului "+(selectedProject.project_code||"")+". PDF bilingv RO/RU, 2 pagini A4.");
  }catch(err){
   toast(issuedWarranty?"Certificatul "+issuedWarranty.warranty_code+" a fost emis, dar PDF-ul nu a putut fi arhivat automat: "+(err.message||String(err)):"Certificatul nu a fost emis: "+(err.message||String(err)));
  }finally{btn.disabled=false;btn.textContent="Generează PDF bilingv RO / RU"}
