@@ -334,7 +334,7 @@ const type=t=>{clearInterval(tp);clearTimeout(tp2);if(reduce){say.firstChild.nod
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 function controls(){
-  document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.mode===st.mode));
+  document.querySelectorAll('#tabs .tab').forEach(b=>{const active=b.dataset.mode===st.mode;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));});
   document.querySelectorAll('#nChips .chip').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.n));
 
 
