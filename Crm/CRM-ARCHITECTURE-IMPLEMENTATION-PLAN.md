@@ -110,3 +110,29 @@ Nu se aplică încă modificări SQL în producție. Auditul disponibil din repo
 - Decizie tehnică: nu se adaugă acum o regulă SQL inventată și nu se expun selectoare care ar putea lista date din afara domeniului utilizatorului. Pentru implementarea sigură este necesară citirea politicilor live din Supabase (pg_policies, funcțiile helper și grants) sau includerea migrărilor istorice complete în repository.
 - Până la obținerea acestor definiții, fluxul existent de ofertă manuală rămâne neschimbat în UI și baza activă. Nu s-a aplicat nicio migrare în producție.
 - Următorul pas după confirmarea modelului live: modificare coordonată UI + RPC, cu client existent/creare explicită, proiect existent/creare explicită, verificare de apartenență client-proiect și refuz server-side pentru orice înregistrare inaccesibilă.
+
+
+### Audit live Supabase — politici RLS confirmate (12 decembrie 2026)
+**Sursă:** interogare read-only a catalogului PostgreSQL din proiectul Supabase conectat. Nicio politică nu a fost modificată.
+
+#### Constatări confirmate
+- `clients`: SELECT pentru înregistrări active este permis oricărui utilizator autentificat care are `clients.view`; filtrul verifică doar `deleted_at IS NULL`, nu `assigned_to` sau `created_by`.
+- `projects`: SELECT pentru înregistrări active este permis oricărui utilizator autentificat care are `projects.view`; filtrul verifică doar `deleted_at IS NULL`, nu `manager_id`, `created_by` sau o relație de colaborator.
+- Nu există în schema publică inspectată un tabel de colaboratori/atribuiri de proiect (numele și coloanele publice cu `project`, `client`, `employee_id`, `user_id`, `assigned_to`, `manager_id` au fost inventariate; singurele atribuiri confirmate sunt `clients.assigned_to` și `projects.manager_id`).
+- Funcțiile `has_crm_permission(text)` și `current_user_role()` verifică permisiunea de modul/rolul contului, nu domeniul de date al utilizatorului.
+- Politicile pentru `documents`, `contracts`, `payments`, `measurements`, `project_photos`, `project_materials`, `warranties`, `interventions`, `quotations` și `quotation_items` folosesc în principal permisiuni de modul sau reguli limitate la creator/rol. Nu aplică în mod uniform accesul pe client/proiect.
+- `tasks`, `activities` și `crm_reminders` au reguli proprii de atribuire/creator, dar acestea nu constituie un model comun de acces pentru toate datele unui proiect.
+- Nu a fost identificată o tabelă `project_groups` sau `project_group_members` în schema publică verificată.
+- Funcția live `valmex_create_manual_offer` confirmă comportamentul problematic deja observat în cod: identifică clientul după telefon, actualizează datele clientului existent și creează automat un proiect nou. Nu cere selecție explicită de proiect și nu verifică accesul la proiect/client ca regulă unică de scope.
+- Funcția `has_crm_permission` acordă toate permisiunile utilizatorului cu rol `administrator`; pentru ceilalți verifică doar `employee_permissions`. Nu introduce filtrare pe responsabil sau colaborator.
+
+#### Impact și decizie de implementare
+1. Problema este mai largă decât selectorul din Oferte: permisiunile de modul nu echivalează cu dreptul de acces la o anumită fișă.
+2. Nu se va aplica o modificare punctuală doar pe `clients`/`projects`, deoarece ar putea produce inconsistențe între pagini și tabelele dependente.
+3. Modelul recomandat pentru următoarea migrare controlată este o tabelă explicită de acces/colaboratori la proiect, cu responsabil principal în `projects.manager_id`, acces moștenit de la client pentru utilizatorul `clients.assigned_to` și acces global pentru administrator. Accesul trebuie validat prin funcții helper SECURITY DEFINER cu `search_path` fixat și politici RLS coerente pentru toate tabelele dependente.
+4. Înainte de aplicare trebuie definite comportamentul pentru proiecte fără responsabil, clienți fără responsabil, acces la oferte fără proiect, înregistrări istorice orfane și utilizatori cu permisiune de vizualizare globală. Aceste cazuri nu se rezolvă implicit prin presupuneri.
+5. Testele negative obligatorii: utilizator fără permisiune; utilizator cu permisiune dar fără atribuire; responsabil; colaborator; administrator; înregistrare arhivată; document cu client/proiect asociat; acces direct prin API și Storage.
+6. Până la implementarea completă și testarea acestor scenarii, nu se aplică migrarea de scope în producție. Nu s-au modificat date, politici sau permisiuni live.
+
+#### Următorul pas tehnic
+Pregătirea unei propuneri de model de acces și a matricei RLS pe fiecare tabel dependent, apoi implementare într-o singură migrare de mentenanță, cu teste înainte/după și plan de rollback. Separat, RPC-ul de ofertă manuală va fi modificat doar împreună cu UI-ul de selecție explicită client/proiect.
