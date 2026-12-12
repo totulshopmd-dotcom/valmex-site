@@ -214,7 +214,7 @@ async function fetchAllPages(makeQuery,pageSize=500){const all=[];for(let start=
 const quotations=await fetchAllPages(()=>db.from('quotations').select('id,quotation_code,version,client_id,project_id,title,status,issue_date,valid_until,discount_percent,notes,payment_schedule,created_at,is_current').order('created_at',{ascending:false}));
 async function fetchByIds(table,select,key,ids){const unique=[...new Set((ids||[]).filter(Boolean))];const all=[];for(let i=0;i<unique.length;i+=200){const chunk=unique.slice(i,i+200);all.push(...await fetchAllPages(()=>db.from(table).select(select).in(key,chunk)));}return all;}
 const [quotationItems,clientRows,projectRows]=await Promise.all([
- fetchByIds('quotation_items','quotation_id,name,quantity,unit,unit_price,discount_percent,direction,line_total,position','quotation_id',quotations.map(q=>q.id)),
+ fetchByIds('quotation_items','quotation_id,name,description,quantity,unit,unit_price,discount_percent,direction,line_total,position','quotation_id',quotations.map(q=>q.id)),
  fetchByIds('clients','id,first_name,last_name,client_code,phone,locality,address,deleted_at','id',quotations.map(q=>q.client_id)),
  fetchByIds('projects','id,project_code,title,address,deleted_at','id',quotations.map(q=>q.project_id))
 ]);
