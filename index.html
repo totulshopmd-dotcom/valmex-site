@@ -38,7 +38,7 @@
   <a class="brand" href="/index.html" aria-label="Valmex"><span>Val</span><span>mex</span></a>
   <nav id="nav" aria-label="Meniu principal">
     <div class="dd"><a href="#servicii" class="dd-t">Servicii</a><div class="dd-m"><a href="acoperis.html">Acoperișuri</a><a href="fatade.html">Fațade</a><a href="amk.html">Fațade AMK</a></div></div>
-    <a href="#rate">Rate 0%</a><a href="project.html">Proiectul meu</a><a href="proiecte.html">Proiecte</a><a href="produse.html">Produse</a><a href="blog.html">Blog</a><a href="despre.html">Despre</a><a href="contact.html">Contact</a>
+    <a href="rate.html">Rate 0%</a><a href="project.html">Proiectul meu</a><a href="proiecte.html">Proiecte</a><a href="produse.html">Produse</a><a href="blog.html">Blog</a><a href="despre.html">Despre</a><a href="contact.html">Contact</a>
     <div class="dd"><a href="#calculatoare" class="dd-t">Calculatoare</a><div class="dd-m"><a href="calculator-acoperis.html">Calculator acoperiș</a><a href="calculator-fatada.html">Calculator fațadă</a><a href="calculator-amk.html">Calculator AMK</a></div></div>
   </nav>
   <a class="header-cta openLeadModal" href="contact.html" data-service="Oferta Rapida">Solicită ofertă</a>
@@ -114,186 +114,12 @@
       <div class="finance-tag">Un proiect mai aproape de realitate</div>
       <h2>Acum poți construi. <span style="color:#160608">Plătești în rate.</span></h2>
       <p>Finanțare în rate cu 0% dobândă* pentru lucrările eligibile.</p>
-      <a class="fin-link" href="#rate">Vezi cum se achită rată cu rată →</a>
+      <a class="fin-link" href="rate.html">Vezi cum se achită rată cu rată →</a>
     </div>
     <div class="finance-stamp">0%<small>DOBÂNDĂ*</small></div>
   </div>
 </section>
 
-
-<section class="rates" id="rate" data-valmex-section="rate" data-valmex-offer="rate-0">
-  <div class="wrap">
-    <div class="eyebrow reveal">Calculator · plată în rate 0%*</div>
-    <h2 class="reveal">Calculează lucrarea. <span class="red">Vezi cât plătești pe rată.</span></h2>
-    <p class="lead reveal">Alege lucrarea, suprafața și numărul de rate. Vezi rata lunară orientativă, suma achitată și compară costul total cu un credit obișnuit, într-o simulare simplificată.</p>
-    <div class="rate-intro reveal rate-intro-chat" aria-label="Cum funcționează plata în rate">
-      <div class="rate-step" data-step="1">
-        <b>01</b><strong>Ne scrii</strong>
-        <p>Ne spui ce lucrare dorești și unde.</p>
-        <div class="rate-example"><small>EXEMPLU DE MESAJ</small><p class="rate-typed" data-text="Bună ziua! Doresc un acoperiș de aproximativ 120 m². Pot achita în rate?"><span class="rate-typed-text"></span><span class="rate-caret" aria-hidden="true"></span></p></div>
-      </div>
-      <div class="rate-step" data-step="2">
-        <b>02</b><strong>Primești oferta</strong>
-        <p>Oferta arată suma totală, numărul de rate și condițiile.</p>
-        <div class="rate-example"><small>EXEMPLU DE MESAJ</small><p class="rate-typed" data-text="Am primit calculul. Cât voi achita lunar pentru 12 luni?"><span class="rate-typed-text"></span><span class="rate-caret" aria-hidden="true"></span></p></div>
-      </div>
-      <div class="rate-step" data-step="3">
-        <b>03</b><strong>Achiți rată cu rată</strong>
-        <p>Fără dobândă pentru lucrările eligibile.</p>
-        <div class="rate-example"><small>EXEMPLU DE MESAJ</small><p class="rate-typed" data-text="Mulțumesc! Doresc să continui cu oferta VALMEX."><span class="rate-typed-text"></span><span class="rate-caret" aria-hidden="true"></span></p></div>
-      </div>
-    </div>
-    <script>
-    (function(){
-      var section=document.querySelector('.rate-intro-chat');
-      if(!section || section.dataset.typingReady) return;
-      section.dataset.typingReady='1';
-      var steps=Array.from(section.querySelectorAll('.rate-step'));
-      var started=false;
-      function play(){
-        if(started) return; started=true;
-        steps.forEach(function(step,index){
-          var line=step.querySelector('.rate-typed');
-          var target=line && line.querySelector('.rate-typed-text');
-          var full=line && line.getAttribute('data-text') || '';
-          if(!target) return;
-          window.setTimeout(function(){
-            var n=0, caret=line.querySelector('.rate-caret');
-            if(caret) caret.classList.add('is-active');
-            var timer=window.setInterval(function(){
-              n++; target.textContent=full.slice(0,n);
-              if(n>=full.length){window.clearInterval(timer); if(caret) caret.classList.add('is-pulsing');}
-            },15);
-          },index*1550);
-        });
-      }
-      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-        steps.forEach(function(step){var line=step.querySelector('.rate-typed');if(line){line.querySelector('.rate-typed-text').textContent=line.getAttribute('data-text');line.querySelector('.rate-caret').classList.add('is-pulsing');}});
-        return;
-      }
-      if('IntersectionObserver' in window){
-        var observer=new IntersectionObserver(function(entries){if(entries.some(function(e){return e.isIntersecting;})){play();observer.disconnect();}},{threshold:.18});
-        observer.observe(section);
-      }else{play();}
-    })();
-    </script>
-
-    <div class="rate-panel reveal" id="ratePanel" data-valmex-product="calculator-rate">
-      <div class="cap"><i>1</i>Ce lucrare te interesează?</div>
-      <div class="tabs" id="tabs"><i class="ind"></i>
-        <button class="tab on" data-mode="roof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 12 4l10 8M5 10.5V20h14v-9.5"/></svg><span>Acoperiș<br>la cheie</span></button>
-        <button class="tab" data-mode="facade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h14v17M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/></svg><span>Fațadă<br>decorativă</span></button>
-      </div>
-
-      <div class="rate-grid">
-        <div class="rc">
-          <div class="blk" id="areaBox">
-            <div class="cap"><i>2</i>Cât de mare este suprafața?</div>
-            <div class="lb"><span>Suprafața lucrării</span><b id="aV"></b></div>
-            <div class="srow"><button class="sb" data-a="-10" aria-label="Scade suprafața">−</button><div class="rw"><input id="areaR" type="range" min="20" max="400" step="5" value="120" aria-label="Suprafața în metri pătrați"><span class="bub" id="bubA"></span></div><button class="sb" data-a="10" aria-label="Crește suprafața">+</button></div>
-            <div class="scale"><span>20 m²</span><span>400 m²</span></div>
-          </div>
-          <div class="blk">
-            <div class="cap"><i>3</i>În câte rate vrei să plătești?</div>
-            <div class="lb"><span>Numărul de rate</span><b id="nV"></b></div>
-            <div class="srow"><button class="sb" data-n="-1" aria-label="Mai puține rate">−</button><div class="rw"><input id="nR" type="range" min="3" max="24" step="1" value="6" aria-label="Numărul de rate"><span class="bub" id="bubN"></span></div><button class="sb" data-n="1" aria-label="Mai multe rate">+</button></div>
-            <div class="scale"><span>3 rate</span><span>24 rate</span></div>
-            <div class="chips" id="nChips"><button class="chip" data-v="3">3</button><button class="chip" data-v="4">4</button><button class="chip" data-v="6">6</button><button class="chip" data-v="10">10</button><button class="chip" data-v="12">12</button><button class="chip" data-v="18">18</button><button class="chip" data-v="24">24</button></div>
-          </div>
-        </div>
-        <div class="res">
-          <div class="cap"><i>4</i>Iată cât ai de plătit</div>
-          <div class="rout">
-            <div class="main"><small>Rata lunară</small><strong id="oRate"></strong><em id="rcnt"></em></div>
-            <div><small>Achitat</small><strong id="oPaid"></strong></div>
-            <div><small>Rămas</small><strong id="oLeft"></strong></div>
-          </div>
-          <div class="est" id="est"></div>
-          <div class="pct"><span>Progres plată</span><b id="pctV">0%</b></div>
-          <div class="pbar"><i id="pbar"></i></div>
-        </div>
-      </div>
-
-      <div class="rate-plan-head"><strong>Planul de plată</strong><span id="planTotal"></span></div>
-      <div class="rtl"><div class="rtr"><div class="rfl" id="rfl"></div><div class="rdt" id="rdt"></div></div><div class="rn-row" id="rnr"></div></div>
-      <div class="rsay" id="rsay" aria-live="polite"></div>
-      <button class="replay2" id="rep" type="button">↻ Vezi din nou</button>
-
-      <div class="cmp">
-        <div class="cmp-h"><strong>Rate fără dobândă sau credit obișnuit? Compară costul total</strong></div>
-        <p class="cmp-lead">Simulare orientativă pentru aceeași sumă și același număr de rate alese mai sus.</p>
-        <div class="cmp-two">
-          <div class="vx2"><em>Valmex.md</em><ul>
-            <li>Finanțare în rate conform ofertei disponibile.</li>
-            <li>Posibilitatea perioadelor promoționale cu 0% dobândă*.</li>
-            <li>Costurile sunt prezentate înainte de acceptarea ofertei.</li>
-            <li>Rata lunară este calculată în funcție de suma lucrării și numărul de rate.</li></ul></div>
-          <div class="bk2"><em>Credit obișnuit</em><ul>
-            <li>Dobândă și eventuale comisioane.</li>
-            <li>Costul depinde de instituția creditoare și profilul clientului.</li>
-            <li>DAE poate ajunge la valori ridicate.</li>
-            <li>Suma totală rambursată poate depăși semnificativ suma inițială.</li></ul></div>
-        </div>
-        <div class="crow bk"><span>Credit obișnuit (simulare)</span><div class="cbar"><i id="bBank"></i></div><span id="tBank"></span></div>
-        <div class="crow vx"><span>Lucrarea, în rate Valmex*</span><div class="cbar"><i id="bVx"></i></div><span id="tVx"></span></div>
-        <div class="mrow"><span>Rata lunară, credit (simulare): <b id="mBank"></b></span><span>Rata lunară, Valmex*: <b id="mVx"></b></span></div>
-        <div class="save" id="save"></div>
-        <div class="finance-info" aria-label="Informații despre finanțare">
-          <details class="finance-info-item">
-            <summary><span><b>Ce este DAE?</b><small>Indicatorul care arată costul real al unui credit.</small></span></summary>
-            <div class="finance-info-body">DAE reprezintă costul anual efectiv al finanțării și include dobânda, precum și costurile obligatorii ale creditului. În funcție de contract, suma totală rambursată poate depăși suma împrumutată. DAE nu este același lucru cu dobânda nominală. Valorile diferă în funcție de instituție și condițiile contractuale; orice exemplu prezentat aici este orientativ, nu o ofertă garantată.</div>
-          </details>
-          <details class="finance-info-item">
-            <summary><span><b>Cum este calculată comparația?</b><small>Vezi ipotezele folosite în simularea creditului obișnuit.</small></span></summary>
-            <div class="finance-info-body">Pentru comparație, calculatorul aplică o dobândă nominală de 41,5% pe an, împărțită lunar, asupra soldului rămas, cu rate lunare egale. Astfel este estimat cât ar rambursa clientul pentru aceeași sumă și aceeași perioadă printr-un credit obișnuit. Este doar o simulare matematică: 41,5% nu reprezintă o ofertă individuală și nu include eventuale comisioane sau alte costuri ale creditorului.</div>
-          </details>
-          <details class="finance-info-item">
-            <summary><span><b>Ce trebuie să știi despre ratele 0% Valmex?</b><small>Eligibilitatea și condițiile se confirmă înainte de acceptare.</small></span></summary>
-            <div class="finance-info-body">Finanțarea în condiții de 0% dobândă este disponibilă numai pentru lucrările eligibile și perioadele confirmate în oferta Valmex. Numărul de rate, eligibilitatea și condițiile exacte se stabilesc înainte de acceptarea ofertei.</div>
-          </details>
-        </div>
-      </div>
-
-      <p class="rfine" id="fine">*Calcul orientativ. Rata lunară se calculează în funcție de suma lucrării și numărul de rate. Eligibilitatea pentru 0% dobândă, numărul de rate și condițiile exacte se confirmă în oferta Valmex, înainte de acceptare.</p>
-      <div class="cta-row rate-submit-row">
-        <button class="btn gw" id="openRateLead" type="button">Trimite calculul către VALMEX</button>
-      </div>
-      <form class="rate-lead-form" id="rateLeadForm" hidden autocomplete="on">
-        <label for="rateLeadName">Nume și prenume</label>
-        <input id="rateLeadName" name="name" type="text" autocomplete="name" placeholder="Nume și prenume" required>
-        <label for="rateLeadPhone">Număr de telefon</label>
-        <div class="rate-phone-field"><span>+373</span><input id="rateLeadPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="6x xxx xxx" maxlength="8" pattern="[0-9]{8}" required></div>
-        <button class="btn gw" id="submitRateLead" type="submit">Trimite</button>
-        <p class="rate-lead-status" id="rateLeadStatus" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-
-    <div class="proof reveal">
-      <div><span class="big"><span data-cms-prefix="prices.roof">De la </span><span data-cms="prices.roof">950</span> lei/m²</span><strong>Acoperiș la cheie</strong><p>Prețul include țigla, lemnul, sistemul pluvial, accesoriile și manopera.</p></div>
-      <div><span class="big"><span data-cms-prefix="prices.facade">De la </span><span data-cms="prices.facade">850</span> lei/m²</span><strong>Fațadă decorativă la cheie</strong><p>Include materialele (tencuială decorativă, polistiren) și manopera.</p></div>
-      <div><span class="big">0%*</span><strong>Dobândă la plata în rate</strong><p>Pentru lucrările eligibile. Condițiile se confirmă în ofertă.</p></div>
-      <div><span class="big">până la 25 ani</span><strong>Garanție</strong><p>Pentru lucrările de acoperiș, conform ofertei.</p></div>
-      <div><span class="big">0,48 mm</span><strong>Țiglă metalică, oțel din Coreea</strong><p>Oțel 0,45 mm și strat de vopsea 0,03 mm.</p></div>
-      <div><span class="big">500+</span><strong>Proiecte realizate</strong><p>Peste 5 ani de experiență în lucrări pentru exteriorul casei.</p></div>
-    </div>
-
-    <div class="compare reveal">
-      <div><h3>Compară corect ofertele.</h3><p>Un preț pe m² fără detalii poate lăsa costuri neprevăzute la final. Cere să vezi aceleași puncte în fiecare ofertă. La Valmex, acoperișul la cheie le include pe toate.</p></div>
-      <ul><li>Țigla metalică</li><li>Lemnul</li><li>Sistemul pluvial</li><li>Accesoriile</li><li>Manopera</li><li>Garanția</li></ul>
-    </div>
-
-    <div class="faq reveal">
-      <h3>Întrebări frecvente</h3>
-      <details><summary>Ce include prețul „la cheie" pentru acoperiș?</summary><p>Prețul <span data-cms-prefix="prices.roof">de la </span><span data-cms="prices.roof">950</span> lei/m² include țigla, lemnul, sistemul pluvial, accesoriile și manopera. Suma finală se stabilește în ofertă, după evaluarea lucrării.</p></details>
-      <details><summary>Prețul de <span data-cms="prices.tile">136</span> lei/m² la țiglă include accesoriile?</summary><p>Nu. Prețul de <span data-cms="prices.tile">136</span> lei/m² este doar pentru material, fără accesorii, care se calculează individual. De aceea îți recomandăm oferta la cheie, unde totul este inclus.</p></details>
-      <details><summary>Pot plăti lucrarea în rate?</summary><p>Da. Valmex.md oferă finanțare în rate conform ofertei disponibile, inclusiv posibilitatea perioadelor promoționale cu 0% dobândă* pentru lucrările eligibile. Costurile, numărul de rate și rata lunară ți le prezentăm înainte de acceptarea ofertei.</p></details>
-      <details><summary>Ce este DAE și de ce contează la un credit?</summary><p>DAE arată costul anual efectiv al unui credit: include dobânda și costurile obligatorii. Nu este același lucru cu dobânda nominală. Cu cât DAE este mai mare, cu atât suma totală rambursată este mai mare față de suma împrumutată. Verifică întotdeauna DAE în contractul oricărui credit.</p></details>
-      <details><summary>Ce garanție primesc?</summary><p>Garanția poate ajunge până la 25 de ani. Termenul exact îl găsești în ofertă.</p></details>
-      <details><summary>Din ce material este țigla metalică?</summary><p>Din oțel din Coreea, cu grosimea totală de 0,48 mm: 0,45 mm oțel și 0,03 mm strat de vopsea. Modelele disponibile: Dakia, Melano, Florentia, Karelia și Kvadro.</p></details>
-      <details><summary>Cum primesc o ofertă?</summary><p>Ne scrii pe WhatsApp sau ne suni la <span data-cms="site.contact.phone" data-cms-fmt="phone">078 026 212</span>, de luni până sâmbătă, între 09:00 și 18:00. Îți prezentăm oferta cu suma, ratele și condițiile.</p></details>
-    </div>
-  </div>
-</section>
 
 <section>
   <div class="wrap split">
