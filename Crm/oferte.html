@@ -221,7 +221,14 @@ const [quotationItems,clientRows,projectRows]=await Promise.all([
 const clients=new Map(clientRows.filter(x=>!x.deleted_at).map(x=>[x.id,x])),projects=new Map(projectRows.filter(x=>!x.deleted_at).map(x=>[x.id,x])),items=new Map();quotationItems.forEach(x=>{if(!items.has(x.quotation_id))items.set(x.quotation_id,[]);items.get(x.quotation_id).push(x)});
 const records=quotations.filter(q=>clients.has(q.client_id)&&projects.has(q.project_id)).map(q=>{const it=items.get(q.id)||[],subtotal=it.reduce((s,x)=>s+Number(x.line_total||0),0),total=subtotal*(1-Number(q.discount_percent||0)/100);return{...q,client:clients.get(q.client_id),project:projects.get(q.project_id),items:it,total}});
 const missingOfferPdfIds=new Set();
-await Promise.all(records.map(async q=>{try{await getOfferPdf(q);}catch(_){missingOfferPdfIds.add(String(q.id));}}));
+await Promise.all(records.map(async q=>{
+ try{
+  const folder='clients/'+q.client_id+'/projects/'+q.project_id+'/';
+  const expected=Number(q.version||1)>1?[q.quotation_code+'-v'+Number(q.version)+'-oferta-client.pdf']:[q.quotation_code+'-oferta-client.pdf',q.quotation_code+'-oferta-comuna.pdf'];
+  const {data,error}=await db.storage.from('valmex-clienti').list(folder,{limit:100,search:q.quotation_code});
+  if(error||!(data||[]).some(file=>expected.includes(file.name)))missingOfferPdfIds.add(String(q.id));
+ }catch(_){missingOfferPdfIds.add(String(q.id));}
+}));
 const internalDocsByProject=new Map();
 if(canInternalCosts){
  const projectIds=[...new Set(records.map(q=>q.project_id).filter(Boolean))];
@@ -490,7 +497,7 @@ async function regenerateOfferPdf(q,button){
 async function previewOffer(q){
  const tab=window.open('about:blank','_blank');if(!tab){alert('Permite deschiderea ferestrelor pop-up pentru previzualizarea PDF-ului.');return;}
  try{const file=await getOfferPdf(q);const url=URL.createObjectURL(file);tab.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),120000);}
- catch(err){tab.close();alert(err.message||'PDF-ul ofertei nu este disponibil în arhivă.');}
+ catch(err){tab.close();missingOfferPdfIds.add(String(q.id));render();alert(err.message||'PDF-ul ofertei nu este disponibil în arhivă.');}
 }
 function normalizeClientPhone(raw){
  const original=String(raw||'').trim();if(!original)return '';
