@@ -31,7 +31,7 @@ replaceOnce(
 // 2. Adaugă legătura către meniul CRM
 replaceOnce(
   '<button class="active" data-page="connect"><i>⚿</i>Conectare GitHub</button>',
-  '<button onclick="location.href=\'dashboard.html\'"><i>⌂</i>Meniu CRM</button>\n<button class="active" data-page="connect"><i>⚿</i>Conexiune securizată</button>',
+  '<button onclick="if(window.VALMEX_OPEN_MODAL_MODULE){window.VALMEX_OPEN_MODAL_MODULE(\'dashboard.html\',\'Dashboard\')}else{location.href=\'dashboard.html\'}"><i>⌂</i>Meniu CRM</button>\n<button class="active" data-page="connect"><i>⚿</i>Conexiune securizată</button>',
   "Meniu CRM"
 );
 
@@ -40,7 +40,7 @@ const oldCard = `<div class="notice"><b>Cum creezi tokenul:</b> GitHub → Setti
  <div class="card"><div class="cardhead"><div><h2>Token de acces</h2><p>Repository-ul în care scrie panoul · ramură de lucru: cms-staging</p></div></div><div class="body"><div class="field"><label>Repository (proprietar/nume)</label><input id="repoSel" placeholder="totulshopmd-dotcom/valmex-site"></div><div class="field"><label>GitHub Fine-grained token</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_..."></div></div><div class="actions"><button class="btn primary" id="btnConnect" onclick="connect()">Conectează</button></div></div>`;
 
 const newCard = `<div class="notice">Accesul este verificat prin contul VALMEX CRM. Numai profilul activ cu rolul <b>administrator</b> poate modifica repository-ul. Cheia GitHub rămâne exclusiv în Supabase, nu în browser.</div>
-<div class="card"><div class="cardhead"><div><h2>Sesiune administrator</h2><p>Conexiune prin Supabase Edge Function · ramură de lucru: cms-staging</p></div><span class="pill" id="authStatus">Se verifică...</span></div><div class="body"><div id="adminIdentity" class="sub">Se verifică sesiunea CRM...</div><p class="sub" style="margin-top:10px">Repository: totulshopmd-dotcom/valmex-site</p><p class="sub">Ramură izolată: cms-staging</p></div><div class="actions"><button class="btn light" onclick="location.href='dashboard.html'">Meniu CRM</button><button class="btn primary" id="btnConnect" onclick="connect()">Conectează repository-ul</button></div></div>`;
+<div class="card"><div class="cardhead"><div><h2>Sesiune administrator</h2><p>Conexiune prin Supabase Edge Function · ramură de lucru: cms-staging</p></div><span class="pill" id="authStatus">Se verifică...</span></div><div class="body"><div id="adminIdentity" class="sub">Se verifică sesiunea CRM...</div><p class="sub" style="margin-top:10px">Repository: totulshopmd-dotcom/valmex-site</p><p class="sub">Ramură izolată: cms-staging</p></div><div class="actions"><button class="btn light" onclick="if(window.VALMEX_OPEN_MODAL_MODULE){window.VALMEX_OPEN_MODAL_MODULE('dashboard.html','Dashboard')}else{location.href='dashboard.html'}">Meniu CRM</button><button class="btn primary" id="btnConnect" onclick="connect()">Conectează repository-ul</button></div></div>`;
 
 replaceOnce(oldCard, newCard, "Formular token");
 
