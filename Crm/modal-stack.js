@@ -25,7 +25,8 @@
  };
  const stack=[];
  let previousFocus=null;
- let suppressNextPop=false;
+ let historySeq=0;
+ const pendingHistoryBacks=[];
  const isCrmUrl=u=>u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')&&u.pathname.toLowerCase().endsWith('.html');
 
  function decorateFrame(entry){
@@ -39,6 +40,7 @@
     bridge.textContent=`(()=> {
      if(window.__VALMEX_MODAL_BRIDGE__)return;window.__VALMEX_MODAL_BRIDGE__=true;
      const send=(type,extra={})=>{try{parent.postMessage({type,...extra},location.origin)}catch(e){}};
+     window.VALMEX_OPEN_MODAL_MODULE=(url,label)=>{try{const u=new URL(url,location.href);if(u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')&&u.pathname.toLowerCase().endsWith('.html'))send('VALMEX_MODAL_OPEN',{url:u.href,label:label||'Modul VALMEX'});else location.href=u.href}catch(e){console.error('VALMEX navigation:',e)}};
      document.addEventListener('click',e=>{
       if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
       const a=e.target.closest&&e.target.closest('a[href]');
@@ -81,7 +83,7 @@
   f.style.cssText='position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);border:0;border-radius:16px;background:#f4f5f7;box-shadow:0 18px 55px rgba(0,0,0,.28);display:none;z-index:2';
   wrap.appendChild(f);return f;
  }
- function pushHistory(){try{history.pushState({valmexModalStack:true,depth:stack.length},'','#crm-popup-'+stack.length)}catch(e){}}
+ function pushHistory(entry){try{entry.historyKey='vmx-modal-'+(++historySeq);history.pushState({valmexModalStack:true,depth:stack.length,key:entry.historyKey},'','#crm-popup-'+stack.length+'-'+historySeq)}catch(e){}}
  function openModule(url,label){
   if(!(url instanceof URL))url=new URL(url,location.href);
   if(!isCrmUrl(url))return;
@@ -96,7 +98,7 @@
   if(stack.length){entry.frame.style.inset='14px';entry.frame.style.width='calc(100% - 28px)';entry.frame.style.height='calc(100% - 28px)';entry.frame.style.borderRadius='16px';entry.frame.style.boxShadow='0 18px 55px rgba(0,0,0,.28)';entry.frame.style.zIndex=String(stack.length+1)}
   else{entry.frame.style.inset='0';entry.frame.style.width='100%';entry.frame.style.height='100%';entry.frame.style.borderRadius='0';entry.frame.style.boxShadow='none';entry.frame.style.zIndex='1'}
   entry.frame.style.filter='none';entry.frame.style.transform='none';entry.frame.style.pointerEvents='auto';
-  stack.push(entry);pushHistory();
+  stack.push(entry);pushHistory(entry);
   title.textContent=entry.label;loading.hidden=false;
   overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
   const target=new URL(url.href);target.searchParams.set('popup','1');
@@ -106,10 +108,10 @@
  }
  function closeTop(fromHistory=false,force=false){
   const entry=stack[stack.length-1];if(!entry)return;
-  if(entry.dirty&&!force&&!confirm('Există modificări care pot fi nesalvate. Închideți această fereastră?')){if(fromHistory){try{history.pushState({valmexModalStack:true,depth:stack.length},'','#crm-popup-'+stack.length)}catch(e){}}return;}
+  if(entry.dirty&&!force&&!confirm('Există modificări care pot fi nesalvate. Închideți această fereastră?')){if(fromHistory)pushHistory(entry);return false;}
   stack.pop();entry.frame.onload=null;entry.frame.src='about:blank';
   if(entry.frame!==firstFrame)entry.frame.remove();
-  if(!fromHistory){suppressNextPop=true;try{history.back()}catch(e){suppressNextPop=false}}
+  if(!fromHistory){const expected=stack.length?stack[stack.length-1].historyKey:null;pendingHistoryBacks.push(expected);try{history.back()}catch(e){pendingHistoryBacks.pop()}}
   const previous=stack[stack.length-1];
   if(previous){
    previous.frame.style.display='block';previous.frame.style.inset='0';previous.frame.style.width='100%';previous.frame.style.height='100%';previous.frame.style.borderRadius='0';previous.frame.style.boxShadow='none';previous.frame.style.zIndex=String(stack.length);previous.frame.style.filter='none';previous.frame.style.transform='none';previous.frame.style.pointerEvents='auto';title.textContent=previous.label;
@@ -120,11 +122,20 @@
    firstFrame.src='about:blank';loading.hidden=true;
    if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus({preventScroll:true});
   }
+  return true;
  }
  closeButton.addEventListener('click',()=>closeTop(false));
  overlay.addEventListener('click',e=>{if(e.target===overlay)closeTop(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length){e.preventDefault();closeTop(false)}});
- window.addEventListener('popstate',()=>{if(suppressNextPop){suppressNextPop=false;return}if(stack.length)closeTop(true)});
+ window.addEventListener('popstate',event=>{
+  const state=event.state||{},key=state.valmexModalStack?state.key:null;
+  if(pendingHistoryBacks.length){
+   if(pendingHistoryBacks[0]===key){pendingHistoryBacks.shift();return;}
+   pendingHistoryBacks.length=0;
+  }
+  const targetDepth=state.valmexModalStack?Math.max(0,Math.min(stack.length,Number(state.depth)||0)):0;
+  while(stack.length>targetDepth){const before=stack.length;closeTop(true);if(stack.length===before)break;}
+ });
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin)return;
   const entry=stack.find(x=>x.frame.contentWindow===event.source);if(!entry)return;
