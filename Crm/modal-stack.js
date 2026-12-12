@@ -106,7 +106,7 @@
  }
  function closeTop(fromHistory=false,force=false){
   const entry=stack[stack.length-1];if(!entry)return;
-  if(entry.dirty&&!force&&!confirm('Există modificări care pot fi nesalvate. Închideți această fereastră?'))return;
+  if(entry.dirty&&!force&&!confirm('Există modificări care pot fi nesalvate. Închideți această fereastră?')){if(fromHistory){try{history.pushState({valmexModalStack:true,depth:stack.length},'','#crm-popup-'+stack.length)}catch(e){}}return;}
   stack.pop();entry.frame.onload=null;entry.frame.src='about:blank';
   if(entry.frame!==firstFrame)entry.frame.remove();
   if(!fromHistory){suppressNextPop=true;try{history.back()}catch(e){suppressNextPop=false}}
