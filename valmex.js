@@ -395,8 +395,7 @@
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      const count = mobile() ?  thirty() : 78;
-      function thirty(){ return 30; }
+      const count = mobile() ? 30 : 78;
       flakes = Array.from({length:count}, () => makeFlake(true));
     }
 
