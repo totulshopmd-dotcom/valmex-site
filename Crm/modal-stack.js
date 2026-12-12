@@ -46,7 +46,7 @@
       let u;try{u=new URL(a.href,location.href)}catch{return}
       if(!u.pathname.toLowerCase().includes('/crm/')||!u.pathname.toLowerCase().endsWith('.html')||u.href===location.href)return;
       e.preventDefault();e.stopImmediatePropagation();
-      send('VALMEX_MODAL_OPEN',{url:u.href,label:(a.querySelector('b')?.textContent||a.textContent||'').replace(/\\s+/g,' ').trim()});
+      send('VALMEX_MODAL_OPEN',{url:u.href,label:(a.querySelector('b')?.textContent||a.textContent||'').replace(/\s+/g,' ').trim()});
      },true);
      document.addEventListener('submit',e=>{
       const form=e.target;if(!(form instanceof HTMLFormElement)||!form.action)return;
@@ -71,7 +71,7 @@
     if(file==='index.html')style.textContent+='.phone-app .workspace{grid-template-columns:minmax(0,1fr)!important}.phone-app .sidebar{display:none!important}.phone-app .content{max-width:none!important;padding:22px 26px!important}.phone-app .topbar{padding:0 22px!important}';
     doc.head.appendChild(style);
    }
-   if(stack[stack.length-1]===entry&&doc.title)title.textContent=doc.title.replace(/^VALMEX(?: CRM)?\\s*[–|:]\\s*/i,'').trim()||entry.label;
+   if(stack[stack.length-1]===entry&&doc.title)title.textContent=doc.title.replace(/^VALMEX(?: CRM)?\s*[–|:]\s*/i,'').trim()||entry.label;
   }catch(err){console.warn('VALMEX popup bridge:',err)}
  }
 
@@ -110,7 +110,7 @@
   const previous=stack[stack.length-1];
   if(previous){
    previous.frame.style.display='block';title.textContent=previous.label;
-   try{const doc=previous.frame.contentDocument;if(doc&&doc.title)title.textContent=doc.title.replace(/^VALMEX(?: CRM)?\\s*[–|:]\\s*/i,'').trim()||previous.label}catch(e){}
+   try{const doc=previous.frame.contentDocument;if(doc&&doc.title)title.textContent=doc.title.replace(/^VALMEX(?: CRM)?\s*[–|:]\s*/i,'').trim()||previous.label}catch(e){}
    loading.hidden=true;
   }else{
    overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';
@@ -131,7 +131,7 @@
   else if(d.type==='VALMEX_MODAL_DIRTY'){entry.dirty=!!d.dirty}
   else if(d.type==='VALMEX_OPEN_PHONE'&&d.action==='dial'){
    const phone=String(d.phone||'').replace(/[^0-9+]/g,'');
-   if(!/^\\+?373[0-9]{8}$/.test(phone)&&!/^0[0-9]{8}$/.test(phone))return;
+   if(!/^\+?373[0-9]{8}$/.test(phone)&&!/^0[0-9]{8}$/.test(phone))return;
    const target=new URL('phone/index.html',location.href);target.searchParams.set('action','dial');target.searchParams.set('phone',phone);
    if(d.clientId)target.searchParams.set('client_id',String(d.clientId));if(d.offerId)target.searchParams.set('offer_id',String(d.offerId));
    openModule(target,'Telefonie');
@@ -143,7 +143,7 @@
   let u;try{u=new URL(a.href,location.href)}catch(e){return}
   if(!isCrmUrl(u)||u.pathname===location.pathname)return;
   if(u.pathname.toLowerCase().endsWith('/index.html')&&!u.pathname.toLowerCase().endsWith('/phone/index.html'))return;
-  e.preventDefault();e.stopImmediatePropagation();openModule(u,a.querySelector('b')?.textContent||a.textContent.replace(/\\s+/g,' ').trim());
+  e.preventDefault();e.stopImmediatePropagation();openModule(u,a.querySelector('b')?.textContent||a.textContent.replace(/\s+/g,' ').trim());
  },true);
  // Expose a single navigation entry point for legacy CRM modules.
  window.VALMEX_OPEN_MODAL_MODULE=(url,label)=>openModule(new URL(url,location.href),label);
