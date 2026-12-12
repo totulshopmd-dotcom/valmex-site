@@ -256,21 +256,27 @@ async function deleteRecord(type,id){
    return;
   }
  }
+ let linkedWarrantyCount=0;
  if(type==="document"){
-  const [contractResult,paymentResult,childResult,parentResult]=await Promise.all([
+  const [contractResult,paymentResult,childResult,parentResult,warrantyResult]=await Promise.all([
    db.from("contracts").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("document_id",id),
    db.from("payments").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("document_id",id),
    db.from("documents").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("related_document_id",id),
-   db.from("documents").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("id",id).not("related_document_id","is",null)
+   db.from("documents").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("id",id).not("related_document_id","is",null),
+   db.from("warranties").select("id",{count:"exact",head:true}).eq("project_id",pid).eq("acceptance_document_id",id)
   ]);
-  const failed=[contractResult,paymentResult,childResult,parentResult].find(x=>x.error);
+  const failed=[contractResult,paymentResult,childResult,parentResult,warrantyResult].find(x=>x.error);
   if(failed){alert("Nu s-au putut verifica legăturile documentului. Ștergerea a fost anulată: "+failed.error.message);return}
+  linkedWarrantyCount=warrantyResult.count||0;
   if((contractResult.count||0)>0||(paymentResult.count||0)>0||(childResult.count||0)>0||(parentResult.count||0)>0){
    alert("Documentul este legat de un contract, o plată sau o altă versiune de document. Ștergerea directă este blocată pentru a păstra istoricul și accesul la fișiere.");
    return;
   }
  }
- if(!await confirmDeleteGreen("Confirmi ștergerea acestei înregistrări? Pentru certificat va fi eliminat și PDF-ul arhivat asociat."))return;
+ const deleteMessage=type==="document"&&linkedWarrantyCount
+  ?"Documentul este folosit ca act de recepție pentru "+linkedWarrantyCount+" certificat(e) de garanție. Dacă îl ștergi, certificatul(ele) și istoricul lor rămân păstrate, dar legătura către acest document va fi eliminată. Continui?"
+  :"Confirmi ștergerea acestei înregistrări? Pentru certificat va fi eliminat și PDF-ul arhivat asociat.";
+ if(!await confirmDeleteGreen(deleteMessage))return;
  let storagePath=null;
  if(type==="photo"||type==="document"){
   const {data,error}=await db.from(tableName).select("storage_path,category").eq("id",id).eq("project_id",pid).maybeSingle();
