@@ -164,3 +164,10 @@ Pregătirea unei propuneri de model de acces și a matricei RLS pe fiecare tabel
 3. Definirea unui helper unic de scope pentru client/proiect și folosirea lui în RLS, RPC și Storage.
 4. Verificarea accesului la documente pe baza client_id/project_id, nu doar pe existența unei căi de fișier.
 5. Teste pentru linkuri directe Storage, URL-uri semnate și apeluri RPC directe.
+
+
+### Confirmare grants și utilizare RPC legacy
+- În Supabase, `valmex_live_save_offer_legacy` nu are grant EXECUTE pentru rolul `authenticated`; EXECUTE este acordat doar `postgres` și `service_role`. Nu poate fi apelată direct de clientul CRM autentificat prin grantul standard.
+- Căutarea exactă a numelui funcției în repository nu a returnat apeluri frontend. Acest lucru reduce riscul unui flux activ, dar nu demonstrează că nu există apel dintr-o funcție externă/Edge Function sau dintr-un build separat.
+- `valmex_create_manual_offer` și `valmex_link_measurement_to_project` au EXECUTE pentru `authenticated`; validarea lor server-side trebuie inclusă în remedierea scope.
+- Nu s-a revocat niciun grant și nu s-a modificat nicio funcție live.
