@@ -25,11 +25,14 @@
       .valmex-account-trigger svg{width:16px;height:16px;flex:0 0 16px;stroke:#e30613;stroke-width:1.7;fill:none}
       .valmex-account-trigger:hover{background:#f7f7f7;color:#e30613}
       .valmex-account-trigger:focus-visible{outline:2px solid #e30613;outline-offset:2px}
-      .valmex-account-menu{position:absolute;right:0;top:calc(100% + 9px);min-width:210px;padding:8px;background:#fff;border:1px solid #e7e7e7;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14)}
+      .valmex-account-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;padding:6px;background:#fff;border:1px solid #e9e9e9;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.11);z-index:1002}
       .valmex-account-menu[hidden]{display:none}
-      .valmex-account-menu a,.valmex-account-menu button{display:flex;width:100%;align-items:center;box-sizing:border-box;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:#222;text-align:left;text-decoration:none;font:600 13px inherit;cursor:pointer}
-      .valmex-account-menu a:hover,.valmex-account-menu button:hover{background:#f5f5f5}
-      .valmex-account-menu button{color:#b42318}
+      .valmex-account-menu a,.valmex-account-menu button{display:flex;width:100%;min-height:38px;align-items:center;gap:10px;box-sizing:border-box;padding:8px 10px;border:0;border-radius:5px;background:transparent;color:#292929;text-align:left;text-decoration:none;font:500 13px Inter,Arial,Helvetica,sans-serif;cursor:pointer;transition:background .16s ease,color .16s ease}
+      .valmex-account-menu a svg,.valmex-account-menu button svg{width:16px;height:16px;flex:0 0 16px;stroke:currentColor;stroke-width:1.7;fill:none}
+      .valmex-account-menu a:hover,.valmex-account-menu button:hover{background:#f6f6f6}
+      .valmex-account-menu a{font-weight:600}
+      .valmex-account-menu button{color:#666;border-top:1px solid #eee;border-radius:0;margin-top:4px;padding-top:10px}
+      .valmex-account-menu button:hover{color:#b42318;background:#fff7f7}
       @media(max-width:760px){#nav .valmex-account{display:flex;width:100%;box-sizing:border-box;margin:12px 0 4px;padding:12px 0 4px;border-top:1px solid rgba(0,0,0,.1);z-index:1001}#nav .valmex-account-trigger{width:100%;justify-content:center;min-height:44px;font-size:14px}#nav .valmex-account-menu{position:static;width:100%;box-sizing:border-box;margin-top:8px;box-shadow:none;border-color:#e7e7e7}#nav .valmex-account-menu a,#nav .valmex-account-menu button{min-height:44px} .valmex-account{margin-left:6px}.valmex-account-trigger{padding:8px 10px;font-size:12px;min-height:36px}}
     `;
     document.head.appendChild(style);
@@ -57,11 +60,11 @@
 
     dashboardLink = document.createElement('a');
     dashboardLink.href = '/Crm/dashboard.html';
-    dashboardLink.textContent = 'Deschide Dashboard';
+    dashboardLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1"></rect></svg><span>Dashboard</span>';
 
     logoutButton = document.createElement('button');
     logoutButton.type = 'button';
-    logoutButton.textContent = 'Deconectare';
+    logoutButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg><span>Deconectare</span>';
 
     menu.append(dashboardLink, logoutButton);
     root.append(trigger, menu);
