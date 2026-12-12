@@ -191,6 +191,8 @@ const tableNames={measurement:"measurements",material:"project_materials",task:"
 const recordPermission={project:"projects.edit",measurement:"calculator.access",material:"materials.manage",task:"tasks.manage",contract:"documents.manage",payment:"finance.revenue",document:"documents.manage",photo:"projects.edit",intervention:"interventions.manage",warranty:null};
 function canManageRecord(type){const key=recordPermission[type];return isAdmin||(key?crmPermissions.has(key):false)}
 function adminActions(type,id){const edit=canManageRecord(type),del=isAdmin;if(!edit&&!del)return "<td>—</td>";let html="<td>";if(edit)html+="<button class=\"btn light\" type=\"button\" onclick=\"editRecord(\'"+type+"\',\'"+id+"\')\">Editează</button>";if(del)html+=" <button class=\"btn light\" type=\"button\" onclick=\"deleteRecord(\'"+type+"\',\'"+id+"\')\">Șterge</button>";return html+"</td>"}
+function warrantyDeleteButton(id){return isAdmin?'<button class="btn light" type="button" data-delete-warranty="'+id+'">Șterge certificatul</button>':"";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete-warranty]");if(b)deleteRecord("warranty",b.dataset.deleteWarranty)});
 async function editRecord(type,id){
  if(!canManageRecord(type)){alert("Nu ai permisiunea necesară pentru modificarea acestei înregistrări.");return}
  const tableName=tableNames[type];const {data,error}=await db.from(tableName).select("*").eq("id",id).eq("project_id",pid).maybeSingle();
@@ -366,13 +368,14 @@ async function loadDocuments(){
   const stage=x.metadata?.document_stage==="semnat_scanat"?"Copie semnată / scanată":x.metadata?.document_stage==="original"?"Document original":"";
   const relation=x.related_document_id?" · asociat cu documentul original":"";
   const details=[x.document_number?"Nr. "+x.document_number:"",x.document_date?fmtDate(x.document_date):"",stage].filter(Boolean).join(" · ");
-  return `<div class="doc"><div><b>${cell(x.file_name)}</b><div class="muted">${cell(x.category==="calcul_intern"?"Calcul intern · CONFIDENȚIAL":x.category)}${details?" · "+esc(details):""}${relation} · ${x.created_at?new Date(x.created_at).toLocaleDateString("ro-RO"):"—"}</div></div>${url!=="#"?`<a href="${url}" target="_blank" rel="noopener">Deschide documentul</a>`:`<span class="muted">Fișier indisponibil sau link nereușit</span>`}${canManageRecord("document")||isAdmin?adminActions("document",x.id):""}</div>`;
+  const linkedWarranty=x.category==="garantie"?issuedWarranties.find(w=>w.id===x.metadata?.warranty_id||w.warranty_code===x.document_number||w.warranty_code+".pdf"===x.file_name):null;
+  return `<div class="doc"><div><b>${cell(x.file_name)}</b><div class="muted">${cell(x.category==="calcul_intern"?"Calcul intern · CONFIDENȚIAL":x.category)}${details?" · "+esc(details):""}${relation} · ${x.created_at?new Date(x.created_at).toLocaleDateString("ro-RO"):"—"}</div></div>${url!=="#"?`<a href="${url}" target="_blank" rel="noopener">Deschide documentul</a>`:`<span class="muted">Fișier indisponibil sau link nereușit</span>`}${linkedWarranty?warrantyDeleteButton(linkedWarranty.id):(canManageRecord("document")||isAdmin?adminActions("document",x.id):"")}</div>`;
  }));
  const virtualWarrantyRows=missingWarrantyPdfs.map(w=>{
   const title=w.warranty_type==="materiale"?"Garanție materiale":"Certificat de garanție VALMEX";
   const details=[w.warranty_code,w.work_category||"",w.issued_at?fmtDate(w.issued_at):""].filter(Boolean).join(" · ");
   const href="garantii.html?certificate="+encodeURIComponent(w.id);
-  return `<div class="doc warranty-document-missing"><div><b>${cell(title)} · ${cell(w.warranty_code)}</b><div class="muted">${cell(details)} · PDF-ul nu este încă arhivat în Documente</div></div><a class="btn" href="${href}">Deschide / arhivează PDF</a></div>`;
+  return `<div class="doc warranty-document-missing"><div><b>${cell(title)} · ${cell(w.warranty_code)}</b><div class="muted">${cell(details)} · PDF-ul nu este încă arhivat în Documente</div></div><div class="actions"><a class="btn" href="${href}">Deschide / arhivează PDF</a>${warrantyDeleteButton(w.id)}</div></div>`;
  });
  $("documentRows").innerHTML=storedRows.concat(virtualWarrantyRows).join("")||'<div class="empty">Nu există documente.</div>';
 }
