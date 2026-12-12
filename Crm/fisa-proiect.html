@@ -214,7 +214,7 @@ async function confirmDeleteGreen(message){
   box.append(title,body);row.append(cancel,yes);box.append(row);overlay.append(box);document.body.append(overlay);
  });
 }
-async function askWarrantyCancelReason(code){
+async function askWarrantyDeleteReason(code){
  return new Promise(resolve=>{
   const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:18px";
   const box=document.createElement("section");box.style.cssText="width:min(460px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.24);font:14px Arial,sans-serif";
@@ -236,7 +236,7 @@ async function deleteRecord(type,id){
  if(type==="warranty"){
   const warranty=projectWarranties.find(x=>x.id===id);
   if(!warranty){alert("Certificatul nu a fost găsit în proiect.");return}
-  const reason=await askWarrantyCancelReason(warranty.warranty_code);if(!reason)return;
+  const reason=await askWarrantyDeleteReason(warranty.warranty_code);if(!reason)return;
   if(!await confirmDeleteGreen("Confirmi ștergerea definitivă a certificatului "+warranty.warranty_code+"? PDF-ul va fi eliminat din fișa proiectului, iar acțiunea va rămâne în audit."))return;
   const {data:linkedDocs,error:linkedError}=await db.from("documents").select("storage_path,metadata,document_number,file_name").eq("project_id",pid).eq("category","garantie");
   if(linkedError){alert("Nu s-au putut verifica fișierele certificatului: "+linkedError.message);return}
