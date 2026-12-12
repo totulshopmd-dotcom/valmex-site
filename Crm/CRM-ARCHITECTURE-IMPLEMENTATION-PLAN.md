@@ -81,3 +81,23 @@ Nu se aplică încă modificări SQL în producție. Auditul disponibil din repo
 - Restaurarea readuce relațiile și documentele relevante.
 - Navigarea din popup revine la aceeași entitate și aceeași ofertă.
 - Testele desktop/tabletă/telefon trec fără regresii.
+
+## Progres implementare — ramura crm-architecture-maintenance-2026
+
+### Aplicat în ramură
+- Corectat mapping-ul modulului Oferte: accesul UI se acordă dacă utilizatorul are cel puțin una dintre permisiunile existente relevante, nu doar `quotes.create`.
+- Editorul permisiunilor pentru angajații existenți afișează acum `trash.view` și `trash.restore`, la fel ca formularul de creare.
+- Adăugată migrarea `20261212160000_align_archive_employee_permissions.sql`: allowlist-ul RPC include permisiunile Coșului și drepturile telefoniei deja prezente în formular. Păstrează verificarea strictă `administrator`, revocarea pentru `public/anon/authenticated` și EXECUTE numai pentru `service_role`.
+- Modificările sunt numai în această ramură. Migrarea SQL nu a fost aplicată în proiectul Supabase activ.
+
+### Probleme confirmate pentru etapa următoare
+- `valmex_create_manual_offer` caută clientul după ultimele 8 cifre ale telefonului și respinge potrivirile multiple, dar când găsește un singur client actualizează automat câmpurile lui cu datele trimise din formular.
+- Aceeași funcție creează automat un proiect nou la fiecare ofertă manuală; nu acceptă încă selectarea explicită a unui proiect existent.
+- Interfața Oferte trimite datele clientului și proiectului, dar nu oferă încă un selector de proiect existent. Remedierea trebuie făcută împreună în UI și RPC, cu validare server-side că proiectul aparține clientului. Nu se schimbă automat datele existente ale clientului.
+- În repository nu este disponibil codul Edge Function activ `admin-manage-employees`; prin urmare, allowlist-ul separat pentru acțiunea de creare a contului nu poate fi verificat complet doar din acest repository.
+- Nu există încă dovada că migrarea nouă a fost aplicată sau că testele au fost rulate pe conturi cu roluri diferite.
+
+### Validare realizată
+- Comparația GitHub confirmă ramura fără divergență față de `main`; schimbările sunt izolate în ramura de mentenanță.
+- Verificare statică a fișierelor modificate și a cheilor de permisiuni.
+- Nu s-au executat teste browser, teste RLS negative, teste Storage sau operații pe baza Supabase live.
