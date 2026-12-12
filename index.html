@@ -40,18 +40,38 @@
 @media(min-width:901px) and (max-width:1200px){
 #mainHeader{
   box-sizing:border-box;
-  height:100px!important;
-  min-height:100px!important;
-  padding:10px 4%!important;
-  justify-content:flex-start!important;
+  height:82px!important;
+  min-height:82px!important;
+  padding:8px 3%!important;
+  justify-content:space-between!important;
   align-items:center!important;
-  gap:18px!important;
+  gap:12px!important;
 }
 #mainHeader .brand{margin:0!important;flex:0 0 auto}
-#mainHeader .brand-logo{width:215px;height:auto}
-#mainHeader nav{display:none!important}
-#mainHeader .valmex-account{margin-left:auto!important;flex:0 0 auto}
-#mainHeader .menu{display:block!important;flex:0 0 auto;margin-left:8px}
+#mainHeader .brand-logo{width:175px;height:auto}
+#mainHeader nav{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0 4px!important;
+  justify-content:center!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:clamp(5px,.65vw,9px)!important;
+  white-space:nowrap!important;
+  font-size:9px!important;
+  letter-spacing:0!important;
+}
+#mainHeader nav>a,#mainHeader nav .dd>.dd-t{
+  padding:7px 0!important;
+  font-size:inherit!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+}
+#mainHeader nav .dd{min-width:0!important}
+#mainHeader .valmex-account{margin:0!important;flex:0 0 auto}
+#mainHeader .valmex-account-trigger{font-size:11px!important;padding:5px!important;gap:4px!important}
+#mainHeader .menu{display:none!important}
 }
 @media(max-width:480px){#mainHeader .brand-logo{width:160px}}
 </style>
