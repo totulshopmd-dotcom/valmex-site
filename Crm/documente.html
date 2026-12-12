@@ -280,7 +280,7 @@ async function openProjectContextFromUrl(){
  if(!operation)return;
  if(operation==="garantie"){
   if(!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}
-  location.href="garantii.html?client_id="+encodeURIComponent(clientId)+"&project_id="+encodeURIComponent(projectId)+"&create=1";return;
+  const target="garantii.html?client_id="+encodeURIComponent(clientId)+"&project_id="+encodeURIComponent(projectId)+"&create=1";if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function"){window.VALMEX_OPEN_MODAL_MODULE(target,"Garanții");return}location.href=target;return;
  }
  if(["contract","deviz","act_predare_primire","avans","nota_recalculare","upload_signed","invoice","payment","scan_document","upload_document"].includes(operation)&&!canManageDocs&&operation!=="payment"){toast("Contul nu are permisiunea de administrare a documentelor.");return}
  if(operation==="payment"&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
