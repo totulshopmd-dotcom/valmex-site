@@ -302,7 +302,7 @@ async function openProjectContextFromUrl(){
  }
 }
 
-function startDocumentFlow(operation){
+async function startDocumentFlow(operation){
  if(!canSeeDocs)return;
  if(["avans","contract","deviz","nota_recalculare","act_predare_primire","garantie","upload_signed","invoice","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
  if(selectedClient&&selectedProject){
