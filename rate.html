@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="valmex-responsive.css?v=20261122-before-after-lead">
 <link rel="stylesheet" href="valmex-home-motion.css?v=20261121-2">
 <link rel="stylesheet" href="rate-redesign.css?v=20261212-1">
+<link rel="stylesheet" href="rate-fixes.css?v=20261212-2">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Valmex.md","url":"https://valmex.md/","potentialAction":{"@type":"SearchAction","target":"https://valmex.md/?s={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Acasă","item":"https://valmex.md/"}]}</script>
@@ -316,7 +317,7 @@ const fn=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
 const st={mode:'roof',area:120,n:6};
 const money=v=>fn(v)+'\u00a0lei';
 const total=()=>PRICE[st.mode]>0?st.area*PRICE[st.mode]:0;
-const model=()=>{const S=total(),n=st.n,r=Math.round(S/n);return{S,n,r,last:S-r*(n-1)}};
+const model=()=>{const S=total(),n=st.n,r=Math.floor((S/n)*100)/100,last=Math.round((S-r*(n-1))*100)/100;return{S,n,r,last}};
 const amt=(m,k)=>k===m.n?m.last:m.r;
 const row=$('rnr'),fl=$('rfl'),dt=$('rdt'),say=$('rsay');
 /* număr animat (tween) + efect flash */
@@ -354,6 +355,8 @@ function controls(){
   window.VALMEX_RATE_CALC={service:NAME[st.mode],area:st.area,pricePerM2:PRICE[st.mode],total:m.S,months:m.n,monthly:m.r,creditTotal:tb,savings:Math.max(0,extra),interestRate:41.5};
 }
 function build(){const m=model();
+  row.style.setProperty('--rate-step-count',String(m.n+1));
+  row.style.gridTemplateColumns='repeat('+(m.n+1)+',minmax(0,1fr))';
   row.innerHTML='<div class="rn"><b>0</b><small>Start</small></div>'+Array.from({length:m.n},(_,i)=>`<div class="rn"><b>${i+1}</b><small>${money(amt(m,i+1))}</small></div>`).join('');return m}
 function step(m,s){
   [...row.children].forEach((n,i)=>{n.classList.toggle('ok',i>0&&i<=s);n.classList.toggle('on',i===s&&s<m.n)});
