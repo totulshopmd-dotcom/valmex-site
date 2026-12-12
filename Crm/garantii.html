@@ -339,7 +339,7 @@ async function saveWarrantyPdfToProject(w,project,client){
   page.style.cssText="box-sizing:border-box;display:block;position:relative;width:210mm;height:297mm;min-height:297mm;max-height:297mm;margin:0;padding:10mm;overflow:hidden;border:0;border-radius:0;background:#fff;color:#202124;font-family:Arial,Helvetica,sans-serif;page-break-after:"+(index===pages.length-1?"auto":"always")+";break-after:"+(index===pages.length-1?"auto":"page");
  });
  clone.querySelectorAll("canvas").forEach(canvas=>{try{const img=document.createElement("img");img.src=canvas.toDataURL("image/png");img.style.cssText="width:18mm;height:18mm;object-fit:contain";canvas.replaceWith(img)}catch(e){}});
- host.appendChild(clone);document.body.appendChild(host);
+ host.appendChild(clone);document.body.appendChild(host);window.VALMEX_PDF_APPLY_STANDARD(clone);
  try{
   await window.VALMEX_PDF_WAIT_FOR_IMAGES(host);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
