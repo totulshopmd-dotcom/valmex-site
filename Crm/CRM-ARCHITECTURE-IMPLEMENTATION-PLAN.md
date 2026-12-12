@@ -136,3 +136,31 @@ Nu se aplică încă modificări SQL în producție. Auditul disponibil din repo
 
 #### Următorul pas tehnic
 Pregătirea unei propuneri de model de acces și a matricei RLS pe fiecare tabel dependent, apoi implementare într-o singură migrare de mentenanță, cu teste înainte/după și plan de rollback. Separat, RPC-ul de ofertă manuală va fi modificat doar împreună cu UI-ul de selecție explicită client/proiect.
+
+
+### Audit suplimentar — Storage și funcții SECURITY DEFINER
+**Verificare read-only în Supabase; fără modificări live.**
+
+#### Storage
+- Bucket-ul privat `valmex-clienti`: citirea fișierelor legate este permisă administratorului sau când există un rând în `documents` cu `storage_path = objects.name`. Politica nu verifică direct dacă utilizatorul are acces la clientul/proiectul din document.
+- Încărcarea și actualizarea fișierelor din `valmex-clienti` se bazează în principal pe `documents.manage`; ștergerea este limitată la administrator.
+- Bucket-ul `valmex-internal` folosește `quotes.internal_costs` pentru citire/încărcare/actualizare, fără legare vizibilă în politica Storage de proiect/client.
+- Bucket-ul `valmex-chat` folosește `chat.access`, fără scope de conversație în politica Storage.
+- Fotografiile de profil au reguli separate, limitate la utilizatorul activ.
+- Asset-urile trackerului au citire publică și administrare limitată la roluri admin; nu fac parte din datele de client/proiect.
+- Înainte de un model de acces pe proiect, politicile Storage trebuie aliniate la calea și documentul asociat; nu este suficientă verificarea permisiunii de modul.
+
+#### Funcții SECURITY DEFINER care ating clienți/proiecte
+- `valmex_create_manual_offer`: folosește `auth.uid()` și permisiunea `quotes.create`, dar selectează clientul după telefon, modifică clientul existent și creează automat proiect; nu validează scope de client/proiect.
+- `valmex_live_save_offer_legacy`: funcție veche SECURITY DEFINER cu logică de creare/reactivare client, creare proiect și ofertă. Trebuie verificat dacă mai este apelată din aplicație și ce EXECUTE grants are înainte de a o dezactiva sau restricționa.
+- `valmex_link_measurement_to_project`: validează permisiunile de calculator/proiect și apartenența măsurătorii la clientul proiectului, dar nu verifică atribuirea utilizatorului la client/proiect.
+- `valmex_issue_warranty`: limitată la administrator și verifică relațiile proiect-client-document-contract; acest control de rol nu substituie validarea scope dacă emiterea va fi delegată ulterior.
+- `archive_crm_record`: limitată la administrator; arhivează clientul și proiectele sale asociate, deci trebuie păstrată atomicitatea și efectul în recuperare.
+- Triggerele de notificări folosesc SECURITY DEFINER pentru a crea notificări; acestea nu trebuie confundate cu funcții de autorizare a citirii.
+
+#### Acțiuni necesare înainte de migrare
+1. Inventarierea tuturor funcțiilor SECURITY DEFINER și a EXECUTE grants, inclusiv funcțiile legacy care pot fi apelate direct.
+2. Confirmarea apelurilor din frontend pentru `valmex_live_save_offer_legacy`; nu o dezactivăm până nu confirmăm că nu există flux activ.
+3. Definirea unui helper unic de scope pentru client/proiect și folosirea lui în RLS, RPC și Storage.
+4. Verificarea accesului la documente pe baza client_id/project_id, nu doar pe existența unei căi de fișier.
+5. Teste pentru linkuri directe Storage, URL-uri semnate și apeluri RPC directe.
