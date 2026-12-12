@@ -776,7 +776,7 @@ async function generateAdvanceConfirmation(){
   const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css"]}}).from(holder.firstElementChild).outputPdf("blob");
   if(!blob||blob.size<1500)throw Error("PDF-ul nu a fost generat corect.");
   const saved=await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
-  toast("Confirmarea avansului a fost generată și arhivată. Verifică PDF-ul înainte de descărcare sau imprimare.");switchView("documents");if(saved?.id)await openDocument(saved.id);
+  toast("Confirmarea avansului a fost generată și atașată fișei proiectului "+(selectedProject.project_code||"")+". Verifică PDF-ul înainte de descărcare sau imprimare.");switchView("documents");if(saved?.id)await openDocument(saved.id);
  }catch(e){console.error(e);toast("Nu s-a putut genera confirmarea avansului: "+(e.message||String(e)))}
  finally{holder.remove();if(btn)btn.disabled=false}
 }
