@@ -313,7 +313,7 @@ document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>
 const PRICE={roof:0,facade:0}, NAME={roof:'Acoperiș la cheie',facade:'Fațadă decorativă la cheie'}, PERIODS=[3,4,6,10,12,18,24];
 const APR=0.415; /* dobândă nominală ipotetică, doar exemplu matematic orientativ */
 const $=id=>document.getElementById(id);
-const fn=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+const fn=n=>{const v=Number(n||0),decimals=Math.abs(v-Math.round(v))<0.005?0:2;return new Intl.NumberFormat('ro-RO',{minimumFractionDigits:decimals,maximumFractionDigits:2}).format(v)};
 const st={mode:'roof',area:120,n:6};
 const money=v=>fn(v)+'\u00a0lei';
 const total=()=>PRICE[st.mode]>0?st.area*PRICE[st.mode]:0;
