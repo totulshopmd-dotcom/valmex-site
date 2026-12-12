@@ -164,7 +164,7 @@ const pid=new URLSearchParams(location.search).get("id");let project,client,prof
 function say(t){$("feedback").textContent=t}
 function closeProjectDocumentHub(){$("projectDocumentHub").classList.remove("show")}
 function openProjectDocumentHub(mode="create"){$("projectDocumentHubTitle").textContent=mode==="scan_document"?"Scanează document în proiect":"Creează document în proiect";$("projectDocumentHubCode").textContent=project?.project_code||"—";$("projectDocumentHub").classList.add("show");if(mode==="scan_document")launchProjectDocumentOperation("scan_document")}
-function launchProjectDocumentOperation(operation){if(!project||!client){alert("Datele proiectului nu sunt încărcate.");return}closeProjectDocumentHub();const params=new URLSearchParams({client_id:client.id,project_id:project.id,operation});location.href="documente.html?"+params.toString()}
+function launchProjectDocumentOperation(operation){if(!project||!client){alert("Datele proiectului nu sunt încărcate.");return}closeProjectDocumentHub();const params=new URLSearchParams({client_id:client.id,project_id:project.id,operation}),target="documente.html?"+params.toString();if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function"){window.VALMEX_OPEN_MODAL_MODULE(target,"Documente proiect");return}location.href=target}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-doc-operation]");if(b)launchProjectDocumentOperation(b.dataset.docOperation)});
 function fmtDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—"}
 function cell(v){return v===null||v===undefined||v===""?"—":esc(v)}
