@@ -186,7 +186,7 @@ async function gh(p,o={}){const method=(o.method||"GET").toUpperCase(),u=new URL
 function go(id){if(!connected){toast("Se restabilește conexiunea cu repository-ul. Încearcă din nou în câteva secunde.");return}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(el("crumb"))el("crumb").textContent=names[id];el("sidebar").classList.remove("open");if(id==="history"&&connected)loadHistory();if(id==="images")renderLib();if(id==="forms")renderForms();if(id==="seo")renderSeo();if(id==="popup")renderPopup();if(id==="projects")renderProjects();window.scrollTo({top:0})}
 const localCmsNav=el("sidebar"),cmsMain=document.querySelector(".app > main"),cmsTop=cmsMain?.querySelector(".top");if(localCmsNav&&cmsTop){cmsTop.after(localCmsNav);localCmsNav.classList.add("cms-local-nav");}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));el("menu").onclick=()=>{const open=el("sidebar").classList.toggle("open");el("menu").setAttribute("aria-expanded",String(open))};
-el("backBtn").onclick=()=>{if(history.length>1)history.back();else location.href="dashboard.html"};
+el("backBtn").onclick=()=>{if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function"){window.VALMEX_OPEN_MODAL_MODULE("dashboard.html","Dashboard");return}if(history.length>1)history.back();else location.href="dashboard.html"};
 async function load(){try{const f=await gh("/contents/"+FILE+"?ref="+BR);sha=f.sha;db=merge(JSON.parse(ub64(f.content)))}catch(e){if(e.status!==404)throw e;sha=null;db=merge(null)}}
 async function connect(){
  connected=false;el("status").textContent="Verificare sesiune...";
