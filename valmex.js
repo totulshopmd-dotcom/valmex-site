@@ -362,6 +362,79 @@
     });
   }
 
+  /* VALMEX winter season: subtle site-wide falling snow, without blocking interaction. */
+  (function initValmexSnow(){
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (document.getElementById('valmex-snow-layer')) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'valmex-snow-layer';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8000;opacity:.68;';
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d', { alpha:true });
+    if (!ctx) { canvas.remove(); return; }
+
+    let width = 0, height = 0, flakes = [], raf = 0, last = 0;
+    const mobile = () => window.matchMedia('(max-width: 700px)').matches;
+    const makeFlake = (randomY) => ({
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -8,
+      r: mobile() ? 1 + Math.random() * 1.5 : 1.1 + Math.random() * 2.1,
+      speed: .45 + Math.random() * 1.15,
+      drift: -.28 + Math.random() * .56,
+      phase: Math.random() * Math.PI * 2,
+      alpha: .32 + Math.random() * .5
+    });
+
+    function resize(){
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const count = mobile() ?  thirty() : 78;
+      function thirty(){ return 30; }
+      flakes = Array.from({length:count}, () => makeFlake(true));
+    }
+
+    function draw(time){
+      raf = 0;
+      if (document.hidden) return;
+      const delta = Math.min((time - (last || time)) / 16.67, 2);
+      last = time;
+      ctx.clearRect(0,0,width,height);
+      for (const f of flakes){
+        f.y += f.speed * delta;
+        f.x += (f.drift + Math.sin(time / 1700 + f.phase) * .22) * delta;
+        if (f.y > height + 8){ f.y = -8; f.x = Math.random() * width; }
+        if (f.x < -8) f.x = width + 8;
+        if (f.x > width + 8) f.x = -8;
+        ctx.beginPath();
+        ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+        ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    }
+
+    function start(){
+      if (!raf && !document.hidden) raf = requestAnimationFrame(draw);
+    }
+    function stop(){
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      last = 0;
+    }
+
+    resize();
+    start();
+    window.addEventListener('resize', resize, {passive:true});
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  })();
+
   /* Load the global VALMEX contact widget on pages using valmex.js. */
   if (!document.getElementById('valmex-contact-widget-loader')) {
     const contactWidgetScript = document.createElement('script');
