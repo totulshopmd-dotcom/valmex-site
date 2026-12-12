@@ -78,7 +78,7 @@
  function createFrame(){
   const f=document.createElement('iframe');
   f.className='valmex-modal-stack-frame';f.title='Modul CRM VALMEX';f.loading='eager';f.referrerPolicy='same-origin';
-  f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f5f7;display:none';
+  f.style.cssText='position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);border:0;border-radius:16px;background:#f4f5f7;box-shadow:0 18px 55px rgba(0,0,0,.28);display:none;z-index:2';
   wrap.appendChild(f);return f;
  }
  function pushHistory(){try{history.pushState({valmexModalStack:true,depth:stack.length},'','#crm-popup-'+stack.length)}catch(e){}}
@@ -91,8 +91,11 @@
   if(menuButton){menuButton.classList.remove('dash-hidden');menuButton.setAttribute('aria-expanded','false')}
   const file=url.pathname.split('/').pop().toLowerCase();
   const entry={frame:stack.length?createFrame():firstFrame,label:moduleNames[file]||label||'Modul VALMEX',dirty:false};
-  stack.forEach(x=>x.frame.style.display='none');
-  entry.frame.style.display='block';entry.frame.style.position='absolute';entry.frame.style.inset='0';
+  stack.forEach((x,i)=>{x.frame.style.display='block';x.frame.style.inset='0';x.frame.style.width='100%';x.frame.style.height='100%';x.frame.style.borderRadius='0';x.frame.style.boxShadow='none';x.frame.style.zIndex=String(i+1);x.frame.style.filter='brightness(.58)';x.frame.style.transform='scale(.975)';x.frame.style.pointerEvents='none'});
+  entry.frame.style.display='block';entry.frame.style.position='absolute';
+  if(stack.length){entry.frame.style.inset='14px';entry.frame.style.width='calc(100% - 28px)';entry.frame.style.height='calc(100% - 28px)';entry.frame.style.borderRadius='16px';entry.frame.style.boxShadow='0 18px 55px rgba(0,0,0,.28)';entry.frame.style.zIndex=String(stack.length+1)}
+  else{entry.frame.style.inset='0';entry.frame.style.width='100%';entry.frame.style.height='100%';entry.frame.style.borderRadius='0';entry.frame.style.boxShadow='none';entry.frame.style.zIndex='1'}
+  entry.frame.style.filter='none';entry.frame.style.transform='none';entry.frame.style.pointerEvents='auto';
   stack.push(entry);pushHistory();
   title.textContent=entry.label;loading.hidden=false;
   overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
@@ -109,7 +112,7 @@
   if(!fromHistory){suppressNextPop=true;try{history.back()}catch(e){suppressNextPop=false}}
   const previous=stack[stack.length-1];
   if(previous){
-   previous.frame.style.display='block';title.textContent=previous.label;
+   previous.frame.style.display='block';previous.frame.style.inset='0';previous.frame.style.width='100%';previous.frame.style.height='100%';previous.frame.style.borderRadius='0';previous.frame.style.boxShadow='none';previous.frame.style.zIndex=String(stack.length);previous.frame.style.filter='none';previous.frame.style.transform='none';previous.frame.style.pointerEvents='auto';title.textContent=previous.label;
    try{const doc=previous.frame.contentDocument;if(doc&&doc.title)title.textContent=doc.title.replace(/^VALMEX(?: CRM)?\s*[–|:]\s*/i,'').trim()||previous.label}catch(e){}
    loading.hidden=true;
   }else{
