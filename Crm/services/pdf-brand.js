@@ -22,6 +22,31 @@
     '</header>';
   };
 
+  /* Shared VALMEX PDF page standard: A4 portrait, consistent margins and typography. */
+  global.VALMEX_PDF_STANDARD = Object.freeze({
+    page: "A4", orientation: "portrait", widthPx: 794, safeMarginMm: 10,
+    fontFamily: "Arial,Helvetica,sans-serif", ink: "#20242a", red: "#e30613", line: "#e5e7eb"
+  });
+  global.VALMEX_PDF_STANDARD_OPTIONS = function (filename) {
+    return {
+      margin: 0, filename: filename || "VALMEX.pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", logging: false, windowWidth: 794, imageTimeout: 15000, scrollX: 0, scrollY: 0 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: true },
+      pagebreak: { mode: ["css", "legacy"] }
+    };
+  };
+  global.VALMEX_PDF_APPLY_STANDARD = function (root) {
+    if (!root) throw new Error("Containerul PDF VALMEX nu este disponibil.");
+    root.style.boxSizing = "border-box"; root.style.width = "794px"; root.style.maxWidth = "794px";
+    root.style.margin = "0 auto"; root.style.background = "#fff"; root.style.color = "#20242a";
+    root.style.fontFamily = "Arial,Helvetica,sans-serif";
+    root.querySelectorAll("[data-valmex-pdf-keep]").forEach(function (node) {
+      node.style.breakInside = "avoid"; node.style.pageBreakInside = "avoid";
+    });
+    return root;
+  };
+
   /* Never export a PDF while a logo or another embedded image is still loading. */
   global.VALMEX_PDF_WAIT_FOR_IMAGES = async function (root) {
     if (!root || !root.querySelectorAll) throw new Error("Containerul PDF nu este disponibil.");
