@@ -20,9 +20,11 @@
     const style = document.createElement('style');
     style.id = 'valmex-account-styles';
     style.textContent = `
-      .valmex-account{position:relative;display:inline-flex;align-items:center;margin-left:10px;z-index:1000}
-      .valmex-account-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #e30613;border-radius:8px;background:#fff;color:#e30613;font:700 13px inherit;cursor:pointer;white-space:nowrap}
-      .valmex-account-trigger:hover{background:#fff5f5}
+      .valmex-account{position:relative;display:inline-flex;align-items:center;margin-left:8px;z-index:1000}
+      .valmex-account-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:5px 7px;border:0;border-radius:5px;background:transparent;color:#292929;font:600 13px Inter,Arial,Helvetica,sans-serif;cursor:pointer;white-space:nowrap;transition:color .18s ease,background .18s ease}
+      .valmex-account-trigger svg{width:16px;height:16px;flex:0 0 16px;stroke:#e30613;stroke-width:1.7;fill:none}
+      .valmex-account-trigger:hover{background:#f7f7f7;color:#e30613}
+      .valmex-account-trigger:focus-visible{outline:2px solid #e30613;outline-offset:2px}
       .valmex-account-menu{position:absolute;right:0;top:calc(100% + 9px);min-width:210px;padding:8px;background:#fff;border:1px solid #e7e7e7;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14)}
       .valmex-account-menu[hidden]{display:none}
       .valmex-account-menu a,.valmex-account-menu button{display:flex;width:100%;align-items:center;box-sizing:border-box;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:#222;text-align:left;text-decoration:none;font:600 13px inherit;cursor:pointer}
@@ -45,7 +47,7 @@
     trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'valmex-account-trigger';
-    trigger.textContent = 'Autentificare';
+    trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.6-3.5 3.1-5.5 7-5.5s6.4 2 7 5.5"></path></svg><span>Autentificare</span>';
     trigger.setAttribute('aria-haspopup', 'true');
     trigger.setAttribute('aria-expanded', 'false');
 
@@ -116,7 +118,7 @@
 
   function setLoggedOut() {
     if (!trigger) return;
-    trigger.textContent = 'Autentificare';
+    trigger.querySelector('span').textContent = 'Autentificare';
     trigger.dataset.loggedIn = 'false';
     trigger.setAttribute('aria-label', 'Autentificare angajați și parteneri VALMEX');
     closeMenu();
@@ -124,7 +126,7 @@
 
   function setLoggedIn(profile) {
     if (!trigger) return;
-    trigger.textContent = 'Contul meu';
+    trigger.querySelector('span').textContent = 'Contul meu';
     trigger.dataset.loggedIn = 'true';
     trigger.setAttribute('aria-label', 'Deschide meniul contului VALMEX');
     if (profile && profile.full_name) trigger.title = profile.full_name;
