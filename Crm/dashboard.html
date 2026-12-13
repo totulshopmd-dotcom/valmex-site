@@ -812,7 +812,25 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 }
 </style>
 
-</head><body>
+<style id="vmx-dashboard-chart-refresh-v1">
+#dashboard-reference-main #revenueChart{display:flex;align-items:stretch;justify-content:stretch;min-height:0;overflow:visible}
+#dashboard-reference-main .vmx-chart-svg{display:block;width:100%;height:100%;min-height:150px;overflow:visible}
+.vmx-chart-grid{stroke:#e9edf2;stroke-width:1}.vmx-chart-axis{fill:#8791a0;font-size:11px;font-variant-numeric:tabular-nums}.vmx-chart-month{font-size:11px}
+.vmx-chart-bar{fill:#E30613;transform-box:fill-box;transform-origin:50% 100%;animation:vmxBarRise .72s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--bar-index)*45ms)}
+@keyframes vmxBarRise{from{transform:scaleY(0);opacity:.45}}
+.vmx-chart-value{fill:#596474;font-size:11px;font-weight:700}.vmx-chart-area{fill:url(#vmxClientArea);animation:vmxChartFade .8s ease both}
+.vmx-chart-line{fill:none;stroke:#E30613;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.vmx-chart-point{fill:#E30613;stroke:#fff;stroke-width:2.5;cursor:help}
+@keyframes vmxChartFade{from{opacity:0}}
+#projectPipeline{display:flex;align-items:center;justify-content:center}.vmx-project-donut{width:100%;display:flex;align-items:center;justify-content:center;gap:clamp(12px,1.5vw,22px);flex-wrap:wrap}
+.vmx-donut-wrap{position:relative;width:clamp(112px,16vh,170px);height:clamp(112px,16vh,170px);flex:none}.vmx-donut-wrap svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.vmx-donut-segment{transition:stroke-width .2s ease,stroke-dasharray 1s cubic-bezier(.2,.8,.2,1);cursor:help}.vmx-donut-segment:hover{stroke-width:18}
+.vmx-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.vmx-donut-center strong{font-size:clamp(25px,3.4vh,36px);line-height:1.05;font-weight:850;color:#20242c}.vmx-donut-center small{font-size:10px;color:#77808e;margin-top:4px}
+.vmx-donut-legend{list-style:none;padding:0;margin:0;display:grid;gap:9px;min-width:125px;flex:1}.vmx-donut-legend li{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;gap:7px;align-items:center;font-size:11px}
+.vmx-donut-legend i{width:9px;height:9px;border-radius:3px}.vmx-donut-legend b{font-size:11px;color:#252b35}.vmx-donut-legend em{font-style:normal;font-size:10px;color:#8993a1;min-width:30px;text-align:right}
+@media(max-width:760px){#dashboard-reference-main .vmx-chart-svg{min-height:180px}.vmx-project-donut{gap:12px}.vmx-donut-wrap{width:132px;height:132px}.vmx-donut-legend{min-width:130px}}
+@media(prefers-reduced-motion:reduce){.vmx-chart-bar,.vmx-chart-area{animation:none}.vmx-donut-segment{transition:none}}
+</style></head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
 <nav class="nav" id="crmMainNavigation"><div id="crmRegistryNavigation"></div></nav>
@@ -962,10 +980,10 @@ async function loadProjectPipeline(){
   const data=projects.filter(p=>activeClients.has(p.client_id));
   const counts=Object.fromEntries(stages.map(x=>[x.key,0]));
   data.forEach(p=>{if(Object.prototype.hasOwnProperty.call(counts,p.status))counts[p.status]++;});
-  const total=data.length,circ=2*Math.PI*36;let offset=0;
-  const circles=stages.filter(x=>counts[x.key]>0).map(x=>{const len=counts[x.key]/Math.max(total,1)*circ;const el='<circle cx="50" cy="50" r="36" fill="none" stroke="'+x.color+'" stroke-width="11" stroke-dasharray="'+Math.max(0,len-1)+' '+(circ-len+1)+'" stroke-dashoffset="'+(-offset)+'"/>';offset+=len;return el;}).join("");
-  const legend=stages.map(x=>'<li><i style="--stage-color:'+x.color+'"></i><span>'+x.name+'</span><b>'+counts[x.key]+'</b><small>'+(total?Math.round(counts[x.key]/total*100):0)+'%</small></li>').join("");
-  host.innerHTML='<div class="dashboard-donut-layout"><div class="dashboard-donut"><svg viewBox="0 0 100 100" role="img" aria-label="Distribuția proiectelor">'+circles+'</svg><div><strong>'+total+'</strong><small>Proiecte active</small></div></div><ul class="dashboard-donut-legend">'+legend+'</ul></div>';
+  const total=data.length,circ=2*Math.PI*43,thickness=13;let offset=0;
+  const circles=stages.filter(x=>counts[x.key]>0).map(x=>{const len=counts[x.key]/Math.max(total,1)*circ;const el='<circle class="vmx-donut-segment" cx="56" cy="56" r="43" fill="none" stroke="'+x.color+'" stroke-width="'+thickness+'" stroke-dasharray="'+Math.max(.5,len-2)+' '+circ+'" stroke-dashoffset="'+(-offset)+'"><title>'+x.name+': '+counts[x.key]+' proiecte ('+(total?Math.round(counts[x.key]/total*100):0)+'%)</title></circle>';offset+=len;return el;}).join("");
+  const legend=stages.map(x=>'<li><i style="background:'+x.color+'"></i><span>'+x.name+'</span><b>'+counts[x.key]+'</b><em>'+(total?Math.round(counts[x.key]/total*100):0)+'%</em></li>').join("");
+  host.innerHTML=total?'<div class="vmx-project-donut"><div class="vmx-donut-wrap"><svg viewBox="0 0 112 112" role="img" aria-label="Distribuția proiectelor">'+circles+'</svg><div class="vmx-donut-center"><strong>'+total+'</strong><small>Proiecte active</small></div></div><ul class="vmx-donut-legend">'+legend+'</ul></div>':'<div class="recent-empty">Nu există proiecte active pentru afișare.</div>';
  }catch(err){host.innerHTML='<div class="recent-empty">Distribuția proiectelor nu poate fi încărcată: '+escapeTrash(err.message||err)+'</div>';}
 }
 async function loadDashboardChatAlerts(){
@@ -1042,29 +1060,25 @@ async function loadTodayItems(){
 }
 $("refreshToday")?.addEventListener("click",loadTodayItems);
 function chartSVG(data,type){
- const W=600,H=240,pL=48,pR=12,pT=18,pB=36,innerW=W-pL-pR,innerH=H-pT-pB;
- const max=Math.max(1,...data.map(x=>Number(x.value)||0));
- const compact=v=>{const n=Number(v)||0;return n>=1000000?(n/1000000).toFixed(1)+"m":n>=1000?Math.round(n/1000)+"k":String(Math.round(n));};
- let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafic lunar">';
- for(let i=0;i<=5;i++){
-  const ratio=1-i/5,y=pT+innerH*i/5,val=max*ratio;
-  svg+='<line x1="'+pL+'" x2="'+(W-pR)+'" y1="'+y+'" y2="'+y+'" stroke="#e8edf2"/>';
-  svg+='<text x="'+(pL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8591a0">'+compact(val)+'</text>';
+ const W=640,H=250,pL=58,pR=18,pT=20,pB=38,innerW=W-pL-pR,innerH=H-pT-pB;
+ const values=data.map(x=>Math.max(0,Number(x.value)||0)),maxValue=Math.max(1,...values);
+ const niceStep=Math.pow(10,Math.floor(Math.log10(maxValue/4||1))),axisMax=Math.max(niceStep,Math.ceil(maxValue/(niceStep||1))*niceStep);
+ const compact=v=>{const n=Number(v)||0;return n>=1000000?(n/1000000).toFixed(1)+" mil.":n>=1000?(n/1000).toFixed(n>=10000?0:1)+" mii":Math.round(n).toLocaleString("ro-RO");};
+ const x=i=>pL+innerW*(data.length<2?.5:i/(data.length-1)),y=v=>pT+innerH-(Math.max(0,v)/axisMax)*innerH;
+ let svg='<svg class="vmx-chart-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(type==="line"?"Evoluția lunară a clienților":"Încasări lunare în MDL")+'" preserveAspectRatio="xMidYMid meet">';
+ for(let i=0;i<=4;i++){const val=axisMax*(1-i/4),yy=pT+innerH*i/4;svg+='<line class="vmx-chart-grid" x1="'+pL+'" x2="'+(W-pR)+'" y1="'+yy+'" y2="'+yy+'"/><text class="vmx-chart-axis" x="'+(pL-9)+'" y="'+(yy+4)+'" text-anchor="end">'+compact(val)+'</text>';}
+ data.forEach((d,i)=>{svg+='<text class="vmx-chart-axis vmx-chart-month" x="'+x(i)+'" y="'+(H-11)+'" text-anchor="middle">'+escapeTrash(d.label)+'</text>';});
+ if(type==="line"){
+  const pts=data.map((d,i)=>[x(i),y(values[i])]),path=pts.map((p,i)=>i?(" L"+p[0].toFixed(1)+" "+p[1].toFixed(1)):"M"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
+  const smooth=pts.length>2?pts.map((p,i)=>i===0?"M"+p[0]+" "+p[1]:" Q"+((pts[i-1][0]+p[0])/2)+" "+pts[i-1][1]+" "+p[0]+" "+p[1]).join(""):path;
+  const last=pts[pts.length-1],first=pts[0];
+  svg+='<defs><linearGradient id="vmxClientArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#E30613" stop-opacity=".22"/><stop offset="100%" stop-color="#E30613" stop-opacity=".015"/></linearGradient></defs>';
+  if(pts.length)svg+='<path class="vmx-chart-area" d="'+smooth+' L'+last[0]+' '+(pT+innerH)+' L'+first[0]+' '+(pT+innerH)+' Z"/><path class="vmx-chart-line" d="'+smooth+'"/>';
+  pts.forEach((p,i)=>{svg+='<circle class="vmx-chart-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4.5"><title>'+escapeTrash(data[i].label)+': '+values[i].toLocaleString("ro-RO")+' clienți</title></circle>';});
+ }else{
+  const slot=innerW/Math.max(1,data.length),bw=Math.min(54,slot*.52);
+  data.forEach((d,i)=>{const v=values[i],xx=x(i)-bw/2,yy=y(v),hh=Math.max(0,pT+innerH-yy);svg+='<rect class="vmx-chart-bar" style="--bar-index:'+i+'" x="'+xx+'" y="'+yy+'" width="'+bw+'" height="'+hh+'" rx="6"><title>'+escapeTrash(d.label)+': '+v.toLocaleString("ro-RO")+' MDL</title></rect>';if(v>0)svg+='<text class="vmx-chart-value" x="'+x(i)+'" y="'+Math.max(pT+12,yy-8)+'" text-anchor="middle">'+compact(v)+'</text>';});
  }
- const bw=Math.min(48,innerW/data.length*.54);
- data.forEach((d,i)=>{
-  const value=Math.max(0,Number(d.value)||0),x=pL+innerW*(i+.5)/data.length,h=innerH*value/max,y=pT+innerH-h;
-  if(type==="line"){
-   if(i){const prev=Math.max(0,Number(data[i-1].value)||0),px=pL+innerW*(i-.5)/data.length,py=pT+innerH-innerH*prev/max;svg+='<line x1="'+px+'" y1="'+py+'" x2="'+x+'" y2="'+y+'" stroke="#e30613" stroke-width="3"/>';}
-   svg+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#e30613"/>';
-  }else{
-   if(value>0){
-    svg+='<rect x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+Math.max(1,h)+'" rx="6" fill="#e30613"/>';
-    svg+='<text x="'+x+'" y="'+Math.max(pT+11,y-7)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#697586">'+compact(value)+'</text>';
-   }
-  }
-  svg+='<text x="'+x+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#8591a0">'+escapeTrash(d.label)+'</text>';
- });
  return svg+'</svg>';
 }
 async function loadDashboardAnalytics(){const rc=$("revenueChart"),cc=$("clientsChart");if(!rc||!cc)return;const from=new Date();from.setMonth(from.getMonth()-5);from.setDate(1);from.setHours(0,0,0,0);const fromISO=from.toISOString(),fromDate=fromISO.slice(0,10);let pay,clients;try{[pay,clients]=await Promise.all([dashboardFetchAll(()=>db.from("payments").select("amount,payment_date").gte("payment_date",fromDate)),dashboardFetchAll(()=>db.from("clients").select("created_at").is("deleted_at",null).gte("created_at",fromISO))]);}catch(err){rc.textContent="Analiza nu poate fi încărcată complet: "+(err.message||err);cc.textContent="Datele nu au putut fi încărcate complet.";return;}function monthLabels(){const a=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);a.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("ro-RO",{month:"short"}),value:0});}return a;}const revenueLabels=monthLabels(),clientLabels=monthLabels();pay.forEach(x=>{const e=revenueLabels.find(z=>z.key===String(x.payment_date||"").slice(0,7));if(e)e.value+=Number(x.amount||0)});rc.innerHTML=chartSVG(revenueLabels.map(x=>({...x,value:Math.round(x.value)})),"bar");clients.forEach(x=>{const e=clientLabels.find(z=>z.key===String(x.created_at||"").slice(0,7));if(e)e.value++});cc.innerHTML=chartSVG(clientLabels,"line");}
