@@ -58,6 +58,39 @@
    </div>
   </section>
  </div>
+
+ <div id="warrantyEditorModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="warrantyEditorTitle">
+  <section class="dialog" style="width:min(1040px,100%)">
+   <div class="dialoghead"><div><strong id="warrantyEditorTitle">Certificat de garanție VALMEX</strong><div class="muted" id="warrantyContextLabel" style="font-size:12px;margin-top:4px"></div></div><button class="close" id="closeWarrantyEditor" type="button" aria-label="Închide">×</button></div>
+   <div class="dialogbody">
+    <div class="notice">Emiterea este permisă administratorului numai pentru un proiect finalizat și recepționat. Certificatul se generează în două pagini A4: română și rusă. Garanția VALMEX pentru execuție este de 5 ani; garanțiile materialelor rămân separate.</div>
+    <form id="warrantyEditorForm">
+     <div class="formgrid">
+      <div class="field"><label>Client</label><input id="warrantyClient" readonly></div><div class="field"><label>Proiect</label><input id="warrantyProject" readonly></div>
+      <div class="field"><label>Categoria lucrării *</label><select id="warrantyCategory" required><option value="">Selectează</option><option value="acoperis">Acoperiș</option><option value="fatada_decorativa">Fațadă decorativă</option><option value="fatada_amk">Fațadă AMK</option><option value="pavaj">Pavaj</option><option value="gard">Gard</option><option value="poarta">Poartă</option><option value="renovare">Renovare exterioară</option><option value="alta">Altă lucrare</option></select></div>
+      <div class="field"><label>Contract asociat</label><select id="warrantyContract"><option value="">Fără contract asociat</option></select></div>
+      <div class="field"><label>Data recepției *</label><input id="warrantyAcceptanceDate" type="date" required></div>
+      <div class="field"><label>Expirarea garanției</label><input id="warrantyEndDate" readonly></div>
+      <div class="field full"><label>Document de predare / recepție *</label><select id="warrantyAcceptanceDocument" required><option value="">Selectează documentul din dosarul proiectului</option></select></div>
+     </div>
+     <div class="formgrid" style="margin-top:14px">
+      <div class="field"><label>Condițiile garanției – RO *</label><textarea id="warrantyTerms" required maxlength="2400"></textarea></div>
+      <div class="field"><label>Условия гарантии – RU *</label><textarea id="warrantyTermsRu" required maxlength="2400"></textarea></div>
+      <div class="field"><label>Lucrări acoperite – RO *</label><textarea id="warrantyCoverage" required maxlength="1800"></textarea></div>
+      <div class="field"><label>Работы, покрываемые гарантией – RU *</label><textarea id="warrantyCoverageRu" required maxlength="1800"></textarea></div>
+      <div class="field"><label>Excluderi – RO *</label><textarea id="warrantyExclusions" required maxlength="1800"></textarea></div>
+      <div class="field"><label>Исключения – RU *</label><textarea id="warrantyExclusionsRu" required maxlength="1800"></textarea></div>
+      <div class="field"><label>Materiale montate – RO</label><textarea id="warrantyMaterials" maxlength="1200"></textarea></div>
+      <div class="field"><label>Установленные материалы – RU</label><textarea id="warrantyMaterialsRu" maxlength="1200"></textarea></div>
+      <div class="field"><label>Garanția producătorului – RO</label><textarea id="warrantyManufacturer" maxlength="1200"></textarea></div>
+      <div class="field"><label>Гарантия производителя – RU</label><textarea id="warrantyManufacturerRu" maxlength="1200"></textarea></div>
+      <div class="field full"><label>Referința documentului producătorului</label><input id="warrantyManufacturerReference" maxlength="300"></div>
+     </div>
+     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" id="cancelWarrantyEditor" type="button">Anulează</button><button class="btn primary" id="generateWarrantyPdf" type="submit">Generează PDF bilingv și arhivează</button></div>
+    </form>
+   </div>
+  </section>
+ </div>
  <div id="documentWorkspace">
   <section class="panel context-panel">
    <div class="filters">
