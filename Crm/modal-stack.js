@@ -28,7 +28,7 @@
  let historySeq=0;
  const pendingHistoryBacks=[];
  const isCrmUrl=u=>u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')&&u.pathname.toLowerCase().endsWith('.html');
- function routeKey(url){const u=new URL(url.href);u.searchParams.delete('popup');const file=u.pathname.split('/').pop().toLowerCase();if(file==='oferte.html'||file==='fisa-proiect.html'||file==='calculator-live.html')u.searchParams.set('document_center','20261213-flow17');u.hash='';u.searchParams.sort();return u.origin+u.pathname.toLowerCase()+'?'+u.searchParams.toString();}
+ function routeKey(url){const u=new URL(url.href);u.searchParams.delete('popup');const file=u.pathname.split('/').pop().toLowerCase();if(file==='oferte.html'||file==='fisa-proiect.html'||file==='calculator-live.html'||file==='garantii.html')u.searchParams.set('document_center','20261213-flow17');u.hash='';u.searchParams.sort();return u.origin+u.pathname.toLowerCase()+'?'+u.searchParams.toString();}
  function activateExisting(index){
   const entry=stack[index];if(!entry)return false;
   const dirtyChildren=stack.slice(index+1).some(x=>x.dirty);
