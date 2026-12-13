@@ -1,112 +1,61 @@
-# VALMEX CRM — Document Workflow Migration
+# VALMEX CRM — Flux integrat de generare a documentelor
 
-Status: discovery and dependency mapping. No production behavior is changed by this document.
+Status: implementare în `main`; verificarea în browser cu sesiune autentificată rămâne necesară.
 
-## Target
+## Arhitectură activă
 
-Remove the standalone `documente.html` page only after its document operations are mounted inside existing CRM contexts. Keep the existing Supabase records, storage objects, permissions, numbering, PDF generation, archive, preview, print and scanner behavior.
+Nu există o pagină autonomă `Crm/documente.html` în arborele curent al proiectului și fluxurile operaționale nu trebuie să o deschidă sau să depindă de ea.
 
-## Verified dependencies
+Generarea folosește componenta comună:
+- `components/document-center.js` — încarcă dependențele și montează componenta într-un Shadow DOM.
+- `components/document-center-template.js` — furnizează markup-ul și stilurile componentei; nu se mai face fetch pentru un fișier HTML separat.
+- `components/document-center-runtime.js` — gestionează selectorul de documente, formularele, PDF-urile, scanarea, arhivarea și confirmarea rezultatului.
 
-| Area | Current dependency | Migration requirement |
-|---|---|---|
-| Project sheet | `fisa-proiect.html` calls `launchProjectDocumentOperation()`, which opens `documente.html?client_id=...&project_id=...&operation=...` | Mount the workflow in the project sheet and pass the already loaded client/project context. |
-| Offers | `oferte.html` routes `create-doc` and `scan-doc` actions to `documente.html` | Mount the same workflow from the selected offer, preserving its client/project IDs. |
-| Runtime | `documente-runtime.js` uses global `document.getElementById`, global state and an automatic `init()` | Refactor to an explicit mount API with a scoped root and injected context; avoid duplicate global IDs and auto-init. |
-| Document UI | `documente.html` contains the picker, registry workspace, upload forms, modals and runtime script tags in one page | Extract only reusable workflow UI/styles. Do not bring the standalone registry header/dashboard into project or offer contexts. |
-| Modal navigation | `modal-stack.js` recognizes `documente.html` and `contracte.html` | Remove obsolete route names after all callers are migrated. |
-| Module navigation | `modules/module-registry.js` currently has no standalone Documente entry | Keep it that way; document operations belong to their client/project/offer context. |
-| Legacy route | `contracte.html` redirects to `documente.html` | Replace with a safe CRM route or remove only after confirming no inbound links remain. |
-| Android scanner | `CrmWebViewActivity.java` opens `/Crm/documente.html` | Point it to the integrated CRM host and preserve the scanner JavaScript bridge. |
+Șablonul vechi `components/document-center-template.html`, care conținea pagina completă a registrului, a fost eliminat. În modul integrat se afișează doar:
+1. alegerea tipului de document;
+2. selectarea proiectului, când fluxul pornește din Oferte;
+3. formularul sau acțiunea documentului;
+4. confirmarea generării și atașării, cu clientul, proiectul și documentul identificat.
 
-## Runtime coupling confirmed
+## Flux din Oferte
 
-The current runtime initializes permissions and listeners in `init()`, then wires controls by fixed IDs. It owns client/project selection, document upload, archive download, PDF generation (advance confirmation, contract, estimate, handover, recalculation note), preview, download and print. This means moving only the visible picker would not remove the page dependency: the operation handlers and their DOM dependencies must move together.
+1. Oferta transmite clientul și toate proiectele asociate.
+2. Lista proiectelor se construiește din `quotations.project_id` și relațiile `quotation_projects`.
+3. Utilizatorul alege tipul documentului.
+4. Apare selectorul de proiect chiar și când oferta are un singur proiect; pentru două sau mai multe proiecte, se poate alege explicit destinația.
+5. După selectare, componenta încarcă datele proiectului și pornește operația cerută.
+6. PDF-ul sau fișierul este arhivat în dosarul proiectului selectat. Confirmarea de succes se afișează numai după ce arhivarea a fost confirmată.
 
-The runtime also routes warranty creation to `garantii.html`; that workflow is a separate dependency and must remain permission-checked.
+## Flux din Fișa proiectului
 
-## Migration sequence
+Fișa proiectului transmite clientul și proiectul deja deschis. Componenta nu cere o selecție redundantă a proiectului: utilizatorul alege documentul, apoi urmează formularul sau acțiunea de generare. Butonul de închidere revine la fișa proiectului.
 
-1. Extract the reusable document workflow markup and styles from the standalone page, excluding its global registry/dashboard shell.
-2. Refactor runtime selectors to a scoped root and expose `mount({ root, clientId, projectId, operation, source })` plus `destroy()`. Do not initialize automatically.
-3. Mount it in `fisa-proiect.html`; verify create, scan, upload, preview, archive and PDF generation.
-4. Mount the same component in `oferte.html`; preserve offer selection and accepted-quotation requirements.
-5. Mount from the client profile and any remaining entry points.
-6. Update Android scanner launch and modal routing.
-7. Search the whole repository for `documente.html`; remove the legacy page only when no runtime caller remains.
-8. Run static checks and an authenticated browser regression pass before deleting the old page.
+## Păstrarea funcționalităților
 
-## Non-regression requirements
+- Se păstrează tabelele, relațiile, datele existente, politicile RLS și căile de stocare Supabase.
+- Se păstrează verificările separate pentru documente, finanțe, oferte și garanții.
+- Se păstrează numerotarea documentelor, PDF branding-ul VALMEX, arhivarea, previzualizarea, descărcarea, imprimarea și scanarea.
+- Documentele generate sunt legate de `client_id` și de `project_id` selectat; selectarea unui proiect pentru o ofertă comună nu presupune atașarea automată la toate proiectele.
+- Pentru contracte, devize și acte de predare, oferta acceptată se selectează în contextul proiectului ales.
+- Erorile de generare sau arhivare trebuie raportate ca eșec; interfața nu trebuie să confirme atașarea dacă salvarea nu a fost verificată.
 
-- Do not alter database schema, existing records, storage paths or RLS policies in this migration.
-- Preserve independent permissions for documents, finance, warranties and quotations.
-- Preserve unique document numbering and client/project association.
-- Every generated PDF must continue to use the shared VALMEX PDF branding helper and favicon mark.
-- Do not expose internal calculation documents to clients.
-- Test both direct-page and modal-stack contexts, desktop, tablet and phone.
-- Do not claim browser verification based only on static source inspection.
+## Fișiere actualizate
 
-## Current verified state
+- `Crm/components/document-center.js`
+- `Crm/components/document-center-template.js`
+- `Crm/components/document-center-runtime.js`
+- `Crm/oferte.html`
+- `Crm/fisa-proiect.html`
 
-- Branch: `refactor/document-center-integration-2026-12-13`
-- No application files have been modified yet.
-- This inventory records verified call sites and guards against prematurely deleting the legacy page.
+Fișierul vechi `components/document-center-template.html` a fost eliminat după mutarea template-ului în componenta JavaScript. Nu există o rută activă către `documente.html`.
 
+## Verificări
 
-## Additional runtime inspection (second pass)
+Verificările statice trebuie să confirme:
+- parsarea JavaScript-ului loaderului, runtime-ului și template-ului;
+- parsarea scripturilor inline din Oferte și Fișa proiectului;
+- existența tuturor ID-urilor folosite de runtime în template;
+- absența referințelor active către `documente.html` și `document-center-template.html`;
+- acoperirea atât a proiectului principal, cât și a relațiilor suplimentare `quotation_projects`.
 
-The runtime contains 27 top-level functions and approximately 235 calls through its local ID helper. It also accesses the document outside the workflow root (20 selector calls, 10 body-class accesses and several elements created directly under `document.body`). Therefore a safe component conversion requires a deliberate root-scoping pass, not a simple string replacement.
-
-The runtime's initialization currently binds:
-- permission state from `VALMEX_AUTH.requireSession()` and `profile.permissions`;
-- client/project context and the document picker;
-- upload and payment forms;
-- quotation selection and the estimate/contract/handover flows;
-- preview, download, print and client archive actions.
-
-The project sheet already has a separate document upload path backed by its own `documents` table integration. This must not be replaced or duplicated. The integrated workflow should call the shared generator for generated PDFs and retain the existing project-sheet upload path for ordinary files until both are unified safely.
-
-## Safe extraction boundary
-
-The first reusable component must contain the operation picker and the operation forms/modals, but not the standalone document register, global client/project registry filters, dashboard header or archive-wide navigation. The caller supplies a validated project context; the component must not ask the user to reselect a client/project when opened from an offer or project sheet.
-
-A mount implementation is not considered ready until:
-- every element lookup is scoped to the component root;
-- all runtime selectors and event handlers are instance-safe;
-- cleanup removes listeners and revokes temporary object URLs;
-- permission checks are repeated at operation time, not only at mount;
-- generated PDFs are archived to the existing client/project record before the UI reports success.
-
-
-## Implementare — integrare Document Center (13.12.2026)
-
-- Creat `components/document-center-template.html`: markup și stiluri ale fluxului, izolate într-un Shadow DOM.
-- Creat `components/document-center-runtime.js`: runtime cu `mount({host, root, context})` și `destroy()`; fără auto-init; selectorii DOM sunt limitați la rădăcina componentei.
-- Creat `components/document-center.js`: încărcare controlată a serviciilor CRM, bibliotecilor PDF, template-ului, runtime-ului și scannerului.
-- Integrat în `fisa-proiect.html` pentru creare și scanare, cu transmiterea automată a clientului și proiectului.
-- Integrat în `oferte.html` pentru acțiunile „Creează document” și „Scanează document”, cu verificarea proiectului asociat.
-- Scannerul a fost adaptat pentru rădăcina izolată și își curăță starea la închiderea componentei.
-- Android WebView deschide acum registrul Oferte; scanarea se lansează din proiectul selectat.
-- Eliminată maparea paginilor vechi din modal stack; `contracte.html` oferă doar instrucțiuni către fluxul integrat.
-- Șterse `documente.html` și `documente-runtime.js` din branch după migrarea punctelor de acces identificate.
-
-### Verificări efectuate
-- Sintaxă JavaScript verificată pentru loader, runtime, scanner și modal stack.
-- Verificate cele 232 de referințe statice la ID-uri din runtime: toate cele 97 de ID-uri necesare există în template; niciun ID lipsă.
-- Verificate scripturile inline din Fișa proiectului și Oferte: parsare fără erori.
-- Verificat că template-ul nu conține scripturi inline și că paginile integrate nu mai referă `documente.html`.
-- Compararea branch-ului cu `main`: 15 commit-uri înainte, 0 în urmă.
-
-### Limitări rămase
-- Nu a fost efectuată încă testare reală în browser, cu sesiuni și roluri diferite, generare PDF, arhivare Supabase, Android/USB OTG sau printare. Ștergerea paginii vechi este făcută doar în branch-ul de lucru; nu se face merge în `main` până la testarea acestor fluxuri.
-
-## Integrated warranty issuance update
-
-- The warranty certificate action now opens inside the Document Center; the integrated flow no longer navigates to `garantii.html`.
-- Issuance remains administrator-only and requires a finalized project plus an attached handover/acceptance document.
-- The existing `valmex_issue_warranty` RPC remains the source of the unique warranty code and warranty record; no database schema or RLS changes were made.
-- The editor captures the acceptance date, work category, optional contract, Romanian and Russian warranty terms, covered works, exclusions, and optional manufacturer/material details.
-- The generated PDF contains two A4 pages (RO/RU), VALMEX PDF branding, a verification QR code on both pages, and is archived under the project using the existing `documents` table and `valmex-clienti` storage bucket.
-- The standalone warranty register link was removed from the Document Center. Existing legacy warranty records remain readable through the integrated project document list.
-- Static validation completed: runtime JavaScript parses, host-page inline scripts parse, all runtime ID selectors resolve in the component template, and no warranty creation redirect to `garantii.html` remains.
-- Browser, Supabase-authenticated, PDF-rendering, storage-archive, QR scan, and mobile/print tests are still pending.
+Testarea vizuală și funcțională autentificată rămâne obligatorie pe desktop și tabletă/telefon: alegere document, oferte cu 1/2/3 proiecte, generarea fiecărui tip, atașarea la proiectul ales, mesajele de succes/eșec, scanare, previzualizare, descărcare și imprimare. Verificarea codului publicat nu înlocuiește această testare.
