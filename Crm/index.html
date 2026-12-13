@@ -107,7 +107,17 @@ const STORAGE_KEY = "sb-qejnbbzhpvfjeqzwotwt-auth-token";
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
 const button = document.getElementById("submitButton");
-const rememberInput = document.getElementById("remember");\nconst passwordInput = document.getElementById("password");\nconst passwordToggle = document.getElementById("passwordToggle");\n\npasswordToggle.addEventListener("click", () => {\n  const show = passwordInput.type === "password";\n  passwordInput.type = show ? "text" : "password";\n  passwordToggle.textContent = show ? "Ascunde" : "Arată";\n  passwordToggle.setAttribute("aria-pressed", String(show));\n  passwordInput.focus({ preventScroll: true });\n});
+const rememberInput = document.getElementById("remember");
+const passwordInput = document.getElementById("password");
+const passwordToggle = document.getElementById("passwordToggle");
+
+passwordToggle.addEventListener("click", () => {
+  const show = passwordInput.type === "password";
+  passwordInput.type = show ? "text" : "password";
+  passwordToggle.textContent = show ? "Ascunde" : "Arată";
+  passwordToggle.setAttribute("aria-pressed", String(show));
+  passwordInput.focus({ preventScroll: true });
+});
 
 function createAuthClient(storage) {
   return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
