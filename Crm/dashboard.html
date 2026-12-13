@@ -830,7 +830,22 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 .vmx-donut-legend i{width:9px;height:9px;border-radius:3px}.vmx-donut-legend b{font-size:11px;color:#252b35}.vmx-donut-legend em{font-style:normal;font-size:10px;color:#8993a1;min-width:30px;text-align:right}
 @media(max-width:760px){#dashboard-reference-main .vmx-chart-svg{min-height:180px}.vmx-project-donut{gap:12px}.vmx-donut-wrap{width:132px;height:132px}.vmx-donut-legend{min-width:130px}}
 @media(prefers-reduced-motion:reduce){.vmx-chart-bar,.vmx-chart-area{animation:none}.vmx-donut-segment{transition:none}}
-</style></head><body>
+</style><style id="dashboard-tablet-donut-activity-fix">
+/* Tablet/compact dashboard: keep the project donut fully visible and activity failures recoverable. */
+@media (min-width:768px) and (max-width:1500px){
+ #dashboard-reference-main .pipeline-panel{display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
+ #dashboard-reference-main #projectPipeline{width:100%!important;height:100%!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
+ #dashboard-reference-main .vmx-project-donut{width:100%!important;height:100%!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;overflow:visible!important}
+ #dashboard-reference-main .vmx-donut-wrap{width:clamp(96px,12vh,120px)!important;height:clamp(96px,12vh,120px)!important;margin:0 auto!important}
+ #dashboard-reference-main .vmx-donut-wrap svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
+ #dashboard-reference-main .vmx-donut-legend{width:100%!important;max-width:245px!important;min-width:0!important;flex:none!important;grid-template-columns:1fr!important;gap:4px!important;margin:0!important}
+ #dashboard-reference-main .vmx-donut-legend li{grid-template-columns:9px minmax(0,1fr) auto auto!important;font-size:10px!important;gap:5px!important}
+ #dashboard-reference-main .vmx-donut-center small{font-size:9px!important}
+}
+#dashboard-reference-bottom #recentActivity .recent-empty{min-height:72px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+#dashboard-reference-bottom #recentActivity .recent-empty .btn{cursor:pointer}
+</style>
+</head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
 <nav class="nav" id="crmMainNavigation"><div id="crmRegistryNavigation"></div></nav>
@@ -1099,16 +1114,24 @@ function dashboardSvgIcon(id){
 }
 async function loadRecentActivity(){
  const host=$("recentActivity");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
- const [cl,pr,activeClientRows]=await Promise.all([
-  db.from("clients").select("id,client_code,first_name,last_name,locality,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(6),
-  db.from("projects").select("id,client_id,project_code,title,status,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(30),
-  dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
- ]);
- if(cl.error||pr.error||activeClientRows.error){host.innerHTML='<div class="recent-empty">Activitatea nu a putut fi încărcată. Verifică permisiunile.</div>';return;}
- const activeClientIds=new Set(activeClientRows.data.map(x=>x.id));
- const rows=[...(cl.data||[]).map(x=>({type:"client",title:[x.first_name,x.last_name].filter(Boolean).join(" ")||"Client",code:x.client_code,place:x.locality,date:x.created_at})),...(pr.data||[]).filter(x=>activeClientIds.has(x.client_id)).map(x=>({type:"project",title:x.title||"Proiect",code:x.project_code,status:x.status,date:x.created_at}))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,3);
- if(!rows.length){host.innerHTML='<div class="recent-empty">Nu există înregistrări recente.</div>';return;}
- host.innerHTML=rows.map(x=>{const iconId=x.type==="client"?"activity-client":"activity-project";const iconClass=x.type==="client"?"recent-icon--client":"recent-icon--project";return '<a class="recent-row '+x.type+'" href="'+(x.type==="client"?"clienti.html":"proiecte.html")+'"><span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.code||"")+(x.place?" · "+escapeTrash(x.place):x.status?" · "+escapeTrash(x.status):"")+' · '+recentDate(x.date)+'</small></span><span class="recent-tag">'+(x.type==="client"?"Client":"Proiect")+'</span></a>';}).join("");
+ try{
+  const request=Promise.all([
+   db.from("clients").select("id,client_code,first_name,last_name,locality,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(6),
+   db.from("projects").select("id,client_id,project_code,title,status,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(30),
+   dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
+  ]);
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("Timpul de răspuns al bazei de date a expirat.")),12000));
+  const [cl,pr,activeClientRows]=await Promise.race([request,timeout]);
+  if(cl.error||pr.error||activeClientRows.error)throw cl.error||pr.error||activeClientRows.error;
+  const activeClientIds=new Set((activeClientRows.data||[]).map(x=>x.id));
+  const rows=[...(cl.data||[]).map(x=>({type:"client",title:[x.first_name,x.last_name].filter(Boolean).join(" ")||"Client",code:x.client_code,place:x.locality,date:x.created_at})),...(pr.data||[]).filter(x=>activeClientIds.has(x.client_id)).map(x=>({type:"project",title:x.title||"Proiect",code:x.project_code,status:x.status,date:x.created_at}))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,3);
+  if(!rows.length){host.innerHTML='<div class="recent-empty">Nu există înregistrări recente.</div>';return;}
+  host.innerHTML=rows.map(x=>{const iconId=x.type==="client"?"activity-client":"activity-project";const iconClass=x.type==="client"?"recent-icon--client":"recent-icon--project";return '<a class="recent-row '+x.type+'" href="'+(x.type==="client"?"clienti.html":"proiecte.html")+'"><span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.code||"")+(x.place?" · "+escapeTrash(x.place):x.status?" · "+escapeTrash(x.status):"")+' · '+recentDate(x.date)+'</small></span><span class="recent-tag">'+(x.type==="client"?"Client":"Proiect")+'</span></a>';}).join("");
+ }catch(error){
+  console.warn("Recent activity load failed:",error);
+  host.innerHTML='<div class="recent-empty">Activitatea nu a putut fi încărcată. <button type="button" id="retryRecentActivity" class="btn" style="margin-left:8px;padding:6px 9px">Reîncearcă</button></div>';
+  $("retryRecentActivity")?.addEventListener("click",loadRecentActivity);
+ }
 }
 $("refreshActivity")?.addEventListener("click",loadRecentActivity);
 let dashboardRealtimeChannel=null,dashboardRefreshTimer=null,dashboardRefreshRunning=false;
