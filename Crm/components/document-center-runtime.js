@@ -85,6 +85,7 @@
     $("cancelWarrantyEditor").addEventListener("click",()=>$("warrantyEditorModal").classList.remove("show"));
     $("warrantyEditorModal").addEventListener("click",e=>{if(e.target===$("warrantyEditorModal"))$("warrantyEditorModal").classList.remove("show")});
     $("warrantyAcceptanceDate").addEventListener("change",()=>{$("warrantyEndDate").value=$("warrantyAcceptanceDate").value?warrantyEndDate($("warrantyAcceptanceDate").value):""});
+    $("warrantyAcceptanceDocument").addEventListener("change",()=>{const selected=docs.find(d=>d.id===$("warrantyAcceptanceDocument").value);if(selected?.document_date){$("warrantyAcceptanceDate").value=String(selected.document_date).slice(0,10);$("warrantyEndDate").value=warrantyEndDate($("warrantyAcceptanceDate").value)}});
     $("warrantyCategory").addEventListener("change",()=>{
      const defaults=warrantyDefaultsFor($("warrantyCategory").value);
      $("warrantyCoverage").value=defaults.coverage;$("warrantyCoverageRu").value=defaults.coverageRu;
@@ -139,7 +140,8 @@
     $("warrantyProject").value=(selectedProject.project_code||"")+" · "+selectedProject.title;
     $("warrantyContextLabel").textContent=fullName(selectedClient)+" · "+(selectedProject.project_code||selectedProject.title);
     $("warrantyAcceptanceDocument").innerHTML='<option value="">Selectează documentul</option>'+accepted.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.file_name||d.document_number||d.category)+'</option>').join("");
-    $("warrantyAcceptanceDocument").value=(accepted.find(d=>d.category==="act_predare_primire")||accepted[0]).id;
+    const preferred=accepted.find(d=>d.category==="act_predare_primire")||accepted[0];
+    $("warrantyAcceptanceDocument").value=preferred.id;
     const result=await db.from("contracts").select("id,contract_code,title,status").eq("project_id",selectedProject.id).neq("status","anulat").order("created_at",{ascending:false});
     if(result.error){toast("Contractele nu au putut fi încărcate: "+result.error.message);return}
     $("warrantyContract").innerHTML='<option value="">Fără contract asociat</option>'+(result.data||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.contract_code||"Contract")+" · "+esc(x.title||"")+'</option>').join("");
