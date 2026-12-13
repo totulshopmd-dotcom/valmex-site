@@ -201,3 +201,45 @@ Pregătirea unei propuneri de model de acces și a matricei RLS pe fiecare tabel
 
 #### Stadiu
 Auditul relațiilor și al stării RLS este documentat. Nu se creează încă migrarea de restricționare: trebuie finalizate inventarul de politici pe fiecare tabel, regulile pentru date istorice fără proiect și matricea de operațiuni CRUD înainte de redactarea unei migrații atomice.
+
+
+### Audit matrice RLS CRUD — 13 decembrie 2026
+**Sursă:** `pg_policies` din proiectul Supabase conectat; numai SELECT read-only.
+
+#### Politici care nu aplică încă scope client/proiect
+- `documents`: citirea se bazează pe `documents.view` sau `quotes.internal_costs` și pe categoria documentului; INSERT are reguli de permisiune/uploader/categorie; UPDATE folosește `documents.manage`. Nu se verifică accesul la clientul/proiectul documentului.
+- `contracts`: SELECT folosește `documents.view`; INSERT verifică uploaderul și `documents.manage`; UPDATE folosește permisiunea de modul. DELETE este administrator. Scope-ul proiectului nu este verificat uniform.
+- `contract_documents`: SELECT folosește `documents.view`; INSERT/UPDATE verifică contractul doar pentru administrator sau utilizator de vânzări care l-a creat. Nu există verificare generală a responsabilului/colaboratorului proiectului.
+- `payments`: SELECT/INSERT folosesc `finance.revenue`; UPDATE/DELETE sunt administrator. Politicile nu verifică `project_id` sau proiectul contractului.
+- `measurements`: SELECT/UPDATE folosesc `calculator.access`; INSERT verifică `measured_by = auth.uid()` și permisiunea. Nu se verifică scope-ul clientului/proiectului.
+- `project_photos`: SELECT folosește `projects.view`; INSERT/UPDATE folosesc `projects.edit` și uploaderul la INSERT. Nu se verifică scope-ul proiectului.
+- `project_materials`: SELECT folosește `projects.view`; INSERT/UPDATE folosesc `materials.manage` și creatorul la INSERT. Nu se verifică scope-ul proiectului.
+- `interventions`: SELECT folosește `warranty.view`; INSERT/UPDATE folosesc `interventions.manage` și creatorul la INSERT. Nu se verifică scope-ul proiectului.
+- `warranties`: SELECT folosește `warranty.view`; nu apare o politică CRUD completă pentru operațiile verificate. Emiterea este gestionată separat prin RPC administrator.
+- `quotations`: SELECT este acordat prin `quotes.create`; INSERT limitează rolurile la administrator/vânzări, creatorul și `quotes.create`; UPDATE limitează administratorul sau creatorul de vânzări. SELECT nu este limitat la proiect/client.
+- `quotation_items`: SELECT folosește `quotes.create`; INSERT/UPDATE verifică oferta părinte pentru administrator sau creatorul de vânzări; DELETE administrator. Scope-ul ofertei/proiectului nu este verificat.
+- `quotation_projects`: politicile ALL și SELECT verifică permisiunile de ofertă/proiect, fără validarea scope-ului nici pentru ofertă, nici pentru proiect.
+- `clients` și `projects`: politicile SELECT pentru active sunt numai permisiune de modul + `deleted_at IS NULL`; UPDATE verifică doar permisiunea de editare. INSERT verifică permisiunea de creare; DELETE este administrator.
+- `activities`, `tasks` și `crm_reminders` au reguli separate bazate pe creator, responsabil, rol sau utilizator activ. Nu trebuie înlocuite fără a păstra fluxurile lor actuale și a le lega corect de scope-ul proiectului.
+
+#### Inventar de date active — instantaneu la audit
+- Clienți: 20 în total, 3 activi; dintre cei activi, 1 nu are `assigned_to`; niciun client activ nu este fără `created_by`.
+- Proiecte: 34 în total, 4 active; toate proiectele active au `manager_id`; niciun proiect activ nu este fără `created_by`.
+- Aceste numere sunt un instantaneu al bazei la momentul interogării, nu valori permanente. Nu s-au citit datele personale ale clienților.
+
+#### Reguli de proiectare rezultate
+1. Permisiunea de modul rămâne necesară, dar trebuie combinată cu verificarea scope-ului pentru fiecare SELECT/INSERT/UPDATE/DELETE.
+2. Pentru tabelele dependente, verificarea trebuie să urmeze relația reală până la proiect sau client. Exemple: `payments → projects` (sau contractul legat), `contract_documents → contracts → projects`, `quotation_items → quotations → projects`.
+3. Pentru o înregistrare care conține simultan `client_id` și `project_id`, helper-ul trebuie să verifice că proiectul aparține clientului indicat; nu se acceptă o combinație contradictorie.
+4. Tabelele cu mai multe proiecte per ofertă (`quotation_projects`) necesită verificarea ambelor capete ale relației.
+5. Pentru tabelele fără proiect asociat, accesul trebuie definit separat după tipul înregistrării; nu se acordă automat acces global.
+6. Politicile UPDATE trebuie să aibă atât condiția de acces la rândul existent (`USING`), cât și validarea rândului rezultat (`WITH CHECK`), pentru a preveni mutarea unei înregistrări către un alt client/proiect fără drept.
+
+#### Decizii încă neconfirmate — nu se implementează prin presupunere
+- Dacă `clients.assigned_to` acordă acces la fișa clientului בלבד sau și la toate proiectele clientului.
+- Dacă creatorul unui client/proiect păstrează acces după schimbarea responsabilului.
+- Cine poate vedea/gestiona clienți și proiecte fără responsabil și dacă există roluri cu acces global operațional în afara administratorului.
+- Cum se tratează ofertele/documentele istorice fără proiect și înregistrările cu legături incomplete.
+- Dacă accesul la chat și fișiere interne trebuie să urmeze același scope sau reguli separate pe conversație/rol.
+
+**Concluzie:** nu este sigură încă redactarea unei migrații RLS finale. Mai întâi trebuie aprobate explicit regulile de moștenire client → proiect și accesul la datele fără responsabil. Nu s-au modificat politici, date sau grants în Supabase live.
