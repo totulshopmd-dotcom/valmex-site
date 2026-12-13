@@ -180,6 +180,7 @@
     <button type="button" class="doc-filter active" data-doc-filter="all">Toate</button>
     <button type="button" class="doc-filter" data-doc-filter="offers">Oferte</button>
     <button type="button" class="doc-filter" data-doc-filter="contracts">Contracte</button>
+    <button type="button" class="doc-filter" data-doc-filter="financial">Financiar</button>
     <button type="button" class="doc-filter" data-doc-filter="warranties">Certificate</button>
     <button type="button" class="doc-filter" data-doc-filter="protocols">Procese-verbale</button>
     <button type="button" class="doc-filter" data-doc-filter="other">Alte documente</button>
@@ -204,7 +205,7 @@
     <div class="field"><label for="docCategory">Tip document *</label><select id="docCategory" required>
      <option value="">Selectează categoria</option>
      <option value="contract">Contract</option><option value="deviz">Deviz</option><option value="act_predare_primire">Act de predare-primire</option><option value="garantie">Certificat de garanție VALMEX</option>
-     <option value="factura_fiscala">Factură fiscală</option><option value="dovada_plata">Dovadă de plată (atașament)</option><option value="confirmare_plata">Înregistrează încasare</option>
+     <option value="factura_fiscala">Factură fiscală emisă (atașament)</option><option value="dovada_plata">Dovadă de plată / extras bancar / ordin de plată</option>
      <option value="autorizatie_construire">Autorizație de construire</option><option value="certificat_urbanism">Certificat de urbanism</option><option value="proiect_tehnic">Proiect tehnic</option>
      <option value="proces_verbal_receptie">Proces-verbal de recepție</option><option value="proces_verbal_lucrari_ascunse">Proces-verbal lucrări ascunse</option>
      <option value="proces_verbal_faze_determinante">Proces-verbal faze determinante</option><option value="certificat_calitate">Certificat de calitate / declarație de performanță</option>
@@ -218,7 +219,7 @@
     <div class="field payment-field" hidden><label for="paymentDate">Data încasării *</label><input id="paymentDate" type="date"></div>
     <div class="field payment-field" hidden><label for="paymentMethod">Metoda de plată</label><select id="paymentMethod"><option value="">Nespecificată</option><option value="transfer_bancar">Transfer bancar</option><option value="numerar">Numerar</option><option value="alta">Altă metodă</option></select></div>
     <div class="field"><label for="docIssuer">Emitent / furnizor (dacă este cazul)</label><input id="docIssuer" maxlength="180" placeholder="Producător sau furnizor"></div>
-    <div class="field full"><label for="docNotes">Observații</label><textarea id="docNotes" maxlength="2000" placeholder="Detalii suplimentare despre document sau încasare"></textarea></div>
+    <div class="field full"><label for="docNotes">Observații</label><textarea id="docNotes" maxlength="2000" placeholder="Emitent, tipul actului, număr de referință sau alte detalii"></textarea></div>
     <div class="full" style="display:flex;justify-content:flex-end"><button class="btn primary" id="uploadSubmit" type="submit">Salvează în dosarul proiectului</button></div>
    </form>
   </div>
