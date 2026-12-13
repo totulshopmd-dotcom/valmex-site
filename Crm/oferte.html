@@ -177,22 +177,23 @@ header.top{display:none!important;}
 }
 </style>
 
-<script src="services/pdf-brand.js?v=20261212-standard1"></script><script src="components/document-center.js?v=20261213-mount1"></script>
+<script src="services/pdf-brand.js?v=20261212-standard1"></script><script src="components/document-center.js?v=20261213-flow1"></script>
 <style>#offerDocumentCenter{position:fixed;inset:0;z-index:1200;background:#11182799;padding:10px;display:flex}#offerDocumentCenter[hidden]{display:none!important}#offerDocumentCenter .od-shell{width:100%;height:100%;min-height:0;background:#f4f5f7;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}#offerDocumentCenter .od-bar{height:42px;flex:0 0 42px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700}#offerDocumentCenter button{border:1px solid #ffffff44;background:#ffffff12;color:#fff;border-radius:7px;padding:6px 12px}#offerDocumentHost{display:block;flex:1;min-height:0;overflow:hidden}@media(max-width:600px){#offerDocumentCenter{padding:0}#offerDocumentCenter .od-shell{border-radius:0}}</style>
 </head><body><div id="app"><div class="wrap">Se încarcă registrul...</div></div>
 <script>
 (async()=>{const root=document.getElementById('app');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=v=>Number(v||0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
 try{const ctx=await Promise.race([VALMEX_AUTH.requireSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Verificarea sesiunii durează prea mult. Verifică conexiunea și reîncarcă modulul.')),20000))]);if(!ctx)return;const {profile}=ctx;if(!VALMEX_PERMISSIONS.canSeeModule('quotations',profile)){root.innerHTML='<div class="wrap">Acces restricționat.</div>';return}
-root.innerHTML='<header class="top"><div class="brand">VAL<span>MEX</span> · CRM</div><div><button id="dash" class="dash-return">Dashboard</button> <button id="out">Ieșire</button></div></header><main class="wrap"><div class="head"><div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><h1>Registru oferte</h1><p>Vizualizare ofertelor salvate, cu total calculat din pozițiile existente.</p></div><button type="button" id="createManualOffer" class="btn" style="background:#e30613;color:#fff;padding:12px 18px;border-radius:10px;font-weight:800;white-space:nowrap">＋ Creează ofertă</button></div></div><section class="chat-intakes"><div class="intake-heading"><div><h2>Solicitări preluate din Chat VALMEX</h2><p>Date și documente extrase automat din conversații. Verifică informațiile înainte de a pregăti oferta.</p></div><span id="intakeCount" class="intake-count">0</span></div><div id="chatIntakes" class="intake-list"><div class="empty">Se încarcă solicitările din Chat…</div></div></section><div class="tools"><input id="search" placeholder="Caută cod, client, titlu, telefon..."><select id="status"><option value="">Toate stările</option></select></div><div id="list" class="list">Se încarcă...</div><p class="foot">Totalurile afișate sunt calculate din pozițiile devizului, aplicând reducerea pe poziție și reducerea devizului. Accesul la date este controlat de Supabase RLS.</p></main><div id="offerDocumentCenter" hidden><div class="od-shell"><div class="od-bar"><span>VALMEX · Documente proiect</span><button type="button" id="closeOfferDocumentCenter">Închide ×</button></div><div id="offerDocumentHost"></div></div></div>';
+root.innerHTML='<header class="top"><div class="brand">VAL<span>MEX</span> · CRM</div><div><button id="dash" class="dash-return">Dashboard</button> <button id="out">Ieșire</button></div></header><main class="wrap"><div class="head"><div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><h1>Registru oferte</h1><p>Vizualizare ofertelor salvate, cu total calculat din pozițiile existente.</p></div><button type="button" id="createManualOffer" class="btn" style="background:#e30613;color:#fff;padding:12px 18px;border-radius:10px;font-weight:800;white-space:nowrap">＋ Creează ofertă</button></div></div><section class="chat-intakes"><div class="intake-heading"><div><h2>Solicitări preluate din Chat VALMEX</h2><p>Date și documente extrase automat din conversații. Verifică informațiile înainte de a pregăti oferta.</p></div><span id="intakeCount" class="intake-count">0</span></div><div id="chatIntakes" class="intake-list"><div class="empty">Se încarcă solicitările din Chat…</div></div></section><div class="tools"><input id="search" placeholder="Caută cod, client, titlu, telefon..."><select id="status"><option value="">Toate stările</option></select></div><div id="list" class="list">Se încarcă...</div><p class="foot">Totalurile afișate sunt calculate din pozițiile devizului, aplicând reducerea pe poziție și reducerea devizului. Accesul la date este controlat de Supabase RLS.</p></main><div id="offerDocumentCenter" hidden><div class="od-shell"><div class="od-bar"><span>VALMEX · Generare document</span><button type="button" id="closeOfferDocumentCenter">Închide ×</button></div><div id="offerDocumentHost"></div></div></div>';
 document.getElementById('dash').onclick=()=>{if(typeof window.VALMEX_OPEN_MODAL_MODULE==='function'){window.VALMEX_OPEN_MODAL_MODULE('dashboard.html','Dashboard');return}location.href='dashboard.html'};document.getElementById('out').onclick=()=>VALMEX_AUTH.signOut();document.getElementById('closeOfferDocumentCenter').onclick=closeOfferDocumentCenter;
 const db=VALMEX_DB;
 async function openOfferDocumentCenter(q,operation){
- if(!q?.client_id||!q?.project_id){alert("Această ofertă nu are un proiect asociat. Deschide proiectul sau transformă oferta în proiect înainte de a crea ori scana documente.");return}
+ const projectIds=(q?.linkedProjects||[]).map(p=>p.id).filter(Boolean);
+ if(!q?.client_id||!projectIds.length){alert("Oferta nu are proiecte active asociate. Nu se poate genera sau atașa documentul.");return}
  const overlay=document.getElementById("offerDocumentCenter"),host=document.getElementById("offerDocumentHost");overlay.hidden=false;
  try{
-  if(!window.VALMEX_DOCUMENT_CENTER)throw new Error("Componenta Documente nu este încărcată. Reîncarcă registrul ofertelor.");
-  window.__VALMEX_OFFER_DOCUMENT_CENTER=await window.VALMEX_DOCUMENT_CENTER.mount({host,clientId:q.client_id,projectId:q.project_id,operation,source:"offer"});
- }catch(error){overlay.hidden=true;host.replaceChildren();alert("Document Center nu a putut fi deschis: "+(error.message||error));}
+  if(!window.VALMEX_DOCUMENT_CENTER)throw new Error("Fluxul integrat de generare a documentelor nu este încărcat. Reîncarcă Oferte.");
+  window.__VALMEX_OFFER_DOCUMENT_CENTER=await window.VALMEX_DOCUMENT_CENTER.mount({host,clientId:q.client_id,projectId:q.project_id,projectIds,operation,source:"offer",onClose:closeOfferDocumentCenter});
+ }catch(error){overlay.hidden=true;host.replaceChildren();alert("Fluxul de generare nu a putut fi deschis: "+(error.message||error));}
 }
 function closeOfferDocumentCenter(){
  const overlay=document.getElementById("offerDocumentCenter"),host=document.getElementById("offerDocumentHost");
@@ -249,17 +250,31 @@ document.getElementById('intakeEditForm').addEventListener('submit',async e=>{e.
 async function fetchAllPages(makeQuery,pageSize=500){const all=[];for(let start=0;;start+=pageSize){const res=await makeQuery().range(start,start+pageSize-1);if(res.error)throw res.error;const batch=res.data||[];all.push(...batch);if(batch.length<pageSize)break;}return all;}
 const quotations=await fetchAllPages(()=>db.from('quotations').select('id,quotation_code,version,client_id,project_id,title,status,issue_date,valid_until,discount_percent,notes,payment_schedule,created_at,is_current').order('created_at',{ascending:false}));
 async function fetchByIds(table,select,key,ids){const unique=[...new Set((ids||[]).filter(Boolean))];const all=[];for(let i=0;i<unique.length;i+=200){const chunk=unique.slice(i,i+200);all.push(...await fetchAllPages(()=>db.from(table).select(select).in(key,chunk)));}return all;}
-const [quotationItems,clientRows,projectRows]=await Promise.all([
+const [quotationItems,clientRows,projectLinks]=await Promise.all([
  fetchByIds('quotation_items','quotation_id,name,description,quantity,unit,unit_price,discount_percent,direction,line_total,position','quotation_id',quotations.map(q=>q.id)),
  fetchByIds('clients','id,first_name,last_name,client_code,phone,locality,address,deleted_at','id',quotations.map(q=>q.client_id)),
- fetchByIds('projects','id,project_code,title,address,deleted_at','id',quotations.map(q=>q.project_id))
+ fetchByIds('quotation_projects','quotation_id,project_id','quotation_id',quotations.map(q=>q.id))
 ]);
-const clients=new Map(clientRows.filter(x=>!x.deleted_at).map(x=>[x.id,x])),projects=new Map(projectRows.filter(x=>!x.deleted_at).map(x=>[x.id,x])),items=new Map();quotationItems.forEach(x=>{if(!items.has(x.quotation_id))items.set(x.quotation_id,[]);items.get(x.quotation_id).push(x)});
-const records=quotations.filter(q=>clients.has(q.client_id)&&projects.has(q.project_id)).map(q=>{const it=items.get(q.id)||[],subtotal=it.reduce((s,x)=>s+Number(x.line_total||0),0),total=subtotal*(1-Number(q.discount_percent||0)/100);return{...q,client:clients.get(q.client_id),project:projects.get(q.project_id),items:it,total}});
+const allLinkedProjectIds=[...new Set([...quotations.map(q=>q.project_id),...projectLinks.map(x=>x.project_id)].filter(Boolean))];
+const projectRows=await fetchByIds('projects','id,project_code,client_id,title,address,status,deleted_at','id',allLinkedProjectIds);
+const clients=new Map(clientRows.filter(x=>!x.deleted_at).map(x=>[x.id,x])),projects=new Map(projectRows.filter(x=>!x.deleted_at).map(x=>[x.id,x])),items=new Map(),projectIdsByQuote=new Map();
+quotationItems.forEach(x=>{if(!items.has(x.quotation_id))items.set(x.quotation_id,[]);items.get(x.quotation_id).push(x)});
+projectLinks.forEach(x=>{if(!projectIdsByQuote.has(x.quotation_id))projectIdsByQuote.set(x.quotation_id,[]);projectIdsByQuote.get(x.quotation_id).push(x.project_id)});
+const linkedProjectsByQuote=new Map();
+quotations.forEach(q=>{
+ const ids=[...new Set([q.project_id,...(projectIdsByQuote.get(q.id)||[])].filter(Boolean))];
+ const linked=ids.map(id=>projects.get(id)).filter(p=>p&&p.client_id===q.client_id);
+ linkedProjectsByQuote.set(q.id,linked);
+});
+const records=quotations.filter(q=>clients.has(q.client_id)&&(linkedProjectsByQuote.get(q.id)||[]).length).map(q=>{
+ const it=items.get(q.id)||[],subtotal=it.reduce((s,x)=>s+Number(x.line_total||0),0),total=subtotal*(1-Number(q.discount_percent||0)/100);
+ const linkedProjects=linkedProjectsByQuote.get(q.id)||[],project=linkedProjects.find(p=>p.id===q.project_id)||linkedProjects[0];
+ return{...q,client:clients.get(q.client_id),project,linkedProjects,items:it,total};
+});
 const missingOfferPdfIds=new Set();
 await Promise.all(records.map(async q=>{
  try{
-  const folder='clients/'+q.client_id+'/projects/'+q.project_id+'/';
+  const folder='clients/'+q.client_id+'/projects/'+(q.project?.id||q.project_id)+'/';
   const expected=Number(q.version||1)>1?[q.quotation_code+'-v'+Number(q.version)+'-oferta-client.pdf']:[q.quotation_code+'-oferta-client.pdf',q.quotation_code+'-oferta-comuna.pdf'];
   const {data,error}=await db.storage.from('valmex-clienti').list(folder,{limit:100,search:q.quotation_code});
   if(error||!(data||[]).some(file=>expected.includes(file.name)))missingOfferPdfIds.add(String(q.id));
