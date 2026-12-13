@@ -202,7 +202,7 @@
    };
    const {error}=await db.from('crm_reminders').insert(row);if(error)throw error;
    await loadExisting();errorBox.style.color='#16803c';errorBox.textContent='Reamintirea a fost salvată.';
-   if(t==='offer')initOfferTimeDrum(defaultDue());else modal.querySelector('#vmx-reminder-date').value=defaultDue();
+   if(t==='offer')modal.__vmxOfferTimeGetter=initOfferTimeDrum(defaultDue());else modal.querySelector('#vmx-reminder-date').value=defaultDue();
   }catch(err){errorBox.style.color='#b42318';errorBox.textContent=err.message||String(err)}
   finally{busy=false;saveBtn.disabled=false;saveBtn.textContent='Salvează reamintirea'}
  }
