@@ -73,6 +73,15 @@
     $("noteRows").addEventListener("click",e=>{const b=e.target.closest("[data-remove-note-row]");if(b){b.closest(".note-row").remove();updateNoteTotals()}});
     $("noteDeliveryPrice").addEventListener("input",updateNoteTotals);
     $("noteForm").addEventListener("submit",generateNotePdf);
+    $("closeWarrantyEditor").addEventListener("click",()=>$("warrantyEditorModal").classList.remove("show"));
+    $("cancelWarrantyEditor").addEventListener("click",()=>$("warrantyEditorModal").classList.remove("show"));
+    $("warrantyEditorModal").addEventListener("click",e=>{if(e.target===$("warrantyEditorModal"))$("warrantyEditorModal").classList.remove("show")});
+    $("warrantyAcceptanceDate").addEventListener("change",()=>{$("warrantyEndDate").value=$("warrantyAcceptanceDate").value?warrantyEndDate($("warrantyAcceptanceDate").value):""});
+    $("warrantyCategory").addEventListener("change",()=>{
+     const defaults=warrantyDefaultsFor($("warrantyCategory").value);
+     $("warrantyCoverage").value=defaults.coverage;$("warrantyCoverageRu").value=defaults.coverageRu;
+    });
+    $("warrantyEditorForm").addEventListener("submit",generateWarranty);
     root.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
     await openProjectContextFromUrl();
    }
