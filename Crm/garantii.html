@@ -351,13 +351,9 @@ async function saveWarrantyPdfToProject(w,project,client){
   if(bilingual&&overflowing)throw new Error("Conținutul paginii "+(pages.indexOf(overflowing)+1)+" depășește o foaie A4. Redu textul din formular.");
   const filename=existing?.file_name||w.warranty_code+".pdf";
   const path=existing?.storage_path||project.client_id+"/"+project.id+"/documente/"+filename;
-  const blob=await html2pdf().set({
-   margin:0,filename,
-   image:{type:"jpeg",quality:0.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,windowWidth:794,imageTimeout:15000},
-   jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-   pagebreak:{mode:["css","legacy"],after:bilingual?[".warranty-page:first-child"]:[".preview"]}
-  }).from(clone).outputPdf("blob");
+  const pdfOptions=window.VALMEX_PDF_STANDARD_OPTIONS(filename);
+  pdfOptions.pagebreak.after=bilingual?[".warranty-page:first-child"]:[".preview"];
+  const blob=await html2pdf().set(pdfOptions).from(clone).outputPdf("blob");
   if(!blob||blob.size<1000)throw new Error("Fișierul PDF generat este gol sau incomplet.");
   const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());
   if(String.fromCharCode(...signature)!=="%PDF-")throw new Error("Fișierul generat nu are semnătură PDF validă.");
