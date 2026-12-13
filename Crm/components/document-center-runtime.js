@@ -810,6 +810,7 @@
    return {destroy(){
     if(destroyed)return;destroyed=true;
     try{if(previewUrl)URL.revokeObjectURL(previewUrl)}catch(_){}
+    try{window.VALMEX_DOCUMENT_SCANNER_RESET?.()}catch(_){}
     host.classList.remove("document-picker-mode");
     root.replaceChildren();
    }};
