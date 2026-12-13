@@ -1,7 +1,7 @@
 /* VALMEX Document Center runtime — isolated mount, no page-level auto-init. */
 (function(w){
  'use strict';
- w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261213-flow11";
+ w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261213-flow12";
  w.VALMEX_DOCUMENT_CENTER_RUNTIME={
   async mount({host,root,context={},onClose=null}){
    if(!host||!root)throw new Error("Containerul de generare a documentelor lipsește.");
@@ -11,7 +11,7 @@
    const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
    const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
    const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
-   const labels={oferta_client:"Ofertă pentru client",nota_recalculare:"Notiță / Recalculare ofertă",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
+   const labels={oferta_client:"Ofertă pentru client",nota_recalculare:"Notiță / Recalculare ofertă",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată / extras bancar",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
    let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",offerProjectOptions=[],pendingDocumentOperation=null,lastGeneratedDocument=null,workflowResultVisible=false,docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false,docCategoryFilter="all",previewDocumentRecord=null,previewBlob=null,previewUrl=null;
    let pdfGenerationInProgress=false;
    function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
@@ -233,6 +233,7 @@
      if(operation==="scan_document")$("docNotes").placeholder="Document scanat și atașat direct la fișa proiectului.";
      if(operation==="upload_signed")$("docNotes").placeholder="Document semnat și scanat; verifică numărul și data documentului.";
      if(operation==="upload_document")$("docNotes").placeholder="Document asociat automat clientului și proiectului selectat.";
+     if(operation==="invoice")$("docNotes").placeholder="Precizează tipul actului: factură fiscală, extras bancar, ordin de plată, autorizație sau alt document extern.";
      return;
     }
     if(["contract","deviz","act_predare_primire"].includes(operation)){
@@ -374,6 +375,7 @@
     let rows=[...documentRows.filter(d=>d.category!=="oferta_client"),...offerRows,...unlinkedOfferDocs,...warrantyRows];
     if(docCategoryFilter==="offers")rows=[...offerRows,...unlinkedOfferDocs];
     else if(docCategoryFilter==="contracts")rows=rows.filter(x=>x.kind==="document"&&x.category==="contract");
+    else if(docCategoryFilter==="financial")rows=rows.filter(x=>x.kind==="document"&&["factura_fiscala","dovada_plata","confirmare_avans","confirmare_plata"].includes(x.category));
     else if(docCategoryFilter==="warranties")rows=rows.filter(x=>(x.kind==="warranty")||(x.kind==="document"&&warrantyCategories.includes(x.category)));
     else if(docCategoryFilter==="protocols")rows=rows.filter(x=>x.kind==="document"&&protocolCategories.includes(x.category));
     else if(docCategoryFilter==="other")rows=rows.filter(x=>x.kind==="document"&&x.category!=="contract"&&x.category!=="oferta_client"&&!warrantyCategories.includes(x.category)&&!protocolCategories.includes(x.category));
@@ -391,7 +393,7 @@
      const cmp=String(a.date||a.created_at||"").localeCompare(String(b.date||b.created_at||""));
      return sortMode==="date-asc"?cmp:-cmp;
     });
-    const titleMap={all:"Toate documentele",offers:"Oferte acceptate",contracts:"Contracte",warranties:"Certificate de garanție",protocols:"Procese-verbale",other:"Alte documente"};
+    const titleMap={all:"Toate documentele",offers:"Oferte acceptate",contracts:"Contracte",financial:"Documente financiare",warranties:"Certificate de garanție",protocols:"Procese-verbale",other:"Alte documente"};
     $("docListTitle").textContent=titleMap[docCategoryFilter]||titleMap.all;
     $("docListCount").textContent=rows.length+" înregistrări";
     const statusText=value=>({generated:"Generat",uploaded:"Încărcat",verified:"Verificat",acceptata:"Acceptată",activa:"Activă",expirata:"Expirată",pregatire:"În pregătire",anulata:"Anulată"})[value]||value||"—";
