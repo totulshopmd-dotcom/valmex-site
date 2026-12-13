@@ -353,7 +353,19 @@
     const offerPdfRows=documentRows.filter(d=>d.category==="oferta_client");
     const linkedOfferPdfIds=new Set();
     const offerRows=quotes.map(q=>{
-     const pdf=offerPdfRows.find(d=>!linkedOfferPdfIds.has(d.id)&&String(d.file_name||"").toLocaleLowerCase("ro").includes(String(q.quotation_code||"").toLocaleLowerCase("ro")));
+     const quotationVersion=Number(q.version||1),quotationCode=String(q.quotation_code||"").toLocaleLowerCase("ro");
+     const pdf=offerPdfRows.find(d=>{
+      if(linkedOfferPdfIds.has(d.id))return false;
+      const metadata=d.record.metadata||{};
+      const metadataVersion=metadata.quotation_version;
+      if(metadata.quotation_id){
+       return metadata.quotation_id===q.id&&(metadataVersion==null||Number(metadataVersion)===quotationVersion);
+      }
+      const filename=String(d.file_name||"").toLocaleLowerCase("ro");
+      const exactBase=filename===quotationCode+"-oferta-client.pdf";
+      const exactVersion=filename===quotationCode+"-v"+quotationVersion+"-oferta-client.pdf";
+      return quotationVersion===1?(exactBase||exactVersion)&&Number(d.record.version||1)===1:exactVersion&&Number(d.record.version||quotationVersion)===quotationVersion;
+     });
      if(pdf)linkedOfferPdfIds.add(pdf.id);
      return {kind:"offer",id:q.id,category:"oferta",title:q.title||"Ofertă acceptată",file_name:q.quotation_code,number:q.quotation_code,date:q.issue_date||pdf?.date||"",created_at:q.issue_date||pdf?.created_at||"",version:q.version,statusKey:"acceptata",record:q,pdfDocument:pdf?.record||null};
     });
@@ -385,7 +397,7 @@
     const statusText=value=>({generated:"Generat",uploaded:"Încărcat",verified:"Verificat",acceptata:"Acceptată",activa:"Activă",expirata:"Expirată",pregatire:"În pregătire",anulata:"Anulată"})[value]||value||"—";
     const actionHtml=x=>{
      if(x.kind==="offer")return '<div class="doc-actions">'+(x.pdfDocument?'<button type="button" class="btn" data-open-doc="'+esc(x.pdfDocument.id)+'">Vezi PDF</button>':"")+'<button type="button" class="btn primary" data-use-quote="'+esc(x.id)+'">Folosește oferta</button></div>';
-     if(x.kind==="warranty")return '<span class="muted">Certificat înregistrat</span>';
+     if(x.kind==="warranty")return '<a class="btn" href="garantii.html?certificate='+encodeURIComponent(x.id)+'">Deschide / verifică PDF</a>';
      const d=x.record,verify=canManageDocs&&d.verification_status!=="verified"?'<button type="button" data-verify-doc="'+esc(d.id)+'">Verifică documentul</button>':"";
      return '<div class="doc-actions"><button type="button" class="btn primary" data-open-doc="'+esc(d.id)+'">Vizualizează</button><details class="doc-more"><summary aria-label="Mai multe acțiuni">•••</summary><div class="doc-menu"><button type="button" data-download-doc="'+esc(d.id)+'">Descarcă PDF</button><button type="button" data-print-doc="'+esc(d.id)+'">Imprimă</button>'+verify+'</div></details></div>';
     };
