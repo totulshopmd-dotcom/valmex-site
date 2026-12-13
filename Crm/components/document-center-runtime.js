@@ -763,7 +763,7 @@
      const canvas=await window.html2canvas(target,{scale:2,useCORS:true,allowTaint:false,backgroundColor:"#fff",logging:false,width:794,height:targetHeight,windowWidth:794,windowHeight:targetHeight,scrollX:0,scrollY:0,imageTimeout:15000});
      if(!canvas||!canvas.width||!canvas.height)throw Error("Conținutul documentului nu a putut fi randat.");
      if(!pdfCanvasHasContent(canvas))throw Error("Randarea a produs o pagină albă. Documentul nu a fost arhivat.");
-     const JsPDF=window.jspdf.jsPDF,pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+     const JsPDF=window.jspdf.jsPDF,pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:false});
      const pagePixelHeight=Math.max(1,Math.ceil(canvas.width*297/210));
      const pageCount=Math.max(1,Math.ceil(Math.max(1,canvas.height-2)/pagePixelHeight));
      for(let page=0;page<pageCount;page++){
@@ -834,7 +834,7 @@
      if(String.fromCharCode(...header)!=="%PDF-")throw Error("Fișierul rezultat nu este un PDF valid.");
      const pdfBytes=new Uint8Array(await blob.arrayBuffer());
      const pdfText=new TextDecoder("latin1").decode(pdfBytes);
-     if(!pdfText.includes("/Type /Page")||!pdfText.includes("/Subtype /Image")&&!pdfText.includes("CONFIRMARE"))throw Error("PDF-ul nu conține structura documentului.");
+     if(!pdfText.includes("/Type /Page")||!pdfText.includes("CONFIRMARE")||!pdfText.includes("Beneficiar:"))throw Error("PDF-ul nu conține textul confirmării; nu a fost arhivat.");
      const saved=await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie",renderer:"jspdf-vector",page_count:2});
      toast("Confirmarea avansului "+number+" a fost generată și atașată automat la proiectul "+(selectedProject.project_code||"")+".");switchView("documents");if(saved?.id)await openDocument(saved.id);
     }catch(e){console.error(e);toast("Nu s-a putut genera confirmarea avansului: "+(e.message||String(e)))}
