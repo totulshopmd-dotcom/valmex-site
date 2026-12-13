@@ -71,36 +71,28 @@
     <div class="logo">VAL<span>MEX</span></div>
     <div class="subtitle">Portal de acces pentru angajați și parteneri</div>
 
-    <form id="loginForm">
-      <div class="field">\n        <label for="email">Email</label>
-      <input
-        id="email"
-        type="email"
-        autocomplete="username"
-        placeholder="Adresa de email"
-        required
-      >
-
-      <label for="password">Parolă</label>
-      <input
-        id="password"
-        type="password"
-        autocomplete="current-password"
-        placeholder="Parola contului"
-        required
-      >
-
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" placeholder="Adresa de email"
+          aria-describedby="message" required>
+      </div>
+      <div class="field">
+        <label for="password">Parolă</label>
+        <div class="input-wrap">
+          <input id="password" type="password" autocomplete="current-password"
+            placeholder="Parola contului" aria-describedby="message" required>
+          <button type="button" class="password-toggle" id="passwordToggle"
+            aria-controls="password" aria-pressed="false">Arată</button>
+        </div>
+      </div>
       <label class="remember">
         <input id="remember" type="checkbox" checked>
         Ține-mă conectat
       </label>
-
-      <button id="submitButton" type="submit">
-        Autentificare
-      </button>
-
+      <button id="submitButton" type="submit">Autentificare</button>
       <div id="message" role="status" aria-live="polite" aria-atomic="true"></div>
-    </form>
+    </form>orm>
 
     <div class="footer">
       VALMEX BUSINESS · Acces pentru angajați și parteneri autorizați
@@ -160,15 +152,34 @@ async function verifyProfile() {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   message.textContent = "";
-  button.disabled = true;
-  button.textContent = "Se verifică...";
+  message.removeAttribute("data-tone");
 
-  const email = document.getElementById("email").value.trim();
-  const password = passwordInput.value;\n  if (!email || !password) {\n    message.textContent = "Completați adresa de email și parola.";\n    if (!email) document.getElementById("email").setAttribute("aria-invalid", "true");\n    if (!password) passwordInput.setAttribute("aria-invalid", "true");\n    button.disabled = false;\n    button.removeAttribute("aria-busy");\n    button.textContent = "Autentificare";\n    (!email ? document.getElementById("email") : passwordInput).focus();\n    return;\n  }
+  const emailInput = document.getElementById("email");
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  emailInput.setAttribute("aria-invalid", "false");
+  passwordInput.setAttribute("aria-invalid", "false");
+
+  if (!email || !password) {
+    message.textContent = "Completați adresa de email și parola.";
+    if (!email) emailInput.setAttribute("aria-invalid", "true");
+    if (!password) passwordInput.setAttribute("aria-invalid", "true");
+    (!email ? emailInput : passwordInput).focus();
+    return;
+  }
+  if (!emailInput.validity.valid) {
+    message.textContent = "Introduceți o adresă de email validă.";
+    emailInput.setAttribute("aria-invalid", "true");
+    emailInput.focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  button.textContent = "Se verifică...";
   const targetStorage = rememberInput.checked ? localStorage : sessionStorage;
 
   try {
-    // Dacă utilizatorul schimbă opțiunea de memorare, folosește depozitul ales.
     if (activeStorage !== targetStorage) {
       await client.auth.signOut();
       localStorage.removeItem(STORAGE_KEY);
@@ -188,6 +199,7 @@ form.addEventListener("submit", async (event) => {
       : "Autentificarea nu a reușit: " + error.message;
   } finally {
     button.disabled = false;
+    button.removeAttribute("aria-busy");
     button.textContent = "Autentificare";
   }
 });
