@@ -12,7 +12,8 @@
   ["jszip","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",()=>!!w.JSZip],
   ["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>!!(w.jspdf&&w.jspdf.jsPDF)],
   ["pdf-brand",base+"services/pdf-brand.js?v=20261212-standard1",()=>!!w.VALMEX_PDF_BRAND_HEADER],
-  ["runtime",base+"components/document-center-runtime.js",()=>!!w.VALMEX_DOCUMENT_CENTER_RUNTIME],
+  ["template",base+"components/document-center-template.js?v=20261213-flow1",()=>typeof w.VALMEX_DOCUMENT_CENTER_TEMPLATE==="string"],
+  ["runtime",base+"components/document-center-runtime.js?v=20261213-flow1",()=>!!w.VALMEX_DOCUMENT_CENTER_RUNTIME],
   ["scanner",base+"components/document-scanner.js?v=20261213-center1",()=>!!d.querySelector('script[data-valmex-document-dep="scanner"][data-loaded="1"]')]
  ];
  const loaded=new Map();
@@ -33,19 +34,18 @@
  async function ensureDependencies(){
   for(const dep of deps)if(dep[0]!=="scanner")await load(dep);
  }
- async function mount({host,clientId=null,projectId=null,operation=null,source="crm"}={}){
+ async function mount({host,clientId=null,projectId=null,projectIds=[],operation=null,source="crm",onClose=null}={}){
   if(!host)throw new Error("Este necesar containerul Document Center.");
   if(host.__valmexDocumentCenter){host.__valmexDocumentCenter.destroy();host.__valmexDocumentCenter=null;}
   await ensureDependencies();
-  const response=await fetch(base+"components/document-center-template.html",{cache:"no-cache",credentials:"same-origin"});
-  if(!response.ok)throw new Error("Șablonul Document Center nu a putut fi încărcat ("+response.status+").");
-  const template=await response.text();
+  const template=w.VALMEX_DOCUMENT_CENTER_TEMPLATE;
+  if(typeof template!=="string"||!template.trim())throw new Error("Șablonul fluxului de generare nu este încărcat.");
   const shadow=host.shadowRoot||host.attachShadow({mode:"open"});
   shadow.innerHTML=template;
   w.__VALMEX_DOCUMENT_CENTER_ROOT=shadow;
   await load(deps.find(x=>x[0]==="scanner"));
   const runtime=w.VALMEX_DOCUMENT_CENTER_RUNTIME;
-  const instance=await runtime.mount({host,root:shadow,context:{clientId,projectId,operation,source}});
+  const instance=await runtime.mount({host,root:shadow,context:{clientId,projectId,projectIds,operation,source},onClose});
   const api={destroy(){instance.destroy();if(w.__VALMEX_DOCUMENT_CENTER_ROOT===shadow)w.__VALMEX_DOCUMENT_CENTER_ROOT=null;host.__valmexDocumentCenter=null;},root:shadow};
   host.__valmexDocumentCenter=api;
   return api;
