@@ -768,10 +768,11 @@
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:38px;margin-top:52px;font-size:12px"><div><b>BENEFICIAR</b><div style="height:62px;border-bottom:1px solid #333"></div><div style="padding-top:7px">Nume și semnătură</div></div><div><b>PRESTATOR</b><div style="height:62px;border-bottom:1px solid #333"></div><div style="padding-top:7px">Dionisie Ciumac · semnătură</div></div></div>'+
     '<div style="display:flex;justify-content:flex-end;margin-top:16px"><div style="width:112px;height:112px;border:1px solid #888;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#777;font-size:10px;line-height:1.5;padding:12px">LOC PENTRU<br>ȘTAMPILĂ<br><b style="color:#555">Î.I. CIUMAC DIONISIE</b></div></div>'+
     '<div style="position:absolute;bottom:28px;left:56px;right:56px;border-top:1px solid #ddd;padding-top:8px;display:flex;justify-content:space-between;font-size:9px;color:#777"><span>VALMEX.MD · Î.I. Ciumac Dionisie</span><span>'+esc(selectedProject.project_code||"")+' · '+n+'/2</span></div></section>';
-    const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.style.top="0";holder.style.width="794px";holder.style.background="#fff";holder.innerHTML='<div style="display:block;width:794px;background:#fff">'+copy("1")+copy("2")+'</div>';document.body.appendChild(holder);
+    const surface=createPdfRenderSurface('<div style="display:block;width:794px;background:#fff">'+copy("1")+copy("2")+'</div>',"Se generează confirmarea de avans…");
+    const holder=surface.holder;
     const btn=root.querySelector('[data-operation="avans"]');if(btn)btn.disabled=true;
     try{
-     if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat.");
+     if(!window.html2canvas||!window.jspdf?.jsPDF)throw Error("Componentele de randare A4 nu sunt disponibile. Reîncarcă modulul Documente.");
      await window.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
      const JsPDF=window.jspdf&&window.jspdf.jsPDF;
      if(typeof JsPDF!=="function"||typeof window.html2canvas!=="function")throw Error("Componentele de randare A4 nu sunt disponibile. Reîncarcă modulul Documente.");
@@ -780,7 +781,7 @@
      const pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
      for(let i=0;i<pages.length;i++){
       const canvas=await window.html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:"#fff",logging:false,width:794,height:1122,windowWidth:794,windowHeight:1122,scrollX:0,scrollY:0});
-      if(!canvas||!canvas.width||!canvas.height)throw Error("Exemplarul "+(i+1)+" nu a putut fi randat.");
+      if(!canvas||!canvas.width||!canvas.height||!pdfCanvasHasContent(canvas))throw Error("Exemplarul "+(i+1)+" nu a putut fi randat cu conținut vizibil.");
       if(i>0)pdf.addPage("a4","portrait");
       pdf.addImage(canvas.toDataURL("image/jpeg",.98),"JPEG",0,0,210,297,undefined,"FAST");
       canvas.width=1;canvas.height=1;
@@ -794,7 +795,7 @@
      const saved=await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
      toast("Confirmarea avansului "+number+" a fost generată și atașată automat la proiectul "+(selectedProject.project_code||"")+".");switchView("documents");if(saved?.id)await openDocument(saved.id);
     }catch(e){console.error(e);toast("Nu s-a putut genera confirmarea avansului: "+(e.message||String(e)))}
-    finally{holder.remove();if(btn)btn.disabled=false}
+    finally{surface.remove();if(btn)btn.disabled=false}
    }
    
    function closeNoteEditor(){$("noteModal").classList.remove("show")}
