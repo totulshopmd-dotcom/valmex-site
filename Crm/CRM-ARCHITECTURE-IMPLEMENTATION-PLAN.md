@@ -283,3 +283,29 @@ Nu s-a modificat baza live. Decizia de moștenire client → proiect este docume
 - Istoricul atribuirilor trebuie jurnalizat (cine a schimbat, de la cine, către cine și când), fără ștergerea valorilor de audit anterioare.
 
 Această decizie este aprobată pentru proiectarea modelului de acces. Nu s-au modificat încă politicile RLS, funcțiile RPC sau datele din Supabase live.
+
+
+### Inventar frontend — dependențe de acces Client/Proiect (13 decembrie 2026)
+**Verificare statică pe ramura de mentenanță; nu s-au executat acțiuni în CRM live.**
+
+#### Pagini principale
+- `Crm/clienti.html`: încarcă registrul activ de clienți cu paginare de 500 de rânduri; pentru fișa clientului numără proiecte, documente, oferte și măsurători prin `client_id`. Lista nu adaugă în frontend un filtru obligatoriu după `assigned_to`; după introducerea scope-ului, RLS trebuie să limiteze datele, iar paginarea trebuie să funcționeze cu setul vizibil utilizatorului.
+- `Crm/proiecte.html`: încarcă lista de clienți pentru selector și toate proiectele active cu paginare; nu aplică un filtru local obligatoriu după `manager_id`. Ambele liste depind de RLS pentru limitarea reală a înregistrărilor.
+- `Crm/fisa-proiect.html`: deschide proiectul după ID din URL și se bazează pe răspunsul RLS pentru a determina dacă proiectul există/accesibil. Încarcă apoi documente, contracte, plăți, garanții, oferte, fotografii, materiale și măsurători după `project_id`; include și o secțiune de măsurători neasociate proiectului, căutate după `client_id`.
+- `Crm/oferte.html`: încarcă oferte și documente interne asociate proiectelor, editează versiuni de ofertă și creează PDF-uri în Storage. Operațiile de actualizare, arhivare a versiunii și inserare document trebuie să respecte același scope; fluxul de curățare la eroare nu trebuie să șteargă sau să arhiveze o înregistrare preexistentă ori un proiect selectat existent.
+
+#### Servicii comune și funcții contextuale
+- `Crm/phone/phone-data.js`: `listClients()` poate lista până la 200 clienți și filtrează după `assigned_to` numai dacă apelantul transmite `opts.assignedTo`; `findClientsByPhone()` caută după numărul de telefon fără filtru de responsabil. Aceste căutări trebuie să rămână limitate de RLS și să nu dezvăluie existența unui client inaccesibil.
+- `Crm/components/reminders.js`: citește și modifică reamintiri, apoi verifică existența/starea clientului, proiectului, sarcinii și ofertei asociate. Accesul la reminder și la toate entitățile referite trebuie verificat server-side; simpla verificare că entitatea nu este arhivată nu reprezintă autorizare.
+- `Crm/components/internal-toast-feed.js`: verifică dacă entitățile din notificările conversațiilor sunt active. Verificarea de stare nu trebuie confundată cu dreptul de acces la conversație/client/proiect; RLS trebuie să blocheze referințele neautorizate.
+- `Crm/fisa-proiect.html` verifică permisiuni de modul în frontend pentru unele operațiuni, dar acestea nu înlocuiesc verificările RLS/RPC pe înregistrare.
+
+#### Riscuri și cerințe pentru migrare
+1. Nu se introduc filtre JS ca substitut pentru RLS. Interfața poate îmbunătăți experiența, dar API-ul trebuie să refuze accesul la înregistrările neatribuite.
+2. Paginile de listă și selectorii trebuie retestați după restricționarea RLS: liste goale, paginare, căutare, contorizări și selectarea clientului/proiectului.
+3. Căutarea după telefon din telefonie/ofertare trebuie să returneze numai clienți accesibili utilizatorului; răspunsurile nu trebuie să confirme existența unui client ascuns.
+4. Reminder-ele, notificările și deep-link-urile trebuie să refuze deschiderea unei entități dacă utilizatorul a pierdut accesul după realocare, chiar dacă înregistrarea este încă activă.
+5. Fișa proiectului și fluxurile de documente/PDF trebuie testate pentru toate tabelele dependente, inclusiv Storage și relațiile indirecte.
+6. Operațiunile de rollback/cleanup din ofertare trebuie revizuite separat înainte de modificarea RPC-ului: un eșec la generarea PDF-ului nu trebuie să arhiveze un proiect existent selectat de utilizator.
+
+**Concluzie:** sunt identificate dependențe frontend importante, dar ele nu justifică modificări UI înainte de finalizarea helper-ului de scope și a matricei RLS. Următorul pas este proiectarea regulilor pentru date fără responsabil/proiect și roluri cu vizibilitate globală, apoi migrarea de test și validarea pe sesiuni autentificate.
