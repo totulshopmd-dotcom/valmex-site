@@ -2,7 +2,7 @@
   "use strict";
   const BRIDGE="http://127.0.0.1:17832";
   let pages=[],pdfUrl=null,scannerReady=false,scanInProgress=false,scanTimeout=null;
-  const $=id=>document.getElementById(id);
+  const $=id=>(window.__VALMEX_DOCUMENT_CENTER_ROOT||document).querySelector(`[id="${id}"]`);
   const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function panel(){
     if($("vmxScannerPanel"))return;
