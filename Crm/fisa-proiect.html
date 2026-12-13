@@ -129,6 +129,9 @@ main.wrap{display:block;width:100%;max-width:1300px;margin:0 auto;padding-left:c
 }
 </style>
 <link rel="stylesheet" href="ui-components.css?v=20261206-4">
+<style>
+#documentCenterOverlay{position:fixed;inset:0;z-index:1200;background:#11182799;display:flex;flex-direction:column;padding:10px}#documentCenterOverlay[hidden]{display:none!important}#documentCenterOverlay .dc-shell{width:100%;height:100%;min-height:0;background:#f4f5f7;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}#documentCenterOverlay .dc-bar{height:42px;flex:0 0 42px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700}#documentCenterOverlay .dc-bar button{border:1px solid #ffffff44;background:#ffffff12;color:#fff;border-radius:7px;padding:6px 12px}#documentCenterHost{display:block;flex:1;min-height:0;overflow:hidden}@media(max-width:600px){#documentCenterOverlay{padding:0}#documentCenterOverlay .dc-shell{border-radius:0}#documentCenterOverlay .dc-bar{padding-top:env(safe-area-inset-top);height:auto;min-height:48px;flex-basis:48px}}
+</style>
 </head>
 <body>
 
@@ -147,12 +150,13 @@ main.wrap{display:block;width:100%;max-width:1300px;margin:0 auto;padding-left:c
  <section class="panel section" id="sec-measurements"><div class="actions"><button class="btn red" onclick="openForm('measurement')">＋ Adaugă măsurătoare</button></div><div id="unlinkedMeasurementPanel" class="notice" hidden><b>Măsurători existente ale clientului, neasociate unui proiect</b><div id="unlinkedMeasurementRows" style="display:grid;gap:9px;margin-top:10px"></div></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Tip lucrare</th><th>Data</th><th>Suprafață</th><th>Pantă</th><th>Dimensiuni</th><th>Versiune</th><th>Note</th><th>Acțiuni</th></tr></thead><tbody id="measurementRows"></tbody></table></div></section>
  <section class="panel section" id="sec-materials"><div class="actions"><button class="btn red" onclick="openForm('material')">＋ Adaugă material</button></div><div class="tablewrap"><table><thead><tr><th>Material</th><th>Producător/model</th><th>Grosime</th><th>Culoare</th><th>Cantitate plan.</th><th>Cantitate reală</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="materialRows"></tbody></table></div></section>
  <section class="panel section" id="sec-photos"><div class="notice">Fotografiile pot fi făcute cu camera din spate sau selectate din galerie. Data și ora încărcării se salvează automat.</div><div class="actions"><button class="btn red" onclick="openForm('photo')">＋ Fotografiază / Încarcă fotografii</button></div><div class="photo-grid" id="photoRows"></div></section>
- <section class="panel section" id="sec-documents"><div class="actions"><button class="btn red" type="button" onclick="openProjectDocumentHub('create')">＋ Creează document</button><button class="btn light" type="button" onclick="openProjectDocumentHub('scan_document')">▣ Scanează document</button><button class="btn light" type="button" onclick="openForm('document')">Încarcă fișier</button></div><div id="documentRows"></div></section>
+ <section class="panel section" id="sec-documents"><div class="actions"><button class="btn red" type="button" onclick="openProjectDocumentHub('create')">＋ Creează document</button><button class="btn light" type="button" onclick="openProjectDocumentHub('scan_document')">▣ Scanează document</button><button class="btn light" type="button" onclick="openProjectDocumentHub('upload_document')">Încarcă fișier</button></div><div id="documentRows"></div></section>
  <section class="panel section" id="sec-tasks"><div class="actions"><button class="btn red" onclick="openForm('task')">＋ Creează sarcină</button></div><div class="tablewrap"><table><thead><tr><th>Sarcină</th><th>Responsabil</th><th>Prioritate</th><th>Termen</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="taskRows"></tbody></table></div></section>
  <section class="panel section" id="sec-finance"><h2>Contracte</h2><div class="actions"><button class="btn red" onclick="openForm('contract')">＋ Adaugă contract</button></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Titlu</th><th>Data contractului</th><th>Data semnării</th><th>Valoare</th><th>Avans</th><th>Total achitat</th><th>Sold rămas</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="contractRows"></tbody></table></div><h2 style="margin-top:22px">Plăți</h2><div class="actions"><button class="btn red" onclick="openForm('payment')">＋ Înregistrează plată</button></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Sumă</th><th>Contract asociat</th><th>Metodă</th><th>Note</th><th>Acțiune</th><th>Acțiuni</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section>
  <section class="panel section" id="sec-warranty"><h2>Garanții</h2><div class="actions"><button class="btn red" onclick="openForm('warranty')">＋ Adaugă garanție</button></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Tip</th><th>Început</th><th>Sfârșit</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="warrantyRows"></tbody></table></div><h2 style="margin-top:22px">Intervenții</h2><div class="actions"><button class="btn red" onclick="openForm('intervention')">＋ Înregistrează intervenție</button></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Intervenție</th><th>Prioritate</th><th>Programare</th><th>Status</th><th>Responsabil</th><th>Acțiuni</th></tr></thead><tbody id="interventionRows"></tbody></table></div></section>
 </main>
 <div class="modal" id="modal"><div class="dialog"><div class="dialoghead"><h2 id="modalTitle">Adaugă înregistrare</h2><button class="close" onclick="closeForm()">×</button></div><form id="dataForm"><div class="fields" id="formFields"></div><div class="formactions"><button type="button" class="btn light" onclick="closeForm()">Șterge</button><button class="btn red" type="submit">Salvează</button></div></form></div></div>
+<div id="documentCenterOverlay" hidden><div class="dc-shell"><div class="dc-bar"><span>VALMEX · Documente proiect</span><button type="button" onclick="closeProjectDocumentCenter()">Închide ×</button></div><div id="documentCenterHost"></div></div></div>
 <script>
 const SUPABASE_URL="https://qejnbbzhpvfjeqzwotwt.supabase.co";
 const SUPABASE_KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov";
@@ -162,8 +166,20 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:store||l
 const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pid=new URLSearchParams(location.search).get("id");let project,client,profiles=[],currentForm=null,projectContracts=[],projectWarranties=[],isAdmin=false,canEditProject=false,crmPermissions=new Set(),editingRecord=null,pendingPhotos=[];
 function say(t){$("feedback").textContent=t}
-function openProjectDocumentHub(mode="create"){launchProjectDocumentOperation(mode==="scan_document"?"scan_document":"hub_show")}
-function launchProjectDocumentOperation(operation){if(!project||!client){alert("Datele proiectului nu sunt încărcate.");return}const params=new URLSearchParams({client_id:client.id,project_id:project.id,operation}),target="documente.html?"+params.toString();if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function"){window.VALMEX_OPEN_MODAL_MODULE(target,"Documente proiect");return}location.href=target}
+function openProjectDocumentHub(mode="create"){launchProjectDocumentOperation(mode==="create"?"hub_show":mode)}
+async function launchProjectDocumentOperation(operation){
+ if(!project||!client){alert("Datele proiectului nu sunt încărcate.");return}
+ const overlay=$("documentCenterOverlay"),host=$("documentCenterHost");overlay.hidden=false;
+ try{
+  if(!window.VALMEX_DOCUMENT_CENTER)throw new Error("Componenta Documente nu este încărcată. Reîncarcă fișa proiectului.");
+  window.__VALMEX_PROJECT_DOCUMENT_CENTER=await window.VALMEX_DOCUMENT_CENTER.mount({host,clientId:client.id,projectId:project.id,operation,source:"project"});
+ }catch(error){overlay.hidden=true;host.replaceChildren();alert("Document Center nu a putut fi deschis: "+(error.message||error));}
+}
+function closeProjectDocumentCenter(){
+ const overlay=$("documentCenterOverlay"),host=$("documentCenterHost");
+ try{window.__VALMEX_PROJECT_DOCUMENT_CENTER?.destroy()}catch(error){console.warn("Document Center cleanup:",error)}
+ window.__VALMEX_PROJECT_DOCUMENT_CENTER=null;host.replaceChildren();overlay.hidden=true;
+}
 function fmtDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—"}
 function cell(v){return v===null||v===undefined||v===""?"—":esc(v)}
 function table(id,data,render){const cols={measurementRows:9,materialRows:8,taskRows:6,contractRows:8,warrantyRows:6,interventionRows:7}[id]||1;$(id).innerHTML=data.length?data.map(x=>"<tr>"+render(x)+"</tr>").join(""):`<tr><td class="empty" colspan="${cols}">Nu există înregistrări.</td></tr>`}
@@ -548,5 +564,6 @@ async function setupProjectSheetLiveSync(){
 initialize().then(setupProjectSheetLiveSync).catch(error=>say("Sincronizarea fișei nu a pornit: "+error.message));
 </script>
 <script src="components/persistent-nav.js?v=20261211-iframefix"></script>
+<script src="components/document-center.js?v=20261213-mount1"></script>
 <script src="action-icons.js?v=20261206-5" defer></script>
 </body></html>

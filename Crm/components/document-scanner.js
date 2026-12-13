@@ -2,7 +2,7 @@
   "use strict";
   const BRIDGE="http://127.0.0.1:17832";
   let pages=[],pdfUrl=null,scannerReady=false,scanInProgress=false,scanTimeout=null;
-  const $=id=>document.getElementById(id);
+  const $=id=>(window.__VALMEX_DOCUMENT_CENTER_ROOT||document).querySelector(`[id="${id}"]`);
   const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function panel(){
     if($("vmxScannerPanel"))return;
@@ -110,6 +110,7 @@
       if(form.requestSubmit)form.requestSubmit();else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
     }catch(e){status("Eroare la pregătirea salvării: "+e.message);alert("Documentul nu a putut fi pregătit pentru salvare: "+e.message);}
   }
+  window.VALMEX_DOCUMENT_SCANNER_RESET=function(){pages=[];scanInProgress=false;if(scanTimeout){clearTimeout(scanTimeout);scanTimeout=null;}hidePdf();render();};
   document.addEventListener("DOMContentLoaded",panel);
   if(document.readyState!=="loading")panel();
 })();
