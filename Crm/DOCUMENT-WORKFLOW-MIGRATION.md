@@ -76,3 +76,26 @@ A mount implementation is not considered ready until:
 - cleanup removes listeners and revokes temporary object URLs;
 - permission checks are repeated at operation time, not only at mount;
 - generated PDFs are archived to the existing client/project record before the UI reports success.
+
+
+## Implementare — integrare Document Center (13.12.2026)
+
+- Creat `components/document-center-template.html`: markup și stiluri ale fluxului, izolate într-un Shadow DOM.
+- Creat `components/document-center-runtime.js`: runtime cu `mount({host, root, context})` și `destroy()`; fără auto-init; selectorii DOM sunt limitați la rădăcina componentei.
+- Creat `components/document-center.js`: încărcare controlată a serviciilor CRM, bibliotecilor PDF, template-ului, runtime-ului și scannerului.
+- Integrat în `fisa-proiect.html` pentru creare și scanare, cu transmiterea automată a clientului și proiectului.
+- Integrat în `oferte.html` pentru acțiunile „Creează document” și „Scanează document”, cu verificarea proiectului asociat.
+- Scannerul a fost adaptat pentru rădăcina izolată și își curăță starea la închiderea componentei.
+- Android WebView deschide acum registrul Oferte; scanarea se lansează din proiectul selectat.
+- Eliminată maparea paginilor vechi din modal stack; `contracte.html` oferă doar instrucțiuni către fluxul integrat.
+- Șterse `documente.html` și `documente-runtime.js` din branch după migrarea punctelor de acces identificate.
+
+### Verificări efectuate
+- Sintaxă JavaScript verificată pentru loader, runtime, scanner și modal stack.
+- Verificate cele 232 de referințe statice la ID-uri din runtime: toate cele 97 de ID-uri necesare există în template; niciun ID lipsă.
+- Verificate scripturile inline din Fișa proiectului și Oferte: parsare fără erori.
+- Verificat că template-ul nu conține scripturi inline și că paginile integrate nu mai referă `documente.html`.
+- Compararea branch-ului cu `main`: 15 commit-uri înainte, 0 în urmă.
+
+### Limitări rămase
+- Nu a fost efectuată încă testare reală în browser, cu sesiuni și roluri diferite, generare PDF, arhivare Supabase, Android/USB OTG sau printare. Ștergerea paginii vechi este făcută doar în branch-ul de lucru; nu se face merge în `main` până la testarea acestor fluxuri.
