@@ -243,3 +243,30 @@ Auditul relațiilor și al stării RLS este documentat. Nu se creează încă mi
 - Dacă accesul la chat și fișiere interne trebuie să urmeze același scope sau reguli separate pe conversație/rol.
 
 **Concluzie:** nu este sigură încă redactarea unei migrații RLS finale. Mai întâi trebuie aprobate explicit regulile de moștenire client → proiect și accesul la datele fără responsabil. Nu s-au modificat politici, date sau grants în Supabase live.
+
+
+### Decizie aprobată — moștenirea accesului client → proiect (13 decembrie 2026)
+- Utilizatorul căruia îi este repartizat clientul prin `clients.assigned_to` primește automat acces la fișa clientului și la toate proiectele active asociate acelui client.
+- Responsabilul principal al proiectului (`projects.manager_id`) păstrează accesul la proiect chiar dacă nu este responsabilul clientului.
+- Colaboratorii autorizați explicit la proiect primesc acces la acel proiect, fără acces automat la celelalte proiecte ale clientului.
+- Accesul la nivel de client nu modifică responsabilul principal al proiectului și nu rescrie atribuiri existente.
+- Administratorul păstrează acces global conform regulilor de rol existente.
+- Regula de moștenire trebuie implementată server-side în helper-ul comun de scope și reflectată în RLS, RPC și Storage; UI doar consumă rezultatul.
+
+#### Model de acces propus pentru implementare
+Un utilizator are acces la un proiect dacă îndeplinește cel puțin una dintre condițiile:
+1. este administrator;
+2. este utilizatorul repartizat clientului părinte (`clients.assigned_to = auth.uid()`);
+3. este responsabilul principal al proiectului (`projects.manager_id = auth.uid()`);
+4. este colaborator activ explicit al proiectului prin tabelul de acces dedicat.
+
+Accesul la client este acordat administratorului, responsabilului clientului și utilizatorilor care au acces la cel puțin un proiect al clientului numai dacă permisiunea modulului cere acces la acel client prin acel proiect. Nu se deduce acces general la fișa clientului din simpla calitate de colaborator al unui proiect; acest caz rămâne limitat la datele proiectului, până la aprobarea unei reguli mai largi.
+
+#### Puncte care rămân de stabilit înainte de migrarea RLS
+- Dacă autorul clientului/proiectului păstrează acces automat după schimbarea responsabilului.
+- Cine poate accesa și repartiza clienți/proiecte fără responsabil.
+- Cum se gestionează ofertele și documentele istorice fără proiect sau cu legături incomplete.
+- Care roluri, în afara administratorului, pot avea acces operațional global printr-o permisiune explicită.
+- Schema finală a colaboratorilor, inclusiv cine poate acorda/revoca accesul și jurnalizarea acestor operații.
+
+Nu s-a modificat baza live. Decizia de moștenire client → proiect este documentată pentru implementarea în ramura de mentenanță.
