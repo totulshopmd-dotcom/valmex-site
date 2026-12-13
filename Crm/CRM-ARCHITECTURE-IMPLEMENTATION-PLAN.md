@@ -475,3 +475,26 @@ Modelul de date și regulile de scope sunt documentate ca proiect tehnic. Nu s-a
 
 #### Limită de implementare
 Acest audit identifică punctele frontend confirmate, dar nu demonstrează că toate Edge Functions, integrările sau scripturile externe au fost inventariate. Înainte de migrare trebuie căutate și verificate toate scrierile în assigned_to și manager_id din întregul repository și din funcțiile deployate. Nu se schimbă încă UI-ul sau RPC-urile până la completarea inventarului și testelor.
+### Audit read-only — excepții de relaționare în datele existente (13 decembrie 2026)
+**Interogări agregate pe Supabase live; fără extragerea datelor personale și fără modificări. Numerele reprezintă rândurile existente la momentul verificării, nu neapărat numai înregistrări active.**
+
+- documents: 53 rânduri; 0 fără project_id; 0 combinații client_id/project_id contradictorii.
+- contracts: 1 rând; 0 fără project_id; 0 combinații client_id/project_id contradictorii.
+- quotations: 4 rânduri; 0 fără project_id; 0 combinații client_id/project_id contradictorii.
+- measurements: 32 rânduri; 0 fără project_id; 0 combinații client_id/project_id contradictorii.
+- project_photos: 6 rânduri; 0 fără project_id; 0 combinații client_id/project_id contradictorii.
+- interventions: 1 rând; 0 fără project_id; 0 combinații client_id/project_id contradictorii.
+- tasks: 1 rând; 0 fără project_id; 0 combinații client_id/project_id contradictorii.
+- warranties: 3 rânduri; 0 fără project_id; 0 combinații client_id/project_id contradictorii.
+- activities: 11 rânduri; toate 11 au project_id NULL, dar toate au client_id completat. Acestea necesită regulă de acces la nivel de client și nu trebuie ascunse sau făcute globale automat.
+- crm_reminders: 13 rânduri; 2 fără client_id și 2 fără project_id. Trebuie stabilit accesul prin entitatea legată (inclusiv quotation_id) sau o regulă separată pentru reminder fără legături.
+- payments: 4 rânduri; toate au project_id. contract_documents: 0 rânduri. quotation_items: 22 rânduri. quotation_projects: 2 rânduri.
+
+#### Concluzii pentru proiectarea RLS
+1. Nu s-a identificat în eșantionul agregat o problemă de concordanță client-proiect pentru tabelele verificate.
+2. Activities nu pot folosi doar project_id; trebuie să verifice client_id și permisiunea/scope-ul clientului.
+3. crm_reminders necesită rezolvare pe tipul și identificatorul entității legate; reminder-ele orfane nu pot fi expuse implicit tuturor angajaților.
+4. Numărul zero din contract_documents nu elimină necesitatea unei politici corecte pentru viitoarele înregistrări.
+5. Înainte de migrare trebuie extins auditul la legături indirecte și starea arhivată, inclusiv payments.contract_id, warranties.contract_id, quotations cu mai multe proiecte prin quotation_projects și obiectele Storage.
+
+Nu s-au modificat rânduri, relații, permisiuni sau politici în Supabase live.
