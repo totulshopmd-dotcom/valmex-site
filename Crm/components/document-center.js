@@ -8,6 +8,7 @@
   ["auth-service",base+"services/auth.js",()=>!!w.VALMEX_AUTH],
   ["permissions-service",base+"services/permissions.js",()=>!!w.VALMEX_PERMISSIONS],
   ["html2pdf","https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js",()=>!!w.html2pdf],
+  ["html2canvas","https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",()=>typeof w.html2canvas==="function"],
   ["qrcode","https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js",()=>!!w.QRCode],
   ["jszip","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",()=>!!w.JSZip],
   ["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>!!(w.jspdf&&w.jspdf.jsPDF)],
