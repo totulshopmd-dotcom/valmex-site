@@ -14,7 +14,7 @@
   ["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>!!(w.jspdf&&w.jspdf.jsPDF)],
   ["pdf-brand",base+"services/pdf-brand.js?v=20261212-standard1",()=>!!w.VALMEX_PDF_BRAND_HEADER],
   ["template",base+"components/document-center-template.js?v=20261213-flow2",()=>typeof w.VALMEX_DOCUMENT_CENTER_TEMPLATE==="string"],
-  ["runtime-flow12","https://raw.githubusercontent.com/totulshopmd-dotcom/valmex-site/main/Crm/components/document-center-runtime.js?v=20261213-flow12",()=>w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION==="20261213-flow12"],
+  ["runtime-flow12","https://raw.githubusercontent.com/totulshopmd-dotcom/valmex-site/3f816c96862407ce3a562fc2e33e8a4593ac7beb/Crm/components/document-center-runtime.js",()=>w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION==="20261213-flow12"],
   ["scanner",base+"components/document-scanner.js?v=20261213-center1",()=>!!d.querySelector('script[data-valmex-document-dep="scanner"][data-loaded="1"]')]
  ];
  const loaded=new Map();
@@ -31,7 +31,9 @@
    script.onerror=()=>reject(new Error("Nu s-a putut încărca dependența "+key+"."));
    if(!existing)d.head.appendChild(script);
   });
-  loaded.set(key,promise);return promise;
+  loaded.set(key,promise);
+  promise.catch(()=>{if(loaded.get(key)===promise)loaded.delete(key);});
+  return promise;
  }
  async function ensureDependencies(){
   for(const dep of deps)if(dep[0]!=="scanner")await load(dep);
