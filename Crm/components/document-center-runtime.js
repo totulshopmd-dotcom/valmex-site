@@ -723,11 +723,21 @@
     try{
      if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat.");
      await window.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
-     const worker=html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff",logging:false,windowWidth:794,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:["css"],before:".vmx-avans-copy-2"}}).from(holder.firstElementChild).toPdf();
-     const pdf=await worker.get("pdf");
-     const pageCount=pdf&&pdf.internal&&typeof pdf.internal.getNumberOfPages==="function"?pdf.internal.getNumberOfPages():0;
+     const JsPDF=window.jspdf&&window.jspdf.jsPDF;
+     if(typeof JsPDF!=="function"||typeof window.html2canvas!=="function")throw Error("Componentele de randare A4 nu sunt disponibile. Reîncarcă modulul Documente.");
+     const pages=[...holder.querySelectorAll(".vmx-avans-copy")];
+     if(pages.length!==2)throw Error("Șablonul confirmării trebuie să conțină exact două exemplare.");
+     const pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+     for(let i=0;i<pages.length;i++){
+      const canvas=await window.html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:"#fff",logging:false,width:794,height:1122,windowWidth:794,windowHeight:1122,scrollX:0,scrollY:0});
+      if(!canvas||!canvas.width||!canvas.height)throw Error("Exemplarul "+(i+1)+" nu a putut fi randat.");
+      if(i>0)pdf.addPage("a4","portrait");
+      pdf.addImage(canvas.toDataURL("image/jpeg",.98),"JPEG",0,0,210,297,undefined,"FAST");
+      canvas.width=1;canvas.height=1;
+     }
+     const pageCount=pdf.internal.getNumberOfPages();
      if(pageCount!==2)throw Error("Confirmarea trebuie să conțină exact 2 pagini A4. Generatorul a produs "+pageCount+" pagini; documentul nu a fost arhivat.");
-     const blob=await worker.outputPdf("blob");
+     const blob=pdf.output("blob");
      if(!blob||blob.size<1500)throw Error("PDF-ul nu a fost generat corect.");
      const header=new Uint8Array(await blob.slice(0,5).arrayBuffer());
      if(String.fromCharCode(...header)!=="%PDF-")throw Error("Fișierul generat nu este un PDF valid.");
