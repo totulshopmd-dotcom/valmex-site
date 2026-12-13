@@ -144,10 +144,12 @@ main.wrap{width:100%;min-width:0;max-width:none!important}
     <select id="statusFilter"><option value="">Toate statusurile</option><option value="planificare">Planificare</option><option value="in_lucru">În lucru</option><option value="finalizat">Finalizat</option><option value="suspendat">Suspendat</option><option value="anulat">Anulat</option></select>
     <button class="btn secondary" id="refreshBtn">Reîncarcă</button>
   </div>
-  <div class="tablebox"><div class="table-scroll"><table>
+  <div class="view-switch" role="group" aria-label="Mod de afișare proiecte"><button type="button" id="listViewBtn" class="active" aria-pressed="true">Listă</button><button type="button" id="boardViewBtn" aria-pressed="false">Etape / Kanban</button></div>
+  <div id="projectTableView" class="tablebox"><div class="table-scroll"><table>
     <thead><tr><th style="width:112px">Cod</th><th style="width:185px">Proiect</th><th style="width:155px">Client</th><th style="width:145px">Localitate / adresă</th><th style="width:112px">Responsabil</th><th style="width:132px">Perioadă</th><th style="width:108px">Status</th><th style="width:178px">Acțiuni</th></tr></thead>
     <tbody id="projectRows"><tr><td colspan="9" class="empty">Se încarcă proiectele...</td></tr></tbody>
   </table></div></div>
+  <div id="projectBoardView" class="project-board" hidden aria-label="Proiecte organizate pe etape"></div>
   <div id="feedback" role="status" aria-live="polite"></div>
 </main>
 <div class="overlay" id="projectOverlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -177,7 +179,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage,s
 const $=id=>document.getElementById(id);
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const statusNames={planificare:"Planificare",in_lucru:"În lucru",finalizat:"Finalizat",suspendat:"Suspendat",anulat:"Anulat"};
-let currentUser=null,currentProfile=null,projects=[],clients=[],profiles=[];
+let currentUser=null,currentProfile=null,projects=[],clients=[],profiles=[],projectView="list";
 const feedback=t=>$("feedback").textContent=t;
 
 function enableDashboardCreateOnly(){
@@ -245,9 +247,9 @@ function renderProjects(){
   const hay=[p.project_code,p.title,p.work_type,p.address,c?.client_code,c?.first_name,c?.last_name,c?.phone,c?.locality,m?.full_name].join(" ").toLocaleLowerCase("ro");
   return (!q||hay.includes(q))&&(!st||p.status===st);
  });
- if(!filtered.length){$("projectRows").innerHTML='<tr><td colspan="9" class="empty">Nu există proiecte care corespund căutării.</td></tr>';return;}
  const canEdit=["administrator","vanzari","responsabil_santier","montaj"].includes(currentProfile.role);
  const canDelete=currentProfile.role==="administrator";
+ if(!filtered.length){$("projectRows").innerHTML='<tr><td colspan="9" class="empty">Nu există proiecte care corespund căutării.</td></tr>';renderProjectBoard(filtered,canEdit);return;}
  $("projectRows").innerHTML=filtered.map(p=>{
   const c=clients.find(x=>x.id===p.client_id),m=profiles.find(x=>x.id===p.manager_id);
   const period=(p.estimated_start||p.estimated_end)?`${dateText(p.estimated_start)} – ${dateText(p.estimated_end)}`:"—";
@@ -269,6 +271,45 @@ ${canDelete?`<button class="action delete-action" data-delete="${escapeHtml(p.id
  }).join("");
  $("projectRows").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProject(b.dataset.edit)));
  $("projectRows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteProject(b.dataset.delete)));
+ renderProjectBoard(filtered,canEdit);
+}
+
+const PROJECT_STAGES=[["planificare","Planificare"],["in_lucru","În lucru"],["suspendat","Suspendat"],["finalizat","Finalizat"],["anulat","Anulat"]];
+function renderProjectBoard(rows,canEdit){
+ const host=$("projectBoardView");
+ host.innerHTML=PROJECT_STAGES.map(([key,label])=>{
+  const lane=rows.filter(p=>p.status===key);
+  const cards=lane.map(p=>{
+   const c=clients.find(x=>x.id===p.client_id),m=profiles.find(x=>x.id===p.manager_id);
+   return '<article class="project-card" data-project-card="'+escapeHtml(p.id)+'" draggable="'+canEdit+'">'+
+    '<div class="project-card-code">'+escapeHtml(p.project_code||"Fără cod")+'</div>'+
+    '<div class="project-card-title">'+escapeHtml(p.title||"Proiect fără denumire")+'</div>'+
+    '<div class="project-card-client">'+escapeHtml(c?c.first_name+" "+c.last_name:"Client indisponibil")+'</div>'+
+    '<div class="project-card-meta"><span>'+escapeHtml(p.work_type||"Lucrare nespecificată")+'</span><span>'+escapeHtml(m?.full_name||"Fără responsabil")+'</span></div>'+
+    '<a class="project-card-open" href="fisa-proiect.html?id='+encodeURIComponent(p.id)+'">Deschide fișa</a></article>';
+  }).join("");
+  return '<section class="project-lane" data-drop-status="'+key+'"><div class="project-lane-head"><span>'+label+'</span><span class="project-lane-count">'+lane.length+'</span></div><div class="project-lane-body" data-drop-status="'+key+'">'+(cards||'<div class="project-lane-empty">Nu sunt proiecte în această etapă</div>')+'</div></section>';
+ }).join("");
+ if(!canEdit)return;
+ let draggedId=null;
+ host.querySelectorAll("[data-project-card]").forEach(card=>{
+  card.addEventListener("dragstart",e=>{draggedId=card.dataset.projectCard;card.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",draggedId);});
+  card.addEventListener("dragend",()=>{card.classList.remove("dragging");host.querySelectorAll(".drag-over").forEach(x=>x.classList.remove("drag-over"));draggedId=null;});
+ });
+ host.querySelectorAll(".project-lane-body[data-drop-status]").forEach(lane=>{
+  lane.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move";lane.classList.add("drag-over");});
+  lane.addEventListener("dragleave",e=>{if(!lane.contains(e.relatedTarget))lane.classList.remove("drag-over");});
+  lane.addEventListener("drop",async e=>{
+   e.preventDefault();lane.classList.remove("drag-over");
+   const id=e.dataTransfer.getData("text/plain")||draggedId,next=lane.dataset.dropStatus,p=projects.find(x=>x.id===id);
+   if(!p||!next||p.status===next)return;
+   const {error}=await db.from("projects").update({status:next}).eq("id",id);
+   if(error){feedback("Statusul nu a putut fi modificat: "+error.message);return;}
+   p.status=next;
+   feedback("Proiectul "+(p.project_code||"")+" a fost mutat în etapa „"+(statusNames[next]||next)+"”.");
+   renderProjects();
+  });
+ });
 }
 
 function confirmProjectDeletion(project){
@@ -343,6 +384,9 @@ $("addBtn").addEventListener("click",()=>{if(["administrator","vanzari","respons
 $("closeModal").addEventListener("click",closeModal);$("cancelBtn").addEventListener("click",closeModal);
 $("projectOverlay").addEventListener("click",e=>{if(e.target===$("projectOverlay"))closeModal();});
 $("search").addEventListener("input",renderProjects);$("statusFilter").addEventListener("change",renderProjects);$("refreshBtn").addEventListener("click",loadProjects);
+function setProjectView(view){projectView=view;$("projectTableView").hidden=view!=="list";$("projectBoardView").hidden=view!=="board";$("listViewBtn").classList.toggle("active",view==="list");$("boardViewBtn").classList.toggle("active",view==="board");$("listViewBtn").setAttribute("aria-pressed",String(view==="list"));$("boardViewBtn").setAttribute("aria-pressed",String(view==="board"));}
+$("listViewBtn").addEventListener("click",()=>setProjectView("list"));
+$("boardViewBtn").addEventListener("click",()=>setProjectView("board"));
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html");});
 let projectLiveChannel=null,projectLiveTimer=null;
 function scheduleProjectLiveRefresh(){
