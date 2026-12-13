@@ -11,7 +11,7 @@
    const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
    const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
    const labels={oferta_client:"Ofertă pentru client",nota_recalculare:"Notiță / Recalculare ofertă",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
-   let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",offerProjectOptions=[],pendingDocumentOperation=null,lastGeneratedDocument=null,docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false,docCategoryFilter="all",previewDocumentRecord=null,previewBlob=null,previewUrl=null;
+   let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",offerProjectOptions=[],pendingDocumentOperation=null,lastGeneratedDocument=null,workflowResultVisible=false,docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false,docCategoryFilter="all",previewDocumentRecord=null,previewBlob=null,previewUrl=null;
    let pdfGenerationInProgress=false;
    function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
    function fullName(c){return [c?.first_name,c?.last_name].filter(Boolean).join(" ")}
@@ -189,7 +189,7 @@
 
    async function startDocumentFlow(operation){
     if(!canSeeDocs){toast("Contul nu are permisiunea de vizualizare a documentelor.");return}
-    $("documentHubStart").classList.remove("show");
+    $("documentHubStart").classList.remove("show");workflowResultVisible=false;lastGeneratedDocument=null;$("documentFlowResult").hidden=true;$("flowResultOpen").hidden=false;
     if(["avans","contract","deviz","nota_recalculare","act_predare_primire","garantie","upload_signed","invoice","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
     if(operation==="payment"&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
     if(context.source==="offer"&&offerProjectOptions.length){
@@ -457,7 +457,7 @@
    }
    function switchView(name){
     const result=$("documentFlowResult");if(result)result.hidden=true;
-    if(host.classList.contains("document-generation-mode")&&name==="documents"&&lastGeneratedDocument){
+    if(host.classList.contains("document-generation-mode")&&name==="documents"&&workflowResultVisible){
      root.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
      if(result)result.hidden=false;return;
     }
@@ -547,10 +547,18 @@
      const archivedDocumentId=documentId;
      $("uploadForm").reset();togglePaymentFields();
      if(archivedDocumentId)window.dispatchEvent(new CustomEvent("valmex:document-archived",{detail:{documentId:archivedDocumentId}}));
-     switchView(isPayment?"payments":"documents");
      toast(isPayment?"Încasarea a fost înregistrată și soldul proiectului a fost actualizat.":"Documentul a fost salvat și atașat fișei proiectului "+(selectedProject.project_code||"")+".");
-     try{await loadProjectData();}catch(refreshError){toast("Documentul a fost arhivat, dar lista nu s-a putut reîmprospăta. Apasă Reîncarcă.");}
-     if(archivedDocumentId){try{await openDocument(archivedDocumentId);}catch(openError){toast("Documentul este arhivat, dar previzualizarea nu s-a putut deschide.");}}
+     try{await loadProjectData();}catch(refreshError){toast("Datele au fost salvate, dar lista proiectului nu s-a putut reîmprospăta. Apasă Reîncarcă.");}
+     if(archivedDocumentId){
+      const archived=docs.find(d=>d.id===archivedDocumentId)||{id:archivedDocumentId,file_name:file?.name||null};
+      const labelNumber=archived.document_number||archived.file_name||file?.name||"document";
+      showWorkflowResult(archived,category,labelNumber,"Documentul "+labelNumber+" a fost salvat și atașat automat la dosarul proiectului.");
+      switchView("documents");
+      try{await openDocument(archivedDocumentId)}catch(openError){toast("Documentul este arhivat, dar previzualizarea nu s-a putut deschide.");}
+     }else if(isPayment){
+      showWorkflowResult(null,"confirmare_plata",money(amount),"Încasarea de "+money(amount)+" a fost înregistrată pentru proiectul selectat. Nu a fost atașat un fișier justificativ.");
+      switchView("documents");
+     }
     }catch(err){
      let cleanup=[];
      if(path&&!documentId&&!preserveUploadedFile)cleanup=await cleanupFailedUpload(path,null);
@@ -637,14 +645,15 @@
     return '<table style="width:100%;border-collapse:collapse;margin-top:20px;font-size:11px"><thead><tr style="background:#f2f3f5"><th style="padding:10px;text-align:left">Lucrare</th><th style="padding:10px;text-align:right">Cant.</th><th style="padding:10px;text-align:left">UM</th><th style="padding:10px;text-align:right">Preț unitar</th><th style="padding:10px;text-align:right">Total</th></tr></thead><tbody>'+items.map(x=>'<tr><td style="padding:9px;border-bottom:1px solid #eee">'+esc(x.name)+(x.description?'<br><small style="color:#777">'+esc(x.description)+'</small>':"")+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+Number(x.quantity).toLocaleString("ro-MD")+'</td><td style="padding:9px;border-bottom:1px solid #eee">'+esc(x.unit)+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+money(effectiveUnitPrice(x))+'</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">'+money(x.line_total??Number(x.quantity)*Number(x.unit_price))+'</td></tr>').join("")+'</tbody></table>';
    }
    function projectInfoHtml(){return '<div style="margin-top:25px;padding:14px;background:#f7f7f8;border-radius:8px;line-height:1.7;font-size:12px"><b>Beneficiar:</b> '+esc(fullName(selectedClient))+'<br><b>Telefon:</b> '+esc(selectedClient.phone)+'<br><b>Cod client:</b> '+esc(selectedClient.client_code)+'<br><b>Obiect:</b> '+esc(selectedProject.title)+'<br><b>Adresa:</b> '+esc(selectedProject.address||selectedClient.address||"—")+'<br><b>Cod proiect:</b> '+esc(selectedProject.project_code)+'<br><b>Tip proiect:</b> '+esc(selectedProject.work_type||"Acoperiș")+'</div>'}
-   function showWorkflowResult(saved,category,number){
+   function showWorkflowResult(saved,category,number,message){
     if(!host.classList.contains("document-generation-mode"))return;
-    lastGeneratedDocument=saved||null;
+    lastGeneratedDocument=saved||null;workflowResultVisible=true;
     const box=$("documentFlowResult");if(!box)return;
     $("documentFlowResultTitle").textContent=labels[category]||"Document VALMEX";
-    $("documentFlowResultMessage").textContent="Documentul "+number+" a fost generat și atașat automat la dosarul proiectului.";
+    $("documentFlowResultMessage").textContent=message||("Documentul "+number+" a fost generat și atașat automat la dosarul proiectului.");
     $("documentFlowResultClient").textContent=fullName(selectedClient)+" · "+(selectedClient.client_code||"");
     $("documentFlowResultProject").textContent=(selectedProject.project_code||"")+" · "+(selectedProject.title||"");
+    $("flowResultOpen").hidden=!saved?.id;
     box.hidden=false;
    }
    async function archiveGeneratedPdf(category,number,blob,extra={}){
