@@ -1,7 +1,7 @@
 /* VALMEX Document Center runtime — isolated mount, no page-level auto-init. */
 (function(w){
  'use strict';
- w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261213-flow10";
+ w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261213-flow11";
  w.VALMEX_DOCUMENT_CENTER_RUNTIME={
   async mount({host,root,context={},onClose=null}){
    if(!host||!root)throw new Error("Containerul de generare a documentelor lipsește.");
@@ -787,48 +787,60 @@
    }
    async function generateAdvanceConfirmation(){
     if(!canManageDocs||!selectedClient||!selectedProject){toast("Verifică permisiunile și selectarea clientului/proiectului.");return}
+    if(!window.jspdf?.jsPDF)throw Error("Biblioteca jsPDF nu este disponibilă. Reîncarcă modulul Documente.");
     const number=documentNumber("AV"),date=new Date().toISOString().slice(0,10);
-    const client=esc(fullName(selectedClient)),phone=esc(selectedClient.phone||"—"),locality=esc(selectedClient.locality||selectedClient.address||"—");
-    const project=esc(selectedProject.title||"Lucrări VALMEX"),address=esc(selectedProject.address||selectedClient.address||selectedClient.locality||"—");
-    const copy=n=>'<section class="vmx-avans-copy vmx-avans-copy-'+n+'" style="box-sizing:border-box;display:block;width:794px;height:1122px;min-height:1122px;max-height:1122px;padding:38px;background:#fff;color:#202124;font:14px Arial,sans-serif;position:relative;overflow:hidden;'+(n==="2"?"page-break-before:always;break-before:page;":"")+'">'+
-    window.VALMEX_PDF_BRAND_HEADER()+
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:10px"><h1 style="font-size:21px;line-height:1.25;margin:0;max-width:500px">CONFIRMARE DE ÎNCASARE A AVANSULUI</h1><div style="text-align:right;font-size:11px;line-height:1.8">Nr. '+esc(number)+'<br>Data: '+dateRO(date)+'<br><b>Exemplarul '+n+'/2</b></div></div>'+
-    '<p style="margin:28px 0 16px;line-height:1.6">Se confirmă primirea avansului de la următorul beneficiar:</p><div style="border:1px solid #d7d7d7;border-radius:7px;padding:14px 16px;line-height:2"><b>Beneficiar:</b> '+client+'<br><b>Telefon:</b> '+phone+'<br><b>Localitatea:</b> '+locality+'<br><b>Obiect / proiect:</b> '+project+'<br><b>Adresa lucrării:</b> '+address+'</div>'+
-    '<p style="margin:22px 0 8px;line-height:1.6">Avans pentru rezervarea și executarea lucrărilor menționate mai sus, în baza înțelegerii dintre părți.</p><div style="border:1.5px solid #999;border-radius:7px;padding:18px 16px;margin-top:18px"><div style="font-size:17px;font-weight:700">Suma primită: __________________________________ lei</div><div style="font-size:11px;color:#666;margin-top:8px">Suma se completează manual, la momentul încasării.</div></div>'+
-    '<div style="margin-top:22px;font-size:12px;line-height:1.8"><b>Modalitatea de plată:</b> &nbsp; □ Numerar &nbsp;&nbsp; □ Transfer bancar<br><b>Mențiuni:</b> ___________________________________________________________<br>______________________________________________________________________</div>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:38px;margin-top:52px;font-size:12px"><div><b>BENEFICIAR</b><div style="height:62px;border-bottom:1px solid #333"></div><div style="padding-top:7px">Nume și semnătură</div></div><div><b>PRESTATOR</b><div style="height:62px;border-bottom:1px solid #333"></div><div style="padding-top:7px">Dionisie Ciumac · semnătură</div></div></div>'+
-    '<div style="display:flex;justify-content:flex-end;margin-top:16px"><div style="width:112px;height:112px;border:1px solid #888;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#777;font-size:10px;line-height:1.5;padding:12px">LOC PENTRU<br>ȘTAMPILĂ<br><b style="color:#555">Î.I. CIUMAC DIONISIE</b></div></div>'+
-    '<div style="position:absolute;bottom:28px;left:56px;right:56px;border-top:1px solid #ddd;padding-top:8px;display:flex;justify-content:space-between;font-size:9px;color:#777"><span>VALMEX.MD · Î.I. Ciumac Dionisie</span><span>'+esc(selectedProject.project_code||"")+' · '+n+'/2</span></div></section>';
-    const surface=createPdfRenderSurface('<div style="display:block;width:794px;background:#fff">'+copy("1")+copy("2")+'</div>',"Se generează confirmarea de avans…");
-    const holder=surface.holder;
     const btn=root.querySelector('[data-operation="avans"]');if(btn)btn.disabled=true;
     try{
-     if(!window.html2canvas||!window.jspdf?.jsPDF)throw Error("Componentele de randare A4 nu sunt disponibile. Reîncarcă modulul Documente.");
-     await window.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
-     const JsPDF=window.jspdf&&window.jspdf.jsPDF;
-     if(typeof JsPDF!=="function"||typeof window.html2canvas!=="function")throw Error("Componentele de randare A4 nu sunt disponibile. Reîncarcă modulul Documente.");
-     const pages=[...holder.querySelectorAll(".vmx-avans-copy")];
-     if(pages.length!==2)throw Error("Șablonul confirmării trebuie să conțină exact două exemplare.");
-     const pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
-     for(let i=0;i<pages.length;i++){
-      const canvas=await window.html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:"#fff",logging:false,width:794,height:1122,windowWidth:794,windowHeight:1122,scrollX:0,scrollY:0});
-      if(!canvas||!canvas.width||!canvas.height||!pdfCanvasHasContent(canvas))throw Error("Exemplarul "+(i+1)+" nu a putut fi randat cu conținut vizibil.");
-      if(i>0)pdf.addPage("a4","portrait");
-      pdf.addImage(canvas.toDataURL("image/jpeg",.98),"JPEG",0,0,210,297,undefined,"FAST");
-      canvas.width=1;canvas.height=1;
-     }
-     const pageCount=pdf.internal.getNumberOfPages();
-     if(pageCount!==2)throw Error("Confirmarea trebuie să conțină exact 2 pagini A4. Generatorul a produs "+pageCount+" pagini; documentul nu a fost arhivat.");
+     const JsPDF=window.jspdf.jsPDF,pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+     const pageW=210,left=15,right=195,ink=[32,36,42],muted=[105,105,105],red=[227,6,19],line=[220,220,220];
+     const safe=v=>String(v??"—").replace(/\\s+/g," ").trim()||"—";
+     const client=safe(fullName(selectedClient)),phone=safe(selectedClient.phone),locality=safe(selectedClient.locality||selectedClient.address),project=safe(selectedProject.title||"Lucrări VALMEX"),address=safe(selectedProject.address||selectedClient.address||selectedClient.locality);
+     const drawPage=copyNo=>{
+      pdf.setFillColor(255,255,255);pdf.rect(0,0,pageW,297,"F");
+      pdf.setDrawColor(...red);pdf.setLineWidth(.8);pdf.line(left,29,right,29);
+      if(window.VALMEX_PDF_ICON_DATA){try{pdf.addImage(window.VALMEX_PDF_ICON_DATA,"PNG",left,10,14,14)}catch(e){console.warn("Iconul PDF VALMEX nu a putut fi inserat:",e)}}
+      pdf.setTextColor(...ink);pdf.setFont("helvetica","bold");pdf.setFontSize(20);pdf.text("VALMEX",32,17);
+      pdf.setTextColor(...red);pdf.setFontSize(7.5);pdf.text("ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE",32,22);
+      pdf.setTextColor(...muted);pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.text("valmex.md",right,12,{align:"right"});pdf.text("+373 780 26212",right,17,{align:"right"});pdf.text("Valmex.md@gmail.com",right,22,{align:"right"});
+      pdf.setTextColor(...ink);pdf.setFont("helvetica","bold");pdf.setFontSize(15);
+      pdf.text("CONFIRMARE DE ÎNCASARE A AVANSULUI",left,43,{maxWidth:128});
+      pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.text("Nr. "+number,right,39,{align:"right"});pdf.text("Data: "+dateRO(date),right,44,{align:"right"});pdf.text("Exemplarul "+copyNo+"/2",right,49,{align:"right"});
+      pdf.setFontSize(10);pdf.text("Se confirmă primirea avansului de la următorul beneficiar:",left,63);
+      const box=(y,label,value)=>{
+       pdf.setDrawColor(...line);pdf.setLineWidth(.25);pdf.roundedRect(left,y,180,13,1.5,1.5,"S");
+       pdf.setFont("helvetica","bold");pdf.setFontSize(9);pdf.setTextColor(...muted);pdf.text(label,left+4,y+5);
+       pdf.setFont("helvetica","normal");pdf.setTextColor(...ink);pdf.text(pdf.splitTextToSize(value,116).slice(0,2),left+59,y+5);
+      };
+      box(70,"Beneficiar:",client);box(85,"Telefon:",phone);box(100,"Localitatea:",locality);box(115,"Obiect / proiect:",project);box(130,"Adresa lucrării:",address);
+      pdf.setFont("helvetica","normal");pdf.setFontSize(9.5);pdf.setTextColor(...ink);
+      pdf.text(pdf.splitTextToSize("Avans pentru rezervarea și executarea lucrărilor menționate mai sus, în baza înțelegerii dintre părți.",178),left,157);
+      pdf.setDrawColor(150,150,150);pdf.setLineWidth(.45);pdf.roundedRect(left,171,180,25,2,2,"S");
+      pdf.setFont("helvetica","bold");pdf.setFontSize(12);pdf.text("Suma primită: __________________________________ lei",left+5,182);
+      pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(...muted);pdf.text("Suma se completează manual, la momentul încasării.",left+5,190);
+      pdf.setTextColor(...ink);pdf.setFontSize(9);pdf.text("Modalitatea de plată:     [  ] Numerar       [  ] Transfer bancar",left,210);
+      pdf.text("Mențiuni: ______________________________________________________________",left,223);
+      pdf.text("________________________________________________________________________",left,232);
+      pdf.setFont("helvetica","bold");pdf.setFontSize(9);pdf.text("BENEFICIAR",left,251);pdf.text("PRESTATOR",112,251);
+      pdf.setDrawColor(70,70,70);pdf.setLineWidth(.25);pdf.line(left,273,88,273);pdf.line(112,273,right,273);
+      pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(...muted);pdf.text("Nume și semnătură",left,278);pdf.text("Dionisie Ciumac · semnătură",112,278);
+      pdf.setDrawColor(...line);pdf.roundedRect(158,238,37,37,18,18,"S");pdf.setFontSize(7);pdf.text(["LOC PENTRU","ȘTAMPILĂ","Î.I. CIUMAC DIONISIE"],176.5,253,{align:"center"});
+      pdf.setDrawColor(...line);pdf.line(left,286,right,286);pdf.setFontSize(7);pdf.text("VALMEX.MD · Î.I. Ciumac Dionisie",left,291);pdf.text(safe(selectedProject.project_code)+" · "+copyNo+"/2",right,291,{align:"right"});
+     };
+     drawPage(1);pdf.addPage("a4","portrait");drawPage(2);
+     if(pdf.internal.getNumberOfPages()!==2)throw Error("Confirmarea trebuie să conțină exact două pagini A4.");
      const blob=pdf.output("blob");
-     if(!blob||blob.size<1500)throw Error("PDF-ul nu a fost generat corect.");
+     if(!blob||blob.size<2500)throw Error("PDF-ul generat este incomplet.");
      const header=new Uint8Array(await blob.slice(0,5).arrayBuffer());
-     if(String.fromCharCode(...header)!=="%PDF-")throw Error("Fișierul generat nu este un PDF valid.");
-     const saved=await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie"});
+     if(String.fromCharCode(...header)!=="%PDF-")throw Error("Fișierul rezultat nu este un PDF valid.");
+     const pdfBytes=new Uint8Array(await blob.arrayBuffer());
+     const pdfText=new TextDecoder("latin1").decode(pdfBytes);
+     if(!pdfText.includes("/Type /Page")||!pdfText.includes("/Subtype /Image")&&!pdfText.includes("CONFIRMARE"))throw Error("PDF-ul nu conține structura documentului.");
+     const saved=await archiveGeneratedPdf("confirmare_avans",number,blob,{copy_count:2,client_id:selectedClient.id,project_id:selectedProject.id,amount_handwritten:true,issuer:"Î.I. Ciumac Dionisie",renderer:"jspdf-vector",page_count:2});
      toast("Confirmarea avansului "+number+" a fost generată și atașată automat la proiectul "+(selectedProject.project_code||"")+".");switchView("documents");if(saved?.id)await openDocument(saved.id);
     }catch(e){console.error(e);toast("Nu s-a putut genera confirmarea avansului: "+(e.message||String(e)))}
-    finally{surface.remove();if(btn)btn.disabled=false}
+    finally{if(btn)btn.disabled=false}
    }
-   
+
    function closeNoteEditor(){$("noteModal").classList.remove("show")}
    function addNoteRow(item={}){
     const row=document.createElement("div");row.className="note-row";
