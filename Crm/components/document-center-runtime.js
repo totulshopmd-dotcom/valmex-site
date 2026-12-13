@@ -793,7 +793,7 @@
     try{
      const JsPDF=window.jspdf.jsPDF,pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
      const pageW=210,left=15,right=195,ink=[32,36,42],muted=[105,105,105],red=[227,6,19],line=[220,220,220];
-     const safe=v=>String(v??"—").replace(/\\s+/g," ").trim()||"—";
+     const safe=v=>String(v??"—").replace(/\s+/g," ").trim()||"—";
      const client=safe(fullName(selectedClient)),phone=safe(selectedClient.phone),locality=safe(selectedClient.locality||selectedClient.address),project=safe(selectedProject.title||"Lucrări VALMEX"),address=safe(selectedProject.address||selectedClient.address||selectedClient.locality);
      const drawPage=copyNo=>{
       pdf.setFillColor(255,255,255);pdf.rect(0,0,pageW,297,"F");
