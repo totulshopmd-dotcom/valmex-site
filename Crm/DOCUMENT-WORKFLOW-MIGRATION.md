@@ -99,3 +99,14 @@ A mount implementation is not considered ready until:
 
 ### Limitări rămase
 - Nu a fost efectuată încă testare reală în browser, cu sesiuni și roluri diferite, generare PDF, arhivare Supabase, Android/USB OTG sau printare. Ștergerea paginii vechi este făcută doar în branch-ul de lucru; nu se face merge în `main` până la testarea acestor fluxuri.
+
+## Integrated warranty issuance update
+
+- The warranty certificate action now opens inside the Document Center; the integrated flow no longer navigates to `garantii.html`.
+- Issuance remains administrator-only and requires a finalized project plus an attached handover/acceptance document.
+- The existing `valmex_issue_warranty` RPC remains the source of the unique warranty code and warranty record; no database schema or RLS changes were made.
+- The editor captures the acceptance date, work category, optional contract, Romanian and Russian warranty terms, covered works, exclusions, and optional manufacturer/material details.
+- The generated PDF contains two A4 pages (RO/RU), VALMEX PDF branding, a verification QR code on both pages, and is archived under the project using the existing `documents` table and `valmex-clienti` storage bucket.
+- The standalone warranty register link was removed from the Document Center. Existing legacy warranty records remain readable through the integrated project document list.
+- Static validation completed: runtime JavaScript parses, host-page inline scripts parse, all runtime ID selectors resolve in the component template, and no warranty creation redirect to `garantii.html` remains.
+- Browser, Supabase-authenticated, PDF-rendering, storage-archive, QR scan, and mobile/print tests are still pending.
