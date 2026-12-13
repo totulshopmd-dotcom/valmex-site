@@ -356,3 +356,26 @@ Această decizie este aprobată pentru proiectarea modelului de acces. Nu s-au m
 5. Teste pe sesiuni reale de angajați și administrator, inclusiv acces direct la API și URL-uri Storage.
 
 Nu s-au adăugat permisiuni noi, nu s-au schimbat roluri și nu s-au modificat politici/date în Supabase live.
+
+
+### Decizie aprobată — acces global și trierea înregistrărilor fără responsabil (13 decembrie 2026)
+- Administratorul este singurul rol cu acces global implicit la clienți și proiecte.
+- Clienții fără responsabil (clients.assigned_to IS NULL) sunt vizibili implicit numai administratorilor.
+- Proiectele fără responsabil și fără acces moștenit de la client sunt vizibile implicit numai administratorilor.
+- Angajații pot primi separat permisiunea clients.view_unassigned pentru vizualizarea clienților fără responsabil și projects.view_unassigned pentru vizualizarea proiectelor fără responsabil/acces moștenit.
+- Drepturile de vizualizare și repartizare sunt separate: clients.assign permite repartizarea/repartajarea clientului, iar projects.assign permite atribuirea/reatribuirea responsabilului principal al proiectului.
+- Permisiunile de triere/repartizare nu acordă acces global și nu înlocuiesc permisiunile normale de modul.
+- Repartizarea/repartajarea trebuie jurnalizată cu utilizatorul inițiator, responsabilul anterior, responsabilul nou, data și motivul opțional.
+- Un proiect cu responsabil principal sau cu responsabil de client părinte rămâne accesibil persoanei respective conform regulilor de scope aprobate anterior. Colaboratorii expliciți rămân limitați la proiectul autorizat.
+- Creatorul inițial nu păstrează acces automat după realocare; istoricul creatorului și al atribuirilor se păstrează.
+- Permisiunile noi trebuie implementate coerent în editorul de angajați, RPC/allowlist, helper-ele SQL, RLS, Storage și testele de acces. Nicio bifă UI nu acordă singură acces.
+- Această aprobare validează politica funcțională. Nu autorizează aplicarea migrărilor în Supabase live sau publicarea în producție.
+
+#### Pași tehnici următori
+1. Reverificarea datelor active fără responsabil și a relațiilor incomplete.
+2. Proiectarea tabelului de colaboratori/acces la proiect și a jurnalului de atribuire, fără a modifica assigned_to sau manager_id în afara fluxurilor explicite.
+3. Definirea helper-elor comune de scope și matricei complete CRUD pentru tabelele dependente și Storage.
+4. Pregătirea migrării și a testelor negative într-un mediu de test; validare cu sesiuni autentificate de administrator și angajat.
+5. Abia după trecerea testelor și backup verificat se poate solicita aprobarea separată pentru fereastra de mentenanță și aplicarea în producție.
+
+Nu s-au modificat roluri, permisiuni, politici, date sau migrări în proiectul Supabase live.
