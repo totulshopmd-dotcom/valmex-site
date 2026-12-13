@@ -976,16 +976,24 @@ function openHandover(){
  $("handoverModal").classList.add("show");
 }
 async function generateHandover(e){
- e.preventDefault();if(!canManageDocs){toast("Nu ai permisiunea de a genera acte de predare-primire.");return}if(!activeQuote||!selectedProject)return;
+ e.preventDefault();
+ const form=e.currentTarget,btn=form.querySelector('button[type="submit"]');
+ if(form.dataset.busy==="1")return;
+ if(!canManageDocs){toast("Nu ai permisiunea de a genera acte de predare-primire.");return}
+ if(!selectedClient||!selectedProject||selectedProject.client_id!==selectedClient.id||!activeQuote||!quoteItems.length){toast("Contextul clientului, proiectului sau ofertei nu este complet. Reîncarcă proiectul și selectează oferta acceptată.");return}
  const date=$("handoverDate").value;if(!date){toast("Indică data predării.");return}
- const actual=quoteItems.map((x,i)=>({...x,actual_quantity:Number(document.querySelector('[data-actual-qty="'+i+'"]').value)}));
+ const actual=quoteItems.map((x,i)=>({...x,actual_quantity:Number(document.querySelector('[data-actual-qty="'+i+'"]')?.value)}));
  if(actual.some(x=>!Number.isFinite(x.actual_quantity)||x.actual_quantity<0||x.actual_quantity>Number(x.quantity))){toast("Verifică cantitățile predate. Nu pot depăși cantitățile din oferta acceptată.");return}
  const notes=$("handoverNotes").value.trim(),number=documentNumber("AP");
  const rows=actual.map(x=>({...x,quantity:x.actual_quantity,line_total:x.actual_quantity*effectiveUnitPrice(x),unit_price:effectiveUnitPrice(x)}));
  const total=rows.reduce((s,x)=>s+Number(x.line_total||0),0);
  const content=projectInfoHtml()+'<p style="margin-top:25px;font-size:12px">VALMEX predă, iar beneficiarul confirmă primirea lucrărilor de mai jos, în limitele cantităților consemnate.</p>'+quoteLinesHtml(rows)+'<div style="text-align:right;margin-top:18px;font-size:15px;font-weight:bold">Valoarea lucrărilor predate: '+money(total)+'</div><div style="margin-top:22px;padding:13px;background:#f7f7f8;border-radius:8px;font-size:12px"><b>Obiecții / observații:</b><br>'+esc(notes||"Nu au fost consemnate obiecții la momentul predării.")+'</div><p style="font-size:11px;margin-top:15px">Oferta de referință: '+esc(activeQuote.quotation_code)+' · Data predării: '+dateRO(date)+'</p>';
- $("handoverModal").classList.remove("show");
- await makePdf(docShell("ACT DE PREDARE-PRIMIRE A LUCRĂRILOR",number,content), "act_predare_primire",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,acceptance_date:date,actual_items:actual.map(x=>({name:x.name,quantity:x.actual_quantity,unit:x.unit})),notes});
+ form.dataset.busy="1";if(btn){btn.disabled=true;btn.textContent="Se generează PDF…"}
+ try{
+  await makePdf(docShell("ACT DE PREDARE-PRIMIRE A LUCRĂRILOR",number,content), "act_predare_primire",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,acceptance_date:date,actual_items:actual.map(x=>({name:x.name,quantity:x.actual_quantity,unit:x.unit})),notes});
+  $("handoverModal").classList.remove("show");
+ }catch(err){console.error("VALMEX handover PDF error:",err);toast("Actul de predare-primire nu a putut fi generat sau arhivat: "+(err?.message||String(err))+". Datele formularului au fost păstrate; încearcă din nou după remedierea erorii.");}
+ finally{form.dataset.busy="0";if(btn){btn.disabled=false;btn.textContent="Generează actul PDF"}}
 }
 init().catch(e=>{console.error(e);toast("Eroare la pornirea modulului: "+e.message)});
 </script>
