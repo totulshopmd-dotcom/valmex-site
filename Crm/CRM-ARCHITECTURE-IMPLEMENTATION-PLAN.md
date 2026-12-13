@@ -561,3 +561,33 @@ Constatările sunt documentate pentru proiectarea securității. Nu s-au schimba
 - Inventarul nu este încă complet: trebuie inspectate integral verificările de autentificare/semnătură, apelanții și toate funcțiile rămase, inclusiv endpoint-urile tracker, push subscribe/unsubscribe și test-broadcast. Nu se trage concluzia că un endpoint este sigur doar din `verify_jwt` sau CORS.
 
 **Stadiu:** audit parțial al funcțiilor deployate. Nicio Edge Function nu a fost modificată sau redeployată; nu s-au schimbat date, RLS sau Storage.
+
+### Audit finalizat — Edge Functions rămase și suprafața publică (13 decembrie 2026)
+**Citire read-only a surselor deployate. Nu s-au făcut apeluri de test către endpoint-uri, nu s-au trimis notificări și nu s-au schimbat funcții.**
+
+#### Funcții tracker și push
+- `valmex-auto-tracker-event` v7 este endpoint public fără JWT obligatoriu. Verifică originea VALMEX, formatul visitor UUID, tipul evenimentului, segmentul și consimțământul transmis. Folosește cheia administrativă pentru a crea/actualiza vizitatori, evenimente și scoruri; conversia `lead_submit` este delegată unui RPC atomic. Nu operează direct asupra registrului `clients/projects` în codul inspectat. Validarea CORS/origin nu substituie verificarea datelor de intrare sau limitele anti-abuz.
+- `valmex-auto-tracker-click` v1 acceptă un `attempt_id` UUID și marchează ca accesată o trimitere existentă cu status sent. Endpoint-ul este public și se bazează pe caracterul greu de ghicit al identificatorului; trebuie verificat dacă RPC-ul/istoricul limitează asocierea și dacă un click poate fi atribuit doar încercării corecte.
+- `valmex-native-push-subscribe` v7 salvează abonamente și le poate lega de un visitor UUID. Protecția principală este originea browserului și validarea structurii abonamentului; acestea nu reprezintă autentificare a utilizatorului CRM. Datele sunt înregistrări de push publice, nu atribuiri de clienți.
+- `valmex-native-push-unsubscribe` v1 dezactivează abonamentul după endpoint URL, fără autentificare suplimentară în codul inspectat. Cunoașterea endpoint-ului poate permite dezactivarea abonamentului; recomandată verificare prin token de abonament/secret de dezabonare sau altă dovadă de posesie înainte de o schimbare viitoare.
+- `valmex-native-push-test` v7 validează Bearer token și profil admin activ înainte de testarea unui singur dispozitiv.
+- `valmex-auto-tracker-test-broadcast` v3 este dezactivată intenționat și răspunde HTTP 410; nu execută broadcast.
+- `valmex-auto-tracker-sender` v8 și `valmex-auto-tracker-dispatcher` v1 validează secretul cron prin RPC; sender-ul are și cale de autentificare admin pentru rulare manuală, iar expedierea folosește operații atomice de claim/limitare. `sender-preview` v2 și `worker-preview` v3 cer token și verifică profilul/rolul înainte de preview.
+- `valmex-auto-tracker-click`, subscribe și unsubscribe nu acordă acces la clienți/proiecte și trebuie tratate separat de RLS-ul CRM.
+
+#### Inventar Edge Functions
+Au fost inventariate 17 funcții active:
+`admin-manage-employees`, `github-repo-bridge`, `valmex-auto-tracker-click`, `valmex-auto-tracker-dispatcher`, `valmex-auto-tracker-event`, `valmex-auto-tracker-sender`, `valmex-auto-tracker-sender-preview`, `valmex-auto-tracker-test-broadcast`, `valmex-auto-tracker-worker-preview`, `valmex-chat-api`, `valmex-fcm-events`, `valmex-lead-intake`, `valmex-native-push-send`, `valmex-native-push-subscribe`, `valmex-native-push-test`, `valmex-native-push-unsubscribe`, `valmex-reminder-push`.
+- `verify_jwt=false` apare la mai multe funcții. Pentru funcțiile publice, unele validează explicit token, secret cron sau origine și altele folosesc contract public de consimțământ; verificarea trebuie făcută după modelul endpoint-ului, nu doar după flag.
+- Funcțiile care folosesc service role ocolesc RLS în operațiile lor server-side. Pentru operațiile CRM trebuie să valideze identitatea apelantului, rolul, scope-ul entității și dreptul destinatarului la notificare. Funcțiile publice de tracker/push nu trebuie să poată modifica responsabilul unui client/proiect.
+- CORS și verificarea headerului Origin nu sunt mecanisme de autorizare; cererile non-browser pot falsifica headerul. Operațiile sensibile trebuie să aibă dovadă de autentificare/posesie și validare server-side.
+- Acesta este un audit static al surselor deployate disponibile în Supabase Management MCP. Nu include testare dinamică, verificarea tuturor apelanților din site, analiza completă a tuturor RPC-urilor tracker sau verificarea secretelor/configurațiilor.
+
+#### Priorități de remediere
+1. Înainte de migrarea scope: sincronizarea sursei `admin-manage-employees` v24 cu repository-ul și alinierea allowlist-urilor UI, Edge Function și RPC SQL.
+2. Definirea helper-elor comune de scope și aplicarea lor la RLS, Storage, RPC și notificările CRM.
+3. Restricționarea funcțiilor de notificare astfel încât destinatarul să fie autorizat la momentul trimiterii, nu doar entitatea să fie activă.
+4. Separat de arhitectura CRM: revizuirea autentificării pentru dezabonarea push și a legării click-urilor tracker.
+5. Teste negative cu sesiuni autentificate și apeluri API directe înainte de orice deploy.
+
+**Stadiu:** inventarul tuturor celor 17 funcții active a fost obținut și sursele rămase relevante au fost inspectate static. Nu s-a făcut testare dinamică și nu s-au modificat funcții, permisiuni, date, RLS sau Storage.
