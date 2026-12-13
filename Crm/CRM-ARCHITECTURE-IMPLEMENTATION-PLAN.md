@@ -510,3 +510,14 @@ Nu s-au modificat rânduri, relații, permisiuni sau politici în Supabase live.
 - Această confirmare privește strict administrarea colaboratorilor. Nu reprezintă confirmarea propunerii separate privind vizibilitatea și repartizarea înregistrărilor neatribuite.
 
 **Stadiu:** decizia este aprobată și documentată. Nu s-au creat permisiuni, tabele, funcții sau politici în Supabase live.
+### Inventar suplimentar — căutare scrieri atribuire în repository (13 decembrie 2026)
+- Căutarea statică a scrierilor directe a reconfirmat UPDATE-ul generic din Crm/clienti.html și cele două fluxuri de editare proiect din Crm/proiecte.html și Crm/fisa-proiect.html.
+- Crm/oferte.html conține UPDATE-uri de cleanup pentru arhivarea proiectului/clientului creat de RPC atunci când finalizarea ofertei eșuează. Acest flux trebuie protejat la refactorizare: cleanup-ul nu trebuie să atingă proiectul/clientul preexistent ales explicit.
+- supabase/functions/valmex-chat-api/index.ts construiește datele clientului importat din chat cu assigned_to egal responsabilului conversației sau angajatului curent. Este o atribuire inițială backend, nu o schimbare de responsabil existent; trebuie păstrată doar dacă utilizatorul curent are dreptul de a crea/importa clientul și dacă responsabilul rezultat este valid și activ.
+- phone/phone-data.js doar citește assigned_to; webhook-ul Moldcell copiază responsabilul clientului în phone_calls.assigned_to. Această copiere privește înregistrarea apelului, nu modifică assigned_to pe client.
+- Căutarea în codul indexat GitHub nu poate garanta inventarierea tuturor scripturilor externe, codului deployat separat sau referințelor din build-uri. Verificarea funcțiilor Edge deployate rămâne necesară.
+
+### Decizie aplicată în model — administrarea colaboratorilor
+- Confirmare utilizator: numai administratorul poate acorda și revoca accesul colaboratorilor la proiecte.
+- Accesul colaboratorilor rămâne strict la proiectul desemnat; nu oferă acces la toate proiectele clientului și nu schimbă responsabilul principal.
+- Această decizie nu aprobă automat propunerea separată privind vizibilitatea/repartizarea clienților și proiectelor neatribuite.
