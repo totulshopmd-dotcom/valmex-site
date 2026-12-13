@@ -21,7 +21,7 @@ import java.io.IOException;
 
 public class CrmWebViewActivity extends Activity {
     private static final String ACTION_USB_PERMISSION = "md.valmex.scanner.CRM_USB_PERMISSION";
-    private static final String CRM_URL = "https://valmex.md/Crm/documente.html";
+    private static final String CRM_URL = "https://valmex.md/Crm/oferte.html";
     private UsbManager usb;
     private UsbDevice printer;
     private WebView web;
