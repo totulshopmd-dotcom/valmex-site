@@ -455,3 +455,23 @@ Nu s-au modificat roluri, permisiuni, politici, date sau migrări în proiectul 
 
 #### Stadiu
 Modelul de date și regulile de scope sunt documentate ca proiect tehnic. Nu s-au creat tabele, indexuri, funcții, politici sau grants în Supabase. Următoarea etapă este inventarul de excepții relaționale și dependențele frontend/RPC pentru atribuire, înainte de redactarea migrării de test.
+### Audit frontend — modificări directe ale responsabililor (13 decembrie 2026)
+**Verificare statică pe ramura de mentenanță. Nu s-au modificat fișierele aplicației și nu s-au executat operații în CRM.**
+
+- Crm/clienti.html: formularul de editare include assigned_to în același payload cu datele clientului și execută direct UPDATE pe clients. În forma actuală, schimbarea responsabilului nu este o operație separată și nu scrie un jurnal dedicat.
+- Crm/proiecte.html: formularul de editare include manager_id în payload și execută direct UPDATE pe projects. Schimbarea responsabilului principal este amestecată cu editarea generală a proiectului.
+- Crm/fisa-proiect.html: formularul de editare a proiectului include manager_id ca un câmp generic de tip person și salvează modificările proiectului direct prin UPDATE. Există deci cel puțin două puncte UI de unde poate fi schimbat manager_id.
+- Crm/phone/phone-data.js: listClients poate filtra local după assignedTo numai dacă apelantul transmite filtrul; findClientsByPhone caută clienți după telefon fără filtru local de responsabil. Aceste funcții trebuie să rămână protejate de RLS și nu pot fi considerate mecanism de autorizare.
+- Crm/garantii.html și alte pagini care încarcă liste de clienți/proiecte trebuie reverificate după aplicarea scope-ului; lista vizibilă prin RLS trebuie să fie singura sursă pentru selectoare.
+- Crm/oferte.html conține operații de actualizare și cleanup asupra ofertelor/proiectelor. Înainte de schimbarea RPC-ului de ofertă manuală trebuie testat că cleanup-ul nu arhivează un proiect existent selectat și că nu șterge entități preexistente.
+
+#### Modificări obligatorii înainte de migrarea RLS
+1. Separarea acțiunii de repartizare client de formularul general: câmpul assigned_to nu trebuie să poată fi schimbat printr-un UPDATE generic.
+2. Separarea acțiunii de repartizare proiect de editarea generală: manager_id nu trebuie să poată fi schimbat prin UPDATE generic.
+3. Înlocuirea ambelor actualizări directe cu operații server-side controlate care verifică clients.assign / projects.assign, destinatarul activ și scrierea atomică în crm_assignment_history.
+4. Păstrarea celorlalte câmpuri de profil/proiect editabile prin fluxul existent, fără a include coloanele de responsabil în payload.
+5. Actualizarea UI pentru afișarea istoricului responsabililor și confirmarea schimbării înainte de salvare.
+6. Revizuirea deep-link-urilor, telefoniei și selectorilor după realocare: utilizatorul vechi nu trebuie să poată vedea entitatea doar fiindcă pagina era deja deschisă sau ID-ul este cunoscut.
+
+#### Limită de implementare
+Acest audit identifică punctele frontend confirmate, dar nu demonstrează că toate Edge Functions, integrările sau scripturile externe au fost inventariate. Înainte de migrare trebuie căutate și verificate toate scrierile în assigned_to și manager_id din întregul repository și din funcțiile deployate. Nu se schimbă încă UI-ul sau RPC-urile până la completarea inventarului și testelor.
