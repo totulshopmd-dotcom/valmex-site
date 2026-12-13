@@ -849,7 +849,31 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 #dashboard-reference-bottom #recentActivity .recent-empty{min-height:72px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
 #dashboard-reference-bottom #recentActivity .recent-empty .btn{cursor:pointer}
 </style>
-</head><body>
+<style id="vmx-dashboard-chart-motion-v2">
+#dashboard-reference-main .vmx-chart-svg{overflow:visible}
+#dashboard-reference-main .vmx-chart-bar{animation:vmxBarRiseV2 .85s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--bar-index)*65ms)}
+@keyframes vmxBarRiseV2{from{transform:scaleY(0);opacity:.25}to{transform:scaleY(1);opacity:1}}
+#dashboard-reference-main .vmx-chart-value{opacity:0;animation:vmxLabelRevealV2 .4s ease-out both;animation-delay:calc(var(--bar-index)*65ms + 380ms)}
+@keyframes vmxLabelRevealV2{to{opacity:1}}
+#dashboard-reference-main .vmx-chart-area{opacity:0;animation:vmxAreaRevealV2 .9s ease-out .12s both}
+@keyframes vmxAreaRevealV2{to{opacity:1}}
+#dashboard-reference-main .vmx-chart-line{stroke-dasharray:1200;stroke-dashoffset:1200;animation:vmxLineDrawV2 1.2s cubic-bezier(.22,.75,.25,1) .12s forwards}
+@keyframes vmxLineDrawV2{to{stroke-dashoffset:0}}
+#dashboard-reference-main .vmx-chart-point{opacity:0;transform-box:fill-box;transform-origin:center;animation:vmxPointRevealV2 .32s cubic-bezier(.2,.8,.2,1) both}
+#dashboard-reference-main .vmx-chart-point:nth-of-type(1){animation-delay:.38s}
+#dashboard-reference-main .vmx-chart-point:nth-of-type(2){animation-delay:.47s}
+#dashboard-reference-main .vmx-chart-point:nth-of-type(3){animation-delay:.56s}
+#dashboard-reference-main .vmx-chart-point:nth-of-type(4){animation-delay:.65s}
+#dashboard-reference-main .vmx-chart-point:nth-of-type(5){animation-delay:.74s}
+#dashboard-reference-main .vmx-chart-point:nth-of-type(6){animation-delay:.83s}
+@keyframes vmxPointRevealV2{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}
+#dashboard-reference-main .vmx-donut-wrap{animation:vmxDonutEnterV2 .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vmxDonutEnterV2{from{opacity:0;transform:scale(.88) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+#dashboard-reference-main .vmx-donut-segment{animation:vmxDonutSegmentV2 .65s ease-out both;transition:stroke-width .22s ease,filter .22s ease}
+@keyframes vmxDonutSegmentV2{from{opacity:.15;stroke-width:3}to{opacity:1}}
+#dashboard-reference-main .vmx-donut-segment:hover{stroke-width:18;filter:drop-shadow(0 1px 3px #17203335)}
+@media(prefers-reduced-motion:reduce){#dashboard-reference-main .vmx-chart-bar,#dashboard-reference-main .vmx-chart-value,#dashboard-reference-main .vmx-chart-area,#dashboard-reference-main .vmx-chart-line,#dashboard-reference-main .vmx-chart-point,#dashboard-reference-main .vmx-donut-wrap,#dashboard-reference-main .vmx-donut-segment{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}}
+</style></head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
 <nav class="nav" id="crmMainNavigation"><div id="crmRegistryNavigation"></div></nav>
