@@ -52,6 +52,34 @@
  function defaultDue(){
   const x=new Date();x.setDate(x.getDate()+1);x.setHours(10,0,0,0);return localInputValue(x);
  }
+ function initOfferTimeDrum(value){
+  const dateInput=modal.querySelector('#vmx-reminder-offer-date');
+  const parts=(value||defaultDue()).split('T'),date=parts[0],time=(parts[1]||'10:00').split(':');
+  dateInput.value=date;
+  const state={hour:Math.max(0,Math.min(23,Number(time[0])||0)),minute:Math.max(0,Math.min(59,Number(time[1])||0))};
+  const render=key=>{
+   const root=modal.querySelector('[data-drum="'+key+'"] .vmx-drum-items'),count=key==='hour'?24:60,current=state[key];
+   root.innerHTML='';
+   for(let offset=-2;offset<=2;offset++){
+    const n=(current+offset+count)%count,item=d.createElement('div');item.className='vmx-drum-item'+(offset===0?' selected':'');
+    item.textContent=String(n).padStart(2,'0');
+    item.style.transform='rotateX('+(offset*-18)+'deg) translateZ('+(Math.max(0,2-Math.abs(offset))*2)+'px)';
+    item.style.opacity=String(1-Math.abs(offset)*.19);root.appendChild(item);
+   }
+  };
+  const set=(key,delta)=>{const count=key==='hour'?24:60;state[key]=(state[key]+delta+count)%count;render(key);};
+  ['hour','minute'].forEach(key=>{
+   const drum=modal.querySelector('[data-drum="'+key+'"]');
+   drum.querySelector('button:first-child').onclick=()=>set(key,-1);
+   drum.querySelector('button:nth-of-type(2)').onclick=()=>set(key,1);
+   const win=drum.querySelector('.vmx-drum-window');let startY=null;
+   win.onwheel=e=>{e.preventDefault();set(key,e.deltaY>0?1:-1)};
+   win.onpointerdown=e=>{startY=e.clientY;win.setPointerCapture?.(e.pointerId)};
+   win.onpointerup=e=>{if(startY===null)return;const delta=e.clientY-startY;if(Math.abs(delta)>8)set(key,delta<0?Math.max(1,Math.round(-delta/30)):-Math.max(1,Math.round(delta/30)));startY=null};
+   render(key);
+  });
+  return ()=>dateInput.value+'T'+String(state.hour).padStart(2,'0')+':'+String(state.minute).padStart(2,'0');
+ }
  function entityType(ctx){
   const t=ctx.entityType||'general';
   return ({quotation:'offer',offer:'offer',project:'project',client:'client',form:'form',employee:'employee',task:'task'})[t]||'client';
@@ -74,9 +102,31 @@
      <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Mesaj / acțiune</label>
      <textarea id="vmx-reminder-message" required maxlength="700" rows="3" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;resize:vertical"></textarea>
      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Data și ora</label><input id="vmx-reminder-date" type="datetime-local" required style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px"></div>
+      <div id="vmx-reminder-native-time"><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Data și ora</label><input id="vmx-reminder-date" type="datetime-local" required style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px"></div>
+      <div id="vmx-reminder-offer-time" hidden style="grid-column:1/-1">
+       <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Data reamintirii</label>
+       <input id="vmx-reminder-offer-date" type="date" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;border:1px solid #d7dce3;border-radius:10px;background:#fff">
+       <label style="display:block;font-size:12px;font-weight:700;margin:12px 0 6px">Ora reamintirii</label>
+       <div class="vmx-time-drum" aria-label="Selectarea orei reamintirii">
+        <div class="vmx-drum" data-drum="hour"><button type="button" aria-label="Ora precedentă">⌃</button><div class="vmx-drum-window"><div class="vmx-drum-items"></div></div><button type="button" aria-label="Ora următoare">⌄</button><small>ORĂ</small></div>
+        <span class="vmx-drum-colon">:</span>
+        <div class="vmx-drum" data-drum="minute"><button type="button" aria-label="Minut precedent">⌃</button><div class="vmx-drum-window"><div class="vmx-drum-items"></div></div><button type="button" aria-label="Minut următor">⌄</button><small>MINUTE</small></div>
+       </div>
+      </div>
       <div><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Responsabil</label><select id="vmx-reminder-assignee" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;background:#fff"></select></div>
      </div>
+     <style>
+      #vmx-reminder-modal .vmx-time-drum{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;background:#f7f8fa;border:1px solid #e6e9ee;border-radius:14px}
+      #vmx-reminder-modal .vmx-drum{width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+      #vmx-reminder-modal .vmx-drum button{width:100%;height:25px;border:0;border-radius:7px;background:#eceff3;color:#4b5563;font-size:17px;font-weight:800;line-height:1}
+      #vmx-reminder-modal .vmx-drum-window{height:92px;width:100%;overflow:hidden;perspective:260px;position:relative;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+      #vmx-reminder-modal .vmx-drum-items{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-style:preserve-3d}
+      #vmx-reminder-modal .vmx-drum-item{height:30px;min-height:30px;width:100%;display:grid;place-items:center;font-size:21px;font-weight:750;font-variant-numeric:tabular-nums;color:#87909c;transition:transform .12s,opacity .12s,color .12s}
+      #vmx-reminder-modal .vmx-drum-item.selected{font-size:27px;color:#e30613;font-weight:850}
+      #vmx-reminder-modal .vmx-drum small{font-size:9px;font-weight:800;letter-spacing:1px;color:#788392}
+      #vmx-reminder-modal .vmx-drum-colon{font-size:28px;font-weight:850;color:#e30613;margin-top:-12px}
+      @media(max-width:480px){#vmx-reminder-modal .vmx-time-drum{padding:8px 5px;gap:8px}#vmx-reminder-modal .vmx-drum{width:82px}}
+     </style>
      <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Titlu reamintire</label>
      <input id="vmx-reminder-title" maxlength="180" required style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px">
      <div id="vmx-reminder-error" role="status" style="min-height:20px;color:#b42318;font-size:12px;margin-top:8px"></div>
@@ -107,7 +157,14 @@
   activeContext=ctx||{};ensureModal();const t=entityType(activeContext),st=sourceType(activeContext);
   const assignee=activeContext.assignedTo||((t==='employee')?activeContext.entityId:userId);
   modal.querySelector('#vmx-reminder-context').textContent=(activeContext.entityLabel||({client:'Client',offer:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină'}[t]||'CRM'))+' · '+(activeContext.recordLabel||activeContext.entityId||'Înregistrare nouă');
-  fillTemplates(t);modal.querySelector('#vmx-reminder-date').value=defaultDue();
+  fillTemplates(t);
+  const isOffer=t==='offer';
+  modal.querySelector('#vmx-reminder-native-time').hidden=isOffer;
+  modal.querySelector('#vmx-reminder-date').required=!isOffer;
+  modal.querySelector('#vmx-reminder-offer-time').hidden=!isOffer;
+  modal.querySelector('#vmx-reminder-offer-date').required=isOffer;
+  const getOfferDateTime=isOffer?initOfferTimeDrum(defaultDue()):null;
+  if(!isOffer)modal.querySelector('#vmx-reminder-date').value=defaultDue();
   const assigneeSelect=modal.querySelector('#vmx-reminder-assignee');
   assigneeSelect.innerHTML=profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||p.id)+'</option>').join('');
   if(!profiles.some(p=>p.id===assignee)&&assignee)assigneeSelect.insertAdjacentHTML('afterbegin','<option value="'+esc(assignee)+'">Responsabil selectat</option>');
@@ -128,8 +185,8 @@
   e.preventDefault();if(busy)return;busy=true;
   const saveBtn=modal.querySelector('#vmx-reminder-save'),errorBox=modal.querySelector('#vmx-reminder-error');saveBtn.disabled=true;saveBtn.textContent='Se salvează...';errorBox.textContent='';
   try{
-   const ctx=activeContext,t=entityType(ctx),st=sourceType(ctx),value=modal.querySelector('#vmx-reminder-date').value;
-   const due=new Date(value);if(!value||Number.isNaN(due.getTime())||due<=new Date())throw new Error('Alege o dată și o oră viitoare.');
+   const ctx=activeContext,t=entityType(ctx),st=sourceType(ctx),value=t==='offer'?modal.querySelector('#vmx-reminder-offer-date').value+'T'+(modal.querySelector('[data-drum="hour"] .vmx-drum-item.selected')?.textContent||'10')+':'+(modal.querySelector('[data-drum="minute"] .vmx-drum-item.selected')?.textContent||'00'):modal.querySelector('#vmx-reminder-date').value;
+   const due=new Date(value);if(!value||value.startsWith('T')||Number.isNaN(due.getTime())||due<=new Date())throw new Error('Alege o dată și o oră viitoare.');
    const message=modal.querySelector('#vmx-reminder-message').value.trim(),title=modal.querySelector('#vmx-reminder-title').value.trim();
    if(!message||!title)throw new Error('Completează titlul și mesajul reamintirii.');
    const row={
@@ -144,7 +201,7 @@
    };
    const {error}=await db.from('crm_reminders').insert(row);if(error)throw error;
    await loadExisting();errorBox.style.color='#16803c';errorBox.textContent='Reamintirea a fost salvată.';
-   modal.querySelector('#vmx-reminder-date').value=defaultDue();
+   if(t==='offer')initOfferTimeDrum(defaultDue());else modal.querySelector('#vmx-reminder-date').value=defaultDue();
   }catch(err){errorBox.style.color='#b42318';errorBox.textContent=err.message||String(err)}
   finally{busy=false;saveBtn.disabled=false;saveBtn.textContent='Salvează reamintirea'}
  }
