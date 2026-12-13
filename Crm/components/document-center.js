@@ -11,8 +11,8 @@
   ["jszip","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",()=>!!w.JSZip],
   ["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>!!(w.jspdf&&w.jspdf.jsPDF)],
   ["pdf-brand",base+"services/pdf-brand.js?v=20261212-standard1",()=>!!w.VALMEX_PDF_BRAND_HEADER],
-  ["scanner",base+"components/document-scanner.js?v=20261208-4",()=>!!w.VALMEXScanner],
-  ["runtime",base+"components/document-center-runtime.js",()=>!!w.VALMEX_DOCUMENT_CENTER_RUNTIME]
+  ["runtime",base+"components/document-center-runtime.js",()=>!!w.VALMEX_DOCUMENT_CENTER_RUNTIME],
+  ["scanner",base+"components/document-scanner.js?v=20261213-center1",()=>!!w.VALMEXScanner]
  ];
  const loaded=new Map();
  function load(dep){
@@ -41,9 +41,11 @@
   const template=await response.text();
   const shadow=host.shadowRoot||host.attachShadow({mode:"open"});
   shadow.innerHTML=template;
+  w.__VALMEX_DOCUMENT_CENTER_ROOT=shadow;
+  await load(deps.find(x=>x[0]==="scanner"));
   const runtime=w.VALMEX_DOCUMENT_CENTER_RUNTIME;
   const instance=await runtime.mount({host,root:shadow,context:{clientId,projectId,operation,source}});
-  const api={destroy(){instance.destroy();host.__valmexDocumentCenter=null;},root:shadow};
+  const api={destroy(){instance.destroy();if(w.__VALMEX_DOCUMENT_CENTER_ROOT===shadow)w.__VALMEX_DOCUMENT_CENTER_ROOT=null;host.__valmexDocumentCenter=null;},root:shadow};
   host.__valmexDocumentCenter=api;
   return api;
  }
