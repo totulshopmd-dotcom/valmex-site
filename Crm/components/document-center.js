@@ -13,7 +13,7 @@
   ["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>!!(w.jspdf&&w.jspdf.jsPDF)],
   ["pdf-brand",base+"services/pdf-brand.js?v=20261212-standard1",()=>!!w.VALMEX_PDF_BRAND_HEADER],
   ["template",base+"components/document-center-template.js?v=20261213-flow1",()=>typeof w.VALMEX_DOCUMENT_CENTER_TEMPLATE==="string"],
-  ["runtime-flow8",base+"components/document-center-runtime.js?v=20261213-flow8",()=>w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION==="20261213-flow8"],
+  ["runtime-flow9",base+"components/document-center-runtime.js?v=20261213-flow9",()=>w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION==="20261213-flow9"],
   ["scanner",base+"components/document-scanner.js?v=20261213-center1",()=>!!d.querySelector('script[data-valmex-document-dep="scanner"][data-loaded="1"]')]
  ];
  const loaded=new Map();
