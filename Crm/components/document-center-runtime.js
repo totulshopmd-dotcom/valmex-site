@@ -695,13 +695,37 @@
    }
    async function makePdf(html,category,number,extra){
     if(pdfGenerationInProgress)throw Error("Un alt document PDF se generează deja. Așteaptă finalizarea acestuia.");
-    if(!window.html2pdf)throw Error("Generatorul PDF nu s-a încărcat. Reîncarcă pagina.");
+    if(!window.html2canvas||!window.jspdf?.jsPDF)throw Error("Componentele de randare PDF nu s-au încărcat. Reîncarcă modulul Documente.");
     pdfGenerationInProgress=true;
-    const holder=document.createElement("div");holder.style.position="fixed";holder.style.left="-10000px";holder.style.top="0";holder.innerHTML=addValmexPdfIcon(html);document.body.appendChild(holder);window.VALMEX_PDF_APPLY_STANDARD(holder);
+    const holder=document.createElement("div");
+    holder.style.cssText="position:fixed;left:0;top:0;width:794px;max-width:794px;margin:0;padding:0;background:#fff;color:#202124;z-index:-1;pointer-events:none;overflow:visible";
+    holder.innerHTML=addValmexPdfIcon(html);document.body.appendChild(holder);window.VALMEX_PDF_APPLY_STANDARD(holder);
     try{
      await window.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
-     const blob=await html2pdf().set({margin:0,filename:number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["avoid-all","css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
-     if(!blob||blob.size<1000)throw Error("PDF-ul generat este incomplet.");
+     const target=holder.firstElementChild;
+     if(!target)throw Error("Conținutul documentului lipsește.");
+     const canvas=await window.html2canvas(target,{scale:2,useCORS:true,backgroundColor:"#fff",logging:false,width:794,windowWidth:794,scrollX:0,scrollY:0});
+     if(!canvas||!canvas.width||!canvas.height)throw Error("Conținutul documentului nu a putut fi randat.");
+     const ctx=canvas.getContext("2d");
+     const sample=ctx.getImageData(Math.floor(canvas.width*.5),Math.min(80,canvas.height-1),1,1).data;
+     const hasInk=(()=>{const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;for(let i=0;i<data.length;i+=160)if(data[i]<235||data[i+1]<235||data[i+2]<235)return true;return false})();
+     if(!hasInk)throw Error("Randarea a produs o pagină albă. Documentul nu a fost arhivat.");
+     const JsPDF=window.jspdf.jsPDF,pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+     const pagePixelHeight=Math.floor(canvas.width*297/210);
+     const pageCount=Math.max(1,Math.ceil(canvas.height/pagePixelHeight));
+     for(let page=0;page<pageCount;page++){
+      const start=page*pagePixelHeight,height=Math.min(pagePixelHeight,canvas.height-start);
+      const slice=document.createElement("canvas");slice.width=canvas.width;slice.height=height;
+      slice.getContext("2d").drawImage(canvas,0,start,canvas.width,height,0,0,canvas.width,height);
+      if(page>0)pdf.addPage("a4","portrait");
+      const renderedHeight=height*210/canvas.width;
+      pdf.addImage(slice.toDataURL("image/jpeg",.98),"JPEG",0,0,210,renderedHeight,undefined,"FAST");
+      slice.width=1;slice.height=1;
+     }
+     canvas.width=1;canvas.height=1;
+     if(pdf.internal.getNumberOfPages()!==pageCount)throw Error("Numărul paginilor PDF nu corespunde randării.");
+     const blob=pdf.output("blob");
+     if(!blob||blob.size<1500)throw Error("PDF-ul generat este incomplet.");
      const saved=await archiveGeneratedPdf(category,number,blob,extra);toast((labels[category]||"Documentul")+" "+number+" a fost generat și atașat automat la proiectul "+(selectedProject.project_code||"")+".");switchView("documents");if(saved?.id)await openDocument(saved.id);
     }finally{holder.remove();pdfGenerationInProgress=false}
    }
