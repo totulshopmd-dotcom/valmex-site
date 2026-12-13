@@ -152,6 +152,7 @@ main.wrap{width:100%;min-width:0;max-width:none!important}
 .project-card-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid #f0f1f3;color:#737b87;font-size:10px}
 .project-card-open{display:inline-flex;margin-top:10px;color:#202631;text-decoration:none;font-size:11px;font-weight:800;border:1px solid #e3e5e8;border-radius:7px;padding:7px 9px}
 .project-card-open:hover{border-color:var(--red);color:var(--red)}
+.project-card-status-label{display:block;margin-top:10px;color:#777;font-size:10px;font-weight:700}.project-card-status{width:100%;margin-top:5px;padding:7px 8px;border:1px solid #e3e5e8;border-radius:7px;background:#fff;font-size:11px;color:#252a33}
 .project-lane-empty{padding:15px 8px;text-align:center;color:#9299a3;font-size:11px;border:1px dashed #d5d9df;border-radius:9px}
 .project-board[hidden],#projectTableView[hidden]{display:none!important}
 @media(max-width:760px){.project-board{grid-template-columns:repeat(5,minmax(245px,82vw));margin-right:-12px;padding-right:12px}.view-switch{width:100%}.view-switch button{flex:1}}
@@ -308,11 +309,24 @@ function renderProjectBoard(rows,canEdit){
     '<div class="project-card-title">'+escapeHtml(p.title||"Proiect fără denumire")+'</div>'+
     '<div class="project-card-client">'+escapeHtml(c?c.first_name+" "+c.last_name:"Client indisponibil")+'</div>'+
     '<div class="project-card-meta"><span>'+escapeHtml(p.work_type||"Lucrare nespecificată")+'</span><span>'+escapeHtml(m?.full_name||"Fără responsabil")+'</span></div>'+
+    (canEdit?'<label class="project-card-status-label">Mută în etapă<select class="project-card-status" data-card-status="'+escapeHtml(p.id)+'" aria-label="Schimbă etapa proiectului">'+PROJECT_STAGES.map(([v,n])=>'<option value="'+v+'"'+(v===p.status?' selected':'')+'>'+n+'</option>').join("")+'</select></label>':'')+
     '<a class="project-card-open" href="fisa-proiect.html?id='+encodeURIComponent(p.id)+'">Deschide fișa</a></article>';
   }).join("");
   return '<section class="project-lane" data-drop-status="'+key+'"><div class="project-lane-head"><span>'+label+'</span><span class="project-lane-count">'+lane.length+'</span></div><div class="project-lane-body" data-drop-status="'+key+'">'+(cards||'<div class="project-lane-empty">Nu sunt proiecte în această etapă</div>')+'</div></section>';
  }).join("");
  if(!canEdit)return;
+ host.querySelectorAll("[data-card-status]").forEach(select=>{
+  select.addEventListener("change",async()=>{
+   const p=projects.find(x=>x.id===select.dataset.cardStatus),next=select.value;
+   if(!p||!next||p.status===next)return;
+   select.disabled=true;
+   const {error}=await db.from("projects").update({status:next}).eq("id",p.id);
+   if(error){feedback("Statusul nu a putut fi modificat: "+error.message);select.value=p.status;select.disabled=false;return;}
+   p.status=next;
+   feedback("Proiectul "+(p.project_code||"")+" a fost mutat în etapa „"+(statusNames[next]||next)+"”.");
+   renderProjects();
+  });
+ });
  let draggedId=null;
  host.querySelectorAll("[data-project-card]").forEach(card=>{
   card.addEventListener("dragstart",e=>{draggedId=card.dataset.projectCard;card.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",draggedId);});
