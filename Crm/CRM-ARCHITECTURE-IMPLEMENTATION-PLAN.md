@@ -358,18 +358,21 @@ Această decizie este aprobată pentru proiectarea modelului de acces. Nu s-au m
 Nu s-au adăugat permisiuni noi, nu s-au schimbat roluri și nu s-au modificat politici/date în Supabase live.
 
 
-### Decizie aprobată — acces global și trierea înregistrărilor fără responsabil (13 decembrie 2026)
-- Administratorul este singurul rol cu acces global implicit la clienți și proiecte.
-- Clienții fără responsabil (clients.assigned_to IS NULL) sunt vizibili implicit numai administratorilor.
-- Proiectele fără responsabil și fără acces moștenit de la client sunt vizibile implicit numai administratorilor.
-- Angajații pot primi separat permisiunea clients.view_unassigned pentru vizualizarea clienților fără responsabil și projects.view_unassigned pentru vizualizarea proiectelor fără responsabil/acces moștenit.
-- Drepturile de vizualizare și repartizare sunt separate: clients.assign permite repartizarea/repartajarea clientului, iar projects.assign permite atribuirea/reatribuirea responsabilului principal al proiectului.
-- Permisiunile de triere/repartizare nu acordă acces global și nu înlocuiesc permisiunile normale de modul.
+### Decizie aprobată — acces și repartizare pentru înregistrările fără responsabil (13 decembrie 2026)
+**Confirmată de utilizator: numai administratorul poate vedea și repartiza înregistrările fără responsabil. Această decizie înlocuiește orice propunere anterioară care permitea angajaților acces separat la înregistrările neatribuite.**
+
+- Administratorul are acces global la clienți și proiecte, inclusiv la cele fără responsabil.
+- Clienții fără responsabil (`clients.assigned_to IS NULL`) sunt vizibili numai administratorului.
+- Proiectele fără responsabil și fără acces moștenit de la clientul părinte sunt vizibile numai administratorului.
+- Angajații văd numai clienții atribuiți lor și proiectele la care au acces prin responsabilitatea clientului părinte, prin `projects.manager_id` sau prin colaborarea explicită activă la acel proiect.
+- Angajații nu primesc permisiuni de tip `clients.view_unassigned` sau `projects.view_unassigned`; aceste excepții nu fac parte din modelul aprobat.
+- Numai administratorul poate atribui sau realoca responsabilul clientului (`clients.assigned_to`) și responsabilul principal al proiectului (`projects.manager_id`). Angajații nu pot efectua aceste operații.
+- Vizualizarea și repartizarea sunt controale distincte. Accesul de administrator la înregistrările neatribuite nu trebuie confundat cu accesul angajaților la înregistrările atribuite.
 - Repartizarea/repartajarea trebuie jurnalizată cu utilizatorul inițiator, responsabilul anterior, responsabilul nou, data și motivul opțional.
 - Un proiect cu responsabil principal sau cu responsabil de client părinte rămâne accesibil persoanei respective conform regulilor de scope aprobate anterior. Colaboratorii expliciți rămân limitați la proiectul autorizat.
 - Creatorul inițial nu păstrează acces automat după realocare; istoricul creatorului și al atribuirilor se păstrează.
-- Permisiunile noi trebuie implementate coerent în editorul de angajați, RPC/allowlist, helper-ele SQL, RLS, Storage și testele de acces. Nicio bifă UI nu acordă singură acces.
-- Această aprobare validează politica funcțională. Nu autorizează aplicarea migrărilor în Supabase live sau publicarea în producție.
+- Modificarea responsabililor trebuie validată server-side și jurnalizată atomic. Nicio bifă UI sau filtrare locală nu acordă singură acces.
+- Decizia aprobă politica funcțională, dar nu autorizează aplicarea migrărilor în Supabase live sau publicarea în producție.
 
 #### Pași tehnici următori
 1. Reverificarea datelor active fără responsabil și a relațiilor incomplete.
