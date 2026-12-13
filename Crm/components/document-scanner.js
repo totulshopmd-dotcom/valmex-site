@@ -110,6 +110,7 @@
       if(form.requestSubmit)form.requestSubmit();else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
     }catch(e){status("Eroare la pregătirea salvării: "+e.message);alert("Documentul nu a putut fi pregătit pentru salvare: "+e.message);}
   }
+  window.VALMEX_DOCUMENT_SCANNER_RESET=function(){pages=[];scanInProgress=false;if(scanTimeout){clearTimeout(scanTimeout);scanTimeout=null;}hidePdf();render();};
   document.addEventListener("DOMContentLoaded",panel);
   if(document.readyState!=="loading")panel();
 })();
