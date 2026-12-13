@@ -51,3 +51,28 @@ The runtime also routes warranty creation to `garantii.html`; that workflow is a
 - Branch: `refactor/document-center-integration-2026-12-13`
 - No application files have been modified yet.
 - This inventory records verified call sites and guards against prematurely deleting the legacy page.
+
+
+## Additional runtime inspection (second pass)
+
+The runtime contains 27 top-level functions and approximately 235 calls through its local ID helper. It also accesses the document outside the workflow root (20 selector calls, 10 body-class accesses and several elements created directly under `document.body`). Therefore a safe component conversion requires a deliberate root-scoping pass, not a simple string replacement.
+
+The runtime's initialization currently binds:
+- permission state from `VALMEX_AUTH.requireSession()` and `profile.permissions`;
+- client/project context and the document picker;
+- upload and payment forms;
+- quotation selection and the estimate/contract/handover flows;
+- preview, download, print and client archive actions.
+
+The project sheet already has a separate document upload path backed by its own `documents` table integration. This must not be replaced or duplicated. The integrated workflow should call the shared generator for generated PDFs and retain the existing project-sheet upload path for ordinary files until both are unified safely.
+
+## Safe extraction boundary
+
+The first reusable component must contain the operation picker and the operation forms/modals, but not the standalone document register, global client/project registry filters, dashboard header or archive-wide navigation. The caller supplies a validated project context; the component must not ask the user to reselect a client/project when opened from an offer or project sheet.
+
+A mount implementation is not considered ready until:
+- every element lookup is scoped to the component root;
+- all runtime selectors and event handlers are instance-safe;
+- cleanup removes listeners and revokes temporary object URLs;
+- permission checks are repeated at operation time, not only at mount;
+- generated PDFs are archived to the existing client/project record before the UI reports success.
