@@ -171,3 +171,33 @@ Pregătirea unei propuneri de model de acces și a matricei RLS pe fiecare tabel
 - Căutarea exactă a numelui funcției în repository nu a returnat apeluri frontend. Acest lucru reduce riscul unui flux activ, dar nu demonstrează că nu există apel dintr-o funcție externă/Edge Function sau dintr-un build separat.
 - `valmex_create_manual_offer` și `valmex_link_measurement_to_project` au EXECUTE pentru `authenticated`; validarea lor server-side trebuie inclusă în remedierea scope.
 - Nu s-a revocat niciun grant și nu s-a modificat nicio funcție live.
+
+
+### Audit relații DB și starea RLS — 13 decembrie 2026
+**Sursă:** catalog PostgreSQL live, interogări exclusiv read-only. Nu s-au executat DDL/DML și nu s-au modificat politici.
+
+#### Relații confirmate prin chei externe
+- projects.client_id → clients.id; projects.manager_id și projects.created_by → profiles.id.
+- documents.client_id → clients.id; documents.project_id → projects.id; documents.related_document_id → documents.id.
+- quotations.client_id → clients.id; quotations.project_id → projects.id; quotation_projects leagă ofertele de proiecte cu două FK și ștergere CASCADE.
+- contracts.client_id → clients.id; contracts.project_id → projects.id; contracts.quotation_id → quotations.id; contracts.document_id → documents.id.
+- payments.project_id → projects.id; payments.contract_id → contracts.id; payments.document_id → documents.id.
+- warranties.client_id → clients.id; warranties.project_id → projects.id; warranties.contract_id → contracts.id; warranties.acceptance_document_id → documents.id.
+- measurements, project_photos, interventions, tasks și activities au relații explicite spre client/proiect. project_materials și work_sessions sunt legate de proiect.
+- crm_reminders poate avea relații către client, proiect și ofertă; unele relații sunt SET NULL la ștergerea entității. contract_documents depinde de contract.
+- Politicile și viitoarele helper-e trebuie să trateze și relațiile indirecte: payment → contract → project, contract_document → contract → project, quotation_item → quotation → project și warranty → project/client.
+
+#### Starea RLS
+- RLS este activ pe tabelele verificate: clients, projects, documents, quotations, quotation_items, quotation_projects, contracts, contract_documents, payments, warranties, measurements, project_photos, project_materials, interventions, tasks, activities și crm_reminders.
+- FORCE ROW LEVEL SECURITY este dezactivat pe toate tabelele verificate. Proprietarul tabelei poate ocoli RLS; testarea trebuie făcută cu sesiuni reale authenticated și nu prin conexiunea privilegiată de audit.
+- Activarea RLS singură nu garantează restricție pe înregistrare. Politicile existente permit încă acces larg în funcție de permisiunea de modul.
+
+#### Consecințe tehnice
+1. Nu este suficient să se adauge un tabel project_access; trebuie asigurat accesul coerent prin fiecare relație directă și indirectă, inclusiv Storage.
+2. Tabelele care au numai project_id trebuie să verifice proiectul; cele cu client_id și project_id ambele trebuie să respingă inconsistența când proiectul nu aparține clientului indicat.
+3. Înregistrările fără project_id sau cu relații istorice incomplete nu trebuie să devină automat vizibile tuturor. Necesită reguli explicite de migrare/izolare și un raport de excepții înainte de activarea politicilor stricte.
+4. quotation_projects are CASCADE către ambele părți; operațiile de ștergere/arhivare și restaurare trebuie testate pentru a evita pierderea legăturilor ofertă-proiect.
+5. Deoarece RLS nu este FORCE, testele și verificările de securitate trebuie rulate ca utilizatori CRM obișnuiți, nu ca proprietar de tabel sau service role.
+
+#### Stadiu
+Auditul relațiilor și al stării RLS este documentat. Nu se creează încă migrarea de restricționare: trebuie finalizate inventarul de politici pe fiecare tabel, regulile pentru date istorice fără proiect și matricea de operațiuni CRUD înainte de redactarea unei migrații atomice.
