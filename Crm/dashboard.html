@@ -1007,7 +1007,6 @@ async function loadDashboardChatAlerts(){
  }
 }
 $("refreshChatAlerts")?.addEventListener("click",loadDashboardChatAlerts);
-$("refreshChatAlerts")?.addEventListener("click",loadDashboardChatAlerts);
 async function loadTodayItems(){
  const host=$("todayItems");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),limit=new Date(today);limit.setDate(limit.getDate()+7);const overdueLimit=new Date(now);overdueLimit.setDate(overdueLimit.getDate()-30);
