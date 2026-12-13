@@ -708,9 +708,13 @@ async function makePrintdocBlob(){
  if(!source||!source.innerHTML.trim())throw new Error('Conținutul ofertei PDF este gol.');
  const wrap=document.createElement('div');
  wrap.setAttribute('aria-hidden','true');
- wrap.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;min-height:297mm;margin:0;padding:0;box-sizing:border-box;z-index:-1;background:#fff;color:#171717;font-family:Arial,Helvetica,sans-serif;display:block;visibility:visible;opacity:1;pointer-events:none;';
+ wrap.style.cssText='position:fixed;left:0;top:0;width:210mm;min-height:297mm;margin:0;padding:0;box-sizing:border-box;z-index:2147483646;background:#fff;color:#171717;font-family:Arial,Helvetica,sans-serif;display:block;visibility:visible;opacity:1;pointer-events:none;overflow:visible;';
+ const cover=document.createElement('div');
+ cover.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(255,255,255,.98);display:flex;align-items:center;justify-content:center;padding:20px;font:600 14px Arial,sans-serif;color:#202124;';
+ cover.textContent='Se pregătește documentul PDF…';
  document.body.appendChild(wrap);
- const cleanSelectors=['.top','header','.live-tag','.progress','.bottom','#nav','.screen-only','#archive','#settingsPanel','#settingsBtn','.dashboard-link'];
+ document.body.appendChild(cover);
+ const cleanSelectors=['.top','header:not([data-valmex-pdf-brand])','.live-tag','.progress','.bottom','#nav','.screen-only','#archive','#settingsPanel','#settingsBtn','.dashboard-link'];
  try{
   const {jsPDF}=window.jspdf;
   const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
@@ -743,7 +747,7 @@ async function makePrintdocBlob(){
   const header=new Uint8Array(await blob.slice(0,5).arrayBuffer());
   if(String.fromCharCode(...header)!=='%PDF-')throw new Error('Fișierul generat nu are format PDF valid.');
   return blob;
- }finally{wrap.remove();}
+ }finally{cover.remove();wrap.remove();}
 }
 async function makePdfBlob(kind='client'){
  if(kind==='internal'&&!requireInternalCosts())throw new Error('Accesul la costurile interne nu este permis.');
