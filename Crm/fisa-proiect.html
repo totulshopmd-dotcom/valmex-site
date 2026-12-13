@@ -156,7 +156,7 @@ main.wrap{display:block;width:100%;max-width:1300px;margin:0 auto;padding-left:c
  <section class="panel section" id="sec-warranty"><h2>Garanții</h2><div class="actions"><button class="btn red" onclick="openForm('warranty')">＋ Adaugă garanție</button></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Tip</th><th>Început</th><th>Sfârșit</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="warrantyRows"></tbody></table></div><h2 style="margin-top:22px">Intervenții</h2><div class="actions"><button class="btn red" onclick="openForm('intervention')">＋ Înregistrează intervenție</button></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Intervenție</th><th>Prioritate</th><th>Programare</th><th>Status</th><th>Responsabil</th><th>Acțiuni</th></tr></thead><tbody id="interventionRows"></tbody></table></div></section>
 </main>
 <div class="modal" id="modal"><div class="dialog"><div class="dialoghead"><h2 id="modalTitle">Adaugă înregistrare</h2><button class="close" onclick="closeForm()">×</button></div><form id="dataForm"><div class="fields" id="formFields"></div><div class="formactions"><button type="button" class="btn light" onclick="closeForm()">Șterge</button><button class="btn red" type="submit">Salvează</button></div></form></div></div>
-<div id="documentCenterOverlay" hidden><div class="dc-shell"><div class="dc-bar"><span>VALMEX · Documente proiect</span><button type="button" onclick="closeProjectDocumentCenter()">Închide ×</button></div><div id="documentCenterHost"></div></div></div>
+<div id="documentCenterOverlay" hidden><div class="dc-shell"><div class="dc-bar"><span>VALMEX · Generare document</span><button type="button" onclick="closeProjectDocumentCenter()">Închide ×</button></div><div id="documentCenterHost"></div></div></div>
 <script>
 const SUPABASE_URL="https://qejnbbzhpvfjeqzwotwt.supabase.co";
 const SUPABASE_KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov";
@@ -172,7 +172,7 @@ async function launchProjectDocumentOperation(operation){
  const overlay=$("documentCenterOverlay"),host=$("documentCenterHost");overlay.hidden=false;
  try{
   if(!window.VALMEX_DOCUMENT_CENTER)throw new Error("Componenta Documente nu este încărcată. Reîncarcă fișa proiectului.");
-  window.__VALMEX_PROJECT_DOCUMENT_CENTER=await window.VALMEX_DOCUMENT_CENTER.mount({host,clientId:client.id,projectId:project.id,operation,source:"project"});
+  window.__VALMEX_PROJECT_DOCUMENT_CENTER=await window.VALMEX_DOCUMENT_CENTER.mount({host,clientId:client.id,projectId:project.id,operation,source:"project",onClose:closeProjectDocumentCenter});
  }catch(error){overlay.hidden=true;host.replaceChildren();alert("Document Center nu a putut fi deschis: "+(error.message||error));}
 }
 function closeProjectDocumentCenter(){
@@ -564,6 +564,6 @@ async function setupProjectSheetLiveSync(){
 initialize().then(setupProjectSheetLiveSync).catch(error=>say("Sincronizarea fișei nu a pornit: "+error.message));
 </script>
 <script src="components/persistent-nav.js?v=20261211-iframefix"></script>
-<script src="components/document-center.js?v=20261213-mount1"></script>
+<script src="components/document-center.js?v=20261213-flow1"></script>
 <script src="action-icons.js?v=20261206-5" defer></script>
 </body></html>
