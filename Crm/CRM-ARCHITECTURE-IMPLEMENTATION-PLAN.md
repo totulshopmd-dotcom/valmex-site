@@ -707,3 +707,17 @@ Aceste verificări de rol sunt potrivite operațiilor administrative, dar trebui
 4. Păstrarea grants-urilor necesare fluxului numai după testarea versiunilor corectate; nu se revocă în bloc EXECUTE.
 
 **Stadiu:** constatări adăugate planului din ramura de mentenanță. Nu s-a aplicat nicio schimbare în Supabase live și nu s-a făcut deploy.
+
+### Decizie aprobată — accesul la înregistrările neatribuite
+
+**Confirmare explicită a utilizatorului: 13 decembrie 2026.**
+
+- Numai administratorul poate vedea clienții și proiectele fără responsabil și le poate repartiza.
+- Angajații nu văd înregistrările neatribuite.
+- Angajații văd clienții atribuiți lor și proiectele la care au acces prin responsabilitatea principală sau colaborare activă.
+- Permisiunea de modul (de exemplu `clients.view` sau `projects.view`) nu acordă singură acces la toate înregistrările.
+- Înregistrările fără responsabil rămân administrabile doar de administrator până la repartizare.
+- Repartizarea și schimbarea responsabilului sunt operații administrative, auditate; creatorul înregistrării nu păstrează accesul doar pentru că a creat-o.
+- Colaboratorii au acces doar la proiectul pentru care administratorul le-a acordat drepturi, nu la fișa clientului sau la alte proiecte.
+
+Această regulă este aprobată pentru proiectarea arhitecturii. Aplicarea ei în Supabase live rămâne condiționată de migrare, backup, teste de acces și autorizare explicită pentru fereastra de mentenanță.
