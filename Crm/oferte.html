@@ -358,7 +358,7 @@ async function updateOfferStage(q,nextStatus,button){
  const previous=(q.linkedProjects||[]).map(p=>({id:p.id,status:p.status}));
  try{
   if(!projectIds.length)throw new Error("Oferta nu are proiecte asociate.");
-  const {error:projectError}=await db.from("projects").update({status:nextStatus==="in_lucru"?"in_lucru":"finalizat",updated_at:new Date().toISOString()}).in("id",projectIds);
+  const {error:projectError}=await db.from("projects").update({status:nextStatus==="in_lucru"?"in_lucru":"finalizat"}).in("id",projectIds);
   if(projectError)throw projectError;
   const {error:quoteError}=await db.from("quotations").update({status:nextStatus,updated_at:new Date().toISOString()}).eq("id",q.id);
   if(quoteError){
