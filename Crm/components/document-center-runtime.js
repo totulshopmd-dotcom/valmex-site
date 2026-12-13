@@ -415,11 +415,15 @@
      const {data,error}=await db.storage.from("valmex-clienti").download(d.storage_path);
      if(error||!data)throw error||Error("Fișierul lipsește din arhivă.");
      if(previewUrl)URL.revokeObjectURL(previewUrl);
-     previewDocumentRecord=d;previewBlob=data;previewUrl=URL.createObjectURL(data);
+     /* Supabase may return application/octet-stream; Android Chrome then shows only its generic PDF placeholder inside the iframe. Normalize the PDF MIME type before creating the object URL. */
+     const isPdf=/\.pdf$/i.test(d.file_name||"")||["confirmare_avans","contract","deviz","garantie","nota_recalculare","act_predare_primire"].includes(d.category);
+     const previewData=isPdf&&String(data.type||"").toLowerCase()!=="application/pdf"
+      ?new Blob([data],{type:"application/pdf"}):data;
+     previewDocumentRecord=d;previewBlob=previewData;previewUrl=URL.createObjectURL(previewData);
      $("docPreviewTitle").textContent=d.file_name||labels[d.category]||"Document VALMEX";
      $("docPreviewMeta").textContent=(labels[d.category]||d.category||"Document")+" · "+(d.document_number||"fără număr")+" · "+dateRO(d.document_date||d.created_at?.slice(0,10));
      const frame=$("docPreviewFrame");let frameReady=null;
-     if(forPrint&&!(window.VALMEXScanner&&typeof window.VALMEXScanner.printPdf==="function"&&String(data.type||"").toLowerCase().includes("pdf"))){
+     if(forPrint&&!(window.VALMEXScanner&&typeof window.VALMEXScanner.printPdf==="function"&&String(previewData.type||"").toLowerCase().includes("pdf"))){
       frameReady=new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;resolve()};frame.onload=finish;setTimeout(finish,1800)});
      }else frame.onload=null;
      frame.src=previewUrl;$("docPreviewModal").classList.add("show");
