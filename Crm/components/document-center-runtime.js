@@ -669,9 +669,18 @@
     const {data:existing,error:existingError}=await db.from("documents").select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,created_at,uploaded_by").eq("project_id",selectedProject.id).eq("category",category).eq("document_number",number).limit(1).maybeSingle();
     if(existingError)throw existingError;
     if(existing){
-     const cached=docs.find(d=>d.id===existing.id);
-     if(!cached){docs.unshift(existing);renderStats();renderDocs()}
-     const result=cached||existing;showWorkflowResult(result,category,number);return result;
+     const existingPath=existing.storage_path||path;
+     const {error:repairUploadError}=await db.storage.from("valmex-clienti").upload(existingPath,blob,{contentType:"application/pdf",upsert:true});
+     if(repairUploadError)throw Error("Documentul există în registru, dar PDF-ul nu a putut fi reparat în arhivă: "+repairUploadError.message);
+     const {data:verifiedBlob,error:verifyError}=await db.storage.from("valmex-clienti").download(existingPath);
+     if(verifyError||!verifiedBlob||verifiedBlob.size<1500)throw Error("PDF-ul a fost reîncărcat, dar verificarea arhivei a eșuat: "+(verifyError?.message||"fișier incomplet"));
+     const mergedMetadata={...(existing.metadata||{}),...extra};
+     const {data:updated,error:updateError}=await db.from("documents").update({metadata:mergedMetadata,verification_status:"generated"}).eq("id",existing.id).select("id,client_id,project_id,file_name,storage_path,category,document_number,document_date,version,metadata,verification_status,created_at,uploaded_by").single();
+     if(updateError)throw updateError;
+     const cachedIndex=docs.findIndex(d=>d.id===existing.id);
+     if(cachedIndex>=0)docs[cachedIndex]=updated;else docs.unshift(updated);
+     renderStats();renderDocs();showWorkflowResult(updated,category,number);
+     return updated;
     }
     const {error:up}=await db.storage.from("valmex-clienti").upload(path,blob,{contentType:"application/pdf",upsert:false});if(up)throw up;
     const previous=docs.filter(d=>d.project_id===selectedProject.id&&d.category===category).sort((a,b)=>Number(b.version||1)-Number(a.version||1))[0]||null;
