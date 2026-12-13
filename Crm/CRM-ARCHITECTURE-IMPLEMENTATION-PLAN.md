@@ -498,3 +498,15 @@ Acest audit identifică punctele frontend confirmate, dar nu demonstrează că t
 5. Înainte de migrare trebuie extins auditul la legături indirecte și starea arhivată, inclusiv payments.contract_id, warranties.contract_id, quotations cu mai multe proiecte prin quotation_projects și obiectele Storage.
 
 Nu s-au modificat rânduri, relații, permisiuni sau politici în Supabase live.
+### Decizie aprobată — administrarea colaboratorilor proiectelor (13 decembrie 2026)
+**Confirmată de utilizator: numai administratorul poate acorda sau revoca accesul colaboratorilor la proiecte.**
+
+- Permisiunea propusă `projects.manage_access` nu se acordă angajaților în etapa inițială; operația este rezervată administratorului.
+- Administratorul poate adăuga sau revoca un colaborator pentru un proiect individual.
+- Orice acordare/revocare trebuie înregistrată cu utilizatorul care a efectuat operația, utilizatorul vizat, proiectul și data/ora; revocarea păstrează istoricul.
+- Colaboratorul primește acces numai la proiectul indicat și la înregistrările care aparțin acelui proiect, conform regulilor comune de scope. Nu primește automat acces la fișa completă a clientului sau la alte proiecte.
+- Calitatea de colaborator nu schimbă `projects.manager_id` și nu acordă dreptul de a repartiza responsabilul principal.
+- Operațiile trebuie validate server-side; ascunderea butoanelor în UI nu reprezintă control de securitate.
+- Această confirmare privește strict administrarea colaboratorilor. Nu reprezintă confirmarea propunerii separate privind vizibilitatea și repartizarea înregistrărilor neatribuite.
+
+**Stadiu:** decizia este aprobată și documentată. Nu s-au creat permisiuni, tabele, funcții sau politici în Supabase live.
