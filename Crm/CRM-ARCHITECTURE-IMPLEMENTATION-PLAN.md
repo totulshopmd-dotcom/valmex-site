@@ -591,3 +591,30 @@ Au fost inventariate 17 funcții active:
 5. Teste negative cu sesiuni autentificate și apeluri API directe înainte de orice deploy.
 
 **Stadiu:** inventarul tuturor celor 17 funcții active a fost obținut și sursele rămase relevante au fost inspectate static. Nu s-a făcut testare dinamică și nu s-au modificat funcții, permisiuni, date, RLS sau Storage.
+
+### Audit Supabase Security Advisors — SECURITY DEFINER și tabele fără politici RLS (13 decembrie 2026)
+**Rezultat citit din Security Advisors Supabase; interogările SQL de verificare au fost read-only. Nicio recomandare nu a fost aplicată automat.**
+
+#### Avertizări confirmate de advisor
+- 5 tabele au RLS activ, dar nu au politici: `chat_offer_intakes`, `chat_rate_limits`, `offer_save_idempotency`, `valmex_auto_tracker_delivery_attempts`, `valmex_auto_tracker_guard_audit`. Acest lucru poate fi intenționat pentru tabele operate exclusiv de funcții server-side/service role. Trebuie verificate GRANT-urile, apelanții și necesitatea accesului direct înainte de a adăuga politici; nu se deschide accesul doar pentru a elimina avertizarea.
+- 1 funcție SECURITY DEFINER este executabilă de rolul `anon`: `public.valmex_verify_warranty(p_code text)`. Funcția este un endpoint de verificare publică a garanției și returnează numai codul, starea, categoria lucrării și datele de acceptare/valabilitate/emitere; nu returnează numele, telefonul sau adresa clientului. Accesul public pare să fie funcțional intenționat, dar trebuie păstrat numai dacă verificarea publică este cerință explicită. Funcția folosește `search_path=public`, spre deosebire de `search_path` gol folosit de alte funcții; se recomandă calificarea completă a obiectelor și setarea `search_path` gol la o revizie controlată, fără a elimina endpoint-ul public înainte de confirmarea fluxului.
+- 21 funcții SECURITY DEFINER pot fi apelate de `authenticated`. Avertizarea nu dovedește singură o vulnerabilitate: fiecare funcție trebuie verificată pentru `auth.uid()`, rol activ, permisiune, validarea entității și scope. Nu se revocă în bloc EXECUTE, deoarece poate întrerupe fluxuri CRM legitime.
+- Advisor raportează și Leaked Password Protection dezactivată. Este o setare Auth separată de arhitectura scope; trebuie evaluată și activată separat, după verificarea impactului asupra autentificării.
+
+#### Funcții SECURITY DEFINER prioritare pentru verificare scope
+- `valmex_create_manual_offer`: are autentificare și `quotes.create`, dar nu verifică accesul utilizatorului la client/proiect; actualizează datele clientului existent și creează mereu proiect nou. Remedierea UI + RPC rămâne obligatorie.
+- `valmex_convert_quotation_to_project`: verifică roluri și permisiuni de ofertă/proiect, dar nu verifică scope-ul ofertei/clientului înainte de a crea proiectul. Poate crea proiect nou cu managerul setat la utilizatorul apelant; trebuie aliniată regulii de acces și regulii de atribuire numai de administrator.
+- `valmex_link_measurement_to_project`: verifică rol și permisiuni, plus concordanța clientului măsurătorii cu proiectul, dar nu verifică dacă apelantul are acces la acel client/proiect.
+- `valmex_live_save_offer`: wrapper-ul folosește `auth.uid()` și idempotency, apoi apelează funcția legacy; trebuie verificată funcția legacy și toate efectele ei asupra clientului/proiectului.
+- `archive_crm_record`: verifică administratorul activ prin `auth.uid()`/rol, potrivit politicii de arhivare aprobată.
+- `restore_crm_record`: permite și angajaților cu `trash.restore` să restaureze. După restaurare, accesul trebuie recalculat din atribuirea curentă; istoricul atribuirilor și colaborările revocate nu trebuie reactivate automat.
+- `valmex_verify_warranty`: acces public fără sesiune, cu date de verificare limitate; necesită revizuire separată a codurilor și protecției anti-enumerare, nu includere în scope-ul obișnuit al angajaților.
+
+#### Decizii tehnice
+1. Nicio funcție SECURITY DEFINER nu se revocă în bloc. Se construiește matrice funcție-cu-funcție: apelant, EXECUTE grant, rol, permisiune, scope, efecte, idempotency și audit.
+2. Funcțiile care citesc sau modifică date CRM trebuie să folosească aceleași helper-e de scope ca politicile RLS; rolul de modul singur nu este suficient.
+3. Pentru orice SECURITY DEFINER nou sau revizuit: `search_path` fix și sigur, obiecte calificate, validare explicită a utilizatorului și grants minime; nu se acordă EXECUTE către PUBLIC implicit.
+4. Tabelele fără politici rămân închise pentru rolurile publice până la confirmarea modelului de acces și a GRANT-urilor.
+5. Avertizările advisor se retestează după remediere; nu se urmărește doar reducerea numărului de avertizări, ci păstrarea fluxurilor intenționate și eliminarea accesului neautorizat.
+
+**Stadiu:** avertizările și funcțiile prioritare sunt documentate. Nu s-au modificat grants, funcții, politici RLS, setări Auth sau date în Supabase live.
