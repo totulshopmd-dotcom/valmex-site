@@ -835,12 +835,16 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 @media (min-width:768px) and (max-width:1500px){
  #dashboard-reference-main .pipeline-panel{display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
  #dashboard-reference-main #projectPipeline{width:100%!important;height:100%!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
- #dashboard-reference-main .vmx-project-donut{width:100%!important;height:100%!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;overflow:visible!important}
- #dashboard-reference-main .vmx-donut-wrap{width:clamp(96px,12vh,120px)!important;height:clamp(96px,12vh,120px)!important;margin:0 auto!important}
+ #dashboard-reference-main .vmx-project-donut{width:100%!important;height:100%!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:7px!important;overflow:visible!important}
+ #dashboard-reference-main .vmx-donut-wrap{width:clamp(78px,9vh,92px)!important;height:clamp(78px,9vh,92px)!important;max-width:42%!important;margin:0!important}
  #dashboard-reference-main .vmx-donut-wrap svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
- #dashboard-reference-main .vmx-donut-legend{width:100%!important;max-width:245px!important;min-width:0!important;flex:none!important;grid-template-columns:1fr!important;gap:4px!important;margin:0!important}
- #dashboard-reference-main .vmx-donut-legend li{grid-template-columns:9px minmax(0,1fr) auto auto!important;font-size:10px!important;gap:5px!important}
- #dashboard-reference-main .vmx-donut-center small{font-size:9px!important}
+ #dashboard-reference-main .vmx-donut-legend{width:auto!important;max-width:none!important;min-width:0!important;flex:1 1 0!important;grid-template-columns:1fr!important;gap:5px!important;margin:0!important}
+ #dashboard-reference-main .vmx-donut-legend li{grid-template-columns:8px minmax(0,1fr) auto auto!important;font-size:9px!important;line-height:1.15!important;gap:3px!important;white-space:nowrap!important}
+ #dashboard-reference-main .vmx-donut-legend i{width:8px!important;height:8px!important}
+ #dashboard-reference-main .vmx-donut-legend b{font-size:9px!important}
+ #dashboard-reference-main .vmx-donut-legend em{font-size:9px!important;min-width:25px!important}
+ #dashboard-reference-main .vmx-donut-center strong{font-size:23px!important}
+ #dashboard-reference-main .vmx-donut-center small{font-size:8px!important}
 }
 #dashboard-reference-bottom #recentActivity .recent-empty{min-height:72px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
 #dashboard-reference-bottom #recentActivity .recent-empty .btn{cursor:pointer}
