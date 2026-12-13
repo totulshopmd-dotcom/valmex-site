@@ -23,7 +23,7 @@
     { id:'timesheet', title:'Pontaj', href:'pontaj.html', group:'Operațiuni', desc:'Sesiuni de lucru și corectări.' },
 
     // SERVICE
-    { id:'documents', title:'Documente', href:'documente.html', group:'Administrare', desc:'Generare, semnare, arhivare și descărcare documente pentru clienți și proiecte.' },
+
     { id:'interventions', title:'Intervenții', href:'interventii.html', group:'Service', desc:'Solicitări și lucrări după finalizare.' },
 
     // MARKETING
