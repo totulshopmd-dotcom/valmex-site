@@ -548,3 +548,16 @@ Nu s-au modificat rânduri, relații, permisiuni sau politici în Supabase live.
 
 #### Stadiu
 Constatările sunt documentate pentru proiectarea securității. Nu s-au schimbat Edge Functions deployate, allowlist-uri live, permisiuni, tabele sau politici RLS. Nu s-au efectuat teste de creare/modificare cont, iar noile drepturi de atribuire nu sunt implementate.
+
+### Audit suplimentar Edge Functions — notificări și fluxuri cu date CRM (13 decembrie 2026)
+**Citire read-only a surselor deployate; nu s-au trimis notificări și nu s-au modificat funcții.**
+
+- `valmex-reminder-push` v19 citește clienți/proiecte/remindere cu client administrativ, verifică dacă entitățile legate există și sunt active și apoi actualizează starea reminderelor/notificărilor. Verificarea activității nu este echivalentă cu verificarea scope-ului utilizatorului; fiind flux backend de notificare, trebuie stabilit clar cine îl poate declanșa și dacă notificarea poate dezvălui date unui destinatar fără acces curent.
+- `valmex-fcm-events` v7 rezolvă proiecte, clienți și oferte active, inclusiv relațiile `quotation_projects`, și pregătește notificări pentru sarcini/proiecte. Verifică existența/activitatea entităților, dar această verificare nu demonstrează că destinatarul are acces la înregistrarea CRM după realocare.
+- `valmex-lead-intake` v14 folosește cheia administrativă pentru înregistrarea evenimentelor de lead și notificări. În fragmentele verificate nu a fost identificată o scriere directă în `clients` sau `projects`; nu trebuie confundat evenimentul public de lead cu un client CRM atribuit.
+- `valmex-native-push-send` v14 are `verify_jwt=false`, dar validează manual tokenul Bearer, apoi verifică profilul activ și rolul admin/administrator înainte de trimiterea broadcast. Nu este flux de acces la clienți/proiecte.
+- Aceste funcții folosesc acces server-side privilegiat pentru operații tehnice/notify. RLS pentru utilizatorii CRM nu filtrează automat interogările executate cu cheia administrativă; fiecare funcție trebuie să aplice propriile reguli pentru identitatea apelantului, destinatar și entitatea notificată.
+- Pentru modelul nou, notificările către fostul responsabil trebuie oprite după realocare, cu excepția unor evenimente istorice explicit permise. Colaboratorii primesc notificări numai pentru proiectul la care au acces activ. Responsabilul clientului poate primi notificări pentru proiectele clientului conform moștenirii de acces aprobate.
+- Inventarul nu este încă complet: trebuie inspectate integral verificările de autentificare/semnătură, apelanții și toate funcțiile rămase, inclusiv endpoint-urile tracker, push subscribe/unsubscribe și test-broadcast. Nu se trage concluzia că un endpoint este sigur doar din `verify_jwt` sau CORS.
+
+**Stadiu:** audit parțial al funcțiilor deployate. Nicio Edge Function nu a fost modificată sau redeployată; nu s-au schimbat date, RLS sau Storage.
