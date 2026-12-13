@@ -805,7 +805,11 @@
     const discountPercent=Number(activeQuote.discount_percent||0),discount=subtotal*discountPercent/100,total=subtotal-discount;
     const discountLine=discountPercent>0?'<div style="text-align:right;margin-top:8px;font-size:12px">Subtotal: '+money(subtotal)+'<br>Reducere ofertă ('+discountPercent.toLocaleString("ro-MD")+'%): −'+money(discount)+'</div>': '<div style="text-align:right;margin-top:8px;font-size:12px">Subtotal: '+money(subtotal)+'</div>';
     const content=projectInfoHtml()+'<p style="margin-top:25px;font-size:12px">Deviz aferent ofertei '+esc(activeQuote.quotation_code)+' · versiunea '+activeQuote.version+'</p>'+quoteLinesHtml(quoteItems)+discountLine+'<div style="text-align:right;margin-top:10px;font-size:15px;font-weight:bold">Total deviz: '+money(total)+'</div><p style="margin-top:20px;font-size:11px;color:#666">Pozițiile sunt preluate din oferta acceptată. Reducerea generală este aplicată asupra subtotalului. Prezentarea nu defalcă costurile interne de materiale și manoperă.</p>';
-    await makePdf(docShell("DEVIZ DE LUCRĂRI",number,content), "deviz",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,total});
+    try{
+     await makePdf(docShell("DEVIZ DE LUCRĂRI",number,content), "deviz",number,{quotation_id:activeQuote.id,quotation_code:activeQuote.quotation_code,version:activeQuote.version,total});
+    }catch(error){
+     toast("Devizul "+number+" nu a putut fi generat sau atașat la proiect: "+(error.message||String(error)));
+    }
    }
    async function openContract(){
     if(!selectedProject||!activeQuote||!quoteItems.length){toast("Selectează proiectul și oferta acceptată.");return}
