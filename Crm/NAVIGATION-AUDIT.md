@@ -235,7 +235,7 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 ## Continuare — arhivă LIVE și modul Documente
 - Sincronizarea arhivei favorizează versiunea Cloud pentru ID-uri deja existente și completează Cloud cu înregistrări locale care lipsesc; sincronizarea nu tratează ștergerile ca tombstone-uri (ștergerile confirmate sunt procesate separat). Nu s-a identificat în această verificare o condiție sigură pentru modificarea merge-ului fără risc asupra istoricului.
 - Salvarea unei oferte în arhiva locală folosește direct `localStorage.setItem` înainte de salvarea Cloud; această cale nu are feedback UI separat pentru eroare localStorage. Îmbunătățirea necesită refactorizare prudentă a fluxului de salvare și confirmare.
-- Modulul Documente (`Crm/documente.html`) este wrapper App Shell, iar configurarea din `module-config.js` descrie biblioteca/atașamente/versiuni. Nu este confirmată o bibliotecă operațională în acest wrapper; implementarea trebuie construită în continuare după verificarea structurii tabelelor și a permisiunilor.
+- Modulul Documente a fost mutat în componenta integrată `components/document-center.*`, lansată din Fișa proiectului și Oferte. Pagina autonomă `documente.html` și runtime-ul ei au fost eliminate din branch-ul de migrare; testarea browser, roluri, PDF, arhivare și Android/USB OTG rămâne obligatorie înainte de merge.
 - Aceste constatări sunt statice; nu au fost testate browserul, cloud-ul sau sesiuni diferite.
 
 
