@@ -120,6 +120,11 @@
    }
    
 
+   function warrantyDefaultsFor(category){
+    const map={acoperis:["Sunt acoperite lucrările de montaj al învelitorii și accesoriilor prevăzute în contract/deviz și executate de VALMEX.","Покрываются работы по монтажу кровельного покрытия и комплектующих, предусмотренных договором/сметой и выполненных VALMEX."],fatada_amk:["Sunt acoperite lucrările de montaj al sistemului de fațadă AMK și elementele de fixare incluse în contract/deviz și executate de VALMEX.","Покрываются работы по монтажу фасадной системы AMK и крепёжных элементов, включённых в договор/смету и выполненных VALMEX."],fatada_decorativa:["Sunt acoperite lucrările de pregătire, montaj și finisare a fațadei decorative incluse în contract/deviz și executate de VALMEX.","Покрываются подготовительные, монтажные и отделочные работы по декоративному фасаду, включённые в договор/смету и выполненные VALMEX."],pavaj:["Sunt acoperite lucrările de pregătire a stratului suport și montajul pavajului prevăzute în contract/deviz și executate de VALMEX.","Покрываются работы по подготовке основания и укладке мощения, предусмотренные договором/сметой и выполненные VALMEX."]};
+    const v=map[category]||["Sunt acoperite exclusiv operațiunile descrise în contract/deviz și executate de VALMEX.","Покрываются исключительно операции, указанные в договоре/смете и выполненные VALMEX."];
+    return {coverage:v[0],coverageRu:v[1]};
+   }
    function warrantyEndDate(date){const a=date.split("-").map(Number),y=a[0]+5,m=a[1],d=Math.min(a[2],new Date(y,m,0).getDate());return [y,String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-")}
    async function openWarrantyEditor(){
     if(!canSeeWarranties||!admin()){toast("Emiterea certificatelor de garanție este permisă numai administratorului.");return}
@@ -348,7 +353,7 @@
     const statusText=value=>({generated:"Generat",uploaded:"Încărcat",verified:"Verificat",acceptata:"Acceptată",activa:"Activă",expirata:"Expirată",pregatire:"În pregătire",anulata:"Anulată"})[value]||value||"—";
     const actionHtml=x=>{
      if(x.kind==="offer")return '<div class="doc-actions">'+(x.pdfDocument?'<button type="button" class="btn" data-open-doc="'+esc(x.pdfDocument.id)+'">Vezi PDF</button>':"")+'<button type="button" class="btn primary" data-use-quote="'+esc(x.id)+'">Folosește oferta</button></div>';
-     if(x.kind==="warranty")return '<a class="btn" href="garantii.html?client_id='+encodeURIComponent(selectedClient?.id||"")+'&project_id='+encodeURIComponent(selectedProject?.id||"")+'">Registrul</a>';
+     if(x.kind==="warranty")return '<span class="muted">Certificat înregistrat</span>';
      const d=x.record,verify=canManageDocs&&d.verification_status!=="verified"?'<button type="button" data-verify-doc="'+esc(d.id)+'">Verifică documentul</button>':"";
      return '<div class="doc-actions"><button type="button" class="btn primary" data-open-doc="'+esc(d.id)+'">Vizualizează</button><details class="doc-more"><summary aria-label="Mai multe acțiuni">•••</summary><div class="doc-menu"><button type="button" data-download-doc="'+esc(d.id)+'">Descarcă PDF</button><button type="button" data-print-doc="'+esc(d.id)+'">Imprimă</button>'+verify+'</div></details></div>';
     };
