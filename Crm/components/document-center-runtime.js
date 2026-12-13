@@ -1,7 +1,7 @@
 /* VALMEX Document Center runtime — isolated mount, no page-level auto-init. */
 (function(w){
  'use strict';
- w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261213-flow15";
+ w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261213-flow16";
  w.VALMEX_DOCUMENT_CENTER_RUNTIME={
   async mount({host,root,context={},onClose=null}){
    if(!host||!root)throw new Error("Containerul de generare a documentelor lipsește.");
@@ -164,7 +164,7 @@
     const fields=ru?["warrantyTermsRu","warrantyCoverageRu","warrantyExclusionsRu"]:["warrantyTerms","warrantyCoverage","warrantyExclusions"];
     const text=(id)=>esc(get(id)||"—");
     const details=[[lang.client,fullName(selectedClient)],[lang.address,selectedProject.address||selectedClient.address||selectedClient.locality||"—"],[lang.project,selectedProject.title],["Categorie / Категория",category],["Contract / Договор",contract]];
-    return '<article class="warranty-page" style="box-sizing:border-box;width:794px;height:1123px;overflow:hidden;padding:32px 38px;background:#fff;color:#202124;font:10px Arial,sans-serif;position:relative;page-break-after:'+(ru?"auto":"always")+';break-after:'+(ru?"auto":"page")+'">'+window.VALMEX_PDF_BRAND_HEADER()+'<div style="text-align:center;color:#e30613;font-weight:bold;margin:10px 0">'+lang.page+'</div><h1 style="text-align:center;font-size:20px">'+lang.title+'</h1><div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><span>Nr. / № <b>'+esc(w.warranty_code)+'</b></span><div id="warrantyQr'+(ru?"Ru":"Ro")+'" style="width:76px;height:76px"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px">'+details.map(x=>'<div style="border:1px solid #ddd;padding:7px"><small>'+esc(x[0])+'</small><br><b>'+esc(x[1])+'</b></div>').join("")+'</div><h3>Garanție / Гарантия · 5 '+(ru?"лет":"ani")+'</h3><p>'+date+' – '+endDateLabel+'</p><h3>1. '+lang.terms+'</h3><p style="line-height:1.4;white-space:pre-wrap">'+text(fields[0])+'</p><h3>2. '+lang.coverage+'</h3><p style="line-height:1.4;white-space:pre-wrap">'+text(fields[1])+'</p><h3>3. '+lang.exclusions+'</h3><p style="line-height:1.4;white-space:pre-wrap">'+text(fields[2])+'</p><h3>4. '+(ru?"Материалы и гарантия производителя":"Materiale și garanția producătorului")+'</h3><p>'+text(ru?"warrantyMaterialsRu":"warrantyMaterials")+'</p><p>'+text(ru?"warrantyManufacturerRu":"warrantyManufacturer")+'</p><p>'+esc(get("warrantyManufacturerReference")||"—")+'</p><p style="margin-top:16px">'+(ru?"Обращения: +373 780 26212 · Valmex.md@gmail.com":"Solicitări: +373 780 26212 · Valmex.md@gmail.com")+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px"><div>________________________<br>'+(ru?"Заказчик · подпись":"Beneficiar · semnătură")+'</div><div>________________________<br>VALMEX · '+esc(profile.full_name||"")+'</div></div><div style="position:absolute;bottom:16px;left:38px;right:38px;border-top:1px solid #ddd;padding-top:6px;font-size:8px">VALMEX.MD · '+esc(selectedProject.project_code||"")+' · '+lang.page+'</div></article>';
+    return '<article class="warranty-page" style="box-sizing:border-box;width:794px;height:1123px;overflow:hidden;padding:38px 38px 32px;background:#fff;color:#202124;font:10px Arial,sans-serif;position:relative;page-break-after:'+(ru?"auto":"always")+';break-after:'+(ru?"auto":"page")+'">'+window.VALMEX_PDF_BRAND_HEADER()+'<div style="text-align:center;color:#e30613;font-weight:bold;margin:10px 0">'+lang.page+'</div><h1 style="text-align:center;font-size:20px">'+lang.title+'</h1><div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><span>Nr. / № <b>'+esc(w.warranty_code)+'</b></span><div id="warrantyQr'+(ru?"Ru":"Ro")+'" style="width:76px;height:76px"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px">'+details.map(x=>'<div style="border:1px solid #ddd;padding:7px"><small>'+esc(x[0])+'</small><br><b>'+esc(x[1])+'</b></div>').join("")+'</div><h3>Garanție / Гарантия · 5 '+(ru?"лет":"ani")+'</h3><p>'+date+' – '+endDateLabel+'</p><h3>1. '+lang.terms+'</h3><p style="line-height:1.4;white-space:pre-wrap">'+text(fields[0])+'</p><h3>2. '+lang.coverage+'</h3><p style="line-height:1.4;white-space:pre-wrap">'+text(fields[1])+'</p><h3>3. '+lang.exclusions+'</h3><p style="line-height:1.4;white-space:pre-wrap">'+text(fields[2])+'</p><h3>4. '+(ru?"Материалы и гарантия производителя":"Materiale și garanția producătorului")+'</h3><p>'+text(ru?"warrantyMaterialsRu":"warrantyMaterials")+'</p><p>'+text(ru?"warrantyManufacturerRu":"warrantyManufacturer")+'</p><p>'+esc(get("warrantyManufacturerReference")||"—")+'</p><p style="margin-top:16px">'+(ru?"Обращения: +373 780 26212 · Valmex.md@gmail.com":"Solicitări: +373 780 26212 · Valmex.md@gmail.com")+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px"><div>________________________<br>'+(ru?"Заказчик · подпись":"Beneficiar · semnătură")+'</div><div>________________________<br>VALMEX · '+esc(profile.full_name||"")+'</div></div><div style="position:absolute;bottom:16px;left:38px;right:38px;border-top:1px solid #ddd;padding-top:6px;font-size:8px">VALMEX.MD · '+esc(selectedProject.project_code||"")+' · '+lang.page+'</div></article>';
    }
    async function generateWarranty(e){
     e.preventDefault();if(!admin()||selectedProject?.status!=="finalizat")return;
@@ -794,29 +794,29 @@
     const btn=root.querySelector('[data-operation="avans"]');if(btn)btn.disabled=true;
     try{
      const JsPDF=window.jspdf.jsPDF,pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
-     const pageW=210,left=15,right=195,ink=[32,36,42],muted=[105,105,105],red=[227,6,19],line=[220,220,220];
+     const pageW=210,left=10,right=200,ink=[32,36,42],muted=[105,105,105],red=[227,6,19],line=[220,220,220];
      const safe=v=>String(v??"—").replace(/\s+/g," ").trim()||"—";
      const client=safe(fullName(selectedClient)),phone=safe(selectedClient.phone),locality=safe(selectedClient.locality||selectedClient.address),project=safe(selectedProject.title||"Lucrări VALMEX"),address=safe(selectedProject.address||selectedClient.address||selectedClient.locality);
      const drawPage=copyNo=>{
       pdf.setFillColor(255,255,255);pdf.rect(0,0,pageW,297,"F");
       pdf.setDrawColor(...red);pdf.setLineWidth(.8);pdf.line(left,29,right,29);
       if(window.VALMEX_PDF_ICON_DATA){try{pdf.addImage(window.VALMEX_PDF_ICON_DATA,"PNG",left,10,14,14)}catch(e){console.warn("Iconul PDF VALMEX nu a putut fi inserat:",e)}}
-      pdf.setTextColor(...ink);pdf.setFont("helvetica","bold");pdf.setFontSize(20);pdf.text("VALMEX",32,17);
-      pdf.setTextColor(...red);pdf.setFontSize(7.5);pdf.text("ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE",32,22);
+      pdf.setTextColor(...ink);pdf.setFont("helvetica","bold");pdf.setFontSize(17);pdf.text("VALMEX",left+17,18);
+      pdf.setTextColor(...red);pdf.setFontSize(7.5);pdf.text("ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE",left+17,23);
       pdf.setTextColor(...muted);pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.text("valmex.md",right,12,{align:"right"});pdf.text("+373 780 26212",right,17,{align:"right"});pdf.text("Valmex.md@gmail.com",right,22,{align:"right"});
       pdf.setTextColor(...ink);pdf.setFont("helvetica","bold");pdf.setFontSize(15);
       pdf.text("CONFIRMARE DE ÎNCASARE A AVANSULUI",left,43,{maxWidth:128});
       pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.text("Nr. "+number,right,39,{align:"right"});pdf.text("Data: "+dateRO(date),right,44,{align:"right"});pdf.text("Exemplarul "+copyNo+"/2",right,49,{align:"right"});
       pdf.setFontSize(10);pdf.text("Se confirmă primirea avansului de la următorul beneficiar:",left,63);
       const box=(y,label,value)=>{
-       pdf.setDrawColor(...line);pdf.setLineWidth(.25);pdf.roundedRect(left,y,180,13,1.5,1.5,"S");
+       pdf.setDrawColor(...line);pdf.setLineWidth(.25);pdf.roundedRect(left,y,190,13,1.5,1.5,"S");
        pdf.setFont("helvetica","bold");pdf.setFontSize(9);pdf.setTextColor(...muted);pdf.text(label,left+4,y+5);
        pdf.setFont("helvetica","normal");pdf.setTextColor(...ink);pdf.text(pdf.splitTextToSize(value,116).slice(0,2),left+59,y+5);
       };
       box(70,"Beneficiar:",client);box(85,"Telefon:",phone);box(100,"Localitatea:",locality);box(115,"Obiect / proiect:",project);box(130,"Adresa lucrării:",address);
       pdf.setFont("helvetica","normal");pdf.setFontSize(9.5);pdf.setTextColor(...ink);
       pdf.text(pdf.splitTextToSize("Avans pentru rezervarea și executarea lucrărilor menționate mai sus, în baza înțelegerii dintre părți.",178),left,157);
-      pdf.setDrawColor(150,150,150);pdf.setLineWidth(.45);pdf.roundedRect(left,171,180,25,2,2,"S");
+      pdf.setDrawColor(150,150,150);pdf.setLineWidth(.45);pdf.roundedRect(left,171,190,25,2,2,"S");
       pdf.setFont("helvetica","bold");pdf.setFontSize(12);pdf.text("Suma primită: __________________________________ lei",left+5,182);
       pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(...muted);pdf.text("Suma se completează manual, la momentul încasării.",left+5,190);
       pdf.setTextColor(...ink);pdf.setFontSize(9);pdf.text("Modalitatea de plată:     [  ] Numerar       [  ] Transfer bancar",left,210);
@@ -825,7 +825,7 @@
       pdf.setFont("helvetica","bold");pdf.setFontSize(9);pdf.text("BENEFICIAR",left,251);pdf.text("PRESTATOR",112,251);
       pdf.setDrawColor(70,70,70);pdf.setLineWidth(.25);pdf.line(left,273,88,273);pdf.line(112,273,right,273);
       pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(...muted);pdf.text("Nume și semnătură",left,278);pdf.text("Dionisie Ciumac · semnătură",112,278);
-      pdf.setDrawColor(...line);pdf.roundedRect(158,238,37,37,18,18,"S");pdf.setFontSize(7);pdf.text(["LOC PENTRU","ȘTAMPILĂ","Î.I. CIUMAC DIONISIE"],176.5,253,{align:"center"});
+      pdf.setDrawColor(...line);pdf.roundedRect(163,238,37,37,18,18,"S");pdf.setFontSize(7);pdf.text(["LOC PENTRU","ȘTAMPILĂ","Î.I. CIUMAC DIONISIE"],181.5,253,{align:"center"});
       pdf.setDrawColor(...line);pdf.line(left,286,right,286);pdf.setFontSize(7);pdf.text("VALMEX.MD · Î.I. Ciumac Dionisie",left,291);pdf.text(safe(selectedProject.project_code)+" · "+copyNo+"/2",right,291,{align:"right"});
      };
      drawPage(1);pdf.addPage("a4","portrait");drawPage(2);
