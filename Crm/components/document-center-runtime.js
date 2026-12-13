@@ -30,7 +30,7 @@
     root.querySelectorAll('[data-view="upload"]').forEach(el=>el.hidden=!canManageDocs&&!canManageFinance);
     const paymentOption=$("docCategory").querySelector('option[value="confirmare_plata"]');if(paymentOption)paymentOption.hidden=!canManageFinance;
     root.querySelectorAll('[data-operation="payment"]').forEach(el=>el.classList.toggle("workflow-hidden",!canManageFinance));
-    root.querySelectorAll('[data-operation="garantie"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeWarranties));
+    root.querySelectorAll('[data-operation="garantie"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeWarranties||!admin()));
     root.querySelectorAll('[data-doc-filter="warranties"]').forEach(el=>el.hidden=!canSeeWarranties);
     root.querySelectorAll('[data-operation="contract"],[data-operation="deviz"],[data-operation="act_predare_primire"]').forEach(el=>el.classList.toggle("workflow-hidden",!canSeeQuotes));
     root.querySelectorAll('[data-view="generate"]').forEach(el=>el.hidden=!canSeeQuotes);
