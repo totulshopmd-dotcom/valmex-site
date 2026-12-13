@@ -88,7 +88,7 @@
     if(!operation)return;
     if(operation==="garantie"){
      if(!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}
-     const target="garantii.html?client_id="+encodeURIComponent(clientId)+"&project_id="+encodeURIComponent(projectId)+"&create=1";if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function"){window.VALMEX_OPEN_MODAL_MODULE(target,"Garanții");return}location.href=target;return;
+     openWarrantyEditor();return;
     }
     if(["contract","deviz","act_predare_primire","avans","nota_recalculare","upload_signed","invoice","payment","scan_document","upload_document"].includes(operation)&&!canManageDocs&&operation!=="payment"){toast("Contul nu are permisiunea de administrare a documentelor.");return}
     if(operation==="payment"&&!canManageFinance){toast("Contul nu are permisiunea de înregistrare a încasărilor.");return}
@@ -115,7 +115,7 @@
     if(host.classList.contains("document-picker-mode")){host.classList.remove("document-picker-mode");$("documentHubStart").classList.remove("show");}
     if(["avans","contract","deviz","nota_recalculare","act_predare_primire","garantie","upload_signed","invoice","scan_document","upload_document"].includes(operation)&&!canManageDocs){toast("Contul nu are permisiunea de administrare a documentelor.");return}
     if(selectedClient&&selectedProject){
-     if(operation==="garantie"){if(!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}const target="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(selectedProject.id)+"&create=1";if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function"){window.VALMEX_OPEN_MODAL_MODULE(target,"Garanții");return}location.href=target;return}
+     if(operation==="garantie"){if(!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function"){window.VALMEX_OPEN_MODAL_MODULE(target,"Garanții");return}location.href=target;return}
      if(["contract","deviz","act_predare_primire"].includes(operation)&&!canSeeQuotes){toast("Contul nu are permisiunea de vizualizare a ofertelor.");return}
      if(operation==="avans"){const existingReceipts=docs.filter(d=>d.category==="confirmare_avans");const promptText=(existingReceipts.length?"Există deja "+existingReceipts.length+" confirmări de avans în dosarul acestui proiect.\\n\\n":"")+"Dorești să emiți o confirmare NOUĂ de avans?";if(window.confirm(promptText))await generateAdvanceConfirmation();return}
      if(operation==="nota_recalculare"){openNoteEditor();return}
@@ -159,7 +159,7 @@
     if(hubOperation==="garantie"&&!canSeeWarranties){toast("Contul nu are permisiunea de vizualizare a garanțiilor.");return}
     if(["contract","deviz","act_predare_primire"].includes(hubOperation)&&!canSeeQuotes){toast("Contul nu are permisiunea de vizualizare a ofertelor.");return}
     if(hubOperation==="garantie"){
-     const target="garantii.html?client_id="+encodeURIComponent(selectedClient.id)+"&project_id="+encodeURIComponent(project.id)+"&create=1";if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function"){window.VALMEX_OPEN_MODAL_MODULE(target,"Garanții");return}location.href=target;return;
+     openWarrantyEditor();return;
     }
     if(hubOperation==="nota_recalculare"){openNoteEditor();return;}
     if(hubOperation==="upload_signed"||hubOperation==="invoice"||hubOperation==="payment"||hubOperation==="scan_document"||hubOperation==="upload_document"){
