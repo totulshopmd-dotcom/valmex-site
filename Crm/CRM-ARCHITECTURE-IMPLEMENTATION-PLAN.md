@@ -618,3 +618,39 @@ Au fost inventariate 17 funcții active:
 5. Avertizările advisor se retestează după remediere; nu se urmărește doar reducerea numărului de avertizări, ci păstrarea fluxurilor intenționate și eliminarea accesului neautorizat.
 
 **Stadiu:** avertizările și funcțiile prioritare sunt documentate. Nu s-au modificat grants, funcții, politici RLS, setări Auth sau date în Supabase live.
+
+### Revizie detaliată a funcțiilor SECURITY DEFINER accesibile utilizatorilor autentificați (13 decembrie 2026)
+**Definițiile au fost citite din Supabase live, fără executarea funcțiilor și fără modificări.**
+
+#### Inventar corectat
+- Interogarea controlată a catalogului PostgreSQL a identificat 51 funcții `SECURITY DEFINER` în schema `public`.
+- Dintre acestea, 21 au EXECUTE pentru rolul `authenticated`, iar una are EXECUTE pentru `anon`: `valmex_verify_warranty`. Restul sunt rezervate rolurilor interne/serviciilor conform grants-urilor observate.
+- Avertizările Security Advisor corespund funcțiilor apelabile prin API; avertizarea nu înseamnă automat că toate sunt vulnerabile.
+
+#### Funcții cu verificare proprie și limitare la utilizatorul curent
+- `classify_activity_event`: verifică utilizatorul autentificat și profilul activ; procesează doar evenimentul de activitate care îi aparține utilizatorului curent și este încă neconfirmat.
+- `end_work_session`, `pause_work_session`, `resume_work_session`: limitează operația la sesiunea cu `user_id = auth.uid()`; nu permit modificarea pontajului altui angajat prin acești parametri.
+- `set_my_avatar_path`: verifică faptul că fișierul este în directorul utilizatorului curent și actualizează numai profilul propriu.
+Aceste funcții au controale de proprietate adecvate pentru scopul lor, dar testele de sesiune autentificată rămân necesare.
+
+#### Funcții cu autorizare administrativă explicită
+- `review_work_session_correction`: numai administratorul poate aproba/respinge corectările pontajului.
+- `valmex_cancel_warranty`, `valmex_delete_warranty`, `valmex_issue_warranty`: numai administratorul activ poate anula, șterge sau emite certificate; operațiile cer motiv unde este cazul și păstrează jurnalul garanției. Emiterea verifică relațiile proiect-client-document-contract.
+- `valmex_auto_tracker_admin_stats`: verifică profil activ cu rol admin/administrator înainte de returnarea statisticilor.
+- `archive_crm_record`: administrator-only.
+Aceste verificări de rol sunt potrivite operațiilor administrative, dar trebuie păstrate grants minime și verificate scenariile de utilizator inactiv.
+
+#### Probleme de scope confirmate
+- `start_work_session(p_project_id, p_notes)` verifică autentificarea și existența unui profil cu rol, apoi verifică doar că proiectul există și nu este arhivat. Nu verifică dacă utilizatorul are acces la proiect prin `clients.assigned_to`, `projects.manager_id` sau colaborare activă. Astfel, un angajat care cunoaște ID-ul unui proiect activ poate porni pontaj pentru un proiect din afara scope-ului său. Este un defect de autorizare pe care trebuie să-l corectăm înainte de activarea noului model.
+- `valmex_convert_quotation_to_project`, `valmex_create_manual_offer`, `valmex_link_measurement_to_project` au deja documentate lipsurile de scope și/sau de selecție explicită. Acestea rămân priorități critice.
+- `restore_crm_record` permite `trash.restore` angajaților, conform permisiunii existente. Restaurarea în sine nu trebuie să redea accesul creatorului inițial sau colaboratorilor revocați; scope-ul trebuie recalculat din atribuirile actuale. Este necesară și verificarea dacă un angajat poate restaura înregistrări pe care nu le poate vedea în mod normal.
+- `valmex_verify_warranty` este publică și returnează câmpuri limitate, dar codul este verificat prin potrivire directă, fără un mecanism anti-enumerare evident în definiția funcției. Recomandată limitare de rată și coduri greu de ghicit; păstrarea verificării publice se decide separat de accesul CRM.
+
+#### Ordinea remediilor
+1. **Prioritate critică:** adăugarea verificării scope în `start_work_session` înainte de a accepta `p_project_id`; pontajul fără proiect poate rămâne permis dacă este cerință operațională.
+2. **Prioritate critică:** refacerea RPC-urilor ofertă manuală, conversie ofertă-proiect și asociere măsurătoare pentru a valida clientul/proiectul în scope-ul apelantului.
+3. **Prioritate ridicată:** verificarea `restore_crm_record` față de dreptul de acces la înregistrarea arhivată și regulile de restaurare a relațiilor.
+4. **Prioritate separată:** protecția anti-enumerare pentru verificarea publică a garanțiilor.
+5. Nu se schimbă grants sau definiții live până când versiunile noi sunt pregătite, testate în mediu de test și aprobate pentru fereastra de mentenanță.
+
+**Stadiu:** inventarul și verificările au fost documentate. Funcțiile live nu au fost executate sau modificate. Nu au fost schimbate grants, RLS, date sau Storage.
