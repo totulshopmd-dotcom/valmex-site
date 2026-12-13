@@ -1,7 +1,7 @@
 /* VALMEX Document Center runtime — isolated mount, no page-level auto-init. */
 (function(w){
  'use strict';
- w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261213-flow9";
+ w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261213-flow10";
  w.VALMEX_DOCUMENT_CENTER_RUNTIME={
   async mount({host,root,context={},onClose=null}){
    if(!host||!root)throw new Error("Containerul de generare a documentelor lipsește.");
@@ -764,8 +764,8 @@
      if(!canvas||!canvas.width||!canvas.height)throw Error("Conținutul documentului nu a putut fi randat.");
      if(!pdfCanvasHasContent(canvas))throw Error("Randarea a produs o pagină albă. Documentul nu a fost arhivat.");
      const JsPDF=window.jspdf.jsPDF,pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
-     const pagePixelHeight=Math.max(1,Math.floor(canvas.width*297/210));
-     const pageCount=Math.max(1,Math.ceil(canvas.height/pagePixelHeight));
+     const pagePixelHeight=Math.max(1,Math.ceil(canvas.width*297/210));
+     const pageCount=Math.max(1,Math.ceil(Math.max(1,canvas.height-2)/pagePixelHeight));
      for(let page=0;page<pageCount;page++){
       const start=page*pagePixelHeight,height=Math.min(pagePixelHeight,canvas.height-start);
       const slice=document.createElement("canvas");slice.width=canvas.width;slice.height=height;
