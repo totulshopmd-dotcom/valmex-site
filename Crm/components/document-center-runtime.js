@@ -176,15 +176,19 @@
     try{
      const result=await db.rpc("valmex_issue_warranty",{p_project_id:selectedProject.id,p_client_id:selectedClient.id,p_contract_id:$("warrantyContract").value||null,p_work_category:category,p_acceptance_date:date,p_acceptance_document_id:acceptance,p_warranty_terms:$("warrantyTerms").value.trim(),p_coverage_details:$("warrantyCoverage").value.trim(),p_exclusions:$("warrantyExclusions").value.trim(),p_warranty_terms_ru:$("warrantyTermsRu").value.trim(),p_coverage_details_ru:$("warrantyCoverageRu").value.trim(),p_exclusions_ru:$("warrantyExclusionsRu").value.trim(),p_materials_details:$("warrantyMaterials").value.trim()||null,p_materials_details_ru:$("warrantyMaterialsRu").value.trim()||null,p_manufacturer_warranty_terms:$("warrantyManufacturer").value.trim()||null,p_manufacturer_warranty_terms_ru:$("warrantyManufacturerRu").value.trim()||null,p_manufacturer_warranty_reference:$("warrantyManufacturerReference").value.trim()||null});
      if(result.error)throw result.error;issued=Array.isArray(result.data)?result.data[0]:result.data;if(!issued?.id||!issued?.warranty_code)throw Error("Înregistrarea certificatului nu a returnat codul unic.");
-     const holder=document.createElement("div");holder.style.cssText="position:fixed;left:-12000px;top:0;width:794px;background:#fff";holder.innerHTML='<div style="width:794px">'+warrantyPage(issued,false)+warrantyPage(issued,true)+'</div>';document.body.appendChild(holder);
-     try{
-      if(window.QRCode){const verifyUrl="https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(issued.warranty_code);["warrantyQrRo","warrantyQrRu"].forEach(id=>{const node=holder.querySelector("#"+id);if(node)new QRCode(node,{text:verifyUrl,width:76,height:76,correctLevel:QRCode.CorrectLevel.M})})}
-      await window.VALMEX_PDF_WAIT_FOR_IMAGES(holder);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const pages=Array.from(holder.querySelectorAll(".warranty-page"));if(pages.length!==2)throw Error("Certificatul trebuie să aibă două pagini.");const overflow=pages.find(p=>p.scrollHeight>p.clientHeight+8);if(overflow)throw Error("Conținutul depășește pagina "+(pages.indexOf(overflow)+1)+". Redu textul înainte de emitere.");
-      const blob=await html2pdf().set({margin:0,filename:issued.warranty_code+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff",windowWidth:794},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(holder.firstElementChild).outputPdf("blob");
-      if(!blob||blob.size<1000)throw Error("PDF-ul nu a fost generat corect.");
-      const bytes=new TextDecoder().decode(await blob.arrayBuffer()),count=(bytes.match(/\/Type\s*\/Page\b/g)||[]).length;if(count!==2)throw Error("PDF-ul trebuie să conțină două pagini. Detectate: "+count+".");
-      await archiveGeneratedPdf("garantie",issued.warranty_code,blob,{warranty_id:issued.id,languages:["ro","ru"],page_count:2,print_mode:"duplex-long-edge",guarantee_execution_years:5,manufacturer_warranty_separate:true,acceptance_document_id:acceptance});
-     }finally{holder.remove()}
+     const warrantyHtml='<div style="display:block;width:794px;background:#fff">'+warrantyPage(issued,false)+warrantyPage(issued,true)+'</div>';
+     await makePdf(warrantyHtml,"garantie",issued.warranty_code,{warranty_id:issued.id,languages:["ro","ru"],page_count:2,print_mode:"duplex-long-edge",guarantee_execution_years:5,manufacturer_warranty_separate:true,acceptance_document_id:acceptance},async holder=>{
+      const QR=window.QRCode;
+      if(QR){
+       const verifyUrl="https://valmex.md/verificare-garantie.html?code="+encodeURIComponent(issued.warranty_code);
+       ["warrantyQrRo","warrantyQrRu"].forEach(id=>{const node=holder.querySelector("#"+id);if(node)new QR(node,{text:verifyUrl,width:76,height:76,correctLevel:QR.CorrectLevel.M})});
+      }
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const pages=Array.from(holder.querySelectorAll(".warranty-page"));
+      if(pages.length!==2)throw Error("Certificatul trebuie să aibă două pagini.");
+      const overflow=pages.find(p=>p.scrollHeight>p.clientHeight+8);
+      if(overflow)throw Error("Conținutul depășește pagina "+(pages.indexOf(overflow)+1)+". Redu textul înainte de emitere.");
+     });
      $("warrantyEditorModal").classList.remove("show");warranties.unshift({id:issued.id,warranty_code:issued.warranty_code,status:issued.status||"activa",warranty_type:"lucrari",start_date:issued.start_date||date,end_date:issued.end_date||warrantyEndDate(date),issued_at:new Date().toISOString(),created_at:new Date().toISOString()});renderStats();renderDocs();toast("Certificatul "+issued.warranty_code+" a fost generat și atașat automat la proiectul "+(selectedProject.project_code||"")+".");switchView("documents");
     }catch(err){console.error(err);toast(issued?"Certificatul "+issued.warranty_code+" a fost înregistrat, dar PDF-ul nu a putut fi arhivat: "+err.message:"Certificatul nu a fost emis: "+err.message)}
     finally{btn.disabled=false}
