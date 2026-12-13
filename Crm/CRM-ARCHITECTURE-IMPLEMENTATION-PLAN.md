@@ -654,3 +654,27 @@ Aceste verificări de rol sunt potrivite operațiilor administrative, dar trebui
 5. Nu se schimbă grants sau definiții live până când versiunile noi sunt pregătite, testate în mediu de test și aprobate pentru fereastra de mentenanță.
 
 **Stadiu:** inventarul și verificările au fost documentate. Funcțiile live nu au fost executate sau modificate. Nu au fost schimbate grants, RLS, date sau Storage.
+
+### Verificare RLS pentru pontaj și legături cu proiectele (13 decembrie 2026)
+**Politicile au fost citite din catalogul live; nu au fost schimbate.**
+
+- `work_sessions` permite INSERT utilizatorului pentru propria sesiune și SELECT propriu, cu vizibilitate suplimentară pentru rolurile administrator/responsabil de șantier. UPDATE este limitat administratorului.
+- `work_session_pauses` permite citirea sesiunilor proprii și a unor roluri de coordonare, prin relația cu sesiunea.
+- `work_session_activity` limitează inserarea la evenimentele utilizatorului pentru o sesiune proprie activă; citirea este proprie sau administrator.
+- `work_session_corrections` limitează cererea la pontajul propriu; citirea este proprie sau administrator, iar UPDATE este administrator-only.
+- Politicile RLS pentru pontaj sunt mai restrictive decât multe tabele de proiect, însă funcția SECURITY DEFINER `start_work_session` ocolește verificarea scope la nivelul RPC: verifică doar proiectul activ și nu verifică dacă angajatul are acces la proiect. Politica INSERT directă nu rezolvă acest risc deoarece funcția rulează cu privilegiile owner-ului.
+- Pentru remediere, funcția trebuie să verifice accesul la proiect prin helper-ul central de scope, iar administratorul să poată porni pontaj pe proiectele permise. Angajatul poate porni pontaj doar pentru proiectul vizibil în scope-ul său. Sesiunea fără proiect poate rămâne permisă, cu condiția să fie o opțiune operațională intenționată.
+- `clients` și `projects` încă au SELECT activ bazat doar pe permisiunea de modul și `deleted_at IS NULL`; nu filtrează `assigned_to`, `manager_id` sau colaboratorii. UPDATE este de asemenea bazat pe permisiune, fără a restrânge modificarea câmpurilor de atribuire la administrator. Aceasta confirmă necesitatea RLS și a unei funcții/RPC administrative pentru schimbarea responsabililor.
+- `project_materials` SELECT este bazat pe `projects.view`, fără verificarea accesului la proiectul individual. INSERT/UPDATE sunt bazate pe `materials.manage`, iar DELETE este administrator-only. După introducerea scope-ului, toate operațiile trebuie legate de proiectul părinte, nu doar de permisiunea de modul.
+
+#### Criterii obligatorii pentru testul de pontaj
+1. Angajatul nu poate începe sesiune pe proiectul altui responsabil dacă nu are acces explicit.
+2. Angajatul poate începe sesiune pe proiectul clientului atribuit lui.
+3. Angajatul poate începe sesiune pe proiectul unde este responsabil principal.
+4. Angajatul poate începe sesiune pe proiectul la care are colaborare activă.
+5. După revocarea colaborării sau realocarea clientului/proiectului, sesiunile noi sunt blocate dacă nu mai există alt temei de acces.
+6. Administratorul poate începe sesiune pe orice proiect activ.
+7. ID-uri inexistente/arhivate și proiecte asociate altui client sunt respinse.
+8. Pontajele fără proiect sunt tratate separat și nu oferă acces la datele proiectului.
+
+**Stadiu:** reguli și cazuri de test documentate; nu au fost executate teste cu sesiuni reale și nu s-a schimbat RLS/RPC live.
