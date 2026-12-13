@@ -28,7 +28,7 @@
  let historySeq=0;
  const pendingHistoryBacks=[];
  const isCrmUrl=u=>u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')&&u.pathname.toLowerCase().endsWith('.html');
- function routeKey(url){const u=new URL(url.href);u.searchParams.delete('popup');const file=u.pathname.split('/').pop().toLowerCase();if(file==='oferte.html'||file==='fisa-proiect.html')u.searchParams.set('document_center','20261213-flow15b-2');u.hash='';u.searchParams.sort();return u.origin+u.pathname.toLowerCase()+'?'+u.searchParams.toString();}
+ function routeKey(url){const u=new URL(url.href);u.searchParams.delete('popup');const file=u.pathname.split('/').pop().toLowerCase();if(file==='oferte.html'||file==='fisa-proiect.html'||file==='calculator-live.html')u.searchParams.set('document_center','20261213-flow17');u.hash='';u.searchParams.sort();return u.origin+u.pathname.toLowerCase()+'?'+u.searchParams.toString();}
  function activateExisting(index){
   const entry=stack[index];if(!entry)return false;
   const dirtyChildren=stack.slice(index+1).some(x=>x.dirty);
@@ -118,7 +118,7 @@
   overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
   const target=new URL(url.href);target.searchParams.set('popup','1');
   if(file==='oferte.html')target.searchParams.set('ui_version','20261206-offer-unaccept-1');
-  if(file==='oferte.html'||file==='fisa-proiect.html')target.searchParams.set('document_center','20261213-flow15b-2');
+  if(file==='oferte.html'||file==='fisa-proiect.html')target.searchParams.set('document_center','20261213-flow17');
   entry.frame.onload=()=>{loading.hidden=false;decorateFrame(entry);loading.hidden=true};
   entry.frame.src=target.href;closeButton.focus({preventScroll:true});
  }
