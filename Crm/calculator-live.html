@@ -611,7 +611,7 @@ function renderSettings(){
 const CRM_SUPABASE_URL='https://qejnbbzhpvfjeqzwotwt.supabase.co';
 const CRM_SUPABASE_KEY='sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov';
 const CRM_STORAGE_KEY='sb-qejnbbzhpvfjeqzwotwt-auth-token';
-let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false;
+let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false, crmOfferNumber=null;
 function crmStorage(){return localStorage.getItem(CRM_STORAGE_KEY)?localStorage:(sessionStorage.getItem(CRM_STORAGE_KEY)?sessionStorage:localStorage)}
 function crmClient(){const storage=crmStorage();if(!storage)return null;return window.supabase.createClient(CRM_SUPABASE_URL,CRM_SUPABASE_KEY,{auth:{storage,storageKey:CRM_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
 let crmAccess={admin:false,calculator:false,internalCosts:false,internalProfit:false,ready:false};
@@ -788,7 +788,7 @@ async function addToCrm(){
    crmFeedback('Oferta comună este deja salvată în CRM.');
    button.textContent='Oferta comună salvată ✓';button.disabled=true;return;
   }
-  const combinedPdf=await makeClientPdfBlob();
+  let combinedPdf=await makeClientPdfBlob();
   Object.assign(state,stateDefaults(),offerProjects[0]);
   crmProjectNumber=1;
   const payload=crmPayload();
@@ -874,11 +874,15 @@ async function addToCrm(){
   const result=Array.isArray(data)?data[0]:data;
   if(!result?.success||!result.client_id||!result.project_id||!result.quotation_id||!result.quotation_code)
    throw new Error('CRM nu a confirmat salvarea unică a ofertei comune.');
+  crmOfferNumber=result.quotation_code;
+  try{combinedPdf=await makeClientPdfBlob();}
+  catch(pdfError){console.warn('VALMEX PDF with final quotation code could not be regenerated; preflight PDF retained:',pdfError);}
   await uploadClientPdf(result,combinedPdf);
   if(crmAccess.internalCosts){
    const internalPdf=await makePdfBlob('internal');
    await uploadInternalPdf(result,internalPdf);
   }
+  crmOfferNumber=null;
   crmSaveResult={...result,success:true,pdfUploaded:true,internalPdfUploaded:!!crmAccess.internalCosts};
   crmSaveResults=[crmSaveResult];
   crmFeedback('Oferta comună a fost salvată o singură dată în CRM pentru '+offerProjects.length+' proiecte. Un singur cod de ofertă: '+result.quotation_code+'. PDF-ul comun este atașat în arhivă.');
@@ -891,6 +895,7 @@ async function addToCrm(){
   crmFeedback('Salvarea ofertei comune nu a fost finalizată: '+(error.message||error)+'. Verifică registrul înainte de a relua, pentru a evita o înregistrare duplicată.');
   button.textContent='Reîncearcă salvarea ofertei';button.disabled=false;
  }finally{
+  crmOfferNumber=null;
   Object.assign(state,stateDefaults(),original);
   crmSaveBusy=false;
  }
@@ -965,7 +970,7 @@ async function makeSinglePdf(kind,shouldPrint=true){
  let title=kind==='client'?'OFERTĂ VALMEX – '+(state.type==='turnkey'?'ACOPERIȘ LA CHEIE':state.type==='install'?'MONTARE ACOPERIȘ':'MATERIALE'):'CALCUL INTERN VALMEX – CONFIDENȚIAL';
  const projectLabel=pdfPackageProjectIndex>=0?'PROIECT '+(pdfPackageProjectIndex+1):'PROIECT';
  const offerTitle=state.type==='turnkey'?'Acoperiș la cheie':state.type==='install'?'Montare acoperiș':'Materiale pentru acoperiș';
- const pdfHeader='<div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:2mm;padding-bottom:3mm;border-bottom:2px solid #e30613;font-size:11px;line-height:1.55;text-align:right">OFERTĂ COMERCIALĂ · <strong>'+esc(projectLabel)+'</strong> · '+new Date().toLocaleDateString('ro-MD')+'</div>'+
+ const pdfHeader='<div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:2mm;padding-bottom:3mm;border-bottom:2px solid #e30613;font-size:11px;line-height:1.55;text-align:right">'+(kind==='internal'?'CALCUL INTERN · CONFIDENȚIAL':'OFERTĂ COMERCIALĂ')+' · <strong>'+esc(projectLabel)+'</strong>'+(crmOfferNumber?' · Nr. '+esc(crmOfferNumber):'')+' · '+new Date().toLocaleDateString('ro-MD')+'</div>'+
   '<h2 style="font-size:20px;line-height:1.3;margin:22px 0 12px;color:#20242a">'+esc(offerTitle)+'</h2>'+
   '<div style="font-size:12px;line-height:1.65;margin-bottom:20px;padding:12px 14px;background:#f7f8fa;border-radius:5px">'+
    '<strong>Beneficiar:</strong> '+esc(state.clientName||'—')+
