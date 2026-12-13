@@ -332,7 +332,10 @@ async function saveWarrantyPdfToProject(w,project,client){
  const existing=documents.find(d=>d.project_id===project.id&&d.category==="garantie"&&(d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"));
  if(existing&&!bilingual)throw new Error("Certificatul a fost emis în formatul anterior. PDF-ul original se păstrează nemodificat.");
  const host=document.createElement("div");
- host.style.cssText="position:fixed;left:-12000px;top:0;width:210mm;margin:0;padding:0;background:#fff;z-index:-1";
+ host.style.cssText="position:fixed;left:0;top:0;width:794px;max-width:794px;margin:0;padding:0;background:#fff;z-index:2147483646;pointer-events:none;overflow:visible";
+ const cover=document.createElement("div");
+ cover.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(255,255,255,.98);display:flex;align-items:center;justify-content:center;padding:20px;font:600 14px Arial,sans-serif;color:#202124";
+ cover.textContent="Se generează certificatul PDF…";
  const clone=source.cloneNode(true);
  clone.style.cssText="box-sizing:border-box;display:block;width:210mm;height:auto;min-height:0;margin:0;padding:0;border:0;background:#fff;color:#202124;font-family:Arial,sans-serif";
  const pages=Array.from(clone.querySelectorAll(".warranty-page"));
@@ -340,7 +343,7 @@ async function saveWarrantyPdfToProject(w,project,client){
   page.style.cssText="box-sizing:border-box;display:block;position:relative;width:210mm;height:297mm;min-height:297mm;max-height:297mm;margin:0;padding:10mm;overflow:hidden;border:0;border-radius:0;background:#fff;color:#202124;font-family:Arial,Helvetica,sans-serif;page-break-after:"+(index===pages.length-1?"auto":"always")+";break-after:"+(index===pages.length-1?"auto":"page");
  });
  clone.querySelectorAll("canvas").forEach(canvas=>{try{const img=document.createElement("img");img.src=canvas.toDataURL("image/png");img.style.cssText="width:18mm;height:18mm;object-fit:contain";canvas.replaceWith(img)}catch(e){}});
- host.appendChild(clone);document.body.appendChild(host);window.VALMEX_PDF_APPLY_STANDARD(clone);
+ host.appendChild(clone);document.body.appendChild(host);document.body.appendChild(cover);window.VALMEX_PDF_APPLY_STANDARD(clone);
  try{
   await window.VALMEX_PDF_WAIT_FOR_IMAGES(host);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -356,6 +359,8 @@ async function saveWarrantyPdfToProject(w,project,client){
    pagebreak:{mode:["css","legacy"],after:bilingual?[".warranty-page:first-child"]:[".preview"]}
   }).from(clone).outputPdf("blob");
   if(!blob||blob.size<1000)throw new Error("Fișierul PDF generat este gol sau incomplet.");
+  const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+  if(String.fromCharCode(...signature)!=="%PDF-")throw new Error("Fișierul generat nu are semnătură PDF validă.");
   const pdfBytes=await blob.arrayBuffer();
   const pdfText=new TextDecoder().decode(pdfBytes);
   const pageCount=(pdfText.match(/\/Type\s*\/Page\b/g)||[]).length;
@@ -388,7 +393,7 @@ async function saveWarrantyPdfToProject(w,project,client){
    }
   }
   return {filename,path,pageCount,bilingual,reused:!!existing};
- }finally{host.remove()}
+ }finally{cover.remove();host.remove()}
 }
 function isBilingualWarranty(w){
  return !!(w&&w.warranty_terms_ru&&w.coverage_details_ru);
@@ -576,9 +581,13 @@ async function openSaved(id){
    }else{
     const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent="Certificat emis înaintea formatului bilingv RO/RU. PDF-ul istoric și datele emise se păstrează nemodificate.";actions.appendChild(note);
    }
-  }else if(bilingual){
   }else{
-   const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent="Certificatul este o înregistrare istorică în format românesc. La restaurare se generează numai PDF-ul original, fără traducere sau schimbarea condițiilor emise.";actions.appendChild(note);
+   const note=document.createElement("div");note.className="notice";note.style.marginTop="10px";note.textContent=bilingual?"Certificatul este emis, dar PDF-ul nu este găsit în arhivă. Poți reface fișierul fără a emite un certificat nou.":"Certificatul este o înregistrare istorică în format românesc. La restaurare se generează numai PDF-ul original, fără traducere sau schimbarea condițiilor emise.";actions.appendChild(note);
+   if(isAdmin){
+    const restoreBtn=document.createElement("button");restoreBtn.className="btn primary";restoreBtn.textContent="Generează / arhivează PDF";
+    restoreBtn.onclick=async()=>{restoreBtn.disabled=true;restoreBtn.textContent="Se generează…";try{const result=await saveWarrantyPdfToProject(w,selectedProject,selectedClient);await loadBase();await loadWarranties();openSaved(w.id);toast("PDF-ul "+result.filename+" a fost verificat și arhivat în dosarul proiectului.")}catch(err){toast("PDF-ul nu a putut fi restaurat: "+(err.message||String(err)))}finally{restoreBtn.disabled=false;restoreBtn.textContent="Generează / arhivează PDF"}};
+    actions.appendChild(restoreBtn);
+   }
   }
  }
  if(bilingual){
