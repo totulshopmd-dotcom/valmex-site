@@ -309,3 +309,50 @@ Această decizie este aprobată pentru proiectarea modelului de acces. Nu s-au m
 6. Operațiunile de rollback/cleanup din ofertare trebuie revizuite separat înainte de modificarea RPC-ului: un eșec la generarea PDF-ului nu trebuie să arhiveze un proiect existent selectat de utilizator.
 
 **Concluzie:** sunt identificate dependențe frontend importante, dar ele nu justifică modificări UI înainte de finalizarea helper-ului de scope și a matricei RLS. Următorul pas este proiectarea regulilor pentru date fără responsabil/proiect și roluri cu vizibilitate globală, apoi migrarea de test și validarea pe sesiuni autentificate.
+
+
+### Propunere de politică — înregistrări fără responsabil și vizibilitate globală (13 decembrie 2026)
+**Statut: propunere tehnică pentru validare; nu este decizie aprobată și nu se implementează încă.**
+
+#### Constatări din schema activă
+- În profilurile active verificate există rolurile `administrator` și `employee`; nu a fost identificat un al treilea rol operațional global.
+- Permisiunile existente `clients.view` și `projects.view` sunt permisiuni de modul, nu permisiuni de vizibilitate globală.
+- Editorul de angajați nu expune în prezent permisiuni distincte pentru vizualizarea sau repartizarea înregistrărilor fără responsabil.
+- Instantaneul auditului anterior a identificat un client activ fără `assigned_to`; proiectele active verificate aveau `manager_id`. Situația trebuie reverificată înainte de migrare.
+
+#### Regula recomandată pentru clienți fără responsabil
+1. Clientul cu `assigned_to IS NULL` este vizibil implicit numai administratorilor.
+2. Un angajat poate vedea clienții fără responsabil numai dacă primește o permisiune dedicată, propusă ca `clients.view_unassigned`.
+3. Dreptul de a repartiza/repartaja clienți este separat, propus ca `clients.assign`; simpla vizualizare nu permite schimbarea responsabilului.
+4. Repartizarea trebuie să fie o acțiune auditată: utilizator inițiator, responsabil anterior, responsabil nou, dată și motiv opțional.
+5. După repartizare, accesul se acordă noului responsabil prin regula `clients.assigned_to`; creatorul anterior nu păstrează acces prin `created_by`.
+
+#### Regula recomandată pentru proiecte fără acces prin responsabil sau client
+1. Un proiect este vizibil responsabilului principal, responsabilului clientului părinte, colaboratorilor activi și administratorului, conform regulilor aprobate.
+2. Dacă proiectul nu are `manager_id` și clientul părinte nu are `assigned_to`, proiectul este vizibil implicit numai administratorilor.
+3. Pentru trierea acestor proiecte se propun permisiuni separate: `projects.view_unassigned` și `projects.assign`.
+4. `projects.assign` permite atribuirea unui responsabil principal; nu acordă automat acces global la alte proiecte.
+5. Dacă proiectul are client, dar clientul este deja atribuit unui angajat, acel angajat păstrează accesul prin moștenirea client → proiect, chiar dacă `manager_id` este NULL.
+
+#### Vizibilitate globală și roluri
+- Administratorul rămâne singurul rol cu vizibilitate globală implicită.
+- Rolul `employee` nu primește acces global doar prin `clients.view`, `projects.view`, `documents.view` sau `quotes.create`.
+- Dacă VALMEX dorește ulterior un coordonator cu vizibilitate extinsă, se recomandă permisiuni explicite și limitate pe domeniu, nu un rol global implicit: de exemplu `clients.view_unassigned`, `projects.view_unassigned`, `clients.assign`, `projects.assign`.
+- Orice permisiune nouă trebuie adăugată coerent în editorul de angajați, allowlist-ul RPC de salvare a permisiunilor, helper-ele SQL, politicile RLS și testele negative. O bifă în UI nu este suficientă.
+
+#### Cazuri-limită propuse
+- Client atribuit, proiect fără manager: accesul responsabilului clientului se moștenește la proiect.
+- Client fără responsabil, proiect cu manager: managerul are acces la proiect; accesul la fișa completă a clientului nu se deduce automat din colaborarea la proiect.
+- Client fără responsabil și proiect fără manager: acces implicit numai administratorului; utilizatorii desemnați cu permisiuni de triere pot vedea și atribui.
+- Creator diferit de responsabil: creatorul nu are acces automat după realocare; auditul creatorului rămâne.
+- Proiect colaborator: acces limitat la proiect și datele strict necesare proiectului; nu se extinde la celelalte proiecte ale clientului sau la fișa completă a clientului.
+- Înregistrări arhivate: nu intră în listele active; restaurarea urmează separat permisiunile și istoricul atribuirilor.
+
+#### Condiții înainte de implementare
+1. Confirmarea de către VALMEX a regulilor propuse și a persoanelor care vor primi permisiunile de triere/repartizare.
+2. Inventar actualizat al înregistrărilor active fără responsabil și al relațiilor incomplete.
+3. Proiectarea auditului pentru schimbarea responsabilului și a permisiunilor de atribuire.
+4. Matrice RLS completă pentru fiecare tabel dependent și Storage.
+5. Teste pe sesiuni reale de angajați și administrator, inclusiv acces direct la API și URL-uri Storage.
+
+Nu s-au adăugat permisiuni noi, nu s-au schimbat roluri și nu s-au modificat politici/date în Supabase live.
