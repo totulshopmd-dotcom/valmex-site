@@ -379,3 +379,79 @@ Nu s-au adăugat permisiuni noi, nu s-au schimbat roluri și nu s-au modificat p
 5. Abia după trecerea testelor și backup verificat se poate solicita aprobarea separată pentru fereastra de mentenanță și aplicarea în producție.
 
 Nu s-au modificat roluri, permisiuni, politici, date sau migrări în proiectul Supabase live.
+
+### Proiectare tehnică — modelul de acces la proiect și jurnalul de atribuire (13 decembrie 2026)
+**Statut: proiect tehnic în ramura de mentenanță; nu este migrare executată și nu schimbă baza live.**
+
+#### Verificare read-only actualizată
+- Schema live confirmă clients.assigned_to → profiles.id, projects.manager_id → profiles.id și projects.client_id → clients.id.
+- clients și projects au chei primare UUID și coduri unice (client_code, respectiv project_code).
+- Instantaneu nou: 3 clienți activi, dintre care 1 fără responsabil; 4 proiecte active, toate cu responsabil principal.
+- Profiluri active observate: 1 administrator și 1 angajat. Acesta este doar un instantaneu al conturilor active la momentul verificării.
+- Nu s-au citit date personale ale clienților și nu s-a executat nicio comandă DDL/DML.
+
+#### Structuri propuse
+1. project_access — tabel de colaboratori expliciți:
+   - id uuid primary key
+   - project_id uuid not null references projects(id)
+   - user_id uuid not null references profiles(id)
+   - granted_by uuid not null references profiles(id)
+   - created_at timestamptz not null
+   - revoked_at timestamptz null
+   - revoked_by uuid null references profiles(id)
+   - reason text null
+   - Index unic parțial pentru perechea (project_id, user_id) numai când revoked_at IS NULL, plus indexuri pentru căutarea după user_id și project_id.
+   - O singură atribuire activă per utilizator/proiect; revocarea păstrează istoricul, iar o nouă acordare creează o înregistrare nouă.
+   - Accesul de colaborator este numai la proiect și la datele strict legate de proiect; nu conferă acces la registrul complet al clientului sau la alte proiecte.
+
+2. crm_assignment_history — jurnal append-only pentru schimbarea responsabilului:
+   - id uuid primary key
+   - entity_type text limitat prin CHECK la client sau project
+   - client_id uuid null references clients(id)
+   - project_id uuid null references projects(id)
+   - CHECK: exact una dintre referințele client_id și project_id este completată și corespunde lui entity_type.
+   - previous_user_id uuid null references profiles(id)
+   - new_user_id uuid null references profiles(id)
+   - changed_by uuid not null references profiles(id)
+   - changed_at timestamptz not null default now()
+   - reason text null
+   - Înregistrările de istoric nu se actualizează și nu se șterg prin interfața CRM. Corecțiile administrative, dacă vor fi necesare, trebuie să lase urmă de audit.
+   - Indexuri după entitate și dată, precum și după utilizatorul nou responsabil.
+
+#### Reguli de acces rezultate
+- Accesul la client: administrator sau utilizatorul din clients.assigned_to; colaboratorul de proiect nu primește automat acces la fișa completă a clientului.
+- Accesul la proiect: administrator, responsabilul clientului părinte, projects.manager_id sau colaboratorul activ din project_access.
+- Vizibilitatea înregistrărilor neatribuite: administrator implicit; angajat numai cu permisiunea separată clients.view_unassigned / projects.view_unassigned și permisiunea normală de modul.
+- Repartizarea clientului: necesită clients.assign; repartizarea proiectului: necesită projects.assign. Vizualizarea neatribuitelor nu implică dreptul de repartizare.
+- Permisiunea de atribuire nu trebuie să ofere automat acces de citire la toate datele clientului/proiectului.
+- created_by nu intră în condițiile helper-elor de acces.
+- projects.manager_id rămâne responsabilul principal unic; colaborarea nu modifică acest câmp.
+- Schimbarea responsabilului clientului modifică accesul moștenit la toate proiectele acelui client, fără a rescrie projects.manager_id.
+- Schimbarea responsabilului proiectului modifică numai accesul de responsabil principal la acel proiect.
+
+#### Controlul operațiilor de atribuire
+- Modificarea clients.assigned_to și projects.manager_id trebuie să treacă prin operații controlate care verifică sesiunea, permisiunea dedicată, utilizatorul destinatar activ și rolul eligibil.
+- Jurnalul trebuie scris în aceeași tranzacție cu schimbarea responsabilului; dacă auditul nu poate fi salvat, atribuirea nu se finalizează.
+- UI nu trebuie să actualizeze direct aceste coloane și nici să considere ascunderea butonului drept control de securitate.
+- Orice funcție privilegiată necesară trebuie să aibă search_path fix, verificare explicită auth.uid(), validarea permisiunilor și EXECUTE acordat numai rolurilor necesare; nu se acordă EXECUTE implicit către PUBLIC.
+- Pentru tabelul de colaboratori, acordarea/revocarea trebuie să fie auditată și să valideze separat permisiunea de administrare a accesului la proiect. Nu se deduce automat că projects.assign include dreptul de a adăuga colaboratori.
+
+#### Matrice inițială de scope pentru tabele dependente
+- Client direct: clients — client_id/responsabil client.
+- Proiect direct: projects, project_photos, project_materials, work_sessions, interventions, measurements — scope prin proiect; pentru tabele cu client_id și project_id, se verifică și concordanța ambelor relații.
+- Documente și contracte: documents, contracts, warranties — verificare după proiect și/sau client, cu respingerea legăturilor contradictorii; documentele fără proiect necesită regulă separată bazată pe client și categorie.
+- Relații indirecte: payments prin proiect sau contract; contract_documents prin contract; quotation_items prin ofertă; quotation_projects la ambele capete; crm_reminders prin fiecare entitate legată.
+- Activitate și sarcini: tasks, activities, crm_reminders — se păstrează regulile existente de creator/assignee numai acolo unde sunt compatibile cu scope-ul; atribuirea sarcinii nu trebuie să ocolească accesul la proiectul părinte.
+- Oferte: quotations și elementele aferente — scope-ul se rezolvă prin proiectele asociate și client; ofertele fără proiect intră într-o regulă separată, nu devin globale implicit.
+- Storage: valmex-clienti trebuie verificat prin documentul asociat și scope-ul acelui document; valmex-internal trebuie legat de oferta/proiectul corespunzător și de dreptul financiar; valmex-chat necesită reguli separate pe conversație. Permisiunea de modul singură nu este suficientă pentru fișiere legate de proiect.
+
+#### Aspecte care rămân deschise înainte de migrare
+1. Inventar complet al înregistrărilor active și arhivate cu client_id/project_id lipsă sau contradictorii, inclusiv documente și oferte istorice.
+2. Identificarea tuturor apelurilor de frontend/Edge Function care actualizează direct assigned_to sau manager_id.
+3. Stabilirea permisiunii distincte pentru acordarea/revocarea colaboratorilor (propunere: projects.manage_access).
+4. Definirea regulilor pentru fișierele și conversațiile fără legătură explicită cu proiectul.
+5. Validarea operațiilor de restaurare/arhivare astfel încât să nu reînvie atribuiri sau colaborări revocate.
+6. Testarea helper-elor și politicilor ca utilizatori autentificați reali, inclusiv teste negative pentru API direct și Storage.
+
+#### Stadiu
+Modelul de date și regulile de scope sunt documentate ca proiect tehnic. Nu s-au creat tabele, indexuri, funcții, politici sau grants în Supabase. Următoarea etapă este inventarul de excepții relaționale și dependențele frontend/RPC pentru atribuire, înainte de redactarea migrării de test.
