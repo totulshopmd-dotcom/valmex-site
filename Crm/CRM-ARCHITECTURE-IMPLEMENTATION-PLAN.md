@@ -678,3 +678,32 @@ Aceste verificări de rol sunt potrivite operațiilor administrative, dar trebui
 8. Pontajele fără proiect sunt tratate separat și nu oferă acces la datele proiectului.
 
 **Stadiu:** reguli și cazuri de test documentate; nu au fost executate teste cu sesiuni reale și nu s-a schimbat RLS/RPC live.
+
+
+### Audit detaliat — restaurarea CRM și conversia ofertă → proiect (13 decembrie 2026)
+**Definițiile SQL și EXECUTE grants au fost citite din Supabase live prin interogare read-only. Funcțiile nu au fost executate și nu s-au modificat date sau grants.**
+
+#### `restore_crm_record(p_type, p_id)`
+- Funcția este `SECURITY DEFINER`, cu `search_path` gol și EXECUTE acordat rolului `authenticated`.
+- Autorizează administratorul sau orice angajat activ care are `trash.restore`; nu verifică dacă angajatul are acces la clientul/proiectul arhivat înainte de restaurare.
+- Pentru `client`, reactivează clientul și proiectele copil care au exact același `deleted_at` ca înregistrarea clientului. Nu modifică responsabilul clientului, responsabilul proiectelor sau colaborările.
+- Pentru `project`, reactivează proiectul după ID și nu verifică accesul utilizatorului la clientul părinte.
+- Funcția numără și returnează relațiile păstrate, dar această listă nu înseamnă că toate relațiile au fost restaurate sau că apelantul are drept de acces la ele.
+- Risc: un angajat cu `trash.restore` poate restaura o înregistrare cunoscând UUID-ul, chiar dacă nu are acces normal la ea. După restaurare, RLS-ul actual permite citirea largă pe baza permisiunii de modul; după implementarea scope-ului, accesul trebuie recalculat strict din atribuirea curentă.
+- Remediere: verificare server-side pentru dreptul de restaurare și pentru domeniul înregistrării arhivate; restaurarea nu trebuie să reactiveze atribuiri sau colaborări revocate și nu trebuie să acorde acces implicit creatorului.
+
+#### `valmex_convert_quotation_to_project(p_quotation_id)`
+- Funcția este `SECURITY DEFINER`, cu `search_path` gol și EXECUTE acordat rolului `authenticated`.
+- Verifică rolurile `administrator`, `vanzari`, `responsabil_santier` și permisiunile `quotes.create` + `projects.view`, dar nu verifică dacă apelantul are acces la oferta/clientul asociat.
+- Dacă oferta are deja `project_id`, returnează proiectul asociat fără verificare explicită de scope asupra proiectului.
+- Dacă oferta nu are proiect, creează un proiect nou și setează `manager_id` și `created_by` la utilizatorul apelant. Aceasta ocolește regula arhitecturală încă neimplementată conform căreia numai administratorul poate atribui/re-atribui responsabilul principal.
+- Asociază automat măsurătoarea clientului dacă există exact una nelegată și documentele clientului nelegate care corespund codului ofertei. Aceste efecte trebuie protejate de aceeași validare de scope și de apartenență.
+- Remediere: verificarea accesului la ofertă și client înainte de orice citire/returnare sau modificare; atribuirea managerului trebuie stabilită prin regula administrativă aprobată, nu automat prin identitatea apelantului; validarea idempotentă și a legăturilor trebuie păstrată.
+
+#### Prioritate
+1. Înainte de activarea modelului nou: închiderea accesului de restaurare pe UUID fără scope și validarea efectelor secundare la restaurarea clientului/proiectului.
+2. Refacerea conversiei ofertă-proiect pentru a aplica scope și regula de atribuire a responsabilului.
+3. Teste negative cu angajat fără acces, responsabil client, manager proiect, colaborator activ/revocat și administrator.
+4. Păstrarea grants-urilor necesare fluxului numai după testarea versiunilor corectate; nu se revocă în bloc EXECUTE.
+
+**Stadiu:** constatări adăugate planului din ramura de mentenanță. Nu s-a aplicat nicio schimbare în Supabase live și nu s-a făcut deploy.
