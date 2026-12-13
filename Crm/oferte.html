@@ -340,7 +340,7 @@ async function markOfferViewed(quotationId){
 function showOfferConfirm(title,message,confirmLabel='Continuă'){
  return new Promise(resolve=>{
   const isFinalizing=confirmLabel.includes('Finalizată');
-  const isReverting=confirmLabel.includes('În lucru')&&title.toLowerCase().includes('corect');
+  const isReverting=title.toLowerCase().includes('corectează');
   const overlay=document.createElement('div');overlay.className='offer-confirm-overlay';
   overlay.innerHTML='<section class="offer-confirm-dialog '+(isFinalizing?'is-finalizing':isReverting?'is-reverting':'')+'" role="dialog" aria-modal="true" aria-labelledby="offerConfirmTitle"><div class="offer-confirm-symbol" aria-hidden="true">'+(isFinalizing?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>':isReverting?'<svg viewBox="0 0 24 24"><path d="M4 7v5h5"/><path d="M5 12a8 8 0 1 0 2-6L4 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>')+'</div><div class="offer-confirm-kicker">VALMEX · CONFIRMARE</div><h2 class="offer-confirm-title" id="offerConfirmTitle"></h2><p class="offer-confirm-message"></p>'+(isFinalizing?'<div class="offer-confirm-note"><span class="offer-confirm-note-icon">i</span><span>Certificatul de garanție va fi disponibil după verificarea documentului de recepție.</span></div>':'')+'<div class="offer-confirm-actions"><button type="button" class="offer-confirm-cancel">Înapoi</button><button type="button" class="offer-confirm-continue"></button></div></section>';
   overlay.querySelector('.offer-confirm-title').textContent=title;
