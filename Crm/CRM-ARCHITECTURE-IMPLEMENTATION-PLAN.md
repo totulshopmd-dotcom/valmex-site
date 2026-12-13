@@ -721,3 +721,89 @@ Aceste verificări de rol sunt potrivite operațiilor administrative, dar trebui
 - Colaboratorii au acces doar la proiectul pentru care administratorul le-a acordat drepturi, nu la fișa clientului sau la alte proiecte.
 
 Această regulă este aprobată pentru proiectarea arhitecturii. Aplicarea ei în Supabase live rămâne condiționată de migrare, backup, teste de acces și autorizare explicită pentru fereastra de mentenanță.
+
+
+### Proiectare model central de acces — versiunea de lucru (13 decembrie 2026)
+**Această secțiune este specificație tehnică pentru implementare și testare pe ramura de mentenanță. Nu reprezintă o migrare aplicată.**
+
+#### 1. Modelul de acces aprobat
+Permisiunea de modul și accesul la înregistrare sunt două verificări independente. O operație este permisă numai dacă ambele sunt adevărate:
+- utilizatorul are permisiunea funcțională necesară;
+- utilizatorul are scope activ asupra clientului/proiectului vizat.
+
+Funcții helper propuse, cu utilizatorul derivat din `auth.uid()` în apelurile publice:
+- `can_access_client(client_id)`: administrator activ sau client activ cu `assigned_to = auth.uid()`. Nu acordă acces pe baza `created_by`.
+- `can_access_project(project_id)`: administrator activ sau proiect activ pentru care utilizatorul este `projects.manager_id`, este responsabilul clientului părinte (`clients.assigned_to`) sau are colaborare activă în tabela de acces la proiect.
+- Un proiect fără responsabil poate fi totuși accesibil angajatului dacă acesta are o colaborare activă aprobată de administrator. Dacă nu există niciunul dintre temeiurile de acces, proiectul este vizibil numai administratorului.
+- O colaborare la proiect nu acordă acces la fișa clientului sau la alte proiecte ale aceluiași client.
+- Accesul moștenit de la client permite acces la proiectele active ale acelui client; realocarea clientului schimbă imediat acest temei de acces, dar nu șterge responsabilul de proiect sau colaborările independente.
+- `created_by` rămâne informație de audit și nu este temei de acces.
+
+#### 2. Tabela de colaboratori
+Propunere: `public.project_access` cu:
+- `id uuid primary key`;
+- `project_id uuid not null references projects(id)`;
+- `user_id uuid not null references profiles(id)`;
+- `granted_by uuid not null references profiles(id)`;
+- `granted_at timestamptz not null default now()`;
+- `revoked_by uuid null references profiles(id)`;
+- `revoked_at timestamptz null`;
+- `reason text null`.
+Reguli:
+- Numai administratorul activ poate acorda/revoca accesul, prin RPC dedicat.
+- Păstrăm istoricul; revocarea completează `revoked_at/revoked_by`, nu șterge rândul.
+- Cel mult o colaborare activă pentru perechea `project_id,user_id`; constrângere unică parțială.
+- Nu permitem acordarea către profil inactiv sau către administrator (administratorul are acces global).
+- Colaborarea nu modifică `projects.manager_id`.
+- RLS nu permite angajaților să citească integral istoricul de acces sau să scrie direct în tabel; accesul la administrarea colaboratorilor este prin funcții administrative controlate.
+
+#### 3. Istoricul atribuirilor
+Propunere: `public.crm_assignment_history` pentru auditul schimbărilor de responsabil:
+- entitate: `client` sau `project`;
+- `entity_id uuid`;
+- `old_assignee uuid null`, `new_assignee uuid null`;
+- `changed_by uuid`, `changed_at timestamptz`, `reason text null`.
+Înregistrarea trebuie făcută server-side în aceeași tranzacție cu schimbarea câmpului `clients.assigned_to` sau `projects.manager_id`. Tabela de audit este append-only pentru utilizatorii CRM. Înainte de implementare trebuie aleasă o cheie FK sigură pentru cele două tipuri de entități; nu se adaugă FK polimorf fals către ambele tabele.
+
+#### 4. Modificarea responsabililor
+- UPDATE direct din clientul browserului nu trebuie să permită modificarea `clients.assigned_to` sau `projects.manager_id` de către angajați.
+- Se introduc RPC-uri administrative separate pentru repartizarea clientului și schimbarea responsabilului principal al proiectului.
+- RPC-urile verifică profil activ administrator, profilul destinatar activ, existența și starea entității, motivul unde este cerut, apoi actualizează și scriu auditul atomic.
+- UI-ul angajaților poate afișa responsabilul, dar nu oferă control de modificare.
+- Operațiile de atribuire nu se bazează pe ascunderea câmpurilor din interfață; RLS/grants/RPC sunt obligatorii.
+
+#### 5. Matricea de aplicare
+- `clients`: SELECT/UPDATE/DELETE soft numai cu permisiunea relevantă și `can_access_client`; atribuirea exclusiv prin RPC admin.
+- `projects`: SELECT/UPDATE numai cu permisiunea relevantă și `can_access_project`; schimbarea managerului exclusiv prin RPC admin.
+- Înregistrări legate direct de proiect: scope prin `can_access_project(project_id)`.
+- Înregistrări legate numai de client: scope prin `can_access_client(client_id)`.
+- Înregistrări cu ambele legături: ambele FK trebuie să fie coerente; accesul se acordă prin relația proiectului/clientului, fără a permite o legătură inconsistentă să lărgească scope-ul.
+- Relații indirecte (plăți→contract→proiect, documente de contract→contract→proiect, item-uri→ofertă→proiect, rezumate financiare→proiect) folosesc helper-ul proiectului părinte și verifică integritatea legăturii.
+- Remindere/orfani fără client, proiect sau ofertă validă nu devin vizibile global; accesul lor se limitează la autorul/assignee-ul propriu și permisiunea funcțională până la reconcilierea datelor.
+- Storage privat: citirea fișierului trebuie să verifice documentul asociat și scope-ul client/proiect al acelui document; permisiunea de modul singură nu este suficientă. Upload-ul trebuie să valideze aceeași asociere înainte de a salva metadatele. Bucket-urile interne și chat se tratează prin politici distincte, nu se amestecă cu accesul la documentele clientului.
+
+#### 6. Cerințe pentru helper-ele SECURITY DEFINER
+- `search_path = ''`, nume de schemă/tabel/funcție complet calificate.
+- Utilizatorul obișnuit nu poate transmite arbitrar un `user_id` care să-i substituie identitatea; helper-ul public derivă identitatea din `auth.uid()`.
+- Verifică profil activ și normalizează rolurile `admin`/`administrator` într-un singur helper intern.
+- EXECUTE acordat numai rolurilor necesare; fără grant implicit către `PUBLIC`.
+- Funcțiile de administrare verifică explicit administratorul activ și nu se bazează numai pe permisiuni UI.
+- Testează recursia RLS și bypass-ul owner/service role; funcțiile helper trebuie proiectate să evite recursia politicilor.
+
+#### 7. Migrare și ordine de implementare
+1. Inventar complet al politicilor/grants și testarea schemei existente; identificarea tuturor apelurilor UI/RPC/Edge.
+2. Migrare additive pentru tabela de colaboratori, audit și indexuri; fără schimbarea imediată a politicilor existente.
+3. Crearea helper-elor și RPC-urilor administrative, apoi teste unitare SQL.
+4. Actualizarea RLS pentru clienți/proiecte și toate tabelele copil/indirecte într-un singur set coerent.
+5. Alinierea Storage policies și Edge Functions/notifications la scope.
+6. Actualizarea interfețelor de atribuire și selectorilor Client/Proiect.
+7. Teste negative pe roluri și scope, apoi verificare browser desktop/tabletă/telefon.
+8. Aplicare live doar în fereastra unică de mentenanță, după backup verificat și aprobare explicită.
+
+#### 8. Puncte care necesită verificare înainte de SQL final
+- Dacă utilizatorul cu rol operațional `responsabil_santier` trebuie să aibă vreo vizibilitate globală specială. În modelul de mai sus nu primește excepție globală fără atribuire/colaborare; orice excepție trebuie aprobată separat.
+- Cum sunt tratate ofertele fără proiect: propunere de scope prin clientul asociat; dacă nu au client, numai autorul activ și administratorul, cu permisiunile aferente.
+- Dacă documentele interne de cost trebuie să urmeze scope-ul proiectului plus `quotes.internal_costs`, nu doar permisiunea financiară. Propunerea este să fie necesare ambele.
+- Reminderele și activitățile orfane trebuie raportate și remediate controlat, fără atribuiri automate speculative.
+
+**Stadiu:** model proiectat la nivel de specificație. Nicio tabelă, funcție, politică RLS, grant sau Storage policy nu a fost creată ori modificată în Supabase live.
