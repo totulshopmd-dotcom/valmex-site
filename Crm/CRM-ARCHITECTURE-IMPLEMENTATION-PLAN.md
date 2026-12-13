@@ -807,3 +807,13 @@ Propunere: `public.crm_assignment_history` pentru auditul schimbărilor de respo
 - Reminderele și activitățile orfane trebuie raportate și remediate controlat, fără atribuiri automate speculative.
 
 **Stadiu:** model proiectat la nivel de specificație. Nicio tabelă, funcție, politică RLS, grant sau Storage policy nu a fost creată ori modificată în Supabase live.
+
+### Confirmare — cele trei reguli operaționale pentru scope
+
+**Confirmare explicită a utilizatorului: 13 decembrie 2026.**
+
+1. Rolul `responsabil_santier` nu primește vizibilitate globală implicită. Accesul său la clienți/proiecte este determinat de atribuirea clientului, responsabilitatea principală a proiectului sau colaborarea activă autorizată.
+2. Ofertele fără proiect sunt accesibile prin clientul asociat, dacă utilizatorul are acces la acel client și permisiunea de ofertă necesară. Dacă oferta nu are client, accesul este limitat la autorul activ și administrator, cu permisiunile funcționale aferente.
+3. Costurile interne necesită simultan permisiunea `quotes.internal_costs` și acces activ la proiectul/clientul asociat. Permisiunea financiară singură nu acordă acces la înregistrări din afara scope-ului.
+
+Aceste reguli sunt aprobate pentru proiectarea și testarea arhitecturii. Aplicarea în Supabase live rămâne condiționată de backup verificat, teste complete și autorizare explicită pentru fereastra de mentenanță.
