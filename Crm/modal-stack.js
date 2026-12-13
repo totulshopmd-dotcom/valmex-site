@@ -28,6 +28,19 @@
  let historySeq=0;
  const pendingHistoryBacks=[];
  const isCrmUrl=u=>u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')&&u.pathname.toLowerCase().endsWith('.html');
+ function routeKey(url){const u=new URL(url.href);u.searchParams.delete('popup');u.hash='';u.searchParams.sort();return u.origin+u.pathname.toLowerCase()+'?'+u.searchParams.toString();}
+ function activateExisting(index){
+  const entry=stack[index];if(!entry)return false;
+  const dirtyChildren=stack.slice(index+1).some(x=>x.dirty);
+  if(dirtyChildren&&!confirm('Există modificări nesalvate într-o fereastră deschisă peste aceasta. Revii la fereastra existentă și renunți la modificările nesalvate?'))return true;
+  stack.slice(index+1).forEach(x=>{x.frame.onload=null;x.frame.src='about:blank';if(x.frame!==firstFrame)x.frame.remove()});
+  stack.splice(index+1);
+  stack.forEach((x,i)=>{x.frame.style.display='block';x.frame.style.inset='0';x.frame.style.width='100%';x.frame.style.height='100%';x.frame.style.borderRadius='0';x.frame.style.boxShadow='none';x.frame.style.zIndex=String(i+1);x.frame.style.filter=i===index?'none':'brightness(.58)';x.frame.style.transform=i===index?'none':'scale(.975)';x.frame.style.pointerEvents=i===index?'auto':'none'});
+  entry.frame.style.display='block';entry.frame.style.filter='none';entry.frame.style.transform='none';entry.frame.style.pointerEvents='auto';
+  entry.historyKey='vmx-modal-'+(++historySeq);try{history.replaceState({valmexModalStack:true,depth:stack.length,key:entry.historyKey},'','#crm-popup-'+stack.length+'-'+historySeq)}catch(e){}
+  title.textContent=entry.label;loading.hidden=true;overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';closeButton.focus({preventScroll:true});
+  return true;
+ }
 
  function decorateFrame(entry){
   const f=entry.frame;
@@ -91,8 +104,10 @@
   const sidebar=document.getElementById('sidebar'),shade=document.querySelector('.dash-menu-shade'),menuButton=document.getElementById('menuBtn');
   if(sidebar)sidebar.classList.remove('open');if(shade)shade.classList.remove('on');
   if(menuButton){menuButton.classList.remove('dash-hidden');menuButton.setAttribute('aria-expanded','false')}
+  const key=routeKey(url),existingIndex=stack.findIndex(x=>x.routeKey===key);
+  if(existingIndex>=0){activateExisting(existingIndex);return;}
   const file=url.pathname.split('/').pop().toLowerCase();
-  const entry={frame:stack.length?createFrame():firstFrame,label:moduleNames[file]||label||'Modul VALMEX',dirty:false};
+  const entry={frame:stack.length?createFrame():firstFrame,label:moduleNames[file]||label||'Modul VALMEX',dirty:false,routeKey:key};
   stack.forEach((x,i)=>{x.frame.style.display='block';x.frame.style.inset='0';x.frame.style.width='100%';x.frame.style.height='100%';x.frame.style.borderRadius='0';x.frame.style.boxShadow='none';x.frame.style.zIndex=String(i+1);x.frame.style.filter='brightness(.58)';x.frame.style.transform='scale(.975)';x.frame.style.pointerEvents='none'});
   entry.frame.style.display='block';entry.frame.style.position='absolute';
   if(stack.length){entry.frame.style.inset='14px';entry.frame.style.width='calc(100% - 28px)';entry.frame.style.height='calc(100% - 28px)';entry.frame.style.borderRadius='16px';entry.frame.style.boxShadow='0 18px 55px rgba(0,0,0,.28)';entry.frame.style.zIndex=String(stack.length+1)}
