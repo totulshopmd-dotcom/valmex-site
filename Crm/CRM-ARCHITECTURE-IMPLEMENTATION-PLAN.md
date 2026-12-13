@@ -270,3 +270,16 @@ Accesul la client este acordat administratorului, responsabilului clientului și
 - Schema finală a colaboratorilor, inclusiv cine poate acorda/revoca accesul și jurnalizarea acestor operații.
 
 Nu s-a modificat baza live. Decizia de moștenire client → proiect este documentată pentru implementarea în ramura de mentenanță.
+
+
+### Decizie aprobată — creatorul nu păstrează acces automat după realocare (13 decembrie 2026)
+- Dacă responsabilul unui client sau proiect este schimbat, creatorul inițial nu păstrează automat accesul la înregistrare.
+- Câmpurile de audit privind creatorul și istoricul acțiunilor rămân păstrate; schimbarea responsabilului nu rescrie autorul inițial.
+- După realocare, fostul responsabil/creator poate accesa înregistrarea numai dacă primește o atribuire activă conform regulilor de scope sau este adăugat explicit ca și colaborator la proiect.
+- Accesul nu se moștenește din simplul fapt că utilizatorul a creat clientul/proiectul.
+- Regula se aplică împreună cu permisiunea de modul; atribuirea sau colaborarea nu acordă singură drepturi CRUD pe care utilizatorul nu le are.
+- În cazul realocării clientului, noul utilizator din `clients.assigned_to` primește accesul moștenit la client și proiectele sale conform deciziei aprobate anterior. Creatorul vechi nu păstrează accesul prin `created_by`.
+- În cazul realocării proiectului, noul `projects.manager_id` primește accesul de responsabil principal; creatorul vechi nu păstrează accesul prin `created_by`.
+- Istoricul atribuirilor trebuie jurnalizat (cine a schimbat, de la cine, către cine și când), fără ștergerea valorilor de audit anterioare.
+
+Această decizie este aprobată pentru proiectarea modelului de acces. Nu s-au modificat încă politicile RLS, funcțiile RPC sau datele din Supabase live.
