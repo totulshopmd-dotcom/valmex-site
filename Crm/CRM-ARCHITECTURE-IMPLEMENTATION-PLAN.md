@@ -524,3 +524,27 @@ Nu s-au modificat rânduri, relații, permisiuni sau politici în Supabase live.
 - Confirmare utilizator: numai administratorul poate acorda și revoca accesul colaboratorilor la proiecte.
 - Accesul colaboratorilor rămâne strict la proiectul desemnat; nu oferă acces la toate proiectele clientului și nu schimbă responsabilul principal.
 - Această decizie nu aprobă automat propunerea separată privind vizibilitatea/repartizarea clienților și proiectelor neatribuite.
+
+### Audit Edge Functions deployate — atribuire și permisiuni (13 decembrie 2026)
+**Verificare read-only prin Supabase Management MCP; fără deploy, modificări de cod sau schimbări în baza activă.**
+
+#### Inventar și constatări
+- Inventarul live conține 16 Edge Functions active. Majoritatea au `verify_jwt=false`; acest flag nu demonstrează singur o vulnerabilitate, deoarece unele funcții validează tokenul în cod sau folosesc autentificare specifică webhook-urilor. Fiecare funcție trebuie evaluată după contractul său real.
+- `admin-manage-employees` este deployată la versiunea 24 și nu este prezentă ca sursă completă în repository-ul ramurii inspectate. Sursa deployată a fost citită direct, fără a extrage secrete.
+- Funcția verifică manual Bearer token prin `auth.getUser(token)`, apoi verifică în profil rolul exact `administrator` și `active=true`. Verificarea administratorului precedă operațiile administrative.
+- Pentru acțiunea de creare a angajatului, allowlist-ul deployat este limitat la: `calculator.access`, `chat.access`, `clients.view`, `documents.view`, `finance.costs`, `finance.revenue`, `materials.view`, `notifications.manage`, `projects.view`, `quotes.create`, `warranty.view`. Nu include drepturile de arhivă/recuperare, telefonie sau viitoarele drepturi de atribuire.
+- Pentru `set_permissions`, Edge Function validează forma cheilor, apoi apelează RPC `admin_replace_employee_permissions`; allowlist-ul efectiv este în funcția SQL, nu în Edge Function.
+- Definiția live actuală a RPC-ului SQL nu include `trash.view`, `trash.restore`, `phone.access`, `phone.recordings`, `clients.assign` sau `projects.assign`. Migrarea de aliniere existentă în ramura Git nu a fost aplicată live.
+- Prin urmare, există o diferență confirmată între interfața de permisiuni, allowlist-ul pentru creare cont din Edge Function deployată și allowlist-ul RPC live. Nu trebuie presupus că adăugarea unei permisiuni în UI o face utilizabilă în fluxul de creare sau editare.
+- `valmex-chat-api` este deployată la versiunea 73 și folosește un client administrativ pentru operații backend. În fluxul de import al clientului din chat, atribuirea inițială este stabilită din responsabilul conversației sau angajatul curent. Acest flux trebuie inclus în modelul final: responsabilul rezultat trebuie să fie activ și valid, iar crearea clientului trebuie să respecte regulile aprobate. Nu s-a modificat funcția.
+- `github-repo-bridge` este deployată la versiunea 14 cu `verify_jwt=true`; verifică suplimentar tokenul și rolul administratorului activ înainte de operațiile GitHub. Nu face parte din fluxul de atribuire CRM și nu a fost modificată.
+
+#### Consecințe pentru implementare
+1. Înainte de activarea noilor permisiuni, trebuie actualizate împreună: editorul angajaților, allowlist-ul `create` din `admin-manage-employees`, RPC-ul SQL pentru `set_permissions`, funcțiile de atribuire și testele.
+2. Pentru modelul aprobat, numai administratorul atribuie/reatribuie clienți și proiecte. Nu se adaugă `clients.assign` sau `projects.assign` în lista permisiunilor angajaților; acțiunile vor fi rezervate rolului administrator prin verificare server-side explicită. Permisiunile `clients.view_unassigned` și `projects.view_unassigned` nu se introduc.
+3. Sursa deployată a `admin-manage-employees` trebuie adusă sub controlul repository-ului înainte de o modificare viitoare, după verificarea dependențelor și a versiunii active. Nu se suprascrie funcția live pe baza unei surse parțiale.
+4. Trebuie inspectate și celelalte Edge Functions care citesc/scriu clienți, proiecte, conversații și notificări; verificarea de până acum nu reprezintă audit complet al tuturor fluxurilor.
+5. Flag-ul `verify_jwt=false` se evaluează funcție cu funcție. Pentru endpoint-urile publice/webhook se păstrează autentificarea specifică; pentru operațiile CRM cu efect privilegiat se cere verificarea tokenului și autorizarea rolului/entității în cod.
+
+#### Stadiu
+Constatările sunt documentate pentru proiectarea securității. Nu s-au schimbat Edge Functions deployate, allowlist-uri live, permisiuni, tabele sau politici RLS. Nu s-au efectuat teste de creare/modificare cont, iar noile drepturi de atribuire nu sunt implementate.
