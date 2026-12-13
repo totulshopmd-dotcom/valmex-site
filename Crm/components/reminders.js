@@ -58,7 +58,7 @@
   const parts=(value||defaultDue()).split('T');
   dateInput.value=parts[0]||'';
   timeInput.value=(parts[1]||'10:00').slice(0,5);
-  timeInput.addEventListener('input',()=>{timeInput.value=timeInput.value.replace(/[^0-9:]/g,'').slice(0,5)});
+  timeInput.oninput=()=>{timeInput.value=timeInput.value.replace(/[^0-9:]/g,'').slice(0,5)};
   return ()=>dateInput.value+'T'+timeInput.value.trim();
  }
  function entityType(ctx){
@@ -100,6 +100,7 @@
       <div><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Responsabil</label><select id="vmx-reminder-assignee" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;background:#fff"></select></div>
      </div>
           <style>
+      #vmx-reminder-modal #vmx-reminder-offer-time[hidden]{display:none!important}
       #vmx-reminder-modal #vmx-reminder-offer-time{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
       #vmx-reminder-modal .vmx-offer-date-field label,#vmx-reminder-modal .vmx-offer-time-field label{display:block;font-size:12px;font-weight:700;margin:10px 0 6px;color:#344054}
       #vmx-reminder-modal .vmx-offer-date-field input,#vmx-reminder-modal .vmx-time-input-wrap input{width:100%;height:48px;box-sizing:border-box;padding:0 13px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:#202938;font:600 16px Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
