@@ -339,8 +339,10 @@ async function markOfferViewed(quotationId){
 
 function showOfferConfirm(title,message,confirmLabel='Continuă'){
  return new Promise(resolve=>{
+  const isFinalizing=confirmLabel.includes('Finalizată');
+  const isReverting=confirmLabel.includes('În lucru')&&title.toLowerCase().includes('corect');
   const overlay=document.createElement('div');overlay.className='offer-confirm-overlay';
-  overlay.innerHTML='<div class="offer-confirm-dialog" role="dialog" aria-modal="true"><div class="offer-confirm-title"></div><div class="offer-confirm-message"></div><div class="offer-confirm-actions"><button type="button" class="offer-confirm-cancel">Anulează</button><button type="button" class="offer-confirm-continue"></button></div></div>';
+  overlay.innerHTML='<section class="offer-confirm-dialog '+(isFinalizing?'is-finalizing':isReverting?'is-reverting':'')+'" role="dialog" aria-modal="true" aria-labelledby="offerConfirmTitle"><div class="offer-confirm-symbol" aria-hidden="true">'+(isFinalizing?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>':isReverting?'<svg viewBox="0 0 24 24"><path d="M4 7v5h5"/><path d="M5 12a8 8 0 1 0 2-6L4 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>')+'</div><div class="offer-confirm-kicker">VALMEX · CONFIRMARE</div><h2 class="offer-confirm-title" id="offerConfirmTitle"></h2><p class="offer-confirm-message"></p>'+(isFinalizing?'<div class="offer-confirm-note"><span class="offer-confirm-note-icon">i</span><span>Certificatul de garanție va fi disponibil după verificarea documentului de recepție.</span></div>':'')+'<div class="offer-confirm-actions"><button type="button" class="offer-confirm-cancel">Înapoi</button><button type="button" class="offer-confirm-continue"></button></div></section>';
   overlay.querySelector('.offer-confirm-title').textContent=title;
   overlay.querySelector('.offer-confirm-message').textContent=message;
   overlay.querySelector('.offer-confirm-continue').textContent=confirmLabel;
@@ -348,7 +350,8 @@ function showOfferConfirm(title,message,confirmLabel='Continuă'){
   overlay.querySelector('.offer-confirm-cancel').addEventListener('click',()=>finish(false));
   overlay.querySelector('.offer-confirm-continue').addEventListener('click',()=>finish(true));
   overlay.addEventListener('click',e=>{if(e.target===overlay)finish(false)});
-  document.addEventListener('keydown',function esc(e){if(e.key==='Escape'){document.removeEventListener('keydown',esc);finish(false)}},{once:true});
+  const onKey=e=>{if(e.key==='Escape'){document.removeEventListener('keydown',onKey);finish(false)}};
+  document.addEventListener('keydown',onKey);
   document.body.appendChild(overlay);
  });
 }
@@ -370,7 +373,13 @@ async function updateOfferStage(q,nextStatus,button){
   :nextStatus==="in_lucru"
    ?"Confirmi începerea lucrărilor pentru "+(q.quotation_code||"această ofertă")+"? Proiectele asociate vor trece în etapa «În lucru»."
    :"Confirmi că toate lucrările aferente "+(q.quotation_code||"acestei oferte")+" sunt încheiate și șantierul poate fi marcat finalizat? Certificatul de garanție va putea fi emis numai după verificarea documentului de recepție.";
- const ok=await showOfferConfirm("Schimbare etapă",prompt,"Confirmă: "+names[nextStatus]);
+ const confirmTitle=reverting?"Corectează etapa":nextStatus==="finalizata"?"Finalizează șantierul?":"Începe lucrările?";
+ const confirmMessage=reverting
+  ?"Oferta "+(q.quotation_code||"")+" și proiectele asociate vor reveni la etapa «În lucru». Certificatul de garanție nu va mai putea fi emis până la o nouă finalizare."
+  :nextStatus==="finalizata"
+   ?"Confirmi că lucrările pentru oferta "+(q.quotation_code||"")+" sunt încheiate și șantierul este pregătit pentru recepție?"
+   :"Confirmi începerea lucrărilor pentru oferta "+(q.quotation_code||"")+"? Proiectele asociate vor trece la etapa «În lucru».";
+ const ok=await showOfferConfirm(confirmTitle,confirmMessage,reverting?"Confirmă revenirea":"Confirmă: "+names[nextStatus]);
  if(!ok)return;
  button.disabled=true;button.textContent="Se actualizează…";
  const projectIds=[...new Set((q.linkedProjects||[]).map(p=>p.id).filter(Boolean))];
@@ -786,4 +795,24 @@ document.getElementById('list').addEventListener('click',async ev=>{const b=ev.t
 .offer-menu-item[data-offer-action="stage-complete"]:before{content:"✓"!important;font-size:14px!important}
 .offer-menu-item[data-offer-action="stage-revert"]:before{content:"↶"!important;background:#fff4d6!important;color:#9a6700!important;font-size:15px!important}
 </style>
-</body></html>
+<style id="offer-confirm-professional">
+.offer-confirm-overlay{position:fixed!important;inset:0!important;z-index:2147483001!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:18px!important;background:rgba(15,23,42,.58)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.offer-confirm-dialog{box-sizing:border-box!important;width:min(440px,100%)!important;padding:26px!important;border:1px solid #e7eaf0!important;border-radius:20px!important;background:#fff!important;box-shadow:0 24px 70px rgba(15,23,42,.24)!important;color:#182230!important}
+.offer-confirm-symbol{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#eef2f6;color:#475467;margin-bottom:18px}
+.offer-confirm-symbol svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.offer-confirm-dialog.is-finalizing .offer-confirm-symbol{background:#eaf6ee;color:#16834b}
+.offer-confirm-dialog.is-reverting .offer-confirm-symbol{background:#fff5df;color:#9a6700}
+.offer-confirm-kicker{font-size:10px;line-height:1.4;font-weight:800;letter-spacing:.13em;color:#8a94a3;margin-bottom:7px}
+.offer-confirm-title{margin:0 0 10px!important;font-size:22px!important;line-height:1.2!important;font-weight:800!important;letter-spacing:-.025em;color:#182230!important}
+.offer-confirm-message{margin:0!important;font-size:15px!important;line-height:1.55!important;color:#596579!important}
+.offer-confirm-note{display:flex;align-items:flex-start;gap:10px;margin-top:18px;padding:12px 13px;border:1px solid #dceee2;border-radius:12px;background:#f5fbf6;color:#35664a;font-size:12px;line-height:1.45}
+.offer-confirm-note-icon{display:flex;flex:0 0 17px;width:17px;height:17px;align-items:center;justify-content:center;border-radius:50%;background:#dcefe2;color:#16834b;font-size:11px;font-weight:800}
+.offer-confirm-actions{display:flex!important;justify-content:flex-end!important;gap:10px!important;margin-top:24px!important}
+.offer-confirm-actions button{min-height:46px!important;padding:0 17px!important;border:1px solid transparent!important;border-radius:11px!important;font:700 14px Arial,sans-serif!important;cursor:pointer!important;white-space:nowrap}
+.offer-confirm-cancel{background:#f3f5f8!important;border-color:#e6e9ee!important;color:#344054!important}
+.offer-confirm-continue{background:#e30613!important;color:#fff!important}
+.offer-confirm-dialog.is-finalizing .offer-confirm-continue{background:#16834b!important}
+.offer-confirm-dialog.is-reverting .offer-confirm-continue{background:#9a6700!important}
+.offer-confirm-actions button:active{transform:translateY(1px)}
+@media(max-width:480px){.offer-confirm-overlay{padding:16px!important}.offer-confirm-dialog{padding:22px!important;border-radius:18px!important}.offer-confirm-title{font-size:20px!important}.offer-confirm-message{font-size:14px!important}.offer-confirm-actions{display:grid!important;grid-template-columns:1fr 1.35fr!important;gap:8px!important}.offer-confirm-actions button{padding:0 10px!important;font-size:13px!important;min-width:0!important}}
+</style></body></html>
