@@ -12,7 +12,7 @@
   ["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>!!(w.jspdf&&w.jspdf.jsPDF)],
   ["pdf-brand",base+"services/pdf-brand.js?v=20261212-standard1",()=>!!w.VALMEX_PDF_BRAND_HEADER],
   ["runtime",base+"components/document-center-runtime.js",()=>!!w.VALMEX_DOCUMENT_CENTER_RUNTIME],
-  ["scanner",base+"components/document-scanner.js?v=20261213-center1",()=>!!w.VALMEXScanner]
+  ["scanner",base+"components/document-scanner.js?v=20261213-center1",()=>!!d.querySelector('script[data-valmex-document-dep="scanner"][data-loaded="1"]')]
  ];
  const loaded=new Map();
  function load(dep){
@@ -23,14 +23,14 @@
    const existing=d.querySelector('script[data-valmex-document-dep="'+key+'"]');
    const script=existing||d.createElement("script");
    script.src=src;script.async=false;script.dataset.valmexDocumentDep=key;
-   script.onload=()=>ready()?resolve():reject(new Error("Dependența "+key+" nu a inițializat serviciul necesar."));
+   script.onload=()=>{script.dataset.loaded="1";ready()?resolve():reject(new Error("Dependența "+key+" nu a inițializat serviciul necesar."));};
    script.onerror=()=>reject(new Error("Nu s-a putut încărca dependența "+key+"."));
    if(!existing)d.head.appendChild(script);
   });
   loaded.set(key,promise);return promise;
  }
  async function ensureDependencies(){
-  for(const dep of deps)await load(dep);
+  for(const dep of deps)if(dep[0]!=="scanner")await load(dep);
  }
  async function mount({host,clientId=null,projectId=null,operation=null,source="crm"}={}){
   if(!host)throw new Error("Este necesar containerul Document Center.");
