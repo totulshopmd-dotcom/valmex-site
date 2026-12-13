@@ -291,11 +291,11 @@
    }
    async function loadClientsProjects(){
     const [cl,pr]=await Promise.all([
-     db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).order("last_name").limit(3000),
-     db.from("projects").select("id,project_code,client_id,title,work_type,status,address,created_at,is_converted").is("deleted_at",null).order("created_at",{ascending:false}).limit(3000)
+     fetchAllProjectRows(()=>db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).order("last_name")),
+     fetchAllProjectRows(()=>db.from("projects").select("id,project_code,client_id,title,work_type,status,address,created_at,is_converted").is("deleted_at",null).order("created_at",{ascending:false}))
     ]);
     if(cl.error)throw cl.error;if(pr.error)throw pr.error;clients=cl.data||[];projects=pr.data||[];
-    $("clientSelect").innerHTML='<option value="">Selectează clientul</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc(fullName(c))+' · '+esc(c.phone)+' · '+esc(c.client_code)+'</option>').join("");
+    $("clientSelect").innerHTML='<option value="">Selectează clientul</option>'+clients.map(c=>'<option value="'+esc(c.id)+'">'+esc(fullName(c))+' · '+esc(c.phone)+' · '+esc(c.client_code)+'</option>').join("");
    }
    function onClientChange(){
     selectedClient=clients.find(c=>c.id===$("clientSelect").value)||null;selectedProject=null;
@@ -527,9 +527,13 @@
       if(error)throw error;
       if(!data)throw Error("Nu există un contract cu numărul "+contractNumber+" în acest proiect. Verifică numărul înainte de încărcare.");
       signedContract=data;
-      const {data:original,error:originalError}=await db.from("documents").select("id").eq("project_id",selectedProject.id).eq("category","contract").eq("document_number",contractNumber).neq("id",data.document_id||"00000000-0000-0000-0000-000000000000").order("created_at",{ascending:false}).limit(1).maybeSingle();
-      if(originalError)throw originalError;
-      originalContractDocument=original||null;
+      if(data.document_id){
+       originalContractDocument={id:data.document_id};
+      }else{
+       const {data:original,error:originalError}=await db.from("documents").select("id").eq("project_id",selectedProject.id).eq("category","contract").eq("document_number",contractNumber).order("created_at",{ascending:false}).limit(1).maybeSingle();
+       if(originalError)throw originalError;
+       originalContractDocument=original||null;
+      }
      }
      if(file){
       const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
