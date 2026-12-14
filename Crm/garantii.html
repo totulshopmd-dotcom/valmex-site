@@ -193,7 +193,7 @@ async function init(){
 }
 async function loadBase(){
  const [pr,cl,ct,pp,docs]=await Promise.all([
-  db.from("projects").select("id,project_code,client_id,title,work_type,status,address,estimated_start,estimated_end,manager_id,created_at").is("deleted_at",null).eq("is_converted",true).order("created_at",{ascending:false}).limit(2000),
+  db.from("projects").select("id,project_code,client_id,title,work_type,status,address,estimated_start,estimated_end,manager_id,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(2000),
   db.from("clients").select("id,client_code,first_name,last_name,phone,email,locality,address").is("deleted_at",null).limit(3000),
   db.from("contracts").select("id,contract_code,client_id,project_id,title,status,warranty_terms,signing_date,start_date,end_date").limit(3000),
   db.from("profiles").select("id,full_name,role,active").eq("active",true).limit(1000),
