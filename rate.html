@@ -52,7 +52,7 @@
   <div class="wrap">
     <div class="eyebrow reveal">Calculator · plată în rate 0%*</div>
     <h2 class="reveal">Calculează lucrarea. <span class="red">Vezi cât plătești pe rată.</span></h2>
-    <p class="lead reveal">Alege lucrarea, suprafața și numărul de rate. Vezi rata lunară orientativă, suma achitată și compară costul total cu un credit obișnuit, într-o simulare simplificată.</p>
+    <p class="lead reveal">Alege lucrarea, suprafața și perioada de plată, până la 60 de rate cu 0% dobândă. Vezi rata lunară orientativă și planul de achitare.</p>
     <div class="rate-intro reveal rate-intro-chat" aria-label="Cum funcționează plata în rate">
       <div class="rate-step" data-step="1">
         <b>01</b><strong>Ne scrii</strong>
@@ -123,9 +123,9 @@
           <div class="blk">
             <div class="cap"><i>3</i>În câte rate vrei să plătești?</div>
             <div class="lb"><span>Numărul de rate</span><b id="nV"></b></div>
-            <div class="srow"><button class="sb" data-n="-1" aria-label="Mai puține rate">−</button><div class="rw"><input id="nR" type="range" min="3" max="24" step="1" value="6" aria-label="Numărul de rate"><span class="bub" id="bubN"></span></div><button class="sb" data-n="1" aria-label="Mai multe rate">+</button></div>
-            <div class="scale"><span>3 rate</span><span>24 rate</span></div>
-            <div class="chips" id="nChips"><button class="chip" data-v="3">3</button><button class="chip" data-v="4">4</button><button class="chip" data-v="6">6</button><button class="chip" data-v="10">10</button><button class="chip" data-v="12">12</button><button class="chip" data-v="18">18</button><button class="chip" data-v="24">24</button></div>
+            <div class="srow"><button class="sb" data-n="-1" aria-label="Mai puține rate">−</button><div class="rw"><input id="nR" type="range" min="3" max="60" step="1" value="6" aria-label="Numărul de rate, până la 60 de luni"><span class="bub" id="bubN"></span></div><button class="sb" data-n="1" aria-label="Mai multe rate">+</button></div>
+            <div class="scale"><span>3 rate</span><span>60 rate</span></div>
+            <div class="chips" id="nChips"><button class="chip" data-v="3">3</button><button class="chip" data-v="4">4</button><button class="chip" data-v="6">6</button><button class="chip" data-v="10">10</button><button class="chip" data-v="12">12</button><button class="chip" data-v="18">18</button><button class="chip" data-v="24">24</button><button class="chip" data-v="36">36</button><button class="chip" data-v="48">48</button><button class="chip" data-v="60">60</button></div>
           </div>
         </div>
         <div class="res">
@@ -310,7 +310,7 @@ document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>
 
 /* ===== Calculator rate ===== */
 (function(){
-const PRICE={roof:0,facade:0}, NAME={roof:'Acoperiș la cheie',facade:'Fațadă decorativă la cheie'}, PERIODS=[3,4,6,10,12,18,24];
+const PRICE={roof:0,facade:0}, NAME={roof:'Acoperiș la cheie',facade:'Fațadă decorativă la cheie'}, PERIODS=[3,4,6,10,12,18,24,36,48,60];
 const APR=0.415; /* dobândă nominală ipotetică, doar exemplu matematic orientativ */
 const $=id=>document.getElementById(id);
 const fn=n=>{const v=Number(n||0),decimals=Math.abs(v-Math.round(v))<0.005?0:2;return new Intl.NumberFormat('ro-RO',{minimumFractionDigits:decimals,maximumFractionDigits:2}).format(v)};
