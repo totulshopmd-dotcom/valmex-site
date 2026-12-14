@@ -87,3 +87,35 @@
   .compare{padding:18px!important}
   .compare ul{grid-template-columns:1fr!important}
 }
+
+/* Comparația ratelor: avantaj VALMEX în verde, dezavantaj credit în roșu */
+#ratePanel .cmp-two .vx2{
+  background:#effaf2!important;
+  border:1px solid #b9e2c3!important;
+}
+#ratePanel .cmp-two .vx2 em{
+  color:#176b35!important;
+}
+#ratePanel .cmp-two .vx2 li{
+  color:#28543a!important;
+}
+#ratePanel .cmp-two .vx2 li::before{
+  content:"✓"!important;
+  color:#16803b!important;
+  font-size:17px!important;
+}
+#ratePanel .cmp-two .bk2{
+  background:#fff2f2!important;
+  border:1px solid #efc2c5!important;
+}
+#ratePanel .cmp-two .bk2 em{
+  color:#b20b17!important;
+}
+#ratePanel .cmp-two .bk2 li{
+  color:#66383c!important;
+}
+#ratePanel .cmp-two .bk2 li::before{
+  content:"×"!important;
+  color:#d31320!important;
+  font-size:19px!important;
+}
