@@ -80,7 +80,7 @@ function enableDashboardCreateOnly(){
 
 async function init(){const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace("index.html");return}user=session.user;const {data:p,error:pe}=await db.from("profiles").select("id,full_name,role,active").eq("id",user.id).maybeSingle();if(pe||!p||!p.active){location.replace("index.html");return}profile=p;manager=["administrator","responsabil_santier"].includes(p.role);if(window.VALMEX_REMINDERS)window.VALMEX_REMINDERS.init({db,userId:user.id});
 try{profiles=(await db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name")).data||[];
-projects=await pages("projects","id,project_code,title,client_id,status,deleted_at",[["is",["deleted_at",null]]]);
+projects=await pages("projects","id,project_code,title,client_id,status,deleted_at");
 clients=await pages("clients","id,client_code,first_name,last_name,locality,deleted_at",[["is",["deleted_at",null]]]);
 $("assigned").innerHTML='<option value="">Neatribuit</option>'+profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name)+'</option>').join("");
 $("project").innerHTML='<option value="">Sarcină fără proiect</option>'+projects.filter(p=>!p.deleted_at).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
