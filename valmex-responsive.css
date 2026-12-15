@@ -755,14 +755,19 @@ html:not(.dk) #ratePanel .cmp{margin-top:clamp(22px,3vw,34px)}
 
 /* Hamburger VALMEX — transformare animată în X */
 @media(max-width:900px){
-  #mainHeader .menu{
+  #mainHeader button#menu.menu{
+    box-sizing:border-box!important;
+    flex:0 0 44px!important;
     display:flex!important;
     flex-direction:column!important;
     align-items:center!important;
     justify-content:center!important;
     gap:5px!important;
     width:44px!important;
+    max-width:44px!important;
     height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
     min-width:44px!important;
     padding:0!important;
     border:1px solid #e5e7eb!important;
