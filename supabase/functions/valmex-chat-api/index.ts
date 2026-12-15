@@ -596,6 +596,22 @@ Deno.serve(async (req) => {
       return reply(200, { success: true, message: data, ai_pending: !escalatedToHuman && finalConversation?.response_mode === "ai", response_mode: finalConversation?.response_mode || "ai" });
     }
 
+    if (action === "visitor_update_contact") {
+      const conversation = await visitorConversation();
+      if (body.consent !== true) return reply(400, { error: "Acordul pentru prelucrarea datelor este necesar." });
+      const name = String(body.name || "").trim().slice(0, 120);
+      const digits = String(body.phone || "").replace(/\\D/g, "");
+      const phone = digits.startsWith("373") && digits.length === 11 ? "+" + digits :
+        digits.startsWith("0") && digits.length === 9 ? "+373" + digits.slice(1) :
+        digits.length === 8 ? "+373" + digits : "";
+      if (!name || !phone) return reply(400, { error: "Numele și numărul de telefon nu sunt valide." });
+      const { error } = await admin.from("chat_conversations").update({
+        visitor_name: name, visitor_phone: phone, consent_at: new Date().toISOString()
+      }).eq("id", conversation.id);
+      if (error) throw error;
+      return reply(200, { success: true, conversation_id: conversation.id });
+    }
+
     if (action === "visitor_history") {
       const conversation = await visitorConversation();
       const { data, error } = await admin.from("chat_messages")
