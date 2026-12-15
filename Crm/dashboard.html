@@ -890,6 +890,11 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
     opacity:1!important;
   }
 }
+
+/* Donut center: only animated total, always geometrically centered */
+.vmx-donut-center{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;text-align:center!important;pointer-events:none!important}
+.vmx-donut-center strong{display:block!important;width:100%!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1!important;font-variant-numeric:tabular-nums!important}
+.vmx-donut-center small{display:none!important}
 </style></head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
@@ -1043,7 +1048,9 @@ async function loadProjectPipeline(){
   const total=data.length,circ=2*Math.PI*43,thickness=13;let offset=0;
   const circles=stages.filter(x=>counts[x.key]>0).map(x=>{const len=counts[x.key]/Math.max(total,1)*circ;const target=Math.max(.5,len-2);const el='<circle class="vmx-donut-segment" cx="56" cy="56" r="43" fill="none" stroke="'+x.color+'" stroke-width="'+thickness+'" stroke-dasharray="'+target+' '+circ+'" stroke-dashoffset="'+(-offset)+'" style="--donut-target:'+target+' '+circ+';--donut-circ:'+circ+';--donut-delay:'+(stages.indexOf(x)*110)+'ms"><title>'+x.name+': '+counts[x.key]+' proiecte ('+(total?Math.round(counts[x.key]/total*100):0)+'%)</title></circle>';offset+=len;return el;}).join("");
   const legend=stages.map(x=>'<li><i style="background:'+x.color+'"></i><span>'+x.name+'</span><b>'+counts[x.key]+'</b><em>'+(total?Math.round(counts[x.key]/total*100):0)+'%</em></li>').join("");
-  host.innerHTML=total?'<div class="vmx-project-donut"><div class="vmx-donut-wrap"><svg viewBox="0 0 112 112" role="img" aria-label="Distribuția proiectelor">'+circles+'</svg><div class="vmx-donut-center"><strong>'+total+'</strong><small>Proiecte active</small></div></div><ul class="vmx-donut-legend">'+legend+'</ul></div>':'<div class="recent-empty">Nu există proiecte active pentru afișare.</div>';
+  host.innerHTML=total?'<div class="vmx-project-donut"><div class="vmx-donut-wrap"><svg viewBox="0 0 112 112" role="img" aria-label="Distribuția proiectelor">'+circles+'</svg><div class="vmx-donut-center"><strong data-count-target="'+total+'">0</strong></div></div><ul class="vmx-donut-legend">'+legend+'</ul></div>':'<div class="recent-empty">Nu există proiecte active pentru afișare.</div>';
+  const counter=host.querySelector(".vmx-donut-center strong");
+  if(counter){const target=Number(counter.dataset.countTarget)||0;const duration=1050;let start=null;const animateCount=timestamp=>{if(start===null)start=timestamp;const progress=Math.min(1,(timestamp-start)/duration);const eased=1-Math.pow(1-progress,3);counter.textContent=String(Math.min(target,Math.floor(target*eased)));if(progress<1)requestAnimationFrame(animateCount);else counter.textContent=String(target);};if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){counter.textContent=String(target);}else requestAnimationFrame(animateCount);}
  }catch(err){host.innerHTML='<div class="recent-empty">Distribuția proiectelor nu poate fi încărcată: '+escapeTrash(err.message||err)+'</div>';}
 }
 async function loadDashboardChatAlerts(){
