@@ -125,6 +125,67 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
 .vp-hidden{display:none!important}
 @media(max-width:900px){.vp-hero-grid{grid-template-columns:1fr;gap:30px}.vp-hero-side{max-width:600px}.vp-layout{grid-template-columns:1fr}.vp-summary{position:static;order:-1}.vp-trust-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.vp-shell{width:calc(100% - 28px)}.vp-hero{padding:58px 0 54px}.vp-hero h1{font-size:clamp(40px,12vw,58px)}.vp-service-grid,.vp-field-grid{grid-template-columns:1fr}.vp-main-card{padding:18px 14px}.vp-service{min-height:78px}.vp-actions{flex-direction:column-reverse}.vp-actions .vp-btn{width:100%}.vp-chat-compose button{padding:0 12px}.vp-summary{padding:18px}}
+
+/* VALMEX PROJECT – visual configurator refresh */
+.vp-intro{padding:54px 0 22px}
+.vp-section-head{margin-bottom:18px}
+.vp-workspace{padding:18px 0 88px;background:linear-gradient(180deg,#f7f8fa 0%,#fff 100%)}
+.vp-main-card,.vp-summary{border-radius:20px;box-shadow:0 12px 34px rgba(18,24,35,.055)}
+.vp-main-card{padding:clamp(24px,3.5vw,42px)}
+.vp-progress{gap:7px;margin-bottom:28px}
+.vp-progress span{height:6px}
+.vp-step-label{display:flex;align-items:center;gap:8px;letter-spacing:.12em}
+.vp-step-label:before{content:"";width:20px;height:2px;background:var(--vp-red)}
+.vp-main-card h3{font-size:clamp(26px,3.2vw,36px);line-height:1.12;margin:13px 0 10px}
+.vp-step-desc{max-width:660px;margin-bottom:26px;font-size:15px}
+.vp-service-grid{gap:14px}
+.vp-service{min-height:116px;padding:10px;border-radius:15px;gap:15px;border-color:#e5e8ed;box-shadow:0 3px 12px rgba(18,24,35,.025);overflow:hidden}
+.vp-service:hover{border-color:#e30613;box-shadow:0 9px 22px rgba(227,6,19,.08);transform:translateY(-2px)}
+.vp-service[aria-pressed=true]{padding:9px;border:2px solid var(--vp-red);background:#fff8f8;box-shadow:0 8px 24px rgba(227,6,19,.09)}
+.vp-service-photo{display:block;width:112px;height:92px;flex:0 0 112px;border-radius:10px;overflow:hidden;background:#f1f2f4}
+.vp-service-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.vp-service:hover .vp-service-photo img{transform:scale(1.055)}
+.vp-service[aria-pressed=true] .vp-service-photo img{transform:scale(1.035)}
+.vp-service-copy{display:block;min-width:0}
+.vp-service-copy b{font-size:16px;line-height:1.3}
+.vp-service-copy small{font-size:13px;line-height:1.45;margin-top:6px}
+.vp-check{width:27px;height:27px;flex:0 0 27px;border:1px solid #dfe3e8;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#fff;opacity:1;color:transparent;transition:.2s}
+.vp-service[aria-pressed=true] .vp-check{background:var(--vp-red);border-color:var(--vp-red);color:#fff}
+.vp-actions{margin-top:30px}
+.vp-actions .vp-btn{min-height:52px;padding:0 25px;border-radius:9px}
+.vp-summary{padding:25px;top:108px}
+.vp-summary .vp-eyebrow{margin-bottom:9px}
+.vp-summary h3{font-size:22px}
+.vp-summary>p{line-height:1.6}
+.vp-summary-list{gap:12px;padding:16px 0}
+.vp-summary-item{align-items:flex-start;font-size:13px}
+.vp-summary-item span:first-child{color:#737b87}
+.vp-summary-item span:last-child{font-weight:750}
+.vp-finance{background:#eff9f2;border:1px solid #cce8d3;color:#155b35;padding:18px;border-radius:13px}
+.vp-finance b{color:#16834a;font-size:23px}
+.vp-finance small{color:#47745b}
+.vp-summary-foot{font-size:11px!important}
+@media(max-width:900px){
+ .vp-workspace{padding-top:10px}
+ .vp-summary{order:0}
+ .vp-layout{gap:16px}
+ .vp-summary{position:static}
+}
+@media(max-width:600px){
+ .vp-intro{padding:36px 0 14px}
+ .vp-workspace{padding:10px 0 56px}
+ .vp-main-card{padding:22px 16px;border-radius:16px}
+ .vp-service-grid{grid-template-columns:1fr;gap:10px}
+ .vp-service{min-height:98px;padding:8px;gap:12px}
+ .vp-service[aria-pressed=true]{padding:7px}
+ .vp-service-photo{width:94px;height:78px;flex-basis:94px}
+ .vp-service-copy b{font-size:15px}
+ .vp-service-copy small{font-size:12px}
+ .vp-check{width:25px;height:25px;flex-basis:25px}
+ .vp-summary{padding:19px;border-radius:16px}
+ .vp-actions .vp-btn{width:auto}
+}
+@media(prefers-reduced-motion:reduce){.vp-service,.vp-service-photo img,.vp-check{transition:none}}
 </style>
 <script type="application/ld+json">
 {
@@ -195,10 +256,10 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
     <h3>Alege ce dorești să schimbi la casă</h3>
     <p class="vp-step-desc">Poți selecta mai multe servicii. Le vom trata ca un singur proiect și vom pregăti o solicitare comună.</p>
     <div class="vp-service-grid">
-     <button class="vp-service" type="button" data-service="Acoperiș metalic" aria-pressed="false"><span class="vp-symbol">⌂</span><span><b>Acoperiș metalic</b><small>Materiale, accesorii și montaj</small></span><span class="vp-check">✓</span></button>
-     <button class="vp-service" type="button" data-service="Fațadă decorativă" aria-pressed="false"><span class="vp-symbol">▤</span><span><b>Fațadă decorativă</b><small>Finisare și termoizolație</small></span><span class="vp-check">✓</span></button>
-     <button class="vp-service" type="button" data-service="Fațadă AMK" aria-pressed="false"><span class="vp-symbol">▧</span><span><b>Fațadă AMK</b><small>Panouri și finisaje AMK</small></span><span class="vp-check">✓</span></button>
-     <button class="vp-service" type="button" data-service="Gard" aria-pressed="false"><span class="vp-symbol">▥</span><span><b>Gard</b><small>Delimitarea proprietății</small></span><span class="vp-check">✓</span></button>
+     <button class="vp-service" type="button" data-service="Acoperiș metalic" aria-pressed="false"><span class="vp-service-photo"><img src="/images/acoperisuri/Acoperis-finisat2.png" alt="Acoperiș metalic VALMEX" loading="lazy"></span><span class="vp-service-copy"><b>Acoperiș metalic</b><small>Materiale, accesorii și montaj</small></span><span class="vp-check" aria-hidden="true">✓</span></button>
+     <button class="vp-service" type="button" data-service="Fațadă decorativă" aria-pressed="false"><span class="vp-service-photo"><img src="/images/fatade/file-00000000175471f4aad6bcf08160e2a1.png" alt="Fațadă decorativă VALMEX" loading="lazy"></span><span class="vp-service-copy"><b>Fațadă decorativă</b><small>Finisare și termoizolație</small></span><span class="vp-check" aria-hidden="true">✓</span></button>
+     <button class="vp-service" type="button" data-service="Fațadă AMK" aria-pressed="false"><span class="vp-service-photo"><img src="/images/amk/IMG-20260713-214057-443.jpg" alt="Fațadă cu panouri AMK" loading="lazy"></span><span class="vp-service-copy"><b>Fațadă AMK</b><small>Panouri și finisaje AMK</small></span><span class="vp-check" aria-hidden="true">✓</span></button>
+     <button class="vp-service" type="button" data-service="Gard" aria-pressed="false"><span class="vp-service-photo"><img src="/images/garduri/proiect-gard-telenesti-dupa.jpg" alt="Gard realizat de VALMEX" loading="lazy"></span><span class="vp-service-copy"><b>Gard</b><small>Delimitarea proprietății</small></span><span class="vp-check" aria-hidden="true">✓</span></button>
     </div>
     <div class="vp-actions"><span></span><button class="vp-btn" id="vpNext1" type="button" disabled>Continuă proiectul →</button></div>
    </section>
@@ -230,7 +291,7 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
     </div>
     <div id="vpPeriods" class="vp-field vp-hidden" style="margin-top:20px">
      <label for="vpPeriod">Ce perioadă ai în vedere?</label>
-     <select id="vpPeriod"><option value="">Selectează perioada</option><option>3 luni</option><option>4 luni</option><option>6 luni</option><option>10 luni</option><option>12 luni</option><option>18 luni</option><option>24 luni</option></select>
+     <select id="vpPeriod"><option value="">Selectează perioada</option><option>3 luni</option><option>4 luni</option><option>6 luni</option><option>10 luni</option><option>12 luni</option><option>18 luni</option><option>24 luni</option><option>36 luni</option><option>48 luni</option><option>60 luni</option></select>
     </div>
     <div class="vp-field" style="margin-top:20px">
      <label for="vpBudget">Ai stabilit un buget aproximativ? (opțional)</label>
