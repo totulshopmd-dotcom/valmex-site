@@ -563,7 +563,7 @@ input[type="range"]::-moz-range-thumb{ width: 22px; height: 22px; border-radius:
   "offers": { "@type": "AggregateOffer", "priceCurrency": "MDL", "lowPrice": "136", "highPrice": "1350", "offerCount": "2" }
 }
 </script>
-<link rel="stylesheet" href="/valmex-responsive.css?v=20261212-header-standard">
+<link rel="stylesheet" href="/valmex-responsive.css?v=20261215-hamburger-global">
 </head>
 <body>
 
@@ -577,7 +577,7 @@ input[type="range"]::-moz-range-thumb{ width: 22px; height: 22px; border-radius:
     <a href="proiecte.html">Proiecte</a><a href="produse.html">Produse</a><a href="blog.html">Blog</a><a href="despre.html">Despre</a><a href="contact.html">Contact</a>
     <div class="dd"><a href="index.html#calculatoare" class="dd-t">Calculatoare</a><div class="dd-m"><a href="calculator-acoperis.html" aria-current="page">Calculator acoperiș</a><a href="calculator-fatada.html">Calculator fațadă</a><a href="calculator-amk.html">Calculator AMK</a></div></div>
   </nav>
-  <button class="menu" id="menu" type="button" aria-label="Deschide meniul" aria-expanded="false">☰</button>
+  <button class="menu" id="menu" type="button" aria-label="Deschide meniul" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 
 <!-- Social Fixed -->
@@ -829,13 +829,15 @@ input[type="range"]::-moz-range-thumb{ width: 22px; height: 22px; border-radius:
   if(toggle && nav){
     toggle.addEventListener("click",function(){
       var open=nav.classList.toggle("open");
+      toggle.classList.toggle("active",open);
       toggle.setAttribute("aria-expanded",open?"true":"false");
+      toggle.setAttribute("aria-label",open?"Închide meniul":"Deschide meniul");
     });
     nav.querySelectorAll("a").forEach(function(a){
       a.addEventListener("click",function(){
         if(a.classList.contains("dd-t")) return;
         if(a.closest(".dd-m") || !a.parentElement.classList.contains("dd")){
-          nav.classList.remove("open");toggle.setAttribute("aria-expanded","false");
+          nav.classList.remove("open");toggle.classList.remove("active");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Deschide meniul");
         }
       });
     });
