@@ -339,7 +339,7 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
     </div>
     <div class="vp-field-grid" style="margin-top:22px">
      <div class="vp-field"><label for="vpName">Nume și prenume *</label><input id="vpName" autocomplete="name" required placeholder="Numele tău"></div>
-     <div class="vp-field"><label for="vpPhone">Telefon *</label><input id="vpPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="+373 6XXXXXXXX" required></div>
+     <div class="vp-field"><label for="vpPhone">Telefon *</label><input id="vpPhone" type="tel" inputmode="tel" autocomplete="tel" value="+373 " placeholder="+373 6XXXXXXX" required></div>
      <div class="vp-field full"><p class="vp-privacy-note">Prin trimiterea proiectului, soliciți VALMEX să analizeze cererea și să te contacteze pentru clarificări și ofertă. Datele sunt prelucrate conform <a href="/politica-confidentialitate.html" target="_blank" rel="noopener">Politicii de confidențialitate</a>.</p></div>
     </div>
     <div class="vp-actions"><button class="vp-btn vp-back" type="button" data-back="3">← Înapoi</button><button class="vp-btn" type="button" id="vpSubmit">Trimite proiectul către VALMEX</button></div>
@@ -472,10 +472,10 @@ $('vpNext3').addEventListener('click',function(){answers.period=$('vpPeriod').va
 document.querySelectorAll('[data-back]').forEach(function(btn){btn.addEventListener('click',function(){showStep(Number(btn.dataset.back));});});
 function ask(){var input=$('vpQuestion'),text=input.value.trim();if(!text||vpChatBusy)return;if(!vpProjectSubmitted){$('vpChatStatus').textContent='Trimite mai întâi solicitarea proiectului pentru a continua discuția.';return;}input.value='';vpChatBusy=true;$('vpAsk').disabled=true;$('vpChatStatus').textContent='Asistentul VALMEX pregătește răspunsul…';replyTo(text).catch(function(e){$('vpChatStatus').textContent=e.message||'Mesajul nu a putut fi trimis.';input.value=text;}).finally(function(){vpChatBusy=false;$('vpAsk').disabled=false;});}
 $('vpAsk').addEventListener('click',ask);$('vpQuestion').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ask();}});
-$('vpPhone').addEventListener('input',function(){this.value=this.value.replace(/[^0-9+ ]/g,'').slice(0,18);});
+$('vpPhone').addEventListener('focus',function(){if(!this.value.trim())this.value='+373 ';});$('vpPhone').addEventListener('input',function(){var digits=this.value.replace(/\\D/g,'');if(digits.indexOf('373')===0)digits=digits.slice(3);if(digits.indexOf('0')===0)digits=digits.slice(1);digits=digits.slice(0,8);this.value='+373 '+digits;});
 $('vpSubmit').addEventListener('click',async function(){
  var name=$('vpName').value.trim(),raw=$('vpPhone').value.replace(/\D/g,''),phone=raw;
- if(phone.indexOf('373')===0)phone=phone.slice(3);if(phone.length!==8){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Introdu un număr din Republica Moldova: +373 și 8 cifre.';return;}
+ if(phone.indexOf('373')===0)phone=phone.slice(3);if(phone.indexOf('0')===0&&phone.length===9)phone=phone.slice(1);if(phone.length!==8){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Introdu un număr din Republica Moldova: +373 și 8 cifre.';return;}
  if(!name){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Completează numele și prenumele.';return;}
  if(!window.VALMEX_LEAD_TRACKER){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Formularul nu este disponibil momentan. Încearcă din nou mai târziu.';return;}
  var payload={source:'website_form',name:name,phone:'+373'+phone,conversation_id:null,locality:answers.location||'',service:Array.from(selected).join(' + '),details:{origin:'VALMEX PROJECT',project_services:Array.from(selected),project_stage:answers.stage,location:answers.location||'',start_timing:answers.timing||'',dimensions:answers.dimensions||'',client_details:answers.details||'',payment_preference:answers.payment||'',preferred_period:answers.period||'',budget:answers.budget||'',consultation_messages:answers.questions,page_url:location.href,legal_basis:'pre_contractual_measures_at_data_subject_request',privacy_policy:'/politica-confidentialitate.html'}};
