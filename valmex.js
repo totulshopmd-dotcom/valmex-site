@@ -65,6 +65,27 @@
 
   // REV13: fără ecran introductiv; pagina se afișează imediat.
 
+  /* Global animated mobile menu icon on every public page. */
+  (function(){
+    const menu=document.getElementById('menu');
+    const nav=document.getElementById('nav');
+    if(!menu) return;
+    menu.innerHTML='<span></span><span></span><span></span>';
+    menu.type='button';
+    menu.setAttribute('aria-label','Deschide meniul');
+    menu.setAttribute('aria-expanded','false');
+    const sync=()=>{
+      const opened=!!(nav && nav.classList.contains('open'));
+      menu.classList.toggle('active',opened);
+      menu.setAttribute('aria-expanded',String(opened));
+      menu.setAttribute('aria-label',opened?'Închide meniul':'Deschide meniul');
+    };
+    sync();
+    if(nav && 'MutationObserver' in window){
+      new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});
+    }
+  })();
+
   const header = document.getElementById('mainHeader');
   if(header){
     window.addEventListener('scroll',()=>{
