@@ -601,7 +601,7 @@ Deno.serve(async (req) => {
       const conversation = await visitorConversation();
       if (body.consent !== true) return reply(400, { error: "Acordul pentru prelucrarea datelor este necesar." });
       const name = String(body.name || "").trim().slice(0, 120);
-      const digits = String(body.phone || "").replace(/\\D/g, "");
+      const digits = String(body.phone || "").replace(/\D/g, "");
       const phone = digits.startsWith("373") && digits.length === 11 ? "+" + digits :
         digits.startsWith("0") && digits.length === 9 ? "+373" + digits.slice(1) :
         digits.length === 8 ? "+373" + digits : "";
