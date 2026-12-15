@@ -43,7 +43,7 @@
     <div class="dd"><a href="#calculatoare" class="dd-t">Calculatoare</a><div class="dd-m"><a href="calculator-acoperis.html">Calculator acoperiș</a><a href="calculator-fatada.html">Calculator fațadă</a><a href="calculator-amk.html">Calculator AMK</a></div></div>
   </nav>
   <a class="header-cta openLeadModal" href="contact.html" data-service="Oferta Rapida">Solicită ofertă</a>
-  <button class="menu" id="menu" aria-label="Deschide meniul">☰</button>
+  <button class="menu" id="menu" type="button" aria-label="Deschide meniul" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 
 <main id="top">
@@ -302,8 +302,8 @@
 </div>
 <script>
 const menu=document.getElementById('menu'),nav=document.getElementById('nav');
-menu.addEventListener('click',()=>nav.classList.toggle('open'));
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{if(a.classList.contains('dd-t'))return;if(a.closest('.dd-m')||!a.parentElement.classList.contains('dd'))nav.classList.remove('open')}));
+menu.addEventListener('click',()=>{const opened=nav.classList.toggle('open');menu.classList.toggle('active',opened);menu.setAttribute('aria-expanded',String(opened));menu.setAttribute('aria-label',opened?'Închide meniul':'Deschide meniul')});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{if(a.classList.contains('dd-t'))return;if(a.closest('.dd-m')||!a.parentElement.classList.contains('dd')){nav.classList.remove('open');menu.classList.remove('active');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Deschide meniul')}}));
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 const bar=document.getElementById('progressBar');
