@@ -206,7 +206,30 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
   }
 }
 </script>
-<style id="vp-privacy-note-style">.vp-privacy-note{margin:12px 0 0;color:#68717d;font-size:12px;line-height:1.55}.vp-privacy-note a{color:#b51220;text-decoration:underline;text-underline-offset:2px}</style></head>
+<style id="vp-privacy-note-style">.vp-privacy-note{margin:12px 0 0;color:#68717d;font-size:12px;line-height:1.55}.vp-privacy-note a{color:#b51220;text-decoration:underline;text-underline-offset:2px}</style><style id="vp-faq-official-style">
+.vp-faq{padding:76px 0 84px;background:linear-gradient(180deg,#f5f6f8 0%,#fff 100%)}
+.vp-faq .vp-section-head{max-width:760px;margin-bottom:28px}
+.vp-faq .vp-section-head h2{font-size:clamp(32px,4vw,46px);line-height:1.12;margin:10px 0 12px;color:#17191e}
+.vp-faq-intro{max-width:680px;color:#626b76;font-size:17px;line-height:1.65;margin:0}
+.vp-faq-item{background:#fff;border:1px solid #e1e5ea;border-radius:15px;margin:12px 0;overflow:hidden;box-shadow:0 5px 18px rgba(20,27,38,.035);transition:border-color .25s,box-shadow .25s}
+.vp-faq-item[open]{border-color:#e5a2a8;box-shadow:0 10px 28px rgba(30,35,45,.07)}
+.vp-faq-item summary{list-style:none;display:flex;align-items:center;gap:15px;padding:21px 24px;font-size:18px;line-height:1.4;font-weight:750;color:#20242b;cursor:pointer}
+.vp-faq-item summary::-webkit-details-marker{display:none}
+.vp-faq-number{flex:0 0 38px;height:38px;border-radius:10px;background:#f1f2f4;color:#737b86;display:grid;place-items:center;font-size:13px;font-weight:800;transition:background .25s,color .25s}
+.vp-faq-item[open] .vp-faq-number{background:#e30613;color:#fff}
+.vp-faq-item summary:after{content:"+";margin-left:auto;flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff1f2;color:#e30613;font-size:22px;font-weight:500}
+.vp-faq-item[open] summary:after{content:"−";background:#e30613;color:#fff}
+.vp-faq-answer{margin:0 24px 23px 77px;padding:19px 22px 20px;border-left:4px solid #e30613;border-radius:0 12px 12px 0;background:#f6f7f9;animation:vpFaqReveal .35s ease both}
+.vp-faq-answer-label{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:#c90012;font-size:11px;letter-spacing:.13em;font-weight:850}
+.vp-faq-answer-label span{display:block;width:17px;height:2px;background:#e30613}
+.vp-faq-answer p{margin:0;color:#303741;font-size:16.5px;line-height:1.75;font-weight:500;min-height:1.75em}
+.vp-faq-answer p.is-typing:after{content:"";display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-.12em;background:#e30613;animation:vpFaqCaret .8s steps(1) infinite}
+@keyframes vpFaqReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes vpFaqCaret{50%{opacity:0}}
+@media(max-width:700px){.vp-faq{padding:52px 0 60px}.vp-faq-intro{font-size:15px}.vp-faq-item summary{padding:17px 14px;gap:10px;font-size:15.5px}.vp-faq-number{flex-basis:32px;height:32px;border-radius:8px;font-size:11px}.vp-faq-item summary:after{flex-basis:27px;width:27px;height:27px}.vp-faq-answer{margin:0 12px 14px 14px;padding:16px 15px}.vp-faq-answer p{font-size:15px;line-height:1.7}}
+@media(prefers-reduced-motion:reduce){.vp-faq-item,.vp-faq-number,.vp-faq-answer{transition:none;animation:none}.vp-faq-answer p.is-typing:after{animation:none}}
+</style>
+</head>
 <body>
 <header id="mainHeader">
   <a class="brand" href="/index.html" aria-label="Valmex"><span>Val</span><span>mex</span></a>
@@ -348,11 +371,11 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
 
 <section class="vp-faq">
  <div class="vp-shell">
-  <div class="vp-section-head"><div class="vp-eyebrow">Întrebări frecvente</div><h2>Înainte să începi</h2></div>
-  <details><summary>Pot combina mai multe servicii într-o singură solicitare?</summary><p>Da. Poți selecta acoperișul, fațada decorativă, fațada AMK și gardul. VALMEX va analiza lucrările ca un proiect comun și va pregăti oferta după clarificarea detaliilor.</p></details>
-  <details><summary>Toate proiectele pot fi achitate în rate cu 0%?</summary><p>Nu automat. Opțiunea se verifică în funcție de proiect și de condițiile finanțării. Disponibilitatea și perioada se confirmă înainte de acceptarea ofertei.</p></details>
-  <details><summary>Trebuie să cunosc dimensiunile exacte?</summary><p>Nu. Poți trimite o estimare sau poți solicita consultanță pentru a stabili ce măsurători sunt necesare.</p></details>
-  <details><summary>Ce se întâmplă după trimiterea proiectului?</summary><p>Informațiile ajung la VALMEX pentru analiză. Vei fi contactat la numărul indicat pentru clarificarea lucrărilor și pregătirea ofertei.</p></details>
+  <div class="vp-section-head"><div class="vp-eyebrow">ÎNTREBĂRI FRECVENTE · VALMEX</div><h2>Înainte să începi</h2><p class="vp-faq-intro">Am pregătit răspunsuri clare despre alegerea serviciilor, plata în rate și pașii care urmează după solicitare.</p></div>
+  <details class="vp-faq-item"><summary><span class="vp-faq-number">01</span><span>Pot combina mai multe servicii într-o singură solicitare?</span></summary><div class="vp-faq-answer"><div class="vp-faq-answer-label"><span></span>RĂSPUNS VALMEX</div><p data-typewriter>Da. Poți selecta acoperișul, fațada decorativă, fațada AMK și gardul. VALMEX va analiza lucrările ca un proiect comun și va pregăti oferta după clarificarea detaliilor.</p></div></details>
+  <details class="vp-faq-item"><summary><span class="vp-faq-number">02</span><span>Toate proiectele pot fi achitate în rate cu 0%?</span></summary><div class="vp-faq-answer"><div class="vp-faq-answer-label"><span></span>RĂSPUNS VALMEX</div><p data-typewriter>Nu automat. Opțiunea se verifică în funcție de proiect și de condițiile finanțării. Disponibilitatea și perioada se confirmă înainte de acceptarea ofertei.</p></div></details>
+  <details class="vp-faq-item"><summary><span class="vp-faq-number">03</span><span>Trebuie să cunosc dimensiunile exacte?</span></summary><div class="vp-faq-answer"><div class="vp-faq-answer-label"><span></span>RĂSPUNS VALMEX</div><p data-typewriter>Nu. Poți trimite o estimare sau poți solicita consultanță pentru a stabili ce măsurători sunt necesare.</p></div></details>
+  <details class="vp-faq-item"><summary><span class="vp-faq-number">04</span><span>Ce se întâmplă după trimiterea proiectului?</span></summary><div class="vp-faq-answer"><div class="vp-faq-answer-label"><span></span>RĂSPUNS VALMEX</div><p data-typewriter>Informațiile ajung la VALMEX pentru analiză. Vei fi contactat la numărul indicat pentru clarificarea lucrărilor și pregătirea ofertei.</p></div></details>
  </div>
 </section>
 </main>
@@ -386,6 +409,35 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
 </div>
 </footer>
 
+<script id="vp-faq-typewriter">
+(function(){
+ 'use strict';
+ var items=document.querySelectorAll('.vp-faq-item');
+ var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ items.forEach(function(item){
+  var paragraph=item.querySelector('[data-typewriter]');
+  if(!paragraph)return;
+  var fullText=paragraph.textContent.trim(),timer=null,runId=0;
+  paragraph.setAttribute('aria-label',fullText);
+  item.addEventListener('toggle',function(){
+   runId++;
+   if(timer){clearTimeout(timer);timer=null;}
+   if(!item.open)return;
+   if(reduced){paragraph.textContent=fullText;return;}
+   var id=runId,words=fullText.split(/\s+/),index=0;
+   paragraph.textContent='';
+   paragraph.classList.add('is-typing');
+   function writeNext(){
+    if(id!==runId||!item.open)return;
+    if(index>=words.length){paragraph.classList.remove('is-typing');timer=null;return;}
+    paragraph.textContent+=(index?' ':'')+words[index++];
+    timer=setTimeout(writeNext,38);
+   }
+   writeNext();
+  });
+ });
+})();
+</script>
 <script src="/nav-ui.js" defer></script>
 <script src="/valmex-lead-tracker.js?v=1" defer></script>
 <script src="/cms-public.js" defer></script>
