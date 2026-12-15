@@ -229,6 +229,8 @@
 
   document.querySelectorAll('a[href^="#"]').forEach(anchor=>{
     anchor.addEventListener('click',function(e){
+      // Linkurile de dropdown doar deschid meniul; nu navighează și nu deplasează pagina.
+      if(this.classList.contains('dd-t')){ e.preventDefault(); return; }
       const target = document.querySelector(this.getAttribute('href'));
       if(target){ e.preventDefault(); target.scrollIntoView({behavior:'smooth',block:'start'}); }
     });
