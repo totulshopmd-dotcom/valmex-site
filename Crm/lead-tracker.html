@@ -74,7 +74,20 @@ async function load(){
  if(!data?.length){const total=count||0,lastPage=Math.max(0,Math.ceil(total/PAGE_SIZE)-1);if(page>lastPage){page=lastPage;return load()}$('list').innerHTML='<div class="empty">Nu există solicitări pentru filtrul selectat.</div>';$('message').textContent=total+' solicitări în total';$('pageInfo').textContent='Pagina '+(page+1)+' / '+Math.max(1,Math.ceil(total/PAGE_SIZE));$('prevPage').disabled=page===0;$('nextPage').disabled=true;return}
  const money=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('ro-MD',{maximumFractionDigits:0}).format(Number(v))+' lei':'—';
   const detailCard=x=>{const d=x.details&&typeof x.details==='object'?x.details:{},kind=d.calculator||'',items=[];
-   if(kind==='rate'){items.push(['Tipul lucrării',d.work_type||x.service],['Suprafața',d.area_m2!=null?d.area_m2+' m²':'—'],['Număr de rate',d.installments!=null?d.installments:'—'],['Suma totală',money(d.work_total_mdl)],['Rata lunară',money(d.monthly_payment_mdl)],['Preț pe m²',money(d.price_per_m2_mdl)],['Economie estimată',money(d.estimated_savings_mdl)]);}
+   const add=(label,value)=>{if(value!==undefined&&value!==null&&String(value).trim()!=='')items.push([label,String(value)])};
+   if(d.origin==='VALMEX PROJECT'){
+    add('Servicii selectate',Array.isArray(d.project_services)?d.project_services.join(' · '):x.service);
+    add('Etapa proiectului',d.project_stage);
+    add('Localitate',d.location||x.locality);
+    add('Când dorește să înceapă',d.start_timing);
+    add('Dimensiuni / suprafață',d.dimensions);
+    add('Detalii oferite de client',d.client_details);
+    add('Modalitate de plată',d.payment_preference);
+    add('Perioadă rate solicitată',d.preferred_period);
+    add('Buget indicat',d.budget);
+    if(Array.isArray(d.consultation_messages))d.consultation_messages.forEach((m,i)=>{if(m&&m.question)add('Întrebare '+(i+1),m.question);if(m&&m.reply)add('Răspuns '+(i+1),m.reply)});
+   }
+   else if(kind==='rate'){items.push(['Tipul lucrării',d.work_type||x.service],['Suprafața',d.area_m2!=null?d.area_m2+' m²':'—'],['Număr de rate',d.installments!=null?d.installments:'—'],['Suma totală',money(d.work_total_mdl)],['Rata lunară',money(d.monthly_payment_mdl)],['Preț pe m²',money(d.price_per_m2_mdl)],['Economie estimată',money(d.estimated_savings_mdl)]);}
    else if(kind==='roof'||x.source==='roof_calculator'){const dims=d.dimensions||{};items.push(['Serviciu','Acoperiș'],['Tip acoperiș',d.roof_type==='4ape'?'4 ape':d.roof_type==='2ape'?'2 ape':d.roof_type||'—'],['Suprafață',d.calculated_area_m2!=null?d.calculated_area_m2+' m²':'—'],['Dimensiuni',dims.length&&dims.width?dims.length+' × '+dims.width+' m':'—'],['Variantă',d.variant==='lacheie'?'La cheie':'Țiglă metalică'],['Culoare',d.color||'—'],['Suma estimată',d.estimated_total_mdl!=null?money(d.estimated_total_mdl):d.estimated_price||'Se confirmă']);}
    else if(kind==='facade'||kind==='amk'||x.source==='facade_calculator'||x.source==='amk_calculator'){const p=d.input||{},amk=kind==='amk'||x.source==='amk_calculator';items.push(['Serviciu',p.service||d.work_type||x.service||(amk?'Fațadă AMK':'Fațadă decorativă')],['Suprafață',d.area_m2!=null?d.area_m2+' m²':p.area!=null?p.area+' m²':'—']);if(!amk){items.push(['Suprafață netă',d.net_area_m2!=null?d.net_area_m2+' m²':p.netArea!=null?p.netArea+' m²':'—'],['Tip fațadă',p.type||'—'],['Ferestre',p.windows!=null?p.windows:'—'],['Adeziv',p.adhesive!=null?p.adhesive+' kg':'—'],['Plasă',p.mesh!=null?p.mesh+' m²':'—'],['Grund',p.primer!=null?p.primer+' L':'—']);}else{items.push(['Model AMK',p.model||'—'],['Panouri',p.panels!=null?p.panels+' buc.':'—'],['Adeziv',p.adhesive!=null?p.adhesive+' kg':'—'],['Dibluri',p.screws!=null?p.screws+' buc.':'—']);}items.push(['Suma estimată',d.total_mdl!=null?money(d.total_mdl):p.total!=null?money(p.total):'Se confirmă prin ofertă']);}
    if(items.length)return '<div class="lead-data">'+items.map(a=>'<div><small>'+esc(a[0])+'</small><b>'+esc(a[1])+'</b></div>').join('')+'</div>';
