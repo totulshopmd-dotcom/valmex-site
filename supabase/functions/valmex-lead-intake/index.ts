@@ -94,6 +94,19 @@ Deno.serve(async (req) => {
     if (!name) return reply(400, { error: "Numele este obligatoriu." });
     if (!phone) return reply(400, { error: "Numărul de telefon nu este valid. Introdu un număr din Republica Moldova." });
 
+    const conversationId = String(body.conversation_id || "").trim();
+    if (conversationId) {
+      const { data: linkedConversation, error: conversationError } = await admin.from("chat_conversations")
+        .select("id,visitor_name,visitor_phone").eq("id", conversationId).maybeSingle();
+      if (conversationError) throw conversationError;
+      const linkedPhone = String(linkedConversation?.visitor_phone || "").replace(/\\D/g, "");
+      const submittedPhone = phone.replace(/\\D/g, "");
+      if (!linkedConversation || linkedPhone !== submittedPhone ||
+          String(linkedConversation.visitor_name || "").trim().toLowerCase() !== name.toLowerCase()) {
+        return reply(400, { error: "Conversația AI nu corespunde datelor de contact din solicitare. Reîncărcați pagina și încercați din nou." });
+      }
+    }
+
     const ip = req.headers.get("cf-connecting-ip") ||
       req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     const rateKey = await sha256("lead:" + ip);
@@ -108,7 +121,7 @@ Deno.serve(async (req) => {
 
     const { data, error } = await admin.from("lead_events").insert({
       source, visitor_name: name, phone, locality, service, page_url: pageUrl,
-      details
+      conversation_id: conversationId || null, details
     }).select("id,created_at").single();
     if (error) throw error;
     const pushCategory: "lead" | "form" =
