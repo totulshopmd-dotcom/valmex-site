@@ -152,3 +152,20 @@
 }
 #ratePanel .cmp-two .vx2 li::before{color:#16803b!important}
 #ratePanel .cmp-two .bk2 li::before{color:#d31320!important}
+
+
+/* Economie VALMEX — avantaj evidențiat în verde, nu în roșu */
+#ratePanel .save{
+  background:#effaf2!important;
+  border:1px solid #b9e2c3!important;
+  color:#28543a!important;
+}
+#ratePanel .save strong{
+  color:#176b35!important;
+}
+#ratePanel .save p{
+  color:#28543a!important;
+}
+#ratePanel .save small{
+  color:#52705d!important;
+}
