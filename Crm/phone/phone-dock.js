@@ -55,6 +55,96 @@
 .vm-phone-notice span{display:block;margin-top:4px;color:#747e8b;font-size:10px;line-height:1.45}
 @media(max-width:600px){#vm-phone-dock{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}#vm-phone-trigger{width:54px;height:54px}#vm-phone-trigger .vm-phone-symbol svg{width:25px;height:25px}#vm-phone-panel{right:0;bottom:66px;width:min(410px,calc(100vw - 28px));max-height:min(68dvh,590px);border-radius:20px}.vm-phone-panel-head{padding:15px 16px 13px}.vm-phone-status{margin:11px 12px 0;padding:11px}.vm-phone-actions{gap:7px;padding:11px 12px 13px}.vm-phone-action{min-height:86px;padding:10px 5px}.vm-phone-section{padding:11px 15px 7px}.vm-phone-row{padding:10px 14px}.vm-phone-empty{padding:10px 15px 12px}.vm-phone-notice{padding:10px 15px}}
 @media(prefers-reduced-motion:reduce){#vm-phone-trigger,#vm-phone-panel,.vm-phone-action{transition:none;animation:none}}
+
+/* VALMEX phone dock — compact, restrained CRM interface */
+#vm-phone-dock{right:22px;bottom:22px}
+#vm-phone-panel{
+ width:min(390px,calc(100vw - 32px));
+ max-height:min(520px,74dvh);
+ border:1px solid #dfe3e8;
+ border-radius:16px;
+ box-shadow:0 18px 54px rgba(20,28,40,.18);
+ background:#fff;
+}
+.vm-phone-panel-head{
+ padding:15px 17px 13px;
+ gap:12px;
+ background:#fff;
+ border-bottom:1px solid #e9edf1;
+ backdrop-filter:none;
+}
+.vm-phone-eyebrow{margin-bottom:3px;font-size:9px;letter-spacing:1px;color:#a20c17}
+.vm-phone-panel-head strong{font-size:16px;letter-spacing:-.35px;color:#202833}
+.vm-phone-panel-head small{font-size:11px;color:#78818d}
+.vm-phone-close{width:32px;height:32px;border-radius:8px;background:#fff;border-color:#e1e5ea}
+.vm-phone-status{
+ margin:12px 15px 0;
+ padding:10px 11px;
+ gap:10px;
+ border:1px solid #e5e8ec;
+ border-radius:10px;
+ background:#f8f9fa;
+}
+.vm-phone-status i{width:8px;height:8px;box-shadow:none;background:#c58b22}
+.vm-phone-status b{font-size:11px;color:#303946}
+.vm-phone-status small{font-size:10px;color:#7e8792}
+.vm-phone-actions{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:0;
+ padding:12px 15px 13px;
+}
+.vm-phone-action{
+ min-height:64px;
+ padding:8px 5px;
+ gap:6px;
+ border:0;
+ border-right:1px solid #e9edf1;
+ border-radius:0;
+ background:#fff;
+ color:#394352;
+ box-shadow:none;
+ transform:none;
+}
+.vm-phone-action:last-child{border-right:0}
+.vm-phone-action:hover{background:#f8f9fa;border-color:#e9edf1;box-shadow:none;transform:none}
+.vm-act-icon{width:29px;height:29px;border-radius:8px;background:#f0f2f5;color:#4b5563}
+.vm-act-icon svg{width:16px;height:16px}
+.vm-phone-action[data-phone-action="dial"]{background:#fff;border:0;color:#b80f1a}
+.vm-phone-action[data-phone-action="dial"] .vm-act-icon{width:29px;height:29px;background:#e30613;color:#fff;box-shadow:none}
+.vm-phone-action b{font-size:10px;font-weight:750}
+.vm-phone-section{
+ padding:10px 16px 6px;
+ border-top:1px solid #e9edf1;
+ color:#737d89;
+ font-size:9px;
+ letter-spacing:.75px;
+}
+#vm-phone-notice-count{background:#f1f3f5;color:#5d6672}
+.vm-phone-row{padding:9px 16px;gap:9px}
+.vm-phone-row b,.vm-phone-notice b{font-size:10px;color:#303946}
+.vm-phone-row small,.vm-phone-notice span{font-size:10px;color:#7d8792}
+.vm-phone-empty{padding:9px 16px 11px;font-size:10px;color:#858d97}
+.vm-phone-notice{padding:9px 16px}
+.vm-phone-notice.unread{background:#fafbfc;border-left:2px solid #e30613}
+@media(max-width:600px){
+ #vm-phone-dock{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ #vm-phone-trigger{width:52px;height:52px}
+ #vm-phone-panel{
+  right:0;bottom:63px;
+  width:min(390px,calc(100vw - 28px));
+  max-height:min(510px,70dvh);
+  border-radius:15px;
+ }
+ .vm-phone-panel-head{padding:13px 14px 11px}
+ .vm-phone-status{margin:10px 12px 0;padding:9px 10px}
+ .vm-phone-actions{padding:10px 12px 11px}
+ .vm-phone-action{min-height:59px;padding:6px 3px}
+ .vm-phone-section{padding:9px 14px 5px}
+ .vm-phone-row{padding:8px 14px}
+ .vm-phone-empty{padding:8px 14px 10px}
+ .vm-phone-notice{padding:8px 14px}
+}
+
 `;
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const fmtDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});};
