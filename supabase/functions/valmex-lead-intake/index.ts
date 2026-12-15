@@ -99,8 +99,8 @@ Deno.serve(async (req) => {
       const { data: linkedConversation, error: conversationError } = await admin.from("chat_conversations")
         .select("id,visitor_name,visitor_phone").eq("id", conversationId).maybeSingle();
       if (conversationError) throw conversationError;
-      const linkedPhone = String(linkedConversation?.visitor_phone || "").replace(/\\D/g, "");
-      const submittedPhone = phone.replace(/\\D/g, "");
+      const linkedPhone = String(linkedConversation?.visitor_phone || "").replace(/\D/g, "");
+      const submittedPhone = phone.replace(/\D/g, "");
       if (!linkedConversation || linkedPhone !== submittedPhone ||
           String(linkedConversation.visitor_name || "").trim().toLowerCase() !== name.toLowerCase()) {
         return reply(400, { error: "Conversația AI nu corespunde datelor de contact din solicitare. Reîncărcați pagina și încercați din nou." });
@@ -119,11 +119,55 @@ Deno.serve(async (req) => {
     if (rateError) throw new Error("Verificarea limitei de solicitări a eșuat.");
     if (permitted !== true) return reply(429, { error: "Au fost trimise prea multe solicitări. Încearcă din nou peste câteva minute." });
 
-    const { data, error } = await admin.from("lead_events").insert({
+    const leadPayload = {
       source, visitor_name: name, phone, locality, service, page_url: pageUrl,
       conversation_id: conversationId || null, details
-    }).select("id,created_at").single();
-    if (error) throw error;
+    };
+    let data: { id: string; created_at: string } | null = null;
+
+    if (conversationId) {
+      const { data: existingLead, error: lookupError } = await admin.from("lead_events")
+        .select("id,created_at").eq("conversation_id", conversationId).maybeSingle();
+      if (lookupError) throw lookupError;
+
+      if (existingLead) {
+        const { data: updatedLead, error: updateError } = await admin.from("lead_events")
+          .update({
+            source, visitor_name: name, phone, locality, service, page_url: pageUrl, details,
+            updated_at: new Date().toISOString(), last_activity_at: new Date().toISOString()
+          })
+          .eq("id", existingLead.id).select("id,created_at").single();
+        if (updateError) throw updateError;
+        data = updatedLead;
+      } else {
+        const { data: insertedLead, error: insertError } = await admin.from("lead_events")
+          .insert(leadPayload).select("id,created_at").single();
+        if (insertError?.code === "23505") {
+          // Another request may have created the conversation lead between lookup and insert.
+          const { data: racedLead, error: racedLookupError } = await admin.from("lead_events")
+            .select("id,created_at").eq("conversation_id", conversationId).maybeSingle();
+          if (racedLookupError || !racedLead) throw insertError;
+          const { data: racedUpdate, error: racedUpdateError } = await admin.from("lead_events")
+            .update({
+              source, visitor_name: name, phone, locality, service, page_url: pageUrl, details,
+              updated_at: new Date().toISOString(), last_activity_at: new Date().toISOString()
+            })
+            .eq("id", racedLead.id).select("id,created_at").single();
+          if (racedUpdateError) throw racedUpdateError;
+          data = racedUpdate;
+        } else if (insertError) {
+          throw insertError;
+        } else {
+          data = insertedLead;
+        }
+      }
+    } else {
+      const { data: insertedLead, error: insertError } = await admin.from("lead_events")
+        .insert(leadPayload).select("id,created_at").single();
+      if (insertError) throw insertError;
+      data = insertedLead;
+    }
+    if (!data) throw new Error("Înregistrarea solicitării nu a returnat un identificator.");
     const pushCategory: "lead" | "form" =
       source === "website_form" || source === "contact_form" ? "form" : "lead";
     const notificationTitle = pushCategory === "form" ? "Formular nou VALMEX" : "Solicitare nouă VALMEX";
