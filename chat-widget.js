@@ -137,6 +137,13 @@ function startPolling(){stopPolling();refreshUnread();poll=setInterval(refreshUn
 function stopPolling(){if(poll){clearInterval(poll);poll=null}}
 async function openValmexChat(){document.documentElement.classList.add('vm-chat-open');$('vm-chat-panel').classList.add('vm-open');$('vm-chat-launch').style.display='none';clearUnread();clearError();if(restore()){try{const previous=await history();clearUnread(previous?.messages||[]);const meta=previous?.conversation;const isNewDay=meta?.created_at&&chisinauDay(meta.created_at)!==chisinauDay(Date.now());if(meta?.status==='inchis'||isNewDay){await startFreshConversation();setChatStatus(meta?.status==='inchis'?'Conversația precedentă a fost încheiată. A început o discuție nouă.':'A început o zi nouă. Discuția continuă într-un chat nou.',false)}startPolling()}catch{localStorage.removeItem(STORE);token='';$('vm-chat-start').hidden=false;$('vm-chat-log').hidden=true;$('vm-chat-compose').hidden=true;showError('Sesiunea anterioară a expirat. Începe o conversație nouă.')}}};
 window.VALMEX_CHAT={open:openValmexChat,close:()=>{document.documentElement.classList.remove('vm-chat-open');$('vm-chat-panel').classList.remove('vm-open');$('vm-chat-launch').style.display='grid'}};
+window.addEventListener('valmex:chat-session',async function(event){
+ const nextToken=String(event.detail&&event.detail.token||'').trim();
+ if(!nextToken)return;
+ if(token!==nextToken){token=nextToken;save();lastCount=-1;unreadBaselineInitialized=false;seenMessageIds.clear();}
+ if(!poll)startPolling();
+});
+
 $('vm-chat-launch').addEventListener('click',function(event){event.preventDefault();event.stopPropagation();openValmexChat()},{capture:true});
 $('vm-chat-launch').onclick=openValmexChat;
 $('vm-chat-close').onclick=()=>{window.VALMEX_CHAT.close()};
