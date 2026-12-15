@@ -871,11 +871,11 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 @keyframes vmxDonutEnterV2{from{opacity:0;transform:scale(.88) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 .vmx-donut-segment{animation:vmxDonutSegmentV2 .65s ease-out both;transition:stroke-width .22s ease,filter .22s ease}
 @keyframes vmxDonutSegmentV2{from{opacity:.15;stroke-width:3}to{opacity:1}}
-#dashboard-reference-main .vmx-donut-segment:hover{stroke-width:18;filter:drop-shadow(0 1px 3px #17203335)}
-@media(prefers-reduced-motion:reduce){#dashboard-reference-main .vmx-chart-bar,#dashboard-reference-main .vmx-chart-value,#dashboard-reference-main .vmx-chart-area,#dashboard-reference-main .vmx-chart-line,#dashboard-reference-main .vmx-chart-point,#dashboard-reference-main .vmx-donut-wrap,#dashboard-reference-main .vmx-donut-segment{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}}
+.vmx-donut-segment:hover{stroke-width:18;filter:drop-shadow(0 1px 3px #17203335)}
+@media(prefers-reduced-motion:reduce){#dashboard-reference-main .vmx-chart-bar,#dashboard-reference-main .vmx-chart-value,#dashboard-reference-main .vmx-chart-area,#dashboard-reference-main .vmx-chart-line,#dashboard-reference-main .vmx-chart-point,#dashboard-reference-main .vmx-donut-wrap,.vmx-donut-segment{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}}
 
 /* Donut: desenare progresivă de la zero până la cercul complet */
-#dashboard-reference-main .vmx-donut-segment{
+.vmx-donut-segment{
   stroke-dasharray:0 var(--donut-circ);
   animation:vmxDonutDraw 1.25s cubic-bezier(.22,.75,.25,1) var(--donut-delay,0ms) both;
 }
@@ -884,7 +884,7 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
   to{stroke-dasharray:var(--donut-target);opacity:1}
 }
 @media(prefers-reduced-motion:reduce){
-  #dashboard-reference-main .vmx-donut-segment{
+  .vmx-donut-segment{
     animation:none!important;
     stroke-dasharray:var(--donut-target);
     opacity:1!important;
