@@ -6,8 +6,9 @@
  header.querySelectorAll('.dd>.dd-t').forEach(function(link){
    link.setAttribute('aria-haspopup','true'); link.setAttribute('aria-expanded','false');
    link.addEventListener('click',function(e){
+     // „Servicii” și „Calculatoare” sunt declanșatoare de submeniu, nu linkuri de navigare.
+     e.preventDefault(); e.stopPropagation();
      if(window.matchMedia('(max-width: 900px)').matches){
-       e.preventDefault(); e.stopPropagation();
        var item=link.parentElement,was=item.classList.contains('open');
        header.querySelectorAll('.dd.open').forEach(function(x){x.classList.remove('open');var t=x.querySelector('.dd-t');if(t)t.setAttribute('aria-expanded','false')});
        if(!was){item.classList.add('open');link.setAttribute('aria-expanded','true')}
