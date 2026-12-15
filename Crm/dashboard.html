@@ -1215,6 +1215,25 @@ function setupDashboardRealtimeSync(userId){
  });
  dashboardRealtimeChannel=channel.subscribe();
 }
+function animateDashboardStat(el,value){
+ const target=Math.max(0,Number(value)||0);
+ const previous=Number(el.dataset.countValue||0);
+ el.dataset.countValue=String(target);
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=String(target);return;}
+ const startValue=previous===target?0:previous;
+ const duration=950;let started=null;
+ const tick=now=>{
+  if(started===null)started=now;
+  const progress=Math.min(1,(now-started)/duration);
+  const eased=1-Math.pow(1-progress,3);
+  const current=Math.round(startValue+(target-startValue)*eased);
+  el.textContent=current.toLocaleString("ro-RO");
+  if(progress<1)requestAnimationFrame(tick);else el.textContent=target.toLocaleString("ro-RO");
+ };
+ if(target===startValue){el.textContent=target.toLocaleString("ro-RO");return;}
+ el.textContent=String(startValue);
+ requestAnimationFrame(tick);
+}
 async function countRows(table,id){
  const el=$(id);if(!el)return true;
  if(table==="tasks"||table==="contracts"){
@@ -1227,12 +1246,12 @@ async function countRows(table,id){
    const activeClients=new Set(clients.map(x=>x.id));
    const activeProjects=new Set(projects.filter(x=>activeClients.has(x.client_id)).map(x=>x.id));
    const visible=rows.filter(x=>x.project_id?activeProjects.has(x.project_id):x.client_id?activeClients.has(x.client_id):true);
-   el.textContent=String(visible.length);return true;
+   animateDashboardStat(el,visible.length);return true;
   }catch(error){el.textContent="—";console.warn("Dashboard count failed for "+table,error);return false;}
  }
  let query=db.from(table).select("*",{count:"exact",head:true});
  if(table==="clients"||table==="projects")query=query.is("deleted_at",null);
- const {count,error}=await query;el.textContent=error?"—":String(count??0);return !error;
+ const {count,error}=await query;if(error)el.textContent="—";else animateDashboardStat(el,count??0);return !error;
 }
 
 async function loadTrash(){
