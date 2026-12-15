@@ -206,7 +206,7 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
   }
 }
 </script>
-</head>
+<style id="vp-privacy-note-style">.vp-privacy-note{margin:12px 0 0;color:#68717d;font-size:12px;line-height:1.55}.vp-privacy-note a{color:#b51220;text-decoration:underline;text-underline-offset:2px}</style></head>
 <body>
 <header id="mainHeader">
   <a class="brand" href="/index.html" aria-label="Valmex"><span>Val</span><span>mex</span></a>
@@ -317,7 +317,7 @@ html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family
     <div class="vp-field-grid" style="margin-top:22px">
      <div class="vp-field"><label for="vpName">Nume și prenume *</label><input id="vpName" autocomplete="name" required placeholder="Numele tău"></div>
      <div class="vp-field"><label for="vpPhone">Telefon *</label><input id="vpPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="+373 6XXXXXXXX" required></div>
-     <div class="vp-field full"><label class="vp-consent"><input type="checkbox" id="vpConsent"><span>Sunt de acord ca VALMEX să utilizeze datele de contact și informațiile proiectului pentru a răspunde solicitării mele.</span></label></div>
+     <div class="vp-field full"><p class="vp-privacy-note">Prin trimiterea proiectului, soliciți VALMEX să analizeze cererea și să te contacteze pentru clarificări și ofertă. Datele sunt prelucrate conform <a href="/politica-confidentialitate.html" target="_blank" rel="noopener">Politicii de confidențialitate</a>.</p></div>
     </div>
     <div class="vp-actions"><button class="vp-btn vp-back" type="button" data-back="3">← Înapoi</button><button class="vp-btn" type="button" id="vpSubmit">Trimite proiectul către VALMEX</button></div>
     <div id="vpStatus" class="vp-status" role="status" aria-live="polite"></div>
@@ -396,9 +396,8 @@ $('vpSubmit').addEventListener('click',async function(){
  var name=$('vpName').value.trim(),raw=$('vpPhone').value.replace(/\D/g,''),phone=raw;
  if(phone.indexOf('373')===0)phone=phone.slice(3);if(phone.length!==8){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Introdu un număr din Republica Moldova: +373 și 8 cifre.';return;}
  if(!name){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Completează numele și prenumele.';return;}
- if(!$('vpConsent').checked){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Confirmă acordul pentru prelucrarea datelor necesare solicitării.';return;}
  if(!window.VALMEX_LEAD_TRACKER){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Formularul nu este disponibil momentan. Încearcă din nou mai târziu.';return;}
- var payload={source:'website_form',name:name,phone:'+373'+phone,conversation_id:null,locality:answers.location||'',service:Array.from(selected).join(' + '),details:{origin:'VALMEX PROJECT',project_services:Array.from(selected),project_stage:answers.stage,location:answers.location||'',start_timing:answers.timing||'',dimensions:answers.dimensions||'',client_details:answers.details||'',payment_preference:answers.payment||'',preferred_period:answers.period||'',budget:answers.budget||'',consultation_messages:answers.questions,page_url:location.href,consent:true}};
+ var payload={source:'website_form',name:name,phone:'+373'+phone,conversation_id:null,locality:answers.location||'',service:Array.from(selected).join(' + '),details:{origin:'VALMEX PROJECT',project_services:Array.from(selected),project_stage:answers.stage,location:answers.location||'',start_timing:answers.timing||'',dimensions:answers.dimensions||'',client_details:answers.details||'',payment_preference:answers.payment||'',preferred_period:answers.period||'',budget:answers.budget||'',consultation_messages:answers.questions,page_url:location.href,legal_basis:'pre_contractual_measures_at_data_subject_request',privacy_policy:'/politica-confidentialitate.html'}};
  var btn=this;btn.disabled=true;btn.textContent='Se transmite...';$('vpStatus').className='vp-status';$('vpStatus').textContent='';
  try{await vpEnsureChat(name,'+373'+phone);payload.conversation_id=vpChatConversationId;}catch(chatLinkError){payload.conversation_id=null;vpChatToken='';vpChatConversationId=null;$('vpChatStatus').textContent='Asistentul AI nu este disponibil momentan. Solicitarea va fi transmisă către un consultant VALMEX.';}
  var ok=await window.VALMEX_LEAD_TRACKER.submit(payload,'vpStatus');
