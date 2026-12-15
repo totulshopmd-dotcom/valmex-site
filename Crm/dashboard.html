@@ -873,6 +873,23 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 @keyframes vmxDonutSegmentV2{from{opacity:.15;stroke-width:3}to{opacity:1}}
 #dashboard-reference-main .vmx-donut-segment:hover{stroke-width:18;filter:drop-shadow(0 1px 3px #17203335)}
 @media(prefers-reduced-motion:reduce){#dashboard-reference-main .vmx-chart-bar,#dashboard-reference-main .vmx-chart-value,#dashboard-reference-main .vmx-chart-area,#dashboard-reference-main .vmx-chart-line,#dashboard-reference-main .vmx-chart-point,#dashboard-reference-main .vmx-donut-wrap,#dashboard-reference-main .vmx-donut-segment{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}}
+
+/* Donut: desenare progresivă de la zero până la cercul complet */
+#dashboard-reference-main .vmx-donut-segment{
+  stroke-dasharray:0 var(--donut-circ)!important;
+  animation:vmxDonutDraw 1.25s cubic-bezier(.22,.75,.25,1) var(--donut-delay,0ms) both!important;
+}
+@keyframes vmxDonutDraw{
+  from{stroke-dasharray:0 var(--donut-circ)!important;opacity:1}
+  to{stroke-dasharray:var(--donut-target)!important;opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard-reference-main .vmx-donut-segment{
+    animation:none!important;
+    stroke-dasharray:var(--donut-target)!important;
+    opacity:1!important;
+  }
+}
 </style></head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
@@ -1024,7 +1041,7 @@ async function loadProjectPipeline(){
   const counts=Object.fromEntries(stages.map(x=>[x.key,0]));
   data.forEach(p=>{if(Object.prototype.hasOwnProperty.call(counts,p.status))counts[p.status]++;});
   const total=data.length,circ=2*Math.PI*43,thickness=13;let offset=0;
-  const circles=stages.filter(x=>counts[x.key]>0).map(x=>{const len=counts[x.key]/Math.max(total,1)*circ;const el='<circle class="vmx-donut-segment" cx="56" cy="56" r="43" fill="none" stroke="'+x.color+'" stroke-width="'+thickness+'" stroke-dasharray="'+Math.max(.5,len-2)+' '+circ+'" stroke-dashoffset="'+(-offset)+'"><title>'+x.name+': '+counts[x.key]+' proiecte ('+(total?Math.round(counts[x.key]/total*100):0)+'%)</title></circle>';offset+=len;return el;}).join("");
+  const circles=stages.filter(x=>counts[x.key]>0).map(x=>{const len=counts[x.key]/Math.max(total,1)*circ;const target=Math.max(.5,len-2);const el='<circle class="vmx-donut-segment" cx="56" cy="56" r="43" fill="none" stroke="'+x.color+'" stroke-width="'+thickness+'" stroke-dasharray="0 '+circ+'" stroke-dashoffset="'+(-offset)+'" style="--donut-target:\\' + target + \' '+circ+' ;--donut-circ:\\' + circ + \' ;--donut-delay:\\' + (stages.indexOf(x)*110) + \'ms"><title>'+x.name+': '+counts[x.key]+' proiecte ('+(total?Math.round(counts[x.key]/total*100):0)+'%)</title></circle>';offset+=len;return el;}).join("");
   const legend=stages.map(x=>'<li><i style="background:'+x.color+'"></i><span>'+x.name+'</span><b>'+counts[x.key]+'</b><em>'+(total?Math.round(counts[x.key]/total*100):0)+'%</em></li>').join("");
   host.innerHTML=total?'<div class="vmx-project-donut"><div class="vmx-donut-wrap"><svg viewBox="0 0 112 112" role="img" aria-label="Distribuția proiectelor">'+circles+'</svg><div class="vmx-donut-center"><strong>'+total+'</strong><small>Proiecte active</small></div></div><ul class="vmx-donut-legend">'+legend+'</ul></div>':'<div class="recent-empty">Nu există proiecte active pentru afișare.</div>';
  }catch(err){host.innerHTML='<div class="recent-empty">Distribuția proiectelor nu poate fi încărcată: '+escapeTrash(err.message||err)+'</div>';}
