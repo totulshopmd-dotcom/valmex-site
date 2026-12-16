@@ -9,8 +9,14 @@
   layer.className='hero-bg-crossfade';
   bg.appendChild(layer);
  }
+ function imageUrl(source){
+  if(!source)return source;
+  if(/^(https?:)?\\/\\//i.test(source)||/^(data:|blob:)/i.test(source))return source;
+  return '/' + String(source).replace(/^\\/+/, '');
+ }
  function setBackground(image){
   if(!bg||!image)return;
+  image=imageUrl(image);
   const layers='linear-gradient(90deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.14) 34%,rgba(255,255,255,0) 68%),linear-gradient(0deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,0) 28%),url("'+image+'")';
   if(!layer){bg.style.backgroundImage=layers;return}
   clearTimeout(bgTimer);
@@ -46,6 +52,6 @@
  root.addEventListener('focusin',stop);
  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))start()});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
- slides.forEach(s=>{const src=s.dataset.image;if(src){const im=new Image();im.src=src}});
+ slides.forEach(s=>{const src=s.dataset.image;if(src){const im=new Image();im.src=imageUrl(src)}});
  show(0);start();
 })();
