@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru"
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e30613">
+<title>Конфигуратор проекта дома VALMEX | Молдова</title>
+<meta name="description" content="Выберите кровлю, фасад, панели AMK и другие работы для вашего дома. Опишите проект и отправьте единую заявку VALMEX.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://valmex.md/ru/project.html">
+<meta property="og:title" content="Конфигуратор проекта дома VALMEX | Молдова">
+<meta property="og:description" content="Выберите кровлю, фасад, панели AMK и другие работы для вашего дома. Опишите проект и отправьте единую заявку VALMEX.">
+<meta property="og:image" content="https://valmex.md/images/acoperisuri/acoperis-finisat2.png">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/valmex-v3.css?v=20261212-project-unify">
+<link rel="stylesheet" href="/valmex-compat.css?v=20261120-footer">
+<link rel="stylesheet" href="/valmex-responsive.css?v=20261215-hamburger-global">
+<style>
+:root{--vp-red:#e30613;--vp-ink:#15171c;--vp-muted:#68707d;--vp-line:#e7e9ed;--vp-soft:#f5f6f8;--vp-white:#fff}
+html{scroll-behavior:smooth}body{background:#fff;color:var(--vp-ink);font-family:Inter,Arial,Helvetica,sans-serif!important}h1,h2,h3,h4,p,button,input,select,textarea{font-family:Inter,Arial,Helvetica,sans-serif}
+#mainHeader{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--vp-line)}
+#mainHeader .brand{font-size:42px;font-weight:950;letter-spacing:-2px;text-decoration:none;color:#15171c}
+#mainHeader .brand span:last-child{color:var(--vp-red)}
+#mainHeader nav a{color:#252932;text-decoration:none}
+#mainHeader nav a.project-current{color:var(--vp-red)}
+#mainHeader .menu{border:0;background:none;font-size:25px}
+.vp-shell{max-width:1240px;width:calc(100% - 48px);margin:auto}
+.vp-hero{position:relative;overflow:hidden;background:#141518;color:#fff;padding:clamp(64px,9vw,120px) 0 76px}
+.vp-hero:after{content:"";position:absolute;width:560px;height:560px;border:1px solid #ffffff18;border-radius:50%;right:-150px;top:-220px;box-shadow:0 0 0 65px #ffffff08,0 0 0 130px #ffffff05;pointer-events:none}
+.vp-hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:50px;align-items:center;position:relative;z-index:1}
+.vp-kicker{display:inline-flex;gap:10px;align-items:center;color:#ff6570;font-size:12px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}
+.vp-kicker:before{content:"";width:28px;height:2px;background:var(--vp-red)}
+.vp-hero h1{font-size:clamp(44px,7vw,86px);line-height:.98;letter-spacing:-.055em;margin:24px 0 22px;color:#fff;max-width:780px}
+.vp-hero h1 span{color:#ff3946}
+.vp-hero p{max-width:650px;color:#d0d2d7;font-size:clamp(16px,1.6vw,20px);line-height:1.65}
+.vp-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.vp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border:1px solid transparent;border-radius:7px;background:var(--vp-red);color:#fff;text-decoration:none;font-weight:800;cursor:pointer;transition:.2s}
+.vp-btn:hover{background:#bd0611;transform:translateY(-1px)}
+.vp-btn.secondary{background:transparent;border-color:#ffffff55;color:#fff}
+.vp-hero-note{font-size:12px!important;color:#aeb3bc!important;margin-top:18px}
+.vp-hero-side{border:1px solid #ffffff25;border-radius:18px;padding:28px;background:linear-gradient(145deg,#25272d,#17181c);box-shadow:0 24px 70px #0005}
+.vp-hero-side small{color:#ff7b84;font-weight:800;letter-spacing:.16em}
+.vp-hero-side strong{display:block;font-size:clamp(34px,4vw,52px);line-height:1.05;margin:12px 0}
+.vp-hero-side p{font-size:14px;margin:0;color:#c4c7ce}
+.vp-side-line{height:1px;background:#ffffff20;margin:22px 0}
+.vp-side-points{display:grid;gap:12px;color:#e9eaed;font-size:14px}
+.vp-side-points span:before{content:"✓";color:#ff3946;font-weight:900;margin-right:10px}
+.vp-intro{padding:76px 0 32px}
+.vp-section-head{max-width:760px;margin-bottom:28px}
+.vp-eyebrow{font-size:11px;font-weight:900;letter-spacing:.18em;color:var(--vp-red);text-transform:uppercase}
+.vp-section-head h2{font-size:clamp(30px,4.5vw,52px);line-height:1.05;letter-spacing:-.04em;margin:12px 0}
+.vp-section-head p{color:var(--vp-muted);line-height:1.65;margin:0}
+.vp-workspace{padding:34px 0 90px;background:linear-gradient(180deg,#fff 0%,#f6f7f9 100%)}
+.vp-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.vp-main-card,.vp-summary{background:#fff;border:1px solid var(--vp-line);border-radius:16px;box-shadow:0 14px 42px #14171c0a}
+.vp-main-card{padding:clamp(20px,3vw,36px)}
+.vp-progress{display:flex;gap:8px;margin-bottom:30px}
+.vp-progress span{height:5px;border-radius:20px;background:#e8eaee;flex:1}
+.vp-progress span.active{background:var(--vp-red)}
+.vp-step-label{font-size:11px;color:var(--vp-red);font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+.vp-main-card h3{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin:10px 0}
+.vp-step-desc{color:var(--vp-muted);line-height:1.6;margin:0 0 24px}
+.vp-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vp-service{position:relative;display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border:1px solid var(--vp-line);border-radius:12px;background:#fff;cursor:pointer;min-height:92px;transition:.18s}
+.vp-service:hover{border-color:#f18b91;transform:translateY(-1px)}
+.vp-service[aria-pressed=true]{border:2px solid var(--vp-red);background:#fff8f8;padding:13px}
+.vp-service .vp-symbol{width:48px;height:48px;flex:0 0 48px;border-radius:10px;background:#f2f3f5;display:grid;place-items:center;color:#242832;font-size:22px}
+.vp-service[aria-pressed=true] .vp-symbol{background:#ffe4e6;color:var(--vp-red)}
+.vp-service b{display:block;font-size:15px}
+.vp-service small{display:block;color:var(--vp-muted);font-size:12px;margin-top:4px;line-height:1.35}
+.vp-check{margin-left:auto;color:var(--vp-red);font-size:18px;opacity:0}
+.vp-service[aria-pressed=true] .vp-check{opacity:1}
+.vp-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vp-field{display:grid;gap:7px}
+.vp-field.full{grid-column:1/-1}
+.vp-field label{font-size:13px;font-weight:800}
+.vp-field input,.vp-field select,.vp-field textarea{width:100%;min-width:0;border:1px solid #d9dde3;border-radius:8px;background:#fff;padding:13px 14px;color:var(--vp-ink);outline:none}
+.vp-field textarea{min-height:100px;resize:vertical}
+.vp-field input:focus,.vp-field select:focus,.vp-field textarea:focus{border-color:var(--vp-red);box-shadow:0 0 0 3px #e3061314}
+.vp-choice-row{display:flex;gap:9px;flex-wrap:wrap}
+.vp-choice{border:1px solid #dfe2e7;background:#fff;border-radius:8px;padding:11px 14px;cursor:pointer;font-size:13px;font-weight:750}
+.vp-choice[aria-pressed=true]{border-color:var(--vp-red);background:#fff4f4;color:#b80e19}
+.vp-actions{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.vp-actions .vp-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.vp-back{background:#f0f1f3;color:#252932}
+.vp-summary{position:sticky;top:100px;padding:24px}
+.vp-summary h3{font-size:20px;margin:0 0 7px}
+.vp-summary>p{font-size:13px;color:var(--vp-muted);line-height:1.5;margin:0 0 18px}
+.vp-summary-list{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--vp-line);border-bottom:1px solid var(--vp-line);min-height:64px}
+.vp-summary-item{font-size:13px;display:flex;justify-content:space-between;gap:12px}
+.vp-summary-item span:last-child{font-weight:800;text-align:right}
+.vp-finance{margin-top:18px;padding:15px;border-radius:10px;background:#17181c;color:#fff}
+.vp-finance b{display:block;color:#ff626c;font-size:24px}
+.vp-finance small{display:block;color:#c8cbd1;line-height:1.5;margin-top:5px}
+.vp-summary-foot{font-size:11px!important;margin-top:14px!important;color:#7b818c!important}
+.vp-chat{display:none!important;}
+.vp-chat{margin-top:24px;border:1px solid var(--vp-line);border-radius:14px;overflow:hidden;background:#fff}
+.vp-chat-head{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#17181c;color:#fff}
+.vp-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--vp-red);font-weight:900}
+.vp-chat-head b{display:block;font-size:14px}
+.vp-chat-head small{display:block;color:#c2c5cb;font-size:11px;margin-top:3px}
+.vp-chat-body{padding:18px;display:grid;gap:12px;max-height:390px;overflow:auto;background:#fafbfc}
+.vp-msg{max-width:90%;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55}
+.vp-msg.bot{background:#fff;border:1px solid #e8eaee;justify-self:start}
+.vp-msg.user{background:#17181c;color:#fff;justify-self:end}
+.vp-chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--vp-line)}
+.vp-chat-compose input{min-width:0;flex:1;border:1px solid #dfe2e7;border-radius:8px;padding:12px}
+.vp-chat-compose button{border:0;border-radius:8px;background:var(--vp-red);color:#fff;font-weight:800;padding:0 16px;cursor:pointer}
+.vp-chat-hint{padding:0 14px 12px;font-size:11px;color:#7b818c;background:#fafbfc}
+.vp-trust{padding:0 0 80px}
+.vp-trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.vp-trust-card{padding:22px;border:1px solid var(--vp-line);border-radius:12px}
+.vp-trust-card b{display:block;margin-bottom:8px}
+.vp-trust-card p{margin:0;color:var(--vp-muted);font-size:13px;line-height:1.6}
+.vp-faq{padding:70px 0;background:#f6f7f9}
+.vp-faq details{background:#fff;border:1px solid var(--vp-line);border-radius:10px;padding:16px 18px;margin-top:10px}
+.vp-faq summary{font-weight:800;cursor:pointer}
+.vp-faq details p{color:var(--vp-muted);font-size:14px;line-height:1.65;margin-bottom:0}
+.vp-footer{background:#15171c;color:#fff;padding:32px 0}
+.vp-footer-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+.vp-footer a{color:#fff;text-decoration:none}
+.vp-status{font-size:13px;line-height:1.5;margin-top:14px}
+.vp-status.error{color:#b42318}.vp-status.success{color:#16803c}
+.vp-consent{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.5;color:#626975;margin-top:16px}
+.vp-consent input{margin-top:3px;accent-color:var(--vp-red)}
+.vp-hidden{display:none!important}
+@media(max-width:900px){.vp-hero-grid{grid-template-columns:1fr;gap:30px}.vp-hero-side{max-width:600px}.vp-layout{grid-template-columns:1fr}.vp-summary{position:static;order:-1}.vp-trust-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.vp-shell{width:calc(100% - 28px)}.vp-hero{padding:58px 0 54px}.vp-hero h1{font-size:clamp(40px,12vw,58px)}.vp-service-grid,.vp-field-grid{grid-template-columns:1fr}.vp-main-card{padding:18px 14px}.vp-service{min-height:78px}.vp-actions{flex-direction:column-reverse}.vp-actions .vp-btn{width:100%}.vp-chat-compose button{padding:0 12px}.vp-summary{padding:18px}}
+
+/* VALMEX PROJECT – visual configurator refresh */
+.vp-intro{padding:54px 0 22px}
+.vp-section-head{margin-bottom:18px}
+.vp-workspace{padding:18px 0 88px;background:linear-gradient(180deg,#f7f8fa 0%,#fff 100%)}
+.vp-main-card,.vp-summary{border-radius:20px;box-shadow:0 12px 34px rgba(18,24,35,.055)}
+.vp-main-card{padding:clamp(24px,3.5vw,42px)}
+.vp-progress{gap:7px;margin-bottom:28px}
+.vp-progress span{height:6px}
+.vp-step-label{display:flex;align-items:center;gap:8px;letter-spacing:.12em}
+.vp-step-label:before{content:"";width:20px;height:2px;background:var(--vp-red)}
+.vp-main-card h3{font-size:clamp(26px,3.2vw,36px);line-height:1.12;margin:13px 0 10px}
+.vp-step-desc{max-width:660px;margin-bottom:26px;font-size:15px}
+.vp-service-grid{gap:14px}
+.vp-service{min-height:116px;padding:10px;border-radius:15px;gap:15px;border-color:#e5e8ed;box-shadow:0 3px 12px rgba(18,24,35,.025);overflow:hidden}
+.vp-service:hover{border-color:#e30613;box-shadow:0 9px 22px rgba(227,6,19,.08);transform:translateY(-2px)}
+.vp-service[aria-pressed=true]{padding:9px;border:2px solid var(--vp-red);background:#fff8f8;box-shadow:0 8px 24px rgba(227,6,19,.09)}
+.vp-service-photo{display:block;width:112px;height:92px;flex:0 0 112px;border-radius:10px;overflow:hidden;background:#f1f2f4}
+.vp-service-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.vp-service:hover .vp-service-photo img{transform:scale(1.055)}
+.vp-service[aria-pressed=true] .vp-service-photo img{transform:scale(1.035)}
+.vp-service-copy{display:block;min-width:0}
+.vp-service-copy b{font-size:16px;line-height:1.3}
+.vp-service-copy small{font-size:13px;line-height:1.45;margin-top:6px}
+.vp-check{width:27px;height:27px;flex:0 0 27px;border:1px solid #dfe3e8;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#fff;opacity:1;color:transparent;transition:.2s}
+.vp-service[aria-pressed=true] .vp-check{background:var(--vp-red);border-color:var(--vp-red);color:#fff}
+.vp-actions{margin-top:30px}
+.vp-actions .vp-btn{min-height:52px;padding:0 25px;border-radius:9px}
+.vp-summary{padding:25px;top:108px}
+.vp-summary .vp-eyebrow{margin-bottom:9px}
+.vp-summary h3{font-size:22px}
+.vp-summary>p{line-height:1.6}
+.vp-summary-list{gap:12px;padding:16px 0}
+.vp-summary-item{align-items:flex-start;font-size:13px}
+.vp-summary-item span:first-child{color:#737b87}
+.vp-summary-item span:last-child{font-weight:750}
+.vp-finance{background:#eff9f2;border:1px solid #cce8d3;color:#155b35;padding:18px;border-radius:13px}
+.vp-finance b{color:#16834a;font-size:23px}
+.vp-finance small{color:#47745b}
+.vp-summary-foot{font-size:11px!important}
+@media(max-width:900px){
+ .vp-workspace{padding-top:10px}
+ .vp-summary{order:-1}
+ .vp-layout{gap:16px}
+ .vp-summary{position:static}
+}
+@media(max-width:600px){
+ .vp-intro{padding:36px 0 14px}
+ .vp-workspace{padding:10px 0 56px}
+ .vp-main-card{padding:22px 16px;border-radius:16px}
+ .vp-service-grid{grid-template-columns:1fr;gap:10px}
+ .vp-service{min-height:98px;padding:8px;gap:12px}
+ .vp-service[aria-pressed=true]{padding:7px}
+ .vp-service-photo{width:94px;height:78px;flex-basis:94px}
+ .vp-service-copy b{font-size:15px}
+ .vp-service-copy small{font-size:12px}
+ .vp-check{width:25px;height:25px;flex-basis:25px}
+ .vp-summary{padding:19px;border-radius:16px}
+ .vp-actions .vp-btn{width:auto}
+}
+@media(prefers-reduced-motion:reduce){.vp-service,.vp-service-photo img,.vp-check{transition:none}}
+
+.vp-msg{display:flex;flex-direction:column;gap:5px;white-space:pre-wrap}.vp-msg-who{font-size:10px;font-weight:800;letter-spacing:.04em;color:#7b8491}.vp-msg.user .vp-msg-who{color:#f3b5ba}.vp-context-card{max-width:100%!important;background:#eef8f1!important;border:1px solid #cfe9d7!important;color:#245b3a!important;font-size:12px!important}.vp-chat-hint{min-height:34px}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://valmex.md/ru/project.html",
+  "url": "https://valmex.md/ru/project.html",
+  "name": "VALMEX PROJECT – Configurează proiectul casei tale",
+  "description": "Configurează proiectul casei tale cu VALMEX: acoperiș, fațadă decorativă, panouri AMK și gard. Primește consultanță și solicită o ofertă cu opțiuni de plată disponibile.",
+  "inLanguage": "ro",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://valmex.md/#website",
+    "name": "VALMEX",
+    "url": "https://valmex.md/ru/"
+  }
+}
+</script>
+<style id="vp-privacy-note-style">.vp-privacy-note{margin:12px 0 0;color:#68717d;font-size:12px;line-height:1.55}.vp-privacy-note a{color:#b51220;text-decoration:underline;text-underline-offset:2px}</style><style id="vp-faq-official-style">
+.vp-faq{padding:76px 0 84px;background:linear-gradient(180deg,#f5f6f8 0%,#fff 100%)}
+.vp-faq .vp-section-head{max-width:760px;margin-bottom:28px}
+.vp-faq .vp-section-head h2{font-size:clamp(32px,4vw,46px);line-height:1.12;margin:10px 0 12px;color:#17191e}
+.vp-faq-intro{max-width:680px;color:#626b76;font-size:17px;line-height:1.65;margin:0}
+.vp-faq-item{background:#fff;border:1px solid #e1e5ea;border-radius:15px;margin:12px 0;overflow:hidden;box-shadow:0 5px 18px rgba(20,27,38,.035);transition:border-color .25s,box-shadow .25s}
+.vp-faq-item[open]{border-color:#e5a2a8;box-shadow:0 10px 28px rgba(30,35,45,.07)}
+.vp-faq-item summary{list-style:none;display:flex;align-items:center;gap:15px;padding:21px 24px;font-size:18px;line-height:1.4;font-weight:750;color:#20242b;cursor:pointer}
+.vp-faq-item summary::-webkit-details-marker{display:none}
+.vp-faq-number{flex:0 0 38px;height:38px;border-radius:10px;background:#f1f2f4;color:#737b86;display:grid;place-items:center;font-size:13px;font-weight:800;transition:background .25s,color .25s}
+.vp-faq-item[open] .vp-faq-number{background:#e30613;color:#fff}
+.vp-faq-item summary:after{content:"+";margin-left:auto;flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff1f2;color:#e30613;font-size:22px;font-weight:500}
+.vp-faq-item[open] summary:after{content:"−";background:#e30613;color:#fff}
+.vp-faq-answer{margin:0 24px 23px 77px;padding:19px 22px 20px;border-left:4px solid #e30613;border-radius:0 12px 12px 0;background:#f6f7f9;animation:vpFaqReveal .35s ease both}
+.vp-faq-answer-label{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:#c90012;font-size:11px;letter-spacing:.13em;font-weight:850}
+.vp-faq-answer-label span{display:block;width:17px;height:2px;background:#e30613}
+.vp-faq-answer p{margin:0;color:#303741;font-size:16.5px;line-height:1.75;font-weight:500;min-height:1.75em}
+.vp-faq-answer p.is-typing:after{content:"";display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-.12em;background:#e30613;animation:vpFaqCaret .8s steps(1) infinite}
+@keyframes vpFaqReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes vpFaqCaret{50%{opacity:0}}
+@media(max-width:700px){.vp-faq{padding:52px 0 60px}.vp-faq-intro{font-size:15px}.vp-faq-item summary{padding:17px 14px;gap:10px;font-size:15.5px}.vp-faq-number{flex-basis:32px;height:32px;border-radius:8px;font-size:11px}.vp-faq-item summary:after{flex-basis:27px;width:27px;height:27px}.vp-faq-answer{margin:0 12px 14px 14px;padding:16px 15px}.vp-faq-answer p{font-size:15px;line-height:1.7}}
+@media(prefers-reduced-motion:reduce){.vp-faq-item,.vp-faq-number,.vp-faq-answer{transition:none;animation:none}.vp-faq-answer p.is-typing:after{animation:none}}
+</style>
+<link rel="alternate" hreflang="ru-MD" href="https://valmex.md/ru/project.html"><link rel="alternate" hreflang="ro-MD" href="https://valmex.md/project.html"><link rel="alternate" hreflang="x-default" href="https://valmex.md/project.html"><script src="/ru-i18n.js?v=20261216-ro-ru" defer></script></head>
+<body>
+<header id="mainHeader">
+  <a class="brand" href="/ru/" aria-label="Valmex"><span>Val</span><span>mex</span></a>
+  <nav id="nav" aria-label="Meniu principal">
+    <div class="dd"><a href="/ru/#servicii" class="dd-t">Servicii</a><div class="dd-m"><a href="/ru/acoperis.html">Acoperișuri</a><a href="/ru/fatade.html">Fațade</a><a href="/ru/amk.html">Fațade AMK</a></div></div>
+    <a href="/ru/rate.html">Rate 0%</a><a href="/ru/project.html" class="project-current" aria-current="page">Proiectul meu</a><a href="/ru/proiecte.html">Proiecte</a><a href="/ru/produse.html">Produse</a><a href="/ru/blog.html">Blog</a><a href="/ru/despre.html">Despre</a><a href="/ru/contact.html">Contact</a>
+    <div class="dd"><a href="/ru/#calculatoare" class="dd-t">Calculatoare</a><div class="dd-m"><a href="/ru/calculator-acoperis.html">Calculator acoperiș</a><a href="/ru/calculator-fatada.html">Calculator fațadă</a><a href="/ru/calculator-amk.html">Calculator AMK</a></div></div>
+  </nav>
+  <a class="header-cta openLeadModal" href="/ru/contact.html" data-service="Oferta Rapida">Solicită ofertă</a>
+  <button class="menu" id="menu" aria-label="Deschide meniul">☰</button>
+</header>
+
+<main>
+<section class="vp-hero">
+ <div class="vp-shell vp-hero-grid">
+  <div>
+   <div class="vp-kicker">VALMEX PROJECT · Planificare și ofertare</div>
+   <h1>Casa ta.<br><span>Proiectul tău.</span><br>Acum.</h1>
+   <p>Adună lucrările de care ai nevoie într-un singur proiect. Alege ce dorești să realizezi, discută cu consultantul VALMEX și solicită o ofertă cu opțiunile de plată disponibile.</p>
+   <div class="vp-hero-actions"><a class="vp-btn" href="#configurator">Configurează proiectul</a><a class="vp-btn secondary" href="#cum-functioneaza">Cum funcționează</a></div>
+   <p class="vp-hero-note">Ratele cu 0% dobândă sunt disponibile numai pentru proiectele eligibile, în condițiile confirmate la ofertare.</p>
+  </div>
+  <aside class="vp-hero-side">
+   <small>UN SINGUR PROIECT</small>
+   <strong>Mai multe lucrări.<br>O ofertă comună.</strong>
+   <p>Acoperiș, fațadă, panouri AMK și gard – selectează lucrările dorite și descrie-ne ce ai planificat.</p>
+   <div class="vp-side-line"></div>
+   <div class="vp-side-points"><span>Consultanță inițială pas cu pas</span><span>Estimare pe baza datelor disponibile</span><span>Opțiuni de plată explicate transparent</span></div>
+  </aside>
+ </div>
+</section>
+
+<section class="vp-intro" id="configurator">
+ <div class="vp-shell">
+  <div class="vp-section-head">
+   <div class="vp-eyebrow">Începe cu planul tău</div>
+   <h2>Ce dorești să realizăm?</h2>
+   <p>Selectează una sau mai multe lucrări. Vom păstra toate alegerile într-o singură solicitare, ca VALMEX să poată analiza proiectul în ansamblu.</p>
+  </div>
+ </div>
+</section>
+
+<section class="vp-workspace">
+ <div class="vp-shell vp-layout">
+  <div class="vp-main-card">
+   <div class="vp-progress" aria-label="Progres configurare"><span class="active"></span><span></span><span></span><span></span></div>
+   <section id="vpStep1">
+    <div class="vp-step-label">Pasul 01 · Selectarea lucrărilor</div>
+    <h3>Selectează lucrările pentru casa ta</h3>
+    <p class="vp-step-desc">Poți selecta mai multe servicii. Le vom trata ca un singur proiect și vom pregăti o solicitare comună.</p>
+    <div class="vp-service-grid">
+     <button class="vp-service" type="button" data-service="Acoperiș metalic" aria-pressed="false"><span class="vp-service-photo"><img src="/images/acoperisuri/Acoperis-finisat2.png" alt="Acoperiș metalic VALMEX" loading="lazy"></span><span class="vp-service-copy"><b>Acoperiș metalic</b><small>Materiale, accesorii și montaj</small></span><span class="vp-check" aria-hidden="true">✓</span></button>
+     <button class="vp-service" type="button" data-service="Fațadă decorativă" aria-pressed="false"><span class="vp-service-photo"><img src="/images/fatade/file-00000000175471f4aad6bcf08160e2a1.png" alt="Fațadă decorativă VALMEX" loading="lazy"></span><span class="vp-service-copy"><b>Fațadă decorativă</b><small>Finisare și termoizolație</small></span><span class="vp-check" aria-hidden="true">✓</span></button>
+     <button class="vp-service" type="button" data-service="Fațadă AMK" aria-pressed="false"><span class="vp-service-photo"><img src="/images/amk/IMG-20260713-214057-443.jpg" alt="Fațadă cu panouri AMK" loading="lazy"></span><span class="vp-service-copy"><b>Fațadă AMK</b><small>Panouri și finisaje AMK</small></span><span class="vp-check" aria-hidden="true">✓</span></button>
+     <button class="vp-service" type="button" data-service="Gard" aria-pressed="false"><span class="vp-service-photo"><img src="/images/garduri/proiect-gard-telenesti-dupa.jpg" alt="Gard realizat de VALMEX" loading="lazy"></span><span class="vp-service-copy"><b>Gard</b><small>Delimitarea proprietății</small></span><span class="vp-check" aria-hidden="true">✓</span></button>
+    </div>
+    <div class="vp-actions"><span></span><button class="vp-btn" id="vpNext1" type="button" disabled>Continuă proiectul →</button></div>
+   </section>
+
+   <section id="vpStep2" class="vp-hidden">
+    <div class="vp-step-label">Pasul 02 · Detalii proiect</div>
+    <h3>Spune-ne în ce etapă te afli</h3>
+    <p class="vp-step-desc">Răspunsurile ne ajută să înțelegem mai bine lucrarea. Dacă nu cunoști toate detaliile, poți continua.</p>
+    <div class="vp-field-grid">
+     <div class="vp-field full"><label>Care este situația actuală?</label><div class="vp-choice-row" data-group="stage"><button class="vp-choice" type="button" aria-pressed="false">Construcție nouă</button><button class="vp-choice" type="button" aria-pressed="false">Renovare</button><button class="vp-choice" type="button" aria-pressed="false">Încă planific</button></div></div>
+     <div class="vp-field"><label for="vpLocation">Localitatea</label><input id="vpLocation" placeholder="Ex.: Telenești, Chișinău..." autocomplete="address-level2"></div>
+     <div class="vp-field"><label for="vpTiming">Când dorești să începi?</label><select id="vpTiming"><option value="">Alege perioada</option><option>În cel mai scurt timp</option><option>În următoarea lună</option><option>În 2–3 luni</option><option>Mai târziu</option><option>Nu am stabilit</option></select></div>
+     <div class="vp-field full"><label for="vpDimensions">Dimensiuni sau suprafață aproximativă (opțional)</label><input id="vpDimensions" placeholder="Ex.: acoperiș 150 m², fațadă aproximativ 180 m²"></div>
+     <div class="vp-field full"><label for="vpDetails">Ce este important pentru tine?</label><textarea id="vpDetails" placeholder="Descrie lucrarea, materialele dorite sau întrebările pe care le ai..."></textarea></div>
+    </div>
+    <div class="vp-actions"><button class="vp-btn vp-back" type="button" data-back="1">← Înapoi</button><button class="vp-btn" type="button" id="vpNext2">Continuă →</button></div>
+   </section>
+
+   <section id="vpStep3" class="vp-hidden">
+    <div class="vp-step-label">Pasul 03 · Modalitate de plată</div>
+    <h3>Care este varianta de achitare preferată?</h3>
+    <p class="vp-step-desc">Alegerea este orientativă. Disponibilitatea ratelor și condițiile finale se confirmă după evaluarea proiectului.</p>
+    <div class="vp-field full">
+     <div class="vp-choice-row" data-group="payment">
+      <button class="vp-choice" type="button" aria-pressed="false" data-value="Rate VALMEX 0%">Rate VALMEX 0%</button>
+      <button class="vp-choice" type="button" aria-pressed="false" data-value="Achitare integrală">Achitare integrală</button>
+      <button class="vp-choice" type="button" aria-pressed="false" data-value="Doresc să discut opțiunile">Vreau să discut opțiunile</button>
+     </div>
+    </div>
+    <div id="vpPeriods" class="vp-field vp-hidden" style="margin-top:20px">
+     <label for="vpPeriod">Ce perioadă ai în vedere?</label>
+     <select id="vpPeriod"><option value="">Selectează perioada</option><option>3 luni</option><option>4 luni</option><option>6 luni</option><option>10 luni</option><option>12 luni</option><option>18 luni</option><option>24 luni</option><option>36 luni</option><option>48 luni</option><option>60 luni</option></select>
+    </div>
+    <div class="vp-field" style="margin-top:20px">
+     <label for="vpBudget">Ai stabilit un buget aproximativ? (opțional)</label>
+     <input id="vpBudget" placeholder="Ex.: 100 000 lei">
+    </div>
+    <div class="vp-actions"><button class="vp-btn vp-back" type="button" data-back="2">← Înapoi</button><button class="vp-btn" type="button" id="vpNext3">Continuă →</button></div>
+   </section>
+
+   <section id="vpStep4" class="vp-hidden">
+    <div class="vp-step-label">Pasul 04 · Consultanță și contact</div>
+    <h3>Discută proiectul cu VALMEX</h3>
+    <p class="vp-step-desc">Completează datele de contact și acordul. Solicitarea va fi înregistrată, apoi poți continua discuția cu asistentul AI VALMEX.</p>
+    <div class="vp-chat">
+     <div class="vp-chat-head"><div class="vp-avatar">V</div><div><b>Consultant AI VALMEX</b><small>Asistent AI · discuție bazată pe solicitarea ta</small></div></div>
+     <div class="vp-chat-body" id="vpChat" aria-live="polite">
+      <div class="vp-msg bot">Pentru a începe discuția cu consultantul AI VALMEX, completează mai întâi numele și numărul de telefon și confirmă acordul. După înregistrarea solicitării, AI va primi detaliile proiectului și va continua conversația cu tine.</div>
+     </div>
+     <div class="vp-chat-compose"><input id="vpQuestion" maxlength="600" placeholder="Completează datele de contact pentru a începe discuția..." disabled><button type="button" id="vpAsk" disabled>Trimite</button></div>
+     <div class="vp-chat-hint" id="vpChatStatus" role="status" aria-live="polite">Asistentul VALMEX va răspunde pe baza solicitării tale. Poți cere oricând un consultant.</div>
+    </div>
+    <div class="vp-field-grid" style="margin-top:22px">
+     <div class="vp-field"><label for="vpName">Nume și prenume *</label><input id="vpName" autocomplete="name" required placeholder="Numele tău"></div>
+     <div class="vp-field"><label for="vpPhone">Telefon *</label><input id="vpPhone" type="tel" inputmode="tel" autocomplete="tel" value="+373 " placeholder="+373 6XXXXXXX" required></div>
+     <div class="vp-field full"><p class="vp-privacy-note">Prin trimiterea proiectului, soliciți VALMEX să analizeze cererea și să te contacteze pentru clarificări și ofertă. Datele sunt prelucrate conform <a href="/ru/politica-confidentialitate.html" target="_blank" rel="noopener">Politicii de confidențialitate</a>.</p></div>
+    </div>
+    <div class="vp-actions"><button class="vp-btn vp-back" type="button" data-back="3">← Înapoi</button><button class="vp-btn" type="button" id="vpSubmit">Trimite proiectul către VALMEX</button></div>
+    <div id="vpStatus" class="vp-status" role="status" aria-live="polite"></div>
+   </section>
+  </div>
+
+  <aside class="vp-summary">
+   <div class="vp-eyebrow">Sumarul proiectului</div>
+   <h3>Proiectul meu</h3>
+   <p>Selecțiile tale sunt reunite aici, într-o singură solicitare.</p>
+   <div class="vp-summary-list" id="vpSummary"><div class="vp-summary-item"><span>Lucrări selectate</span><span>Încă nu ai ales</span></div></div>
+   <div class="vp-finance"><b>Rate 0%*</b><span>O opțiune de plată pentru proiectele eligibile</span><small>Perioada și condițiile se confirmă după verificarea solicitării.</small></div>
+   <p class="vp-summary-foot">*Nu reprezintă o aprobare automată a finanțării. Estimarea și condițiile se stabilesc pe baza proiectului concret.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="vp-trust" id="cum-functioneaza">
+ <div class="vp-shell">
+  <div class="vp-section-head"><div class="vp-eyebrow">Simplu și transparent</div><h2>De la idee la ofertă</h2><p>Un singur punct de pornire pentru lucrările pe care dorești să le realizezi.</p></div>
+  <div class="vp-trust-grid">
+   <article class="vp-trust-card"><b>01 · Configurezi</b><p>Selectezi lucrările și ne comunici informațiile pe care le cunoști deja.</p></article>
+   <article class="vp-trust-card"><b>02 · Discutăm</b><p>VALMEX analizează solicitarea, clarifică detaliile și verifică opțiunile disponibile.</p></article>
+   <article class="vp-trust-card"><b>03 · Primești oferta</b><p>Primești o propunere pentru proiectul complet, cu costuri și condiții explicate.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="vp-faq">
+ <div class="vp-shell">
+  <div class="vp-section-head"><div class="vp-eyebrow">ÎNTREBĂRI FRECVENTE · VALMEX</div><h2>Înainte să începi</h2><p class="vp-faq-intro">Am pregătit răspunsuri clare despre alegerea serviciilor, plata în rate și pașii care urmează după solicitare.</p></div>
+  <details class="vp-faq-item"><summary><span class="vp-faq-number">01</span><span>Pot combina mai multe servicii într-o singură solicitare?</span></summary><div class="vp-faq-answer"><div class="vp-faq-answer-label"><span></span>RĂSPUNS VALMEX</div><p data-typewriter>Da. Poți selecta acoperișul, fațada decorativă, fațada AMK și gardul. VALMEX va analiza lucrările ca un proiect comun și va pregăti oferta după clarificarea detaliilor.</p></div></details>
+  <details class="vp-faq-item"><summary><span class="vp-faq-number">02</span><span>Toate proiectele pot fi achitate în rate cu 0%?</span></summary><div class="vp-faq-answer"><div class="vp-faq-answer-label"><span></span>RĂSPUNS VALMEX</div><p data-typewriter>Nu automat. Opțiunea se verifică în funcție de proiect și de condițiile finanțării. Disponibilitatea și perioada se confirmă înainte de acceptarea ofertei.</p></div></details>
+  <details class="vp-faq-item"><summary><span class="vp-faq-number">03</span><span>Trebuie să cunosc dimensiunile exacte?</span></summary><div class="vp-faq-answer"><div class="vp-faq-answer-label"><span></span>RĂSPUNS VALMEX</div><p data-typewriter>Nu. Poți trimite o estimare sau poți solicita consultanță pentru a stabili ce măsurători sunt necesare.</p></div></details>
+  <details class="vp-faq-item"><summary><span class="vp-faq-number">04</span><span>Ce se întâmplă după trimiterea proiectului?</span></summary><div class="vp-faq-answer"><div class="vp-faq-answer-label"><span></span>RĂSPUNS VALMEX</div><p data-typewriter>Informațiile ajung la VALMEX pentru analiză. Vei fi contactat la numărul indicat pentru clarificarea lucrărilor și pregătirea ofertei.</p></div></details>
+ </div>
+</section>
+</main>
+
+<footer class="site-footer">
+<div class="container">
+<div class="footer-grid">
+<div class="footer-brand">
+<a class="logo" href="/ru/"><img src="/images/logo/valmex-logo-transparent.png" alt="VALMEX" width="160" height="54" loading="lazy" decoding="async"></a>
+<p>Acoperișuri metalice, fațade decorative și panouri AMK pentru exteriorul locuințelor în Republica Moldova. Informații despre servicii, proiecte și modalități de plată.</p>
+</div>
+<div><h3 class="footer-title">Servicii</h3><div class="footer-links">
+<a href="/ru/acoperis.html">Acoperișuri metalice</a><a href="/ru/fatade.html">Fațade decorative</a><a href="/ru/amk.html">Fațade AMK</a>
+</div></div>
+<div><h3 class="footer-title">Calculatoare</h3><div class="footer-links">
+<a href="/ru/calculator-acoperis.html">Calculator acoperiș</a><a href="/ru/calculator-fatada.html">Calculator fațadă</a><a href="/ru/calculator-amk.html">Calculator AMK</a>
+</div></div>
+<div><h3 class="footer-title">Informații</h3><div class="footer-links">
+<a href="/ru/produse.html">Produse</a><a href="/ru/proiecte.html">Proiecte</a><a href="/ru/blog.html">Blog</a><a href="/ru/despre.html">Despre VALMEX</a><a href="/ru/contact.html">Contact</a>
+</div></div>
+<div><h3 class="footer-title">Rețele sociale</h3><div class="footer-links social-footer-links">
+<a href="https://wa.me/37378026212" target="_blank" rel="noopener"><img src="/images/social/1000057993-removebg-preview-1-1.png" alt="" width="22" height="22" loading="lazy">WhatsApp</a>
+<a href="viber://chat?number=%2B37378026212"><img src="/images/social/1000057992-removebg-preview-1.png" alt="" width="22" height="22" loading="lazy">Viber</a>
+<a href="https://www.facebook.com/share/18v4sd1se6/" target="_blank" rel="noopener"><img src="/images/social/facebook-logo-2023-1.png" alt="" width="22" height="22" loading="lazy">Facebook</a>
+</div></div>
+<div><h3 class="footer-title">Contact</h3><div class="footer-links">
+<a href="tel:+37378026212">+373 78 026 212</a><a href="mailto:Valmex.md@gmail.com">Valmex.md@gmail.com</a><span>L–S 09:00–18:00</span>
+</div></div>
+</div>
+<div class="footer-bottom"><div>© 2026 VALMEX.md — Toate drepturile rezervate</div><div><a href="/ru/politica-confidentialitate.html">Politica de confidențialitate</a></div></div>
+</div>
+</footer>
+
+<script id="vp-faq-typewriter">
+(function(){
+ 'use strict';
+ var items=document.querySelectorAll('.vp-faq-item');
+ var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ items.forEach(function(item){
+  var paragraph=item.querySelector('[data-typewriter]');
+  if(!paragraph)return;
+  var fullText=paragraph.textContent.trim(),timer=null,runId=0;
+  paragraph.setAttribute('aria-label',fullText);
+  item.addEventListener('toggle',function(){
+   runId++;
+   if(timer){clearTimeout(timer);timer=null;}
+   if(!item.open)return;
+   if(reduced){paragraph.textContent=fullText;return;}
+   var id=runId,words=fullText.split(/\s+/),index=0;
+   paragraph.textContent='';
+   paragraph.classList.add('is-typing');
+   function writeNext(){
+    if(id!==runId||!item.open)return;
+    if(index>=words.length){paragraph.classList.remove('is-typing');timer=null;return;}
+    paragraph.textContent+=(index?' ':'')+words[index++];
+    timer=setTimeout(writeNext,38);
+   }
+   writeNext();
+  });
+ });
+})();
+</script>
+<script src="/nav-ui.js" defer></script>
+<script src="/valmex-lead-tracker.js?v=1" defer></script>
+<script src="/cms-public.js" defer></script>
+<script src="/cookie-consent.js" defer></script>
+<script src="/site-auth.js?v=20261212-account-menu-v2" defer></script>
+<script>
+(function(){
+'use strict';
+var selected=new Set(),answers={stage:'',payment:'',questions:[]},step=1;
+var steps=[1,2,3,4],progress=document.querySelectorAll('.vp-progress span');
+var serviceButtons=[].slice.call(document.querySelectorAll('.vp-service'));
+function $(id){return document.getElementById(id)}
+function showStep(n){step=n;steps.forEach(function(k){$('vpStep'+k).classList.toggle('vp-hidden',k!==n);});progress.forEach(function(el,i){el.classList.toggle('active',i<n);});if(n===4){renderSummary();}window.scrollTo({top:$('configurator').offsetTop-80,behavior:'smooth'});}
+function renderSummary(){var box=$('vpSummary');box.innerHTML='';function add(label,value){if(!value)return;var row=document.createElement('div');row.className='vp-summary-item';var a=document.createElement('span'),b=document.createElement('span');a.textContent=label;b.textContent=value;row.append(a,b);box.appendChild(row);}if(selected.size)Array.from(selected).forEach(function(s){add('Lucrare',s)});else add('Lucrări','Încă nu ai ales');add('Etapă',answers.stage);add('Localitate',$('vpLocation')&&$('vpLocation').value.trim());add('Începere',answers.timing);add('Dimensiuni',answers.dimensions);add('Plată preferată',answers.payment);add('Perioadă',answers.period||$('vpPeriod').value);add('Buget',answers.budget);}
+const VP_CHAT_API='https://qejnbbzhpvfjeqzwotwt.supabase.co/functions/v1/valmex-chat-api',VP_CHAT_KEY='sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov',VP_CHAT_STORE='valmex_project_chat_session_v1';
+var vpChatToken='',vpChatBusy=false,vpChatTimer=null,vpChatLastCount=-1,vpContextSent=false,vpChatInitPromise=null,vpChatConversationId=null,vpProjectSubmitted=false,vpProjectUnread=0,vpProjectAudio=null,vpProjectAudioUnlocked=false;
+var vpChatSeenIds={},vpChatBaselineInitialized=false;
+try{var vpSavedSession=JSON.parse(localStorage.getItem(VP_CHAT_STORE)||'null');if(vpSavedSession&&vpSavedSession.token)vpChatToken=vpSavedSession.token;}catch(e){}
+async function vpChatApi(action,data){var response=await fetch(VP_CHAT_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':VP_CHAT_KEY},body:JSON.stringify(Object.assign({action:action},data||{})),cache:'no-store'});var result={};try{result=await response.json()}catch(e){}if(!response.ok||result.error)throw new Error(result.error||'Conexiunea cu asistentul VALMEX nu este disponibilă.');return result;}
+function vpProjectContext(){return '__VALMEX_PROJECT_CONTEXT__\nClientul a configurat o solicitare VALMEX PROJECT. Acestea sunt informațiile completate de client, nu presupuneri.\nServicii selectate: '+Array.from(selected).join(', ')+'\nEtapa proiectului: '+(answers.stage||'Nespecificată')+'\nLocalitate: '+(answers.location||'Nespecificată')+'\nÎnceperea lucrărilor: '+(answers.timing||'Nespecificată')+'\nDimensiuni/suprafață: '+(answers.dimensions||'Nespecificate')+'\nDetalii oferite: '+(answers.details||'Nu au fost adăugate')+'\nModalitate de plată: '+(answers.payment||'Nespecificată')+'\nPerioadă rate: '+(answers.period||$('vpPeriod').value||'Nespecificată')+'\nBuget: '+(answers.budget||'Nespecificat')+'\nÎntrebări deja notate: '+(answers.questions.map(x=>x.question).join(' | ')||'Niciuna')+'\nNume client: '+($('vpName').value.trim()||'Necompletat')+'\nTelefon client: '+($('vpPhone').value.trim()||'Necompletat')+'\nTe rog să începi conversația ca un consultant VALMEX: salută clientul, confirmă că ai primit solicitarea și arată că ai înțeles concret ce lucrări dorește. Rezumă pe scurt detaliile deja oferite, răspunde util în baza informațiilor aprobate VALMEX și pune o singură întrebare relevantă doar dacă lipsește o informație importantă. Nu repeta întrebări la care clientul a răspuns deja.';}
+function vpChatRender(messages){var box=$('vpChat');box.innerHTML='';var ctx=messages.find(m=>m.sender_type==='visitor'&&String(m.body||'').startsWith('__VALMEX_PROJECT_CONTEXT__'));if(ctx){var card=document.createElement('div');card.className='vp-msg bot vp-context-card';card.textContent='Solicitarea ta a fost transmisă în conversație. Consultantul AI VALMEX are acces la lucrările și detaliile completate.';box.appendChild(card);}messages.filter(m=>!(m.sender_type==='visitor'&&String(m.body||'').startsWith('__VALMEX_PROJECT_CONTEXT__'))).forEach(function(m){var el=document.createElement('div');el.className='vp-msg '+(m.sender_type==='visitor'?'user':'bot');var who=document.createElement('small');who.className='vp-msg-who';who.textContent=m.sender_type==='visitor'?'Tu':m.sender_type==='operator'?'Consultant VALMEX':m.sender_type==='ai'?'Consultant AI VALMEX':'VALMEX';var body=document.createElement('span');body.textContent=m.body||'';el.append(who,body);box.appendChild(el);});box.scrollTop=box.scrollHeight;}
+async function vpChatHistory(){if(!vpChatToken)return;var result=await vpChatApi('visitor_history',{session_token:vpChatToken});window.dispatchEvent(new CustomEvent('valmex:chat-session',{detail:{token:vpChatToken}}));return result;}
+function vpEnsureChat(name,phone){if(vpChatInitPromise)return vpChatInitPromise;vpChatInitPromise=(async function(){$('vpChatStatus').textContent='Se conectează conversația VALMEX…';try{if(!vpChatToken){var started=await vpChatApi('start');if(!started.session_token)throw new Error('Serverul nu a returnat sesiunea de chat.');vpChatToken=started.session_token;localStorage.setItem(VP_CHAT_STORE,JSON.stringify({token:vpChatToken}));}if(name&&phone){var linkedContact=await vpChatApi('visitor_update_contact',{session_token:vpChatToken,name:name,phone:phone,consent:true});vpChatConversationId=linkedContact.conversation_id||null;if(!vpChatConversationId)throw new Error('Conversația nu a putut fi asociată datelor de contact.');}var history=await vpChatApi('visitor_history',{session_token:vpChatToken});vpChatConversationId=vpChatConversationId||(history.conversation&&history.conversation.id)||null;await vpChatHistory();window.dispatchEvent(new CustomEvent('valmex:chat-session',{detail:{token:vpChatToken}}));$('vpChatStatus').textContent='Conversația este disponibilă în chatul VALMEX din partea de jos a paginii.';}catch(e){$('vpChatStatus').textContent=e.message||'Nu am putut conecta asistentul. Reîncearcă.';throw e;}})().finally(function(){vpChatInitPromise=null;});return vpChatInitPromise;}
+async function addMessage(text,type){var el=document.createElement('div');el.className='vp-msg '+type;el.textContent=text;$('vpChat').appendChild(el);$('vpChat').scrollTop=$('vpChat').scrollHeight;}
+async function replyTo(text){if(!vpChatToken)await vpEnsureChat();if(!vpChatToken)throw new Error('Chatul nu este conectat. Reîncearcă.');await vpChatApi('visitor_send',{session_token:vpChatToken,message:text});vpChatLastCount=-1;await vpChatHistory();}
+serviceButtons.forEach(function(btn){btn.addEventListener('click',function(){var s=btn.dataset.service;if(selected.has(s))selected.delete(s);else selected.add(s);btn.setAttribute('aria-pressed',String(selected.has(s)));$('vpNext1').disabled=!selected.size;renderSummary();});});
+$('vpNext1').addEventListener('click',function(){if(selected.size)showStep(2);});
+document.querySelectorAll('[data-group="stage"] .vp-choice').forEach(function(btn){btn.addEventListener('click',function(){document.querySelectorAll('[data-group="stage"] .vp-choice').forEach(function(x){x.setAttribute('aria-pressed','false');});btn.setAttribute('aria-pressed','true');answers.stage=btn.textContent.trim();});});
+document.querySelectorAll('[data-group="payment"] .vp-choice').forEach(function(btn){btn.addEventListener('click',function(){document.querySelectorAll('[data-group="payment"] .vp-choice').forEach(function(x){x.setAttribute('aria-pressed','false');});btn.setAttribute('aria-pressed','true');answers.payment=btn.dataset.value;$('vpPeriods').classList.toggle('vp-hidden',answers.payment!=='Rate VALMEX 0%');renderSummary();});});
+$('vpNext2').addEventListener('click',function(){answers.location=$('vpLocation').value.trim();answers.timing=$('vpTiming').value;answers.dimensions=$('vpDimensions').value.trim();answers.details=$('vpDetails').value.trim();renderSummary();showStep(3);});
+$('vpNext3').addEventListener('click',function(){answers.period=$('vpPeriod').value;answers.budget=$('vpBudget').value.trim();renderSummary();showStep(4);vpEnsureChat().catch(function(){ $('vpChatStatus').textContent='Conversația nu s-a putut conecta încă. Poți trimite solicitarea, iar VALMEX te va contacta.';});});
+document.querySelectorAll('[data-back]').forEach(function(btn){btn.addEventListener('click',function(){showStep(Number(btn.dataset.back));});});
+function ask(){var input=$('vpQuestion'),text=input.value.trim();if(!text||vpChatBusy)return;if(!vpProjectSubmitted){$('vpChatStatus').textContent='Trimite mai întâi solicitarea proiectului pentru a continua discuția.';return;}input.value='';vpChatBusy=true;$('vpAsk').disabled=true;$('vpChatStatus').textContent='Asistentul VALMEX pregătește răspunsul…';replyTo(text).catch(function(e){$('vpChatStatus').textContent=e.message||'Mesajul nu a putut fi trimis.';input.value=text;}).finally(function(){vpChatBusy=false;$('vpAsk').disabled=false;});}
+$('vpAsk').addEventListener('click',ask);$('vpQuestion').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ask();}});
+$('vpPhone').addEventListener('focus',function(){if(!this.value.trim())this.value='+373 ';});$('vpPhone').addEventListener('input',function(){var digits=this.value.replace(/\D/g,'');if(digits.indexOf('373')===0)digits=digits.slice(3);if(digits.indexOf('0')===0)digits=digits.slice(1);digits=digits.slice(0,8);this.value='+373 '+digits;});
+$('vpSubmit').addEventListener('click',async function(){
+ var name=$('vpName').value.trim(),raw=$('vpPhone').value.replace(/\D/g,''),phone=raw;
+ if(phone.indexOf('373')===0)phone=phone.slice(3);if(phone.indexOf('0')===0&&phone.length===9)phone=phone.slice(1);if(phone.length!==8){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Introdu un număr din Republica Moldova: +373 și 8 cifre.';return;}
+ if(!name){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Completează numele și prenumele.';return;}
+ if(!window.VALMEX_LEAD_TRACKER){$('vpStatus').className='vp-status error';$('vpStatus').textContent='Formularul nu este disponibil momentan. Încearcă din nou mai târziu.';return;}
+ var payload={source:'website_form',name:name,phone:'+373'+phone,conversation_id:null,locality:answers.location||'',service:Array.from(selected).join(' + '),details:{origin:'VALMEX PROJECT',project_services:Array.from(selected),project_stage:answers.stage,location:answers.location||'',start_timing:answers.timing||'',dimensions:answers.dimensions||'',client_details:answers.details||'',payment_preference:answers.payment||'',preferred_period:answers.period||'',budget:answers.budget||'',consultation_messages:answers.questions,page_url:location.href,legal_basis:'pre_contractual_measures_at_data_subject_request',privacy_policy:'/politica-confidentialitate.html'}};
+ var btn=this;btn.disabled=true;btn.textContent='Se transmite...';$('vpStatus').className='vp-status';$('vpStatus').textContent='';
+ try{await vpEnsureChat(name,'+373'+phone);payload.conversation_id=vpChatConversationId;}catch(chatLinkError){payload.conversation_id=null;$('vpChatStatus').textContent='Chatul AI nu este disponibil momentan. Solicitarea va fi transmisă separat către VALMEX.';}
+ var ok=await window.VALMEX_LEAD_TRACKER.submit(payload,'vpStatus');
+ if(ok){vpProjectSubmitted=true;$('vpStatus').className='vp-status success';$('vpStatus').textContent='Solicitarea a fost înregistrată. Răspunsurile și continuarea discuției sunt disponibile în chatul VALMEX din partea de jos a paginii.';btn.textContent='Solicitare transmisă';btn.disabled=true;if(vpChatToken){$('vpQuestion').disabled=false;$('vpQuestion').placeholder='Scrie aici întrebarea ta pentru VALMEX…';$('vpAsk').disabled=false;try{var currentProjectContext=vpProjectContext();var history=await vpChatApi('visitor_history',{session_token:vpChatToken});var messages=history.messages||[];vpContextSent=messages.some(m=>m.sender_type==='visitor'&&String(m.body||'')===currentProjectContext);if(!vpContextSent){await vpChatApi('visitor_send',{session_token:vpChatToken,message:currentProjectContext,consent:true});vpChatLastCount=-1;}await vpChatHistory();$('vpChatStatus').textContent='Solicitarea este înregistrată. Poți continua discuția aici cu asistentul VALMEX.';}catch(chatReplyError){$('vpChatStatus').textContent='Solicitarea este înregistrată. Chatul se reconectează; poți reîncerca în câteva momente.';}}else{$('vpChatStatus').textContent='Solicitarea este înregistrată. Discuția poate continua telefonic cu VALMEX.';$('vpQuestion').disabled=true;$('vpAsk').disabled=true;}}else{btn.disabled=false;btn.textContent='Încearcă din nou';}
+});
+document.addEventListener('DOMContentLoaded',function(){var menu=$('menu'),nav=$('nav');if(menu&&nav)menu.addEventListener('click',function(){nav.classList.toggle('open');});});
+})();
+</script>
+<script src="/chat-widget.js?v=20261216-project-session" defer></script>
+<script src="/valmex.js?v=20261215-menu-global" defer></script>
+<script src="/auto-tracker.js?v=20261203-attribution2" defer></script>
+</body>
+</html>
