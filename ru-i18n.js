@@ -407,7 +407,7 @@ Object.assign(D,{
   "Realizăm proiectul și urmărim calitatea finisajului.": "Выполняем работы и контролируем качество отделки.",
   "& După": "& После",
   "Calculator": "Калькулятор",
-  "Panouri AMK": "панелей AMK",
+  "Panouri AMK": "Панели AMK",
   "Completează câmpurile pentru a primi estimarea.": "Заполните поля, чтобы получить предварительный расчёт.",
   "Suprafață fațadă (m²)": "Площадь фасада (м²)",
   "Trage pentru a roti · derulează pentru zoom": "Перетаскивайте, чтобы вращать · прокручивайте, чтобы приблизить",
