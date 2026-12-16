@@ -1138,6 +1138,36 @@ Object.assign(D,{
   "Panouri AMK cu textură lemn — opțiune populară pentru casele din Moldova": "Панели AMK с фактурой дерева — вариант отделки для домов в Молдове"
 });
 
+ Object.assign(D,{
+  "Durata Acoperiș Metalic": "Срок службы металлической кровли",
+  "Cât Durează un": "Сколько служит",
+  "Acoperiș Metalic": "металлическая кровля",
+  "30 și 50 de ani": "от 30 до 50 лет",
+  ". Această longevitate depinde direct de trei factori principali: grosimea oțelului, stratul de protecție (poliester, mat, sau straturi premium) și — cel mai important — calitatea montajului.": ". Срок службы напрямую зависит от трёх основных факторов: толщины стали, защитного покрытия (полиэстер, матовое или многослойное) и, что особенно важно, качества монтажа.",
+  "pentru țigla metalică montată, dar materialul în sine, îngrijit corespunzător, rezistă considerabil mai mult.": "для смонтированной металлочерепицы, однако сам материал при правильном уходе может служить значительно дольше.",
+  "Un acoperiș montat de o echipă fără experiență poate arăta bine inițial, dar poate cauza probleme majore (infiltrații, coroziune prematură) în doar câțiva ani. Verifică mereu portofoliul firmei înainte de a semna o comandă.": "Кровля, смонтированная неопытными специалистами, сначала может выглядеть хорошо, но уже через несколько лет привести к серьёзным проблемам (протечкам и преждевременной коррозии). Перед заключением договора обязательно изучите выполненные проекты подрядчика.",
+  "Alege o echipă cu garanție scrisă": "Выбирайте исполнителя, который предоставляет письменную гарантию",
+  "— nu doar promisiuni verbale": "— а не только устные обещания",
+  "Verifică anual starea șuruburilor și a jgheaburilor": "Ежегодно проверяйте состояние креплений и желобов",
+  "— mai ales după ierni grele": "— особенно после суровой зимы",
+  "Nu neglija folia anticondens": "Не пренебрегайте антиконденсатной мембраной",
+  "— previne coroziunea din interior": "— она помогает предотвратить коррозию с внутренней стороны",
+  "Elimină rapid eventualele deteriorări mecanice": "Своевременно устраняйте механические повреждения",
+  "— crengi cădute, impact, etc.": "— например, от упавших веток или ударов",
+  "Un acoperiș metalic bine ales și montat profesional este o investiție pe termen lung — 30 până la 50 de ani de protecție fără griji majore. Diferența dintre un acoperiș care ține 15 ani și unul care ține 40 de ani nu e neapărat prețul materialului, ci calitatea montajului. Echipa Valmex.md oferă consultație gratuită, materiale verificate și garanție extinsă de 15 ani pentru fiecare proiect.": "Правильно подобранная и смонтированная металлическая кровля — это долгосрочное решение, которое может обеспечивать защиту в течение 30–50 лет. Разница между кровлей, служащей 15 лет, и кровлей со сроком службы 40 лет зависит не только от стоимости материала, но и от качества монтажа. VALMEX.md предлагает консультацию, проверенные материалы и расширенную гарантию 15 лет на каждый проект.",
+  "🏠 Vrei un Acoperiș care Ține Decenii?": "🏠 Хотите кровлю, рассчитанную на долгие годы?",
+  "Echipa Valmex.md oferă consultație gratuită, materiale premium și garanție extinsă de 15 ani pentru montajul acoperișului tău în toată Republica Moldova.": "Специалисты VALMEX.md предоставляют консультацию, подбирают материалы и предлагают расширенную гарантию 15 лет на монтаж кровли по всей Республике Молдова.",
+  "Acoperiș Negureni finalizat": "Завершённая кровля в Негурень",
+  "Cum să Alegi": "Как выбрать",
+  "Culoarea Fațadei": "цвет фасада",
+  "🎨 Vrei Să Vezi Mostre Reale de Culoare?": "🎨 Хотите посмотреть реальные образцы цветов?",
+  "Echipa Valmex.md oferă consultație gratuită și mostre de tencuială decorativă pentru fațada casei tale, în toată Republica Moldova.": "Специалисты VALMEX.md предоставят консультацию и образцы декоративной штукатурки для фасада вашего дома в любом районе Республики Молдова.",
+  "Ce sunt panourile AMK, cum se montează și de ce sunt o investiție excelentă.": "Что представляют собой панели AMK, как их монтируют и почему их выбирают для фасадов.",
+  "Alegerea culorii fațadei — Valmex.md": "Выбор цвета фасада — VALMEX.md",
+  "Fațade decorative Moldova": "Декоративные фасады в Молдове",
+  "Durata de viață acoperiș metalic Moldova": "Срок службы металлической кровли в Молдове"
+});
+
  var ATTR=['placeholder','aria-label','title','alt','value'];
  function tr(s){if(!s)return s;var k=s.trim();if(Object.prototype.hasOwnProperty.call(D,k))return D[k];return s;}
  function walk(root){
