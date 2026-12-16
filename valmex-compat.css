@@ -287,3 +287,17 @@ html:not(.dk) footer.site-footer .footer-bottom{border-top:1px solid #343740!imp
 @keyframes valmexCaretPulse{to{visibility:hidden}}
 @media(max-width:760px){.rate-intro-chat{grid-template-columns:1fr!important;gap:0!important}.rate-intro-chat .rate-step{padding:20px 17px!important}.rate-intro-chat .rate-step>p{min-height:0}.rate-intro-chat .rate-example{margin-top:13px;padding:12px}.rate-intro-chat .rate-typed{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.rate-intro-chat .rate-caret.is-pulsing{animation:none;opacity:1}}
+
+/* Galerie foto pentru produsele cu mai multe imagini */
+.pd-image-wrap{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;padding:12px;min-width:0}
+.pd-image{width:100%;height:clamp(250px,35vw,460px);max-height:none;min-height:0;object-fit:contain;display:block;background:var(--black);flex:0 0 auto}
+.pd-image-thumbs{display:flex;gap:8px;justify-content:center;overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin}
+.pd-image-thumb{flex:0 0 74px;height:56px;padding:0;border:2px solid transparent;background:var(--panel);cursor:pointer;overflow:hidden}
+.pd-image-thumb:hover,.pd-image-thumb.active{border-color:var(--red)}
+.pd-image-thumb:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.pd-image-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:700px){
+ .pd-image-wrap{padding:10px 10px 0;gap:8px}
+ .pd-image{height:clamp(210px,58vw,340px)}
+ .pd-image-thumbs{justify-content:flex-start}
+}
