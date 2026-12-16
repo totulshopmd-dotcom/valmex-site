@@ -24,7 +24,26 @@
  "Politica de Confidențialitate":"Политика конфиденциальности","Cuprins":"Содержание","Ultima actualizare: 5 decembrie 2026":"Последнее обновление: 5 декабря 2026","Servicii":"Услуги","Calculatoare":"Калькуляторы","Informații":"Информация","Rețele sociale":"Социальные сети","Contact":"Контакты","Politica de confidențialitate":"Политика конфиденциальности","WhatsApp":"WhatsApp","Viber":"Viber","Facebook":"Facebook","&times;":"×","Serviciu selectat":"Выбранная услуга",
  "Casa ta. Proiectul tău. Acum.":"Ваш дом. Ваш проект. Сейчас.","Ce dorești să realizăm?":"Какие работы необходимо выполнить?","Selectează lucrările pentru casa ta":"Выберите работы для вашего дома","Spune-ne în ce etapă te afli":"Расскажите, на каком этапе находится проект","Care este varianta de achitare preferată?":"Какой способ оплаты вы предпочитаете?","Discută proiectul cu VALMEX":"Обсудите проект с VALMEX","De la idee la ofertă":"От идеи до предложения","Înainte să începi":"Перед началом работ","Selectează una sau mai multe lucrări. Vom păstra toate alegerile într-o singură solicitare, ca VALMEX să poată analiza proiectul în ansamblu.":"Выберите одну или несколько работ. Все выбранные услуги будут включены в одну заявку, чтобы VALMEX мог рассмотреть проект комплексно.","Construcție nouă":"Новое строительство","Renovare":"Реконструкция","Încă planific":"Пока планирую","Alege perioada":"Выберите срок","În cel mai scurt timp":"В ближайшее время","În următoarea lună":"В течение следующего месяца","În 2–3 luni":"Через 2–3 месяца","Mai târziu":"Позже","Nu am stabilit":"Пока не определено","Ce este important pentru tine?":"Что для вас важно?","Continuă":"Продолжить","Înapoi":"Назад","Proiectul tău":"Ваш проект","Estimează":"Рассчитать","Înregistrează":"Зарегистрировать","Alege":"Выбрать","Nume":"Имя","Telefon":"Телефон","E-mail":"Электронная почта","Mesaj":"Сообщение","Trimite solicitarea":"Отправить заявку","Te contactăm":"Мы свяжемся с вами",
  "De la":"От","Acoperișuri metalice, fațade decorative și panouri AMK pentru exteriorul locuințelor în Republica Moldova. Informații despre servicii, proiecte și modalități de plată.":"Металлическая кровля, декоративные фасады и панели AMK для наружной отделки домов в Республике Молдова. Информация об услугах, проектах и способах оплаты.",
- "L–S 09:00–18:00":"Пн–Сб 09:00–18:00","L–S 09:00 - 18:00":"Пн–Сб 09:00–18:00"
+ "L–S 09:00–18:00":"Пн–Сб 09:00–18:00","L–S 09:00 - 18:00":"Пн–Сб 09:00–18:00",
+  "Tablă Fălțuită Profilată": "Профилированная фальцевая кровля",
+  "Profil metalic pentru acoperișuri și fațade, cu lățime utilă de 1.065 mm și profil de 19 mm.": "Металлический профиль для кровли и фасадов с полезной шириной 1065 мм и высотой профиля 19 мм.",
+  "Tablă fălțuită profilată pentru acoperișuri și fațade. Geometria profilului contribuie la rigiditatea panoului și la rezistența acestuia în condiții de vânt și zăpadă. Pentru montaj pe acoperiș, panta minimă indicată de furnizor este de 10°. Lungimea foilor poate fi configurată între 500 și 8.000 mm. Materialul este produs din oțel din Coreea de Sud, cu grosimea de 0,45 mm și strat Mg-Zn de 120 g/m². Sunt disponibile finisajele V-matt și Sunmatt, în culori RAL diferite.": "Профилированная фальцевая сталь для кровли и фасадов. Геометрия профиля повышает жёсткость панели и её устойчивость к ветровым и снеговым нагрузкам. Минимальный уклон кровли для монтажа, указанный поставщиком, составляет 10°. Длина листов — от 500 до 8000 мм. Материал изготовлен из стали южнокорейского производства толщиной 0,45 мм с покрытием Mg-Zn 120 г/м². Доступны покрытия V-matt и Sunmatt в различных цветах RAL.",
+  "Preț la cerere": "Цена по запросу",
+  "Țara de origine": "Страна производства",
+  "Coreea de Sud": "Южная Корея",
+  "Lățime totală": "Общая ширина листа",
+  "Lățime utilă": "Полезная ширина",
+  "Înălțime profil": "Высота профиля",
+  "Lungime foaie": "Длина листа",
+  "Pantă minimă acoperiș": "Минимальный уклон кровли",
+  "Finisaje disponibile": "Доступные покрытия",
+  "V-matt și Sunmatt": "V-matt и Sunmatt",
+  "Culori RAL V-matt": "Цвета RAL V-matt",
+  "Culori RAL Sunmatt": "Цвета RAL Sunmatt",
+  "Galerie imagini produs": "Галерея изображений товара",
+  "Imagine 1": "Изображение 1",
+  "Imagine 2": "Изображение 2",
+  "Imagine 3": "Изображение 3",
  };
 
 Object.assign(D,{
