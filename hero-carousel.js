@@ -11,8 +11,11 @@
  }
  function imageUrl(source){
   if(!source)return source;
-  if(/^(https?:)?\\/\\//i.test(source)||/^(data:|blob:)/i.test(source))return source;
-  return '/' + String(source).replace(/^\\/+/, '');
+  source=String(source).trim();
+  if(source.slice(0,7)==='http://'||source.slice(0,8)==='https://'||
+     source.slice(0,2)==='//'||source.slice(0,5)==='data:'||source.slice(0,5)==='blob:')return source;
+  while(source.charAt(0)==='/')source=source.slice(1);
+  return '/' + source;
  }
  function setBackground(image){
   if(!bg||!image)return;
