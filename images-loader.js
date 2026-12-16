@@ -17,8 +17,8 @@
 (function(){
   'use strict';
 
-  const isBlog = location.pathname.includes('/blog/');
-  const base = isBlog ? '../' : '';
+  // Use root-absolute asset paths on every route, including /ru/ and /ru/blog/.
+  const base = '/';
 
   window.VALMEX_IMAGES = {};
 
@@ -29,7 +29,7 @@
       if(idx === -1) continue;
       const key = lines[i].slice(0, idx).trim();
       const path = lines[i].slice(idx + 1).trim();
-      if(key) window.VALMEX_IMAGES[key] = base + path;
+      if(key) window.VALMEX_IMAGES[key] = path.charAt(0) === '/' ? path : '/' + path;
     }
   }
 
@@ -46,7 +46,7 @@
     });
   }
 
-  window.VALMEX_IMAGES_READY = fetch(base + 'images-config.csv', {cache:'no-store'})
+  window.VALMEX_IMAGES_READY = fetch('/images-config.csv', {cache:'no-store'})
     .then(r => r.text())
     .then(text => {
       parseCsv(text);
