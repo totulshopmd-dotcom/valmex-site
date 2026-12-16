@@ -140,6 +140,36 @@ const PRODUCTS = [
     ]
   },
 
+  {
+    id: "tabla-faltuita-profilata",
+    category: "Acoperișuri",
+    title: "Tablă Fălțuită Profilată",
+    price: null,
+    unit: "lei/m²",
+    badge: "NOU",
+    image: "tabla-faltuita",
+    images: [
+      "tabla-faltuita",
+      "tabla-faltuita-model-1",
+      "tabla-faltuita-model-2"
+    ],
+    shortDescription: "Profil metalic pentru acoperișuri și fațade, cu lățime utilă de 1.065 mm și profil de 19 mm.",
+    description: "Tablă fălțuită profilată pentru acoperișuri și fațade. Geometria profilului contribuie la rigiditatea panoului și la rezistența acestuia în condiții de vânt și zăpadă. Pentru montaj pe acoperiș, panta minimă indicată de furnizor este de 10°. Lungimea foilor poate fi configurată între 500 și 8.000 mm. Materialul este produs din oțel din Coreea de Sud, cu grosimea de 0,45 mm și strat Mg-Zn de 120 g/m². Sunt disponibile finisajele V-matt și Sunmatt, în culori RAL diferite.",
+    specs: [
+      { label: "Țara de origine", value: "Coreea de Sud" },
+      { label: "Grosime oțel", value: "0,45 mm" },
+      { label: "Strat de protecție", value: "Mg-Zn, 120 g/m²" },
+      { label: "Lățime totală", value: "1.095 mm" },
+      { label: "Lățime utilă", value: "1.065 mm" },
+      { label: "Înălțime profil", value: "19 mm" },
+      { label: "Lungime foaie", value: "500–8.000 mm" },
+      { label: "Pantă minimă acoperiș", value: "10°" },
+      { label: "Finisaje disponibile", value: "V-matt și Sunmatt" },
+      { label: "Culori RAL V-matt", value: "3005, 6005, 7024, 8015, 8019, 9005" },
+      { label: "Culori RAL Sunmatt", value: "3005, 6005, 7016, 8017, 8019" }
+    ]
+  },
+
   // ---------------- FAȚADE ----------------
   {
     id: "fatada-tencuiala-decorativa",
