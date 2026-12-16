@@ -63,8 +63,43 @@
   function openDetail(id){
     const p = PRODUCTS.find(x=>x.id===id);
     if(!p || !detailModal) return;
-    detailModal.querySelector('.pd-image').src = window.resolveImg ? window.resolveImg(p.image) : p.image;
-    detailModal.querySelector('.pd-image').alt = p.title;
+    const mainImage = detailModal.querySelector('.pd-image');
+    const imageWrap = detailModal.querySelector('.pd-image-wrap');
+    let thumbs = imageWrap.querySelector('.pd-image-thumbs');
+    if (!thumbs) {
+      thumbs = document.createElement('div');
+      thumbs.className = 'pd-image-thumbs';
+      thumbs.setAttribute('aria-label', 'Galerie imagini produs');
+      imageWrap.appendChild(thumbs);
+    }
+    const photos = (Array.isArray(p.images) && p.images.length ? p.images : [p.image]).filter(Boolean);
+    const imageUrl = value => window.resolveImg ? window.resolveImg(value) : value;
+    const selectPhoto = index => {
+      mainImage.src = imageUrl(photos[index]);
+      mainImage.alt = p.title + (photos.length > 1 ? ' — imagine ' + (index + 1) : '');
+      thumbs.querySelectorAll('.pd-image-thumb').forEach((button, buttonIndex) => {
+        const active = buttonIndex === index;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+    thumbs.innerHTML = '';
+    photos.forEach((photo, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pd-image-thumb' + (index === 0 ? ' active' : '');
+      button.setAttribute('aria-label', 'Imagine ' + (index + 1));
+      button.setAttribute('aria-pressed', String(index === 0));
+      const thumbnail = document.createElement('img');
+      thumbnail.src = imageUrl(photo);
+      thumbnail.alt = '';
+      thumbnail.loading = 'lazy';
+      button.appendChild(thumbnail);
+      button.addEventListener('click', () => selectPhoto(index));
+      thumbs.appendChild(button);
+    });
+    thumbs.style.display = photos.length > 1 ? 'flex' : 'none';
+    selectPhoto(0);
     detailModal.querySelector('.pd-category').textContent = p.category;
     detailModal.querySelector('.pd-title').textContent = p.title;
     detailModal.querySelector('.pd-price').textContent = fmtPrice(p.price, p.unit);
