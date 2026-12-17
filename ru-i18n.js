@@ -1403,6 +1403,23 @@ Object.assign(D,{
   "Proiecte realizate": "Выполненные проекты"
 });
 
+ Object.assign(D,{
+  "Acasă": "Главная",
+  "Estimare orientativă": "Предварительный расчёт",
+  "Comparația va apărea după încărcarea prețului centralizat VALMEX.": "Сравнение появится после загрузки централизованной цены VALMEX.",
+  "Dobânda de 41,5% este ipoteza folosită pentru comparația matematică, aplicată lunar la soldul rămas. Nu este o ofertă individuală a creditorului și nu include comisioane sau alte costuri. Ratele VALMEX la 0% sunt disponibile numai pentru lucrările eligibile, după confirmarea condițiilor.": "Ставка 41,5% используется как расчётное допущение для сравнения и ежемесячно применяется к оставшемуся долгу. Это не индивидуальное предложение кредитора; расчёт не включает комиссии и другие расходы. Рассрочка VALMEX под 0% доступна только для подходящих работ после подтверждения условий.",
+  "Solicitarea este înregistrată. Poți continua discuția aici cu asistentul VALMEX.": "Заявка зарегистрирована. Вы можете продолжить общение здесь с помощником VALMEX.",
+  "Solicitarea este înregistrată. Chatul se reconectează; poți reîncerca în câteva momente.": "Заявка зарегистрирована. Чат переподключается; попробуйте снова через несколько секунд.",
+  "Solicitarea este înregistrată. Discuția poate continua telefonic cu VALMEX.": "Заявка зарегистрирована. Вы можете продолжить обсуждение с VALMEX по телефону.",
+  "Încearcă din nou": "Попробовать снова",
+  "Doresc schimbarea": "Хочу изменить",
+  "Închide formularul": "Закрыть форму",
+  "Solicită o evaluare gratuită": "Запросить бесплатную оценку",
+  "Completează datele pentru a continua": "Заполните данные, чтобы продолжить",
+  "Mesaj trimis": "Сообщение отправлено",
+  "A apărut o eroare. Încearcă din nou.": "Произошла ошибка. Попробуйте ещё раз."
+});
+
  var ATTR=['placeholder','aria-label','title','alt','value'];
  function tr(s){if(!s)return s;var k=s.trim();if(Object.prototype.hasOwnProperty.call(D,k))return D[k];return s;}
  function walk(root){
