@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717"><meta name="robots" content="noindex,nofollow">
+<title>Проверка гарантийного сертификата | VALMEX</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#e30613;--ink:#171717;--muted:#737373;--line:#e7e8eb;--bg:#f4f5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202124;font:15px Arial,sans-serif;min-height:100vh}
+header{height:66px;background:#fff;color:var(--ink);display:flex;align-items:center;padding:0 max(22px,calc((100vw - 960px)/2));border-bottom:1px solid #eceef1}header img{display:block;width:190px;height:auto;max-width:100%;object-fit:contain}
+main{width:min(680px,calc(100% - 28px));margin:54px auto}.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:1.5px}
+h1{font-size:27px;margin:8px 0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 8px 30px #17171708}
+.status{display:flex;align-items:center;gap:12px;padding:15px;border-radius:10px;font-weight:800;margin-bottom:22px}
+.status.ok{background:#eaf7ef;color:#176b38}.status.bad{background:#fff0f0;color:#a51f25}.status.warn{background:#fff7e8;color:#80550a}.dot{width:11px;height:11px;border-radius:50%;background:currentColor;flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.item{background:#f7f7f8;padding:13px;border-radius:9px;min-width:0}.item small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.item strong{font-size:14px;overflow-wrap:anywhere}
+.form{display:flex;gap:9px;margin-top:22px}.form input{flex:1;min-width:0;padding:13px;border:1px solid #d8dadd;border-radius:9px;font:inherit}.form button{background:var(--red);border:0;border-radius:9px;color:#fff;font-weight:700;padding:0 18px}
+.note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:18px}.hidden{display:none}.loading{color:var(--muted);padding:25px 0;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}a{color:inherit}
+@media(max-width:520px){main{margin:28px auto}.card{padding:18px}.grid{grid-template-columns:1fr}.form{flex-direction:column}.form button{padding:13px}}
+</style>
+<link rel="stylesheet" href="/valmex-compat.css?v=20261215-footer-unic">
+<link rel="canonical" href="https://valmex.md/ru/verificare-garantie.html"><link rel="alternate" hreflang="ru-MD" href="https://valmex.md/ru/verificare-garantie.html"><link rel="alternate" hreflang="ro-MD" href="https://valmex.md/verificare-garantie.html"><link rel="alternate" hreflang="x-default" href="https://valmex.md/verificare-garantie.html"><script src="/ru-i18n.js?v=20261217-full-ru" defer></script></head>
+<body>
+<header><a href="/index.html" aria-label="VALMEX"><img src="/images/logo/valmex-logo-transparent.png" alt="VALMEX" width="2204" height="750"></a></header>
+<main>
+ <div class="eyebrow">DOCUMENTE VALMEX</div>
+ <h1>Verificare certificat de garanție</h1>
+ <section class="card">
+  <div id="loading" class="loading">Se verifică certificatul…</div>
+  <div id="result" class="hidden">
+   <div id="status" class="status"><span class="dot"></span><span id="statusText"></span></div>
+   <div class="grid">
+    <div class="item"><small>Număr certificat</small><strong id="code">—</strong></div>
+    <div class="item"><small>Categoria lucrării</small><strong id="category">—</strong></div>
+    <div class="item"><small>Data recepției</small><strong id="accepted">—</strong></div>
+    <div class="item"><small>Valabil până la</small><strong id="expires">—</strong></div>
+    <div class="item"><small>Data emiterii</small><strong id="issued">—</strong></div>
+   </div>
+  </div>
+  <div id="notFound" class="hidden">
+   <div class="status bad"><span class="dot"></span><span>Certificatul nu a fost găsit</span></div>
+   <p>Codul introdus nu corespunde unui certificat înregistrat în baza de date VALMEX.</p>
+  </div>
+  <form class="form" id="lookup">
+   <input id="certificateCode" maxlength="40" placeholder="Introdu codul certificatului" autocomplete="off">
+   <button type="submit">Verifică</button>
+  </form>
+  <p class="note">Această pagină confirmă existența și statutul certificatului în registrul VALMEX. Verificarea nu înlocuiește documentul original și condițiile de garanție înscrise în acesta.</p>
+ </section>
+ <footer class="site-footer">
+<div class="container">
+<div class="footer-grid">
+<div class="footer-brand">
+<a class="logo" href="/ru/"><img src="/images/logo/valmex-logo-transparent.png" alt="VALMEX" width="160" height="54" loading="lazy" decoding="async"></a>
+<p>Acoperișuri metalice, fațade decorative și panouri AMK pentru exteriorul locuințelor în Republica Moldova. Informații despre servicii, proiecte și modalități de plată.</p>
+</div>
+<div><h3 class="footer-title">Servicii</h3><div class="footer-links">
+<a href="/ru/acoperis.html">Acoperișuri metalice</a><a href="/ru/fatade.html">Fațade decorative</a><a href="/ru/amk.html">Fațade AMK</a>
+</div></div>
+<div><h3 class="footer-title">Calculatoare</h3><div class="footer-links">
+<a href="/ru/calculator-acoperis.html">Calculator acoperiș</a><a href="/ru/calculator-fatada.html">Calculator fațadă</a><a href="/ru/calculator-amk.html">Calculator AMK</a>
+</div></div>
+<div><h3 class="footer-title">Informații</h3><div class="footer-links">
+<a href="/ru/produse.html">Produse</a><a href="/ru/proiecte.html">Proiecte</a><a href="/ru/blog.html">Blog</a><a href="/ru/despre.html">Despre VALMEX</a><a href="/ru/contact.html">Contact</a>
+</div></div>
+<div><h3 class="footer-title">Rețele sociale</h3><div class="footer-links social-footer-links">
+<a href="https://wa.me/37378026212" target="_blank" rel="noopener"><img src="/images/social/1000057993-removebg-preview-1-1.png" alt="" width="22" height="22" loading="lazy">WhatsApp</a>
+<a href="viber://chat?number=%2B37378026212"><img src="/images/social/1000057992-removebg-preview-1.png" alt="" width="22" height="22" loading="lazy">Viber</a>
+<a href="https://www.facebook.com/share/18v4sd1se6/" target="_blank" rel="noopener"><img src="/images/social/facebook-logo-2023-1.png" alt="" width="22" height="22" loading="lazy">Facebook</a>
+</div></div>
+<div><h3 class="footer-title">Contact</h3><div class="footer-links">
+<a href="tel:+37378026212">+373 78 026 212</a><a href="mailto:Valmex.md@gmail.com">Valmex.md@gmail.com</a><span>L–S 09:00–18:00</span>
+</div></div>
+</div>
+<div class="footer-bottom"><div>© 2026 VALMEX.md — Toate drepturile rezervate</div><div><a href="/ru/politica-confidentialitate.html">Politica de confidențialitate</a></div></div>
+</div>
+</footer>
+</main>
+<script>
+const SUPABASE_URL="https://qejnbbzhpvfjeqzwotwt.supabase.co";
+const SUPABASE_KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ru-RU"): "—";
+const categories={acoperis:"Acoperiș",fatada_decorativa:"Fațadă decorativă",fatada_amk:"Fațadă AMK"};
+async function verify(code){
+ $("loading").classList.remove("hidden");$("result").classList.add("hidden");$("notFound").classList.add("hidden");
+ $("certificateCode").value=code||"";
+ if(!code){$("loading").textContent="Scanează codul QR sau introdu numărul certificatului.";return}
+ $("loading").textContent="Se verifică certificatul…";
+ try{
+  const {data,error}=await db.rpc("valmex_verify_warranty",{p_code:code});
+  if(error)throw error;
+  $("loading").classList.add("hidden");
+  if(!data?.found){$("notFound").classList.remove("hidden");return}
+  const states={activa:["Certificat autentic · Garanție activă","ok"],expirata:["Certificat autentic · Garanție expirată","warn"],anulata:["Certificat anulat","bad"],neconfirmata:["Certificat înregistrat · Statut neconfirmat","warn"]};
+  const [label,kind]=states[data.status]||states.neconfirmata;
+  $("status").className="status "+kind;$("statusText").textContent=label;
+  $("code").textContent=data.warranty_code;
+  $("category").textContent=categories[data.work_category]||"—";
+  $("accepted").textContent=dateRO(data.acceptance_date||data.start_date);
+  $("expires").textContent=dateRO(data.end_date);
+  $("issued").textContent=data.issued_at?new Date(data.issued_at).toLocaleDateString("ro-RO"):"—";
+  $("result").classList.remove("hidden");
+ }catch(e){$("loading").textContent="Verificarea nu este disponibilă momentan. Încearcă din nou mai târziu."}
+}
+$("lookup").addEventListener("submit",e=>{e.preventDefault();const code=$("certificateCode").value.trim();const url=new URL(location.href);if(code)url.searchParams.set("code",code);else url.searchParams.delete("code");history.replaceState({}, "",url);verify(code)});
+const params=new URLSearchParams(location.search);verify(params.get("code")||"");
+</script>
+</body></html>
