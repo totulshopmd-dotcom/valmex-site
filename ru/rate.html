@@ -317,7 +317,7 @@ function controls(){
   $('tBank').textContent=money(tb);$('tVx').textContent=money(m.S);
   $('mBank').textContent=money(pmt);$('mVx').textContent=money(m.r);
   $('bBank').style.width='100%';$('bVx').style.width=(m.S/tb*100)+'%';
-  $('save').innerHTML=PRICE[st.mode]>0?`<strong>Cu VALMEX economisești aproximativ ${money(Math.max(0,extra))}.</strong><p>Pentru lucrarea estimată la ${money(m.S)}, achitată în ${m.n} rate, simularea unui credit cu dobândă de 41,5% pe an ar ajunge la ${money(tb)}. Prin calculul VALMEX, suma lucrării este ${money(m.S)}. Diferența estimată este ${money(Math.max(0,extra))}.</p><small>Dobânda de 41,5% este ipoteza folosită pentru comparația matematică, aplicată lunar la soldul rămas. Nu este o ofertă individuală a creditorului și nu include comisioane sau alte costuri. Ratele VALMEX la 0% sunt disponibile numai pentru lucrările eligibile, după confirmarea condițiilor.</small>`:'Comparația va apărea după încărcarea prețului centralizat VALMEX.';
+  $('save').innerHTML=PRICE[st.mode]>0?`<strong>С VALMEX вы экономите примерно ${money(Math.max(0,extra))}.</strong><p>Для работ стоимостью ${money(m.S)} при оплате в течение ${m.n} месяцев расчёт кредита под 41,5% годовых составил бы ${money(tb)}. По расчёту VALMEX стоимость работ составляет ${money(m.S)}. Ориентировочная разница — ${money(Math.max(0,extra))}.</p><small>Dobânda de 41,5% este ipoteza folosită pentru comparația matematică, aplicată lunar la soldul rămas. Это не индивидуальное предложение кредитора și nu include comisioane sau alte costuri. Ratele VALMEX la 0% sunt disponibile numai pentru lucrările eligibile, după confirmarea condițiilor.</small>`:'Comparația va apărea după încărcarea prețului centralizat VALMEX.';
   /* Datele simulării sunt trimise în CRM prin formularul VALMEX. */
   window.VALMEX_RATE_CALC={service:NAME[st.mode],area:st.area,pricePerM2:PRICE[st.mode],total:m.S,months:m.n,monthly:m.r,lastMonthly:m.last,creditTotal:tb,savings:Math.max(0,extra),interestRate:41.5};
 }
@@ -332,7 +332,7 @@ function step(m,s){
   const p=s/m.n*100;fl.style.width=dt.style.left=p+'%';$('pbar').style.width=p+'%';$('pctV').textContent=Math.round(p)+'%';
   let paid=0;for(let k=1;k<=s;k++)paid+=amt(m,k);
   tween($('oRate'),s>0?amt(m,s):m.r,money);tween($('oPaid'),paid,money);tween($('oLeft'),m.S-paid,money);
-  type(s===0?`Perfect! Lucrarea costă ${money(m.S)}. O împărțim în ${m.n} rate, ca să nu simți efortul dintr-o dată.`:s<m.n?`Rata ${s} din ${m.n} e plătită: ${money(amt(m,s))}. Mai ai de achitat ${money(m.S-paid)}.`:`Gata! Ultima rată e plătită. În total ${money(m.S)}, fără dobândă* la lucrările eligibile.`)}
+  type(s===0?`Отлично! Стоимость работ составляет ${money(m.S)}. Разделим сумму на ${m.n} платежей, чтобы распределить расходы.`:s<m.n?`Rata ${s} din ${m.n} e plătită: ${money(amt(m,s))}. Mai ai de achitat ${money(m.S-paid)}.`:`Gata! Ultima rată e plătită. În total ${money(m.S)}, fără dobândă* la lucrările eligibile.`)}
 async function play(){const id=++run;controls();const m=build();
   if(reduce){step(m,m.n);return}
   [fl,dt,$('pbar')].forEach(x=>x.style.transition='none');fl.style.width='0';dt.style.left='0';$('pbar').style.width='0';void dt.offsetWidth;[fl,dt,$('pbar')].forEach(x=>x.style.transition='');
