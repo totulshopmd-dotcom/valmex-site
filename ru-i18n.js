@@ -1391,6 +1391,18 @@ Object.assign(D,{
   "Browserul nu suportă WebGL, necesar pentru prezentarea 3D.": "Браузер не поддерживает WebGL, необходимый для 3D-презентации."
 });
 
+ Object.assign(D,{
+  "Pagina nu a fost găsită (404) | VALMEX": "Страница не найдена (404) | VALMEX",
+  "Acoperișuri · Fațade": "Кровля · Фасады",
+  "Eroare 404 · Adresă indisponibilă": "Ошибка 404 · Адрес недоступен",
+  "Nu am găsit pagina căutată": "Не удалось найти страницу",
+  "Adresa poate fi scrisă greșit sau pagina a fost mutată. Poți reveni la pagina principală ori poți continua direct către serviciile VALMEX.": "Возможно, адрес указан неверно или страница была перемещена. Вы можете вернуться на главную страницу или перейти непосредственно к услугам VALMEX.",
+  "Înapoi la pagina principală": "Вернуться на главную",
+  "Contactează VALMEX": "Связаться с VALMEX",
+  "Poți continua de aici": "Вы можете продолжить отсюда",
+  "Proiecte realizate": "Выполненные проекты"
+});
+
  var ATTR=['placeholder','aria-label','title','alt','value'];
  function tr(s){if(!s)return s;var k=s.trim();if(Object.prototype.hasOwnProperty.call(D,k))return D[k];return s;}
  function walk(root){
