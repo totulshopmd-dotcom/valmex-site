@@ -312,7 +312,27 @@ function internalHtml(){
  const c=costs(),w=wood();
  let h='<h2 style="margin:0 0 12px">Calcul intern VALMEX</h2><div class="internal-grid">';
  if(state.type==='turnkey'||state.type==='materials')h+=row('Țiglă metalică – cost intern',money(c.tile));
- if(state.type==='turnkey'){const d=drainageEstimate();h+=row('Jgheab estimat',fmt(d.gutter)+' ml')+row('Coamă estimată',fmt(d.ridge)+' ml')+row('Evacuări estimate',d.downpipes+' buc.')+row('Burlan total estimat',fmt(d.downpipeLength)+' ml ('+fmt(state.drainHeight)+' m × '+d.downpipes+')')+row('Cârlige jgheab estimate (60 cm)',d.hooks+' buc.')+row('Coliere burlan estimate (2 m)',d.collars+' buc.')+row('Accesorii '+settings.accessoriesPercent+'% – cost intern',money(c.accessories))+row('Căpriori 5×15 cm / 80 cm',fmt(w.rafters)+' m³')+row('Contrașipci 5×3 cm / 80 cm',fmt(w.counter)+' m³')+row('Șipci 10×3 cm / 30 cm',fmt(w.battens)+' m³')+row('Cost total lemn ('+fmt(settings.woodCostPerM3)+' lei/m³)',fmt(w.total)+' m³ · '+money(c.woodCost))+row('Manoperă – cost intern ('+fmt(settings.laborCost)+' lei/m²)',Number(c.A).toLocaleString('ro-RO',{minimumFractionDigits:6,maximumFractionDigits:6})+' m² × '+fmt(settings.laborCost)+' lei = '+money(c.labor))+row('Consumabile',money(c.consumables));}
+ if(state.type==='turnkey'){
+  const d=drainageEstimate();
+  h+=row('Estimare jgheab',fmt(d.gutter)+' ml')+row('Coamă estimată',fmt(d.ridge)+' ml')+
+   row('Număr burlane estimat',d.downpipes+' buc.')+
+   row('Lungime totală burlane',fmt(d.downpipeLength)+' ml ('+fmt(state.drainHeight)+' m × '+d.downpipes+')')+
+   row('Cârlige jgheab estimate',d.hooks+' buc. · pas 60 cm')+
+   row('Coliere / brățări burlan estimate',d.collars+' buc. · pas 2 m');
+  (c.drainage.items||[]).forEach(item=>{
+   h+=row(item.name,fmt(item.quantity)+' '+item.unit+' × '+money(item.clientUnitPrice)+' preț client = '+money(item.clientTotal)+' · cost intern '+money(item.internalUnitPrice)+' / unitate');
+  });
+  h+=row('Cost intern sistem de scurgere inclus',money(c.drainageInternalCost))+
+   row('Accesorii acoperiș '+settings.accessoriesPercent+'% – cost intern',money(c.accessories))+
+   row('Căpriori 5×15 cm / 80 cm',fmt(w.rafters)+' m³')+
+   row('Contrașipci 5×3 cm / 80 cm',fmt(w.counter)+' m³')+
+   row('Șipci 10×3 cm / 30 cm',fmt(w.battens)+' m³')+
+   row('Volum total lemn calculat',fmt(w.total)+' m³')+
+   row('Valoare lemn la '+fmt(settings.woodCostPerM3)+' lei/m³',money(c.woodCost))+
+   row('Închidere metalică șandrama',fmt(c.soffitArea)+' m² · cost intern '+money(c.soffitMaterialCost))+
+   row('Manoperă – cost intern ('+fmt(settings.laborCost)+' lei/m²)',Number(c.A).toLocaleString('ro-RO',{minimumFractionDigits:6,maximumFractionDigits:6})+' m² × '+fmt(settings.laborCost)+' lei = '+money(c.labor))+
+   row('Consumabile',money(c.consumables));
+ }
  if(state.type==='install')h+=row('Cost intern manoperă',money(c.labor));
  if(c.beamCost)h+=row('Centură beton armat ('+fmt(settings.beamCostPerM3)+' lei/m³)',fmt(c.beamVol)+' m³ · '+money(c.beamCost));
   if(state.fronton==='yes'&&state.frontonMaterial==='sheet')h+=row('Placare frontoane – tablă cutată',fmt(c.frontonSheetArea)+' m² · vânzare '+money(c.frontonSheetSale))+row('Cost intern tablă frontoane',money(c.frontonSheetMaterialCost))+row('Accesorii tablă frontoane',money(c.frontonSheetAccessoriesCost))+row('Manoperă placare frontoane',money(c.frontonSheetLaborCost));
@@ -320,6 +340,14 @@ function internalHtml(){
  if(state.masonry==='yes')h+=row('Perimetru zidărie',fmt(c.masonryPerimeter)+' m')+row('Înălțime zidărie',fmt(state.masonryHeightCm)+' cm')+row('Suprafață zidită după goluri',fmt(c.masonryArea)+' m²')+row('Volum zidărie',fmt(c.masonryVolume)+' m³')+row('Blocuri '+settings.blockLengthCm+'×'+settings.blockHeightCm+'×'+settings.blockThicknessCm+' cm',c.blockCount+' buc. × '+money(state.blockPrice)+' = '+money(c.blockCost))+row('Manoperă zidărie ('+fmt(state.masonryLaborRate)+' lei/m³)',money(c.masonryLaborCost));
   if(state.slab==='yes')h+=row('Suprafață planșeu',fmt(c.slabArea)+' m²')+row('Grosime planșeu',fmt(state.slabThickness)+' cm')+row('Volum beton geometric',fmt(c.slabVolume)+' m³')+row('Beton',money(c.concreteCost))+row('Pompă și alte cheltuieli',money(c.slabExtras));
  if(state.payment==='installments')h+=row('Comision intermediere ('+commissions()+'%) achitat de '+(state.payer==='valmex'?'VALMEX':'client'),money(c.commission));
+ if(state.type==='turnkey'){
+  h+=row('Valoare inițială ofertă',money(c.grossSale))+
+   row('Deducere închidere metalică șandrama',fmt(c.soffitArea)+' m² × '+fmt(settings.tileCost)+' lei/m² = '+money(c.soffitDeduction))+
+   row('Deducere lemn asigurat de client',fmt(w.total)+' m³ × '+fmt(settings.woodCostPerM3)+' lei/m³ = '+money(c.woodDeduction))+
+   row('Deducere sistem de scurgere',money(c.drainageDeduction))+
+   row('TOTAL DEDUCERI',money(c.totalDeductions))+
+   row('TOTAL FINAL DE ACHITAT',money(c.clientTotal));
+ }
  h+=row('Cheltuieli cunoscute',money(c.known));if(crmAccess.internalProfit)h+=row('Diferență înainte de alte cheltuieli',money(c.remaining));
  h+='</div><p class="note">'+(Number(state.slopes)===1?'La 1 apă, panta se calculează pe lățimea casei, iar lungimea acoperișului urmează lungimea casei. Verificarea finală se face după măsurători. ':Number(state.slopes)===3?'La 3 ape, calculul include două suprafețe laterale, o suprafață triunghiulară în spate și un fronton în față. Verificarea finală se face după măsurători. ':Number(state.slopes)===4?'La 4 ape, lemnul este estimat separat pentru căpriori comuni, căpriori de capăt și 4 căpriori diagonali. Verificarea finală se face după măsurători. ':'')+'Diferența nu este profit net. Include doar costurile introduse în calculator; transportul și eventualele cheltuieli suplimentare trebuie adăugate separat. Cantitățile de lemn sunt estimative.</p><button class="plain-btn" id="exportInternalPdf">Exportă calculul intern · PDF</button>';
  return h;
@@ -1020,7 +1048,7 @@ async function makeSinglePdf(kind,shouldPrint=true){
    (state.clientEmail?'<br><strong>Email:</strong> '+esc(state.clientEmail):'')+
    '<br><strong>Adresa obiectului:</strong> '+esc(state.clientAddress||'Necompletată')+
   '</div>';let body=`${window.VALMEX_PDF_BRAND_HEADER()}${pdfHeader}<div class="summary">${''}${row('Dimensiuni casă',state.length+' × '+state.width+' m')}${row('Configurație',({1:'1 apă – o pantă pe lățimea casei',2:'2 ape – două pante',3:'3 ape – fronton în față și pantă de închidere în spate',4:'4 ape – patru pante'}[Number(state.slopes)]||'Configurație')+' · '+state.pitch+'° · șandrama '+Math.round(state.eave*100)+' cm')}${row('Suprafață estimată',fmt(c.A)+' m²')}
- ${row('Învelitoare',state.tile)}${row('Tip lucrare',state.type==='turnkey'?'Acoperiș la cheie':state.type==='install'?'Montare acoperiș':'Doar materiale')}${row('Tarif',money(state.price)+'/m²')}${row('Valoare lucrare',money(c.roofSale))}
+ ${row('Învelitoare',state.tile)}${row('Tip lucrare',state.type==='turnkey'?'Acoperiș la cheie':state.type==='install'?'Montare acoperiș':'Doar materiale')}${row('Tarif',money(state.price)+'/m²')}${kind==='internal'?row('Valoare lucrare înainte de deduceri',money(c.roofSale)):''}
  ${state.beam==='yes'?row('Centură beton armat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei/m³ = '+money(c.beamCost)):row('Centură beton armat','Nu este inclusă')}
   ${state.masonry==='yes'?row('Zidărie pereți',fmt(c.masonryArea)+' m² · '+fmt(c.masonryVolume)+' m³ · '+c.blockCount+' blocuri'):''}
   ${state.fronton==='yes'?row((Number(state.slopes)===3?'Un fronton – ':'Două frontoane – ')+(state.frontonMaterial==='sheet'?'tablă cutată':'zidărie'),fmt(c.frontonArea)+' m² · '+money(state.frontonMaterial==='sheet'?c.frontonSheetSale:c.frontonMasonryCost)):''}
@@ -1034,15 +1062,24 @@ async function makeSinglePdf(kind,shouldPrint=true){
   ${state.slab==='yes'?row('Cost total planșeu',money(c.slabCost)):''}
   ${(state.extraItems||[]).map((it,i)=>row('Suplimentar '+(i+1)+': '+it.description,money(it.price))).join('')}
   ${(state.extraItems||[]).length?row('Total lucrări suplimentare',money(c.extraTotal)):''}
- ${row('Valoare totală ofertă',money(c.sale))}
- ${kind==='client'?row('Total achitat de client',money(c.clientTotal)):''}
+ ${kind==='internal'?row('Valoare inițială ofertă',money(c.grossSale))+row('Deducere închidere metalică șandrama',money(c.soffitDeduction))+row('Deducere lemn asigurat de client',money(c.woodDeduction))+row('Deducere sistem de scurgere',money(c.drainageDeduction))+row('TOTAL DEDUCERI',money(c.totalDeductions))+row('Valoare după deduceri',money(c.sale)):''}
  ${kind==='client'&&state.payment==='installments'&&state.payer==='client'?row('Comision finanțare',money(c.commission)):''}
  ${kind==='client'&&state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row('Numărul ratelor lunare',String(state.months))+row('Rate lunare orientative fără dobânda Microinvest',money(c.monthlyBase)+' · ultima rată '+money(c.lastMonthly)):''}
+ ${kind==='client'?row('TOTAL FINAL DE ACHITAT',money(c.clientTotal)):''}
  </div>${Number(state.slopes)===4?'<p>Acoperiș în 4 ape: calcul geometric separat pentru două versante trapezoidale și două triunghiulare. Suprafața poate coincide cu cea a unui acoperiș în 2 ape la aceeași amprentă și aceeași înclinație. Cantitățile de lemn sunt estimative și trebuie verificate la măsurători.</p>':''}`;
  if(kind==='internal'){
   body+='<h2>Structura costurilor interne</h2><div class="summary">';
   body+=row('Țiglă metalică',money(c.tile))+row('Accesorii '+settings.accessoriesPercent+'% – cost estimat',money(c.accessories));
-  body+=row('Căpriori 5×15 cm / 80 cm',fmt(w.rafters)+' m³')+row('Contrașipci 5×3 cm / 80 cm',fmt(w.counter)+' m³')+row('Șipci 10×3 cm / 30 cm',fmt(w.battens)+' m³')+row('Total lemn',fmt(w.total)+' m³ · '+money(c.woodCost));
+  body+=row('Căpriori 5×15 cm / 80 cm',fmt(w.rafters)+' m³')+row('Contrașipci 5×3 cm / 80 cm',fmt(w.counter)+' m³')+row('Șipci 10×3 cm / 30 cm',fmt(w.battens)+' m³')+row('Total lemn calculat',fmt(w.total)+' m³ · '+money(c.woodCost));
+  if(state.type==='turnkey'){
+   body+=row('Lemnul este asigurat de client',state.woodProvided==='yes'?'Da':'Nu')+
+    row('Suprafață închidere metalică șandrama',fmt(c.soffitArea)+' m²')+
+    row('Cost intern material pentru șandrama',money(c.soffitMaterialCost));
+   (c.drainage.items||[]).forEach(item=>{
+    body+=row('Drenaj · '+item.name,fmt(item.quantity)+' '+item.unit+' × '+money(item.clientUnitPrice)+' retail = '+money(item.clientTotal)+' · intern '+money(item.internalUnitPrice)+' / unitate · total intern '+money(item.internalTotal));
+   });
+   body+=row('Cost intern sistem de scurgere inclus',money(c.drainageInternalCost));
+  }
   body+=row('Manoperă – cost intern ('+fmt(settings.laborCost)+' lei/m²)',fmt(c.A)+' m² × '+fmt(settings.laborCost)+' lei = '+money(c.labor))+row('Consumabile',money(c.consumables));
   if(c.beamCost)body+=row('Centură beton armat – cost calculat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei = '+money(c.beamCost));
    if(state.fronton==='yes'&&state.frontonMaterial==='sheet')body+=row((Number(state.slopes)===3?'Placare fronton – tablă cutată':'Placare două frontoane – tablă cutată'),fmt(c.frontonSheetArea)+' m² · '+money(c.frontonSheetSale))+row('Cost intern tablă frontoane',money(c.frontonSheetMaterialCost))+row('Accesorii tablă frontoane',money(c.frontonSheetAccessoriesCost))+row('Manoperă placare frontoane',money(c.frontonSheetLaborCost));
@@ -1057,6 +1094,14 @@ async function makeSinglePdf(kind,shouldPrint=true){
  }
  if(kind==='client'&&state.masonry==='yes')body+='<p>Tip zidărie: '+(state.masonryType==='fronton'?'fronton':state.masonryType==='custom'?'dimensiuni manuale':'pereți')+'. Suprafață brută: '+fmt(c.masonryGrossArea)+' m²; goluri: '+fmt(state.openingsArea)+' m². Blocuri: dimensiuni '+settings.blockLengthCm+'×'+settings.blockHeightCm+'×'+settings.blockThicknessCm+' cm; rezervă '+settings.blockWastePercent+'%. Volumul și cantitățile sunt estimative.</p>';
   if(kind==='client'&&state.slab==='yes')body+='<p>Volumul betonului este geometric; grinzile, golurile, pierderile și elementele structurale se stabilesc separat conform proiectului tehnic.</p>';
+  if(kind==='client'&&state.type==='turnkey'){
+   const scopeNotes=[
+    state.eaveCladding==='no'?'Închiderea metalică pe dedesubtul șandramei nu este inclusă în ofertă.':'',
+    state.woodProvided==='yes'?'Lemnul necesar pentru acoperiș este asigurat de beneficiar.':'',
+    state.drainageRequired==='no'?'Sistemul de scurgere nu este inclus în ofertă.':''
+   ].filter(Boolean);
+   if(scopeNotes.length)body+='<div style="margin-top:12px;padding:10px 12px;border-left:3px solid #e30613;background:#f7f7f7"><strong>Lucrări și materiale stabilite cu beneficiarul</strong><ul style="margin:6px 0 0;padding-left:18px">'+scopeNotes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+  }
   body+='<p style="margin-top:22px;padding-top:8px;border-top:1px solid #e5e7eb;font-size:10px;color:#686868">VALMEX · www.valmex.md · +373 780 26212 · Valmex.md@gmail.com</p>';
  $('printdoc').innerHTML=shouldPrint?'<section class="pdf-sheet single-pdf-sheet">'+body+'</section>':body;
  // Logo-ul folosește același reper A4 de 10 mm pe toate paginile.
