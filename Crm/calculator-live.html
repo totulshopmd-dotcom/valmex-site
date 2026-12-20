@@ -881,12 +881,28 @@ async function addToCrm(){
    const projectItems=crmItems(c);
    // Aliniază subtotalul pozițiilor CRM la valoarea proiectului din motorul de calcul.
    if(projectItems.length){
-    const itemSubtotal=projectItems.reduce((sum,item)=>sum+
+    let itemSubtotal=projectItems.reduce((sum,item)=>sum+
      Number(item.quantity||0)*Number(item.unit_price||0)*(1-Number(item.discount_percent||0)/100),0);
-    const delta=Number((c.sale-itemSubtotal).toFixed(2));
-    if(Math.abs(delta)>=0.005){
+    const targetSubtotal=Math.max(0,Number(c.sale)||0);
+    if(itemSubtotal>0&&targetSubtotal<itemSubtotal){
+     // Deducerile sunt reflectate printr-un discount procentual comun, nu prin prețuri unitare negative.
+     const factor=targetSubtotal/itemSubtotal;
+     projectItems.forEach(item=>{
+      const existing=Number(item.discount_percent)||0;
+      const effectiveFactor=(1-existing/100)*factor;
+      item.discount_percent=Math.max(0,Math.min(100,Number((100*(1-effectiveFactor)).toFixed(8))));
+     });
+    }else if(itemSubtotal>0&&targetSubtotal>itemSubtotal){
      const baseItem=projectItems[0],qty=Number(baseItem.quantity)||1;
-     baseItem.unit_price=Number((Number(baseItem.unit_price)+delta/qty).toFixed(8));
+     baseItem.unit_price=Number((Number(baseItem.unit_price)+(targetSubtotal-itemSubtotal)/qty).toFixed(8));
+    }
+    itemSubtotal=projectItems.reduce((sum,item)=>sum+
+     Number(item.quantity||0)*Number(item.unit_price||0)*(1-Number(item.discount_percent||0)/100),0);
+    const residual=Number((targetSubtotal-itemSubtotal).toFixed(2));
+    if(Math.abs(residual)>=0.005&&projectItems.length){
+     const baseItem=projectItems[0],qty=Number(baseItem.quantity)||1;
+     const effectiveFactor=1-(Number(baseItem.discount_percent)||0)/100;
+     if(effectiveFactor>0)baseItem.unit_price=Number((Number(baseItem.unit_price)+residual/(qty*effectiveFactor)).toFixed(8));
     }
    }
    projectItems.forEach(item=>{
