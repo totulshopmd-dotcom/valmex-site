@@ -27,7 +27,7 @@ async function start(){
     const db=w.VALMEX_DB;if(!db)return;
     const {data:{user},error:authError}=await db.auth.getUser();if(authError||!user?.id)return;
     const countFor=async(types)=>{
-      const {data,error}=await db.from("crm_notifications").select("id").is("read_at",null).in("event_type",types);
+      const {data,error}=await db.from("crm_notifications").select("id").eq("recipient_id",user.id).is("read_at",null).in("event_type",types);
       if(error){console.warn("Unread notification query failed:",error);return null;}
       return Array.isArray(data)?data.length:0;
     };
@@ -39,8 +39,17 @@ async function start(){
       }catch(_){return null}
     };
     const {count:leadCount,error:leadError}=await db.from("lead_events").select("id",{count:"exact",head:true}).eq("status","nou");
-    const counts=await Promise.all([countUnreadChatMessages(),countFor(["offer"])]);
-    const targets=[{href:"chat.html",count:counts[0]},{href:"oferte.html",count:counts[1]},{href:"lead-tracker.html",count:leadError?null:(leadCount||0)}];
+    const [chat,offers,projects,tasks,phone]=await Promise.all([
+      countUnreadChatMessages(),countFor(["offer","followup"]),countFor(["project"]),countFor(["task"]),countFor(["phone"])
+    ]);
+    const targets=[
+      {href:"chat.html",count:chat},
+      {href:"oferte.html",count:offers},
+      {href:"proiecte.html",count:projects},
+      {href:"sarcini.html",count:tasks},
+      {href:"phone/index.html",count:phone},
+      {href:"lead-tracker.html",count:leadError?null:(leadCount||0)}
+    ];
     targets.forEach(({href,count})=>{
       const a=nav.querySelector('a[href="'+href+'"]');if(!a)return;
       let badge=a.querySelector(".vm-unread-badge");
