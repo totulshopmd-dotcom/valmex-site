@@ -58,7 +58,6 @@
   const parts=(value||defaultDue()).split('T');
   dateInput.value=parts[0]||'';
   timeInput.value=(parts[1]||'10:00').slice(0,5);
-  timeInput.oninput=()=>{timeInput.value=timeInput.value.replace(/[^0-9:]/g,'').slice(0,5)};
   return ()=>dateInput.value+'T'+timeInput.value.trim();
  }
  function entityType(ctx){
@@ -85,16 +84,14 @@
      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div id="vmx-reminder-native-time"><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Data și ora</label><input id="vmx-reminder-date" type="datetime-local" required style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px"></div>
       <div id="vmx-reminder-offer-time" hidden style="grid-column:1/-1">
-       <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Data reamintirii</label>
-       <input id="vmx-reminder-offer-date" type="date" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;border:1px solid #d7dce3;border-radius:10px;background:#fff">
        <div class="vmx-offer-date-field">
         <label for="vmx-reminder-offer-date">Data reamintirii</label>
         <input id="vmx-reminder-offer-date" type="date" required>
        </div>
        <div class="vmx-offer-time-field">
         <label for="vmx-reminder-offer-time-value">Ora reamintirii</label>
-        <div class="vmx-time-input-wrap"><input id="vmx-reminder-offer-time-value" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" placeholder="HH:MM" value="10:00" aria-describedby="vmx-reminder-time-hint" required><span aria-hidden="true">24h</span></div>
-        <small id="vmx-reminder-time-hint">Format 24 de ore · exemplu 10:30</small>
+        <div class="vmx-time-input-wrap"><input id="vmx-reminder-offer-time-value" type="time" step="300" value="10:00" aria-describedby="vmx-reminder-time-hint" required></div>
+        <small id="vmx-reminder-time-hint">Atinge câmpul pentru a deschide ceasul și a selecta ora.</small>
        </div>
       </div>
       <div><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Responsabil</label><select id="vmx-reminder-assignee" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;background:#fff"></select></div>
@@ -103,12 +100,11 @@
       #vmx-reminder-modal #vmx-reminder-offer-time[hidden]{display:none!important}
       #vmx-reminder-modal #vmx-reminder-offer-time{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
       #vmx-reminder-modal .vmx-offer-date-field label,#vmx-reminder-modal .vmx-offer-time-field label{display:block;font-size:12px;font-weight:700;margin:10px 0 6px;color:#344054}
-      #vmx-reminder-modal .vmx-offer-date-field input,#vmx-reminder-modal .vmx-time-input-wrap input{width:100%;height:48px;box-sizing:border-box;padding:0 13px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:#202938;font:600 16px Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+      #vmx-reminder-modal .vmx-offer-date-field input,#vmx-reminder-modal .vmx-time-input-wrap input{width:100%;height:52px;box-sizing:border-box;padding:0 13px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:#202938;font:600 17px Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s;accent-color:#e30613}
       #vmx-reminder-modal .vmx-offer-date-field input:focus,#vmx-reminder-modal .vmx-time-input-wrap input:focus{border-color:#e30613;box-shadow:0 0 0 3px #e3061318}
       #vmx-reminder-modal .vmx-time-input-wrap{position:relative}
-      #vmx-reminder-modal .vmx-time-input-wrap input{padding-right:48px;font-size:19px;letter-spacing:1px;font-variant-numeric:tabular-nums}
-      #vmx-reminder-modal .vmx-time-input-wrap span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;letter-spacing:.5px;color:#667085;pointer-events:none}
-      #vmx-reminder-modal #vmx-reminder-time-hint{display:block;margin-top:6px;color:#667085;font-size:11px}
+      #vmx-reminder-modal .vmx-time-input-wrap input{font-size:20px;font-variant-numeric:tabular-nums;cursor:pointer}
+      #vmx-reminder-modal #vmx-reminder-time-hint{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.4}
       @media(max-width:480px){#vmx-reminder-modal #vmx-reminder-offer-time{grid-template-columns:1fr;gap:4px}}
      </style>
      <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Titlu reamintire</label>
