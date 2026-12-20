@@ -349,7 +349,7 @@ function internalHtml(){
    row('TOTAL FINAL DE ACHITAT',money(c.clientTotal));
  }
  h+=row('Cheltuieli cunoscute',money(c.known));if(crmAccess.internalProfit)h+=row('Diferență înainte de alte cheltuieli',money(c.remaining));
- h+='</div><p class="note">'+(Number(state.slopes)===1?'La 1 apă, panta se calculează pe lățimea casei, iar lungimea acoperișului urmează lungimea casei. Verificarea finală se face după măsurători. ':Number(state.slopes)===3?'La 3 ape, calculul include două suprafețe laterale, o suprafață triunghiulară în spate și un fronton în față. Verificarea finală se face după măsurători. ':Number(state.slopes)===4?'La 4 ape, lemnul este estimat separat pentru căpriori comuni, căpriori de capăt și 4 căpriori diagonali. Verificarea finală se face după măsurători. ':'')+'Diferența nu este profit net. Include doar costurile introduse în calculator; transportul și eventualele cheltuieli suplimentare trebuie adăugate separat. Cantitățile de lemn sunt estimative.</p><button class="plain-btn" id="exportInternalPdf">Exportă calculul intern · PDF</button>';
+ h+='</div><p class="note">'+(Number(state.slopes)===1?'La 1 apă, panta se calculează pe lățimea casei, iar lungimea acoperișului urmează lungimea casei. Verificarea finală se face după măsurători. ':Number(state.slopes)===3?'La 3 ape, calculul include două suprafețe laterale, o suprafață triunghiulară în spate și un fronton în față. Verificarea finală se face după măsurători. ':Number(state.slopes)===4?'La 4 ape, lemnul este estimat separat pentru căpriori comuni, căpriori de capăt și 4 căpriori diagonali. Verificarea finală se face după măsurători. ':'')+'Diferența nu este profit net. Include doar costurile introduse în calculator; transportul și eventualele cheltuieli suplimentare trebuie adăugate separat. Cantitățile de lemn sunt estimative. Sistemul pluvial este estimat din catalog pe baza cârligelor KR-70 și brățărilor BTP-87; varianta exactă și pozițiile de montaj se verifică la măsurători.</p><button class="plain-btn" id="exportInternalPdf">Exportă calculul intern · PDF</button>';
  return h;
 }
 
@@ -885,13 +885,20 @@ async function addToCrm(){
      Number(item.quantity||0)*Number(item.unit_price||0)*(1-Number(item.discount_percent||0)/100),0);
     const targetSubtotal=Math.max(0,Number(c.sale)||0);
     if(itemSubtotal>0&&targetSubtotal<itemSubtotal){
-     // Deducerile sunt reflectate printr-un discount procentual comun, nu prin prețuri unitare negative.
-     const factor=targetSubtotal/itemSubtotal;
-     projectItems.forEach(item=>{
-      const existing=Number(item.discount_percent)||0;
-      const effectiveFactor=(1-existing/100)*factor;
-      item.discount_percent=Math.max(0,Math.min(100,Number((100*(1-effectiveFactor)).toFixed(8))));
-     });
+     // Aplicăm deducerile mai întâi lucrării principale, apoi următoarelor poziții numai dacă este necesar.
+     let amountToDeduct=itemSubtotal-targetSubtotal;
+     for(const item of projectItems){
+      const quantity=Number(item.quantity)||0,unitPrice=Number(item.unit_price)||0;
+      const currentFactor=1-(Number(item.discount_percent)||0)/100;
+      const lineValue=quantity*unitPrice*currentFactor;
+      const reduction=Math.min(amountToDeduct,lineValue);
+      if(quantity>0&&unitPrice>0&&reduction>0){
+       const remainingLine=Math.max(0,lineValue-reduction);
+       item.discount_percent=Math.max(0,Math.min(100,Number((100*(1-remainingLine/(quantity*unitPrice))).toFixed(8))));
+       amountToDeduct-=reduction;
+      }
+      if(amountToDeduct<0.005)break;
+     }
     }else if(itemSubtotal>0&&targetSubtotal>itemSubtotal){
      const baseItem=projectItems[0],qty=Number(baseItem.quantity)||1;
      baseItem.unit_price=Number((Number(baseItem.unit_price)+(targetSubtotal-itemSubtotal)/qty).toFixed(8));
