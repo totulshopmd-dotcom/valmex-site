@@ -249,14 +249,15 @@
     const labor = roofIncluded ? A * settings.laborCost : (state.type === "install" ? A * settings.laborCost : 0);
     const consumables = roofIncluded ? settings.consumables : 0;
     const woodCost = roofIncluded ? woodVol.total * settings.woodCostPerM3 : 0;
-    const soffitArea = roofIncluded ? eaveCladdingArea(state) : 0;
-    const soffitIncluded = roofIncluded && state.eaveCladding !== "no";
+    const scopeOptionsActive = Number(state.scopeOptionsVersion) >= 2;
+    const soffitArea = scopeOptionsActive && roofIncluded ? eaveCladdingArea(state) : 0;
+    const soffitIncluded = scopeOptionsActive && roofIncluded && state.eaveCladding === "yes";
     const soffitMaterialCost = soffitIncluded ? soffitArea * Number(settings.tileCost || 0) : 0;
-    const soffitDeduction = roofIncluded && state.eaveCladding === "no" ? soffitArea * Number(settings.tileCost || 0) : 0;
-    const woodDeduction = roofIncluded && state.woodProvided === "yes" ? woodCost : 0;
-    const drainage = roofIncluded ? drainageSystem(state, settings) : { items: [], clientTotal: 0, internalTotal: 0 };
-    const drainageDeduction = roofIncluded && state.drainageRequired === "no" ? drainage.clientTotal : 0;
-    const drainageInternalCost = roofIncluded && state.drainageRequired !== "no" ? drainage.internalTotal : 0;
+    const soffitDeduction = scopeOptionsActive && roofIncluded && state.eaveCladding === "no" ? soffitArea * Number(settings.tileCost || 0) : 0;
+    const woodDeduction = scopeOptionsActive && roofIncluded && state.woodProvided === "yes" ? woodCost : 0;
+    const drainage = scopeOptionsActive && roofIncluded ? drainageSystem(state, settings) : { items: [], clientTotal: 0, internalTotal: 0 };
+    const drainageDeduction = scopeOptionsActive && roofIncluded && state.drainageRequired === "no" ? drainage.clientTotal : 0;
+    const drainageInternalCost = scopeOptionsActive && roofIncluded && state.drainageRequired === "yes" ? drainage.internalTotal : 0;
     const beamPerimeter = 2 * (Number(state.length) + Number(state.width));
     const beamVol = state.beam === "yes" ? beamPerimeter * state.beamWidth * state.beamHeight : 0;
     const beamCost = beamVol * settings.beamCostPerM3, roofSale = A * Number(state.price);
@@ -307,7 +308,7 @@
     const firstPayment = state.payment === "installments" ? Math.max(0, Number(state.firstPayment) || 0) : 0;
     const financedPrincipal = Math.max(0, sale - firstPayment);
     const commission = state.payment === "installments" ? financedPrincipal * commissions(state, settings) / 100 : 0;
-    const woodCostIncluded = roofIncluded && state.woodProvided !== "yes" ? woodCost : 0;
+    const woodCostIncluded = roofIncluded && (!scopeOptionsActive || state.woodProvided !== "yes") ? woodCost : 0;
     const known = tile + accessories + (roofIncluded ? labor : state.type === "install" ? A * settings.laborCost : 0) +
       consumables + woodCostIncluded + soffitMaterialCost + drainageInternalCost + beamCost + blockCost + masonryLaborCost + frontonSheetMaterialCost + frontonSheetAccessoriesCost + frontonSheetLaborCost + frontonBlockCost + frontonMasonryLaborCost + concreteCost + slabExtras +
       (state.payer === "valmex" ? commission : 0);
