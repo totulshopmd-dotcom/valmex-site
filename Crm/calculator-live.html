@@ -137,7 +137,7 @@ function loadSettings(){
 let settings=loadSettings();
 function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));return true}catch(e){alert('Setările nu au putut fi salvate în acest browser.');return false}}
 const state={
- type:'turnkey', length:10,width:12, slopes:2,pitch:35,eave:.6,beam:'no', buildingLevel:1,drainHeight:3.3,
+ type:'turnkey', length:10,width:12, slopes:2,pitch:35,eave:.6,eaveCladding:'yes',woodProvided:'no',drainageRequired:'yes',beam:'no', buildingLevel:1,drainHeight:3.3,
  tile:'Kvadro 0,45 mm', tileNote:'Modelul și culoarea se aleg ulterior.', clientName:'', clientPhone:'', clientAddress:'', clientEmail:'',
  payment:'installments', months:36, payer:'valmex', price:1250,
  customPrice:1250, beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,
@@ -146,7 +146,7 @@ const state={
   firstPayment:0, hasAdvance:false, extraItems:[]
 };
 const history=[];
-function stateDefaults(){return {type:'turnkey',length:10,width:12,slopes:2,pitch:35,eave:.6,beam:'no',buildingLevel:1,drainHeight:3.3,tile:'Kvadro 0,45 mm',tileNote:'Modelul și culoarea se aleg ulterior.',clientName:'',clientPhone:'',clientAddress:'',clientEmail:'',payment:'installments',months:36,payer:'valmex',price:1250,customPrice:1250,beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,masonry:'no',masonryType:'walls',masonrySegments:[{length:0,heightCm:280}],masonryHeightCm:20,openingsArea:0,blockPrice:settings.blockPrice,masonryLaborRate:settings.masonryLaborPerM3,fronton:'no',frontonMaterial:'sheet',frontonOpeningsArea:0,slab:'no',slabThickness:0,concretePrice:settings.concretePriceDefault,pumpCost:settings.pumpCostDefault,slabOtherCost:settings.slabOtherCostDefault,firstPayment:0,hasAdvance:false,extraItems:[]};}
+function stateDefaults(){return {type:'turnkey',length:10,width:12,slopes:2,pitch:35,eave:.6,eaveCladding:'yes',woodProvided:'no',drainageRequired:'yes',beam:'no',buildingLevel:1,drainHeight:3.3,tile:'Kvadro 0,45 mm',tileNote:'Modelul și culoarea se aleg ulterior.',clientName:'',clientPhone:'',clientAddress:'',clientEmail:'',payment:'installments',months:36,payer:'valmex',price:1250,customPrice:1250,beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,masonry:'no',masonryType:'walls',masonrySegments:[{length:0,heightCm:280}],masonryHeightCm:20,openingsArea:0,blockPrice:settings.blockPrice,masonryLaborRate:settings.masonryLaborPerM3,fronton:'no',frontonMaterial:'sheet',frontonOpeningsArea:0,slab:'no',slabThickness:0,concretePrice:settings.concretePriceDefault,pumpCost:settings.pumpCostDefault,slabOtherCost:settings.slabOtherCostDefault,firstPayment:0,hasAdvance:false,extraItems:[]};}
 const steps=[
  {key:'type',q:'Ce tip de lucrare dorește clientul?',opts:[['turnkey','Acoperiș la cheie'],['install','Montare acoperiș'],['materials','Doar materiale']]},
  {key:'dimensions',q:'Care sunt dimensiunile casei?',hint:'Introdu dimensiunile în metri.',fields:[['length','Lungime (m)','number'],['width','Lățime (m)','number']]},
@@ -159,7 +159,10 @@ const steps=[
   {key:'slabData',q:'Date pentru calculul planșeului',hint:'Volum geometric; grinzile, golurile, pierderile și armătura nu sunt incluse automat.',fields:[['slabThickness','Grosime planșeu (cm)','number',true],['concretePrice','Preț beton (lei/m³)','number',false],['pumpCost','Cost pompă (lei, opțional)','number',false],['slabOtherCost','Alte cheltuieli (lei, opțional)','number',false]]},
  {key:'slopes',q:'Câte ape are acoperișul?',hint:'1 apă – o singură pantă pe lățimea casei. 3 ape – fronton în față și închidere în pantă în spate.',opts:[['1','1 apă'],['2','2 ape'],['3','3 ape – fronton în față'],['4','4 ape'],['custom','Altă configurație']]},
  {key:'pitch',q:'Care este înclinația acoperișului?',opts:[['35','35° – standard'],['25','25°'],['30','30°'],['40','40°'],['45','45°'],['custom','Introduc manual']]},
- {key:'eave',q:'Cât este șandrama?',opts:[['0','Fără șandrama'],['0.4','40 cm'],['0.6','60 cm – standard'],['0.8','80 cm'],['1','100 cm'],['custom','Introduc manual']]},
+ {key:'eave',q:'Cât este șandrama?',opts:[['0.4','40 cm'],['0.6','60 cm – standard'],['0.8','80 cm'],['1','100 cm'],['custom','Introduc manual']]},
+ {key:'eaveCladding',q:'Doriți executarea închiderii metalice pe dedesubtul șandramei?',hint:'Dimensiunea șandramei rămâne inclusă în geometria acoperișului. Alegerea de mai jos stabilește doar dacă se montează tabla pe partea inferioară.',opts:[['yes','Da, se include în ofertă'],['no','Nu, nu se execută']]},
+ {key:'woodProvided',q:'Aveți deja lemnul necesar pentru acoperiș?',hint:'Volumul se calculează din proiect. Dacă beneficiarul are deja lemnul, valoarea lui se scade din ofertă.',opts:[['yes','Da, avem lemnul'],['no','Nu, este necesar lemnul']]},
+ {key:'drainageRequired',q:'Este necesar sistemul de scurgere?',hint:'Cantitățile sunt estimate după geometria acoperișului și componentele active din catalogul central.',opts:[['yes','Da, includeți sistemul de scurgere'],['no','Nu, clientul nu dorește sistemul de scurgere']]},
  {key:'fronton',q:'Sunt necesare lucrări la frontoane?',hint:'La 2 ape sunt două frontoane; la 3 ape este un fronton în față; la 1 și 4 ape nu există frontoane.',opts:[['no','Nu'],['yes','Da']]},
  {key:'frontonMaterial',q:'Din ce material executăm frontoanele?',opts:[['sheet','Tablă cutată'],['masonry','Zidărie din blocuri']]},
  {key:'frontonData',q:'Date pentru calculul frontoanelor din zidărie',hint:'Se calculează ambele triunghiuri. Dimensiunile blocului și grosimea sunt preluate din Setări.',fields:[['frontonOpeningsArea','Suprafața golurilor (m²)','number',false],['blockPrice','Preț unitar bloc (lei/buc.)','number',false],['masonryLaborRate','Manoperă zidărie (lei/m³)','number',false]]},
@@ -191,7 +194,8 @@ function area(){return VALMEX_CALC.area(state)}
 function wood(){return VALMEX_CALC.wood(state)}
 function commissions(){return VALMEX_CALC.commissions(state,settings)}
 function costs(){return VALMEX_CALC.costs(state,settings)}
-function drainageEstimate(){const g=roofGeometry(),longSide=g?Math.max(g.L,g.W):0,shortSide=g?Math.min(g.L,g.W):0;const gutter=Number(state.slopes)===4?2*(g?.L||0)+2*(g?.W||0):Number(state.slopes)===1?longSide:Number(state.slopes)===3?2*longSide+shortSide:2*longSide;const ridge=Number(state.slopes)===4?Math.max(0,longSide-shortSide):Number(state.slopes)===3?Math.max(0,longSide-shortSide/2):Number(state.slopes)===1?0:(g?.ridgeLength||0);const downpipes=Math.max(2,Math.ceil(gutter/12));const downpipeLength=downpipes*Math.max(0,Number(state.drainHeight)||0);return {gutter,ridge,downpipes,downpipeLength,hooks:Math.ceil(gutter/.6),collars:Math.ceil(downpipeLength/2)};}
+function drainageEstimate(){return VALMEX_CALC.drainageEstimate(state);}
+function drainageSystem(){return VALMEX_CALC.drainageSystem(state,settings);}
 
 function setFixedMonths(value){state.months=Number(value);render()}
 function render(){
@@ -266,12 +270,12 @@ function choose(v){
   $('continue').classList.remove('hidden');$('continue').onclick=()=>{let n=Number($('manual').value);if(n<=0||!Number.isFinite(n)||(k==='pitch'&&n>=80)||(k==='eave'&&n>3))return alert('Introdu o valoare validă.');state[k]=n;advance()};return;
  }
  if(k==='buildingLevel'){state.buildingLevel=Number(v);state.drainHeight=state.buildingLevel===2?6.3:3.3;}
- if(k==='slopes'&&v==='custom'){alert('Configurația personalizată nu este disponibilă încă. Selectează 1, 2, 3 sau 4 ape.');return;}else if(k==='tile'&&v==='other'){state.tile='Model și culoare la alegerea clientului';}else if(k==='price'){state.price=Number(v)}else if(k==='months'){state.months=Number(v)}else if(k==='payer'){state.payer=v}else if(k==='beam'){state.beam=v}else if(k==='masonry'){state.masonry=v}else if(k==='masonryType'){state.masonryType=v}else if(k==='fronton'){state.fronton=v}else if(k==='frontonMaterial'){state.frontonMaterial=v}else if(k==='slab'){state.slab=v}else if(k==='firstPaymentChoice'){state.hasAdvance=v==='yes';state.firstPayment=0}else if(k==='payment'){state.payment=v}else if(k==='pitch'){state.pitch=Number(v)}else if(k==='eave'){state.eave=Number(v)}else if(k==='type'){state.type=v}else if(k==='slopes'){state.slopes=Number(v)}else if(k==='tile'){state.tile=v}
+ if(k==='slopes'&&v==='custom'){alert('Configurația personalizată nu este disponibilă încă. Selectează 1, 2, 3 sau 4 ape.');return;}else if(k==='tile'&&v==='other'){state.tile='Model și culoare la alegerea clientului';}else if(k==='price'){state.price=Number(v)}else if(k==='months'){state.months=Number(v)}else if(k==='payer'){state.payer=v}else if(k==='beam'){state.beam=v}else if(k==='eaveCladding'){state.eaveCladding=v}else if(k==='woodProvided'){state.woodProvided=v}else if(k==='drainageRequired'){state.drainageRequired=v}else if(k==='masonry'){state.masonry=v}else if(k==='masonryType'){state.masonryType=v}else if(k==='fronton'){state.fronton=v}else if(k==='frontonMaterial'){state.frontonMaterial=v}else if(k==='slab'){state.slab=v}else if(k==='firstPaymentChoice'){state.hasAdvance=v==='yes';state.firstPayment=0}else if(k==='payment'){state.payment=v}else if(k==='pitch'){state.pitch=Number(v)}else if(k==='eave'){state.eave=Number(v)}else if(k==='type'){state.type=v}else if(k==='slopes'){state.slopes=Number(v)}else if(k==='tile'){state.tile=v}
  advance();
 }
-function advance(){history.push(index);index++;while(index<steps.length){const k=steps[index].key;if((['masonryType','masonryData'].includes(k)&&state.masonry!=='yes')||(k==='slabData'&&state.slab!=='yes')||(k==='fronton'&&![2,3].includes(Number(state.slopes)))||(k==='frontonMaterial'&&state.fronton!=='yes')||(k==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(k))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(k))||(k==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))){index++;continue;}break;}if(index>=steps.length)index=steps.length-1;render()}
+function advance(){history.push(index);index++;while(index<steps.length){const k=steps[index].key;if((state.type!=='turnkey'&&['eaveCladding','woodProvided','drainageRequired'].includes(k))||(['masonryType','masonryData'].includes(k)&&state.masonry!=='yes')||(k==='slabData'&&state.slab!=='yes')||(k==='fronton'&&![2,3].includes(Number(state.slopes)))||(k==='frontonMaterial'&&state.fronton!=='yes')||(k==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(k))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(k))||(k==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))){index++;continue;}break;}if(index>=steps.length)index=steps.length-1;render()}
 function handleContinue(){const s=steps[index];if(s.customMonths){const selected=Number(state.months);if(!Number.isInteger(selected)||!([6,10].includes(selected)||(selected>=12&&selected<=60)))return alert('Alege o durată între 6 și 60 luni.');advance();return;}if(s.key==='extras'){collectExtraItems();for(let i=0;i<state.extraItems.length;i++){const it=state.extraItems[i];const n=it.price===''?0:Number(it.price);if(!Number.isFinite(n)||n<0)return alert('Verifică prețul poziției suplimentare '+(i+1)+'.');if(it.description&&!it.description.trim())return alert('Completează descrierea poziției suplimentare '+(i+1)+'.');if(!it.description&&n>0)return alert('Adaugă descrierea pentru poziția suplimentară '+(i+1)+'.');}state.extraItems=state.extraItems.filter(x=>x.description&&Number(x.price)>0).map(x=>({description:x.description,price:Number(x.price)}));advance();return;}if(s.fields){if(s.key==='masonryData'){if(state.masonryType==='custom'){collectMasonrySegments();for(let i=0;i<state.masonrySegments.length;i++){const seg=state.masonrySegments[i],length=Number(seg.length),height=Number(seg.heightCm);if(!Number.isFinite(length)||length<=0||!Number.isFinite(height)||height<=0)return alert('Introdu lungimea și înălțimea corectă pentru suprafața '+(i+1)+'.');}}else state.masonryHeightCm=Number($('masonryHeightCm').value);}for(const [k,label,type,required=true] of s.fields){const raw=$('f_'+k).value;const v=raw===''?0:Number(raw);if(!Number.isFinite(v)||v<0||(required&&v<=0)||(k==='length'&&v>100)||(k==='width'&&v>100)||(k==='slabThickness'&&v>100)||(k==='openingsArea'&&v>Math.max(0,Number(costs().masonryGrossArea)||0))||(k==='frontonOpeningsArea'&&v>Math.max(0,Number(costs().frontonGrossArea)||0)))return alert('Verifică valoarea: '+label+'.');state[k]=v;}}else if(s.input){const v=$('singleInput').value.trim();if(s.key==='clientName'&&!v)return alert('Introdu numele clientului.');if(s.key==='clientPhone'&&!/^[0-9]{8}$/.test(v))return alert('Introdu exact 8 cifre după +373.');if(s.key==='firstPayment'){const amount=Number(v||0),c=costs();if(!Number.isFinite(amount)||amount<=0||amount>c.sale)return alert('Avansul trebuie să fie mai mare decât 0 și nu poate depăși valoarea totală a lucrărilor.');state.firstPayment=amount;}else state[s.key]=s.key==='clientPhone'?'+373'+v:v;}advance()}
-$('back').onclick=()=>{if(index>0){do{index--;}while(index>0&&((['masonryType','masonryData'].includes(steps[index].key)&&state.masonry!=='yes')||(steps[index].key==='slabData'&&state.slab!=='yes')||(steps[index].key==='fronton'&&![2,3].includes(Number(state.slopes)))||(steps[index].key==='frontonMaterial'&&state.fronton!=='yes')||(steps[index].key==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(steps[index].key==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(steps[index].key))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(steps[index].key))));render()}};
+$('back').onclick=()=>{if(index>0){do{index--;}while(index>0&&((state.type!=='turnkey'&&['eaveCladding','woodProvided','drainageRequired'].includes(steps[index].key))||(['masonryType','masonryData'].includes(steps[index].key)&&state.masonry!=='yes')||(steps[index].key==='slabData'&&state.slab!=='yes')||(steps[index].key==='fronton'&&![2,3].includes(Number(state.slopes)))||(steps[index].key==='frontonMaterial'&&state.fronton!=='yes')||(steps[index].key==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(steps[index].key==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(steps[index].key))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(steps[index].key))));render()}};
 $('quit').onclick=()=>{if(confirm('Renunți la această ofertare? Datele introduse vor fi resetate.')){location.reload()}};
 function finalView(){
  if(state.firstPayment<0)state.firstPayment=0;
@@ -594,8 +598,8 @@ function renderSettings(){
  // Portal la nivelul documentului: fereastra acoperă și bara laterală CRM.
  if(p.parentElement!==document.body)document.body.appendChild(p);
  p.style.position='fixed';p.style.zIndex='10050';p.style.inset='5vh 12px auto';p.style.maxHeight='90vh';p.style.overflow='auto';
- const fields=[['tileCost','Cost țiglă metalică (lei/m²)'],['accessoriesPercent','Accesorii (% din costul țiglei)'],['laborCost','Cost INTERN manoperă acoperiș (lei/m²)'],['consumables','Consumabile (lei/ofertă)'],['woodCostPerM3','Cost lemn (lei/m³)'],['beamCostPerM3','Cost beton centură (lei/m³)'],['beamWidth','Lățime centură implicită (m)'],['beamHeight','Înălțime centură implicită (m)'],['blockLengthCm','Lungime bloc (cm)'],['blockHeightCm','Înălțime bloc (cm)'],['blockThicknessCm','Grosime bloc (cm)'],['blockWastePercent','Rezervă blocuri (%)'],['masonryLaborPerM3','Manoperă zidărie implicită (lei/m³)']];
- let h='<div style="display:flex;justify-content:space-between;align-items:center"><h2>Setări calculator</h2><button class="plain-btn" id="closeSettings">Închide</button></div><p class="note">Tarifele și costurile sunt centralizate în Supabase. Modificările administratorului se aplică tuturor conturilor autorizate. Tarifele standard inițiale pentru acoperiș la cheie sunt 1.250, 1.350, 1.450 și 1.600 lei/m².</p><h3>Tarife fixe de vânzare – acoperiș la cheie</h3><div class="fields">';
+ const fields=[['accessoriesPercent','Accesorii (% din costul țiglei)'],['laborCost','Cost INTERN manoperă acoperiș (lei/m²)'],['consumables','Consumabile (lei/ofertă)'],['beamCostPerM3','Cost beton centură (lei/m³)'],['beamWidth','Lățime centură implicită (m)'],['beamHeight','Înălțime centură implicită (m)'],['blockLengthCm','Lungime bloc (cm)'],['blockHeightCm','Înălțime bloc (cm)'],['blockThicknessCm','Grosime bloc (cm)'],['blockWastePercent','Rezervă blocuri (%)'],['masonryLaborPerM3','Manoperă zidărie implicită (lei/m³)']];
+ let h='<div style="display:flex;justify-content:space-between;align-items:center"><h2>Setări calculator</h2><button class="plain-btn" id="closeSettings">Închide</button></div><p class="note">Tarifele și costurile sunt centralizate în Supabase. Prețul țiglei metalice și al lemnului se preia exclusiv din Catalogul Materiale. Modificările administratorului se aplică tuturor conturilor autorizate. Tarifele standard inițiale pentru acoperiș la cheie sunt 1.250, 1.350, 1.450 și 1.600 lei/m².</p><h3>Tarife fixe de vânzare – acoperiș la cheie</h3><div class="fields">';
  settings.roofTariffs.forEach((v,i)=>h+=`<div class="field"><label>Tarif ${i+1} (lei/m²)</label><input type="number" min="1" step="1" id="tariff_${i}" value="${v}"></div>`);
  h+='</div><h3>Preț manoperă afișat clientului</h3><div class="fields"><div class="field"><label>Manoperă client (lei/m²)</label><input type="number" min="0" step="any" id="setting_laborSalePerM2" value="'+Number(settings.laborSalePerM2??300)+'"></div></div><h3>Costuri interne și parametri</h3><div class="fields">';
  fields.forEach(([k,l])=>h+=`<div class="field"><label>${l}</label><input type="number" min="0" step="any" id="setting_${k}" value="${settings[k]}"></div>`);
@@ -614,7 +618,7 @@ const CRM_STORAGE_KEY='sb-qejnbbzhpvfjeqzwotwt-auth-token';
 let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false, crmOfferNumber=null;
 function crmStorage(){return localStorage.getItem(CRM_STORAGE_KEY)?localStorage:(sessionStorage.getItem(CRM_STORAGE_KEY)?sessionStorage:localStorage)}
 function crmClient(){const storage=crmStorage();if(!storage)return null;return window.supabase.createClient(CRM_SUPABASE_URL,CRM_SUPABASE_KEY,{auth:{storage,storageKey:CRM_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
-let crmAccess={admin:false,calculator:false,internalCosts:false,internalProfit:false,ready:false};
+let crmAccess={admin:false,calculator:false,materials:false,internalCosts:false,internalProfit:false,ready:false};
 async function initializeCrmAccess(){
  if(!crmDb)crmDb=crmClient();
  if(!crmDb)throw new Error('Sesiunea CRM nu a fost găsită. Autentifică-te pentru a utiliza calculatorul.');
@@ -623,27 +627,29 @@ async function initializeCrmAccess(){
  const {data:profile,error:profileError}=await crmDb.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
  if(profileError||!profile||profile.active!==true)throw new Error('Contul CRM nu este activ.');
  crmAccess.admin=profile.role==='administrator';
- if(crmAccess.admin){crmAccess.calculator=true;crmAccess.internalCosts=true;crmAccess.internalProfit=true;}
+ if(crmAccess.admin){crmAccess.calculator=true;crmAccess.materials=true;crmAccess.internalCosts=true;crmAccess.internalProfit=true;}
  else{
   const {data:permissions,error:permissionError}=await crmDb.from('employee_permissions').select('permission_key').eq('employee_id',session.user.id).eq('granted',true);
   if(permissionError)throw new Error('Nu s-au putut verifica permisiunile contului.');
   const keys=new Set((permissions||[]).map(x=>x.permission_key));
   crmAccess.calculator=keys.has('calculator.access');
+  crmAccess.materials=keys.has('materials.view');
   crmAccess.internalCosts=keys.has('quotes.internal_costs');
   crmAccess.internalProfit=keys.has('quotes.internal_profit');
  }
- // Sursa unică pentru Calculator LIVE: configurația centrală din Supabase, separată pe acces public și intern.
+ if(!crmAccess.calculator)throw new Error('Contul nu are permisiunea Calculator LIVE (calculator.access). Solicită acces administratorului.');
+ if(!crmAccess.materials)throw new Error('Calculatorul LIVE are nevoie și de permisiunea Materiale (materials.view), deoarece prețurile sunt preluate din catalogul central. Solicită acces administratorului.');
+ // Sursa unică pentru Calculator LIVE: setările de lucru și catalogul central de materiale.
  await loadCentralCalculatorSettings();
  crmAccess.ready=true;
  const settingsButton=$('settingsBtn');
  if(settingsButton&&!crmAccess.admin)settingsButton.classList.add('hidden');
- if(!crmAccess.calculator)throw new Error('Contul nu are permisiunea Calculator LIVE (calculator.access). Solicită acces administratorului.');
 }
 async function saveCentralCalculatorSettings(candidate){
  if(!crmDb||!crmAccess.admin)throw new Error('Doar administratorul poate modifica tarifele centrale.');
  const {data:{user},error:authError}=await crmDb.auth.getUser();
  if(authError||!user?.id)throw new Error('Sesiunea administratorului nu este validă.');
- const {roofTariffs,laborSalePerM2,...internalValues}=candidate;
+ const {roofTariffs,laborSalePerM2,tileCost,woodCostPerM3,...internalValues}=candidate;
  const rows=[
   {setting_key:'roof_pricing',scope:'public',setting_value:{roofTariffs,laborSalePerM2},updated_at:new Date().toISOString(),updated_by:user.id},
   {setting_key:'internal_costs',scope:'internal',setting_value:internalValues,updated_at:new Date().toISOString(),updated_by:user.id}
@@ -658,6 +664,31 @@ async function saveCentralCalculatorSettings(candidate){
  if(!publicSaved||!internalSaved||JSON.stringify(publicSaved.roofTariffs)!==JSON.stringify(roofTariffs)||Number(publicSaved.laborSalePerM2)!==Number(laborSalePerM2))throw new Error('Verificarea tarifelor publice în baza de date a eșuat.');
  for(const [key,value] of Object.entries(internalValues)){if(JSON.stringify(internalSaved[key])!==JSON.stringify(value))throw new Error('Verificarea costului intern '+key+' a eșuat.');}
 }
+async function loadCentralMaterialCatalog(force=true){
+ if(!crmDb)throw new Error('Conexiunea la catalogul central nu este disponibilă.');
+ if(!crmAccess.admin&&!crmAccess.materials)throw new Error('Lipsește permisiunea de citire a catalogului central de materiale.');
+ const {data,error}=await crmDb.from('material_catalog')
+  .select('id,material_name,category,unit,client_price,internal_price,calculator_key,active,sort_order,product_group')
+  .eq('active',true).eq('product_group','roof')
+  .order('sort_order').order('material_name');
+ if(error)throw new Error('Nu s-au putut încărca prețurile din catalogul central: '+error.message);
+ const catalog={};
+ for(const item of data||[]){
+  if(!item.calculator_key)continue;
+  catalog[item.calculator_key]={
+   id:item.id,material_name:item.material_name,category:item.category,unit:item.unit,
+   client_price:Math.max(0,Number(item.client_price)||0),
+   internal_price:Math.max(0,Number(item.internal_price)||0),
+   active:item.active===true
+  };
+ }
+ settings.materialCatalog=catalog;
+ // Pentru lemn și costul tablei folosit la deducerea șandramei, catalogul este sursa unică.
+ settings.tileCost=Object.prototype.hasOwnProperty.call(catalog,'tile_cost')?catalog.tile_cost.internal_price:0;
+ settings.woodCostPerM3=Object.prototype.hasOwnProperty.call(catalog,'wood_cost_per_m3')?catalog.wood_cost_per_m3.internal_price:0;
+ settings.materialCatalogLoadedAt=Date.now();
+ return catalog;
+}
 async function loadCentralCalculatorSettings(){
  const {data,error}=await crmDb.from('calculator_settings').select('setting_key,scope,setting_value').in('setting_key',['roof_pricing','internal_costs']);
  if(error)throw new Error('Nu s-au putut încărca tarifele centrale: '+error.message);
@@ -669,7 +700,7 @@ async function loadCentralCalculatorSettings(){
  if(internalValues){
   for(const [key,value] of Object.entries(internalValues)){
    if(key==='commission'&&value&&typeof value==='object')settings.commission={...DEFAULT_SETTINGS.commission,...Object.fromEntries(Object.entries(value).filter(([k])=>['4','6','10','12'].includes(k)))};
-   else if(key in DEFAULT_SETTINGS&&key!=='roofTariffs'&&Number.isFinite(Number(value)))settings[key]=Number(value);
+   else if(key in DEFAULT_SETTINGS&&key!=='roofTariffs'&&key!=='tileCost'&&key!=='woodCostPerM3'&&Number.isFinite(Number(value)))settings[key]=Number(value);
   }
   if(Number.isFinite(Number(internalValues.blockPrice)))state.blockPrice=Number(internalValues.blockPrice);
  }
@@ -678,6 +709,7 @@ async function loadCentralCalculatorSettings(){
  state.concretePrice=settings.concretePriceDefault;
  state.pumpCost=settings.pumpCostDefault;
  state.slabOtherCost=settings.slabOtherCostDefault;
+ await loadCentralMaterialCatalog(true);
  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){console.warn('Cache local tarife: ',e);}
 }
 function requireInternalCosts(){if(!crmAccess.ready||!crmAccess.internalCosts){alert('Nu ai permisiunea de a consulta costurile interne VALMEX.');return false;}return true;}
