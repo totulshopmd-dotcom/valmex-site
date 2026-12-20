@@ -196,15 +196,18 @@
       });
     };
     const gutterPieces = { 2: 0, 3: 0, 4: 0 };
+    let gutterConnectors = 0;
     for (const run of estimate.gutterRuns) {
       const packed = packCatalogLengths(run, [4, 3, 2]);
       gutterPieces[2] += packed.counts[2] || 0;
       gutterPieces[3] += packed.counts[3] || 0;
       gutterPieces[4] += packed.counts[4] || 0;
+      gutterConnectors += Math.max(0, packed.pieces - 1);
     }
     add("gutter_jb4000", gutterPieces[4], "Jgheab 4 m; repartizare estimativă pe fiecare latură");
     add("gutter_jb3000", gutterPieces[3], "Jgheab 3 m; repartizare estimativă pe fiecare latură");
     add("gutter_jb2000", gutterPieces[2], "Jgheab 2 m; repartizare estimativă pe fiecare latură");
+    add("gutter_cj", gutterConnectors, "Colier de îmbinare pentru fiecare legătură între segmentele de jgheab");
     add("gutter_ke90", estimate.corners, "Colțuri exterioare de 90° estimate după configurația acoperișului");
     add("gutter_ob", estimate.endCaps, "Capete libere ale liniilor de jgheab");
     add("gutter_kr70", estimate.hooks, "Cârlig KR-70; pas estimativ de 60 cm");
