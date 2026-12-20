@@ -135,7 +135,7 @@ function loadSettings(){
  }catch(e){console.warn('VALMEX: setările salvate nu pot fi citite; se folosesc valorile inițiale.',e);return fallback;}
 }
 let settings=loadSettings();
-function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));return true}catch(e){alert('Setările nu au putut fi salvate în acest browser.');return false}}
+function saveSettings(){try{const stored={...settings};delete stored.materialCatalog;delete stored.materialCatalogLoadedAt;localStorage.setItem(SETTINGS_KEY,JSON.stringify(stored));return true}catch(e){alert('Setările nu au putut fi salvate în acest browser.');return false}}
 const state={
  type:'turnkey', length:10,width:12, slopes:2,pitch:35,eave:.6,eaveCladding:'yes',woodProvided:'no',drainageRequired:'yes',beam:'no', buildingLevel:1,drainHeight:3.3,
  tile:'Kvadro 0,45 mm', tileNote:'Modelul și culoarea se aleg ulterior.', clientName:'', clientPhone:'', clientAddress:'', clientEmail:'',
@@ -744,7 +744,7 @@ async function loadCentralCalculatorSettings(){
  state.pumpCost=settings.pumpCostDefault;
  state.slabOtherCost=settings.slabOtherCostDefault;
  await loadCentralMaterialCatalog(true);
- try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){console.warn('Cache local tarife: ',e);}
+ try{const stored={...settings};delete stored.materialCatalog;delete stored.materialCatalogLoadedAt;localStorage.setItem(SETTINGS_KEY,JSON.stringify(stored));}catch(e){console.warn('Cache local tarife: ',e);}
 }
 function requireInternalCosts(){if(!crmAccess.ready||!crmAccess.internalCosts){alert('Nu ai permisiunea de a consulta costurile interne VALMEX.');return false;}return true;}
 function requireInternalProfit(){if(!crmAccess.ready||!crmAccess.internalProfit){alert('Nu ai permisiunea de a consulta diferența financiară internă.');return false;}return true;}
