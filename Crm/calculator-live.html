@@ -683,7 +683,7 @@ async function saveCentralCalculatorSettings(candidate){
  if(!crmDb||!crmAccess.admin)throw new Error('Doar administratorul poate modifica tarifele centrale.');
  const {data:{user},error:authError}=await crmDb.auth.getUser();
  if(authError||!user?.id)throw new Error('Sesiunea administratorului nu este validă.');
- const {roofTariffs,laborSalePerM2,tileCost,woodCostPerM3,...internalValues}=candidate;
+ const {roofTariffs,laborSalePerM2,tileCost,woodCostPerM3,materialCatalog,materialCatalogLoadedAt,...internalValues}=candidate;
  const rows=[
   {setting_key:'roof_pricing',scope:'public',setting_value:{roofTariffs,laborSalePerM2},updated_at:new Date().toISOString(),updated_by:user.id},
   {setting_key:'internal_costs',scope:'internal',setting_value:internalValues,updated_at:new Date().toISOString(),updated_by:user.id}
