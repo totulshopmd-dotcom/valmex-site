@@ -108,15 +108,22 @@
   // Suprafața închiderii metalice inferioare a șandramei.
   // Lățimea șandramei rămâne măsurată orizontal, conform geometriei din calculator.
   function eaveCladdingArea(state) {
-    const g = roofGeometry(state);
+    // Formula de măsurare aprobată: adâncimea șandramei este proiecția orizontală,
+    // iar lungimile se raportează la dimensiunile casei, nu la amprenta extinsă a învelitorii.
     const depth = Math.max(0, Number(state.eave) || 0);
-    if (!g || depth <= 0) return 0;
+    const sideA = Math.max(0, Number(state.length) || 0);
+    const sideB = Math.max(0, Number(state.width) || 0);
+    const pitch = Number(state.pitch) * Math.PI / 180;
+    if (depth <= 0 || sideA <= 0 || sideB <= 0 ||
+        !Number.isFinite(pitch) || pitch < 0 || pitch >= Math.PI / 2) return 0;
+    const L = Math.max(sideA, sideB);
+    const W = Math.min(sideA, sideB);
+    const inclinedSide = (W / 2) / Math.cos(pitch);
     const slopes = Number(state.slopes);
     let edgeLength = 0;
-    if (slopes === 2) edgeLength = 2 * g.L + 4 * g.slopeDepth;
-    else if (slopes === 3) edgeLength = 2 * g.L + 2 * g.slopeDepth + g.W;
-    else if (slopes === 4) edgeLength = 2 * g.L + 2 * g.W;
-    else if (slopes === 1) edgeLength = 2 * g.L + 2 * g.W;
+    if (slopes === 2) edgeLength = 2 * L + 4 * inclinedSide;
+    else if (slopes === 3) edgeLength = 2 * L + 2 * inclinedSide + W;
+    else if (slopes === 4 || slopes === 1) edgeLength = 2 * L + 2 * W;
     return Math.max(0, depth * edgeLength);
   }
 
