@@ -486,7 +486,6 @@ Deno.serve(async (req) => {
       if (error) throw error;
       const conversationPatch: Record<string, unknown> = {
         last_message_at: data.created_at, last_message_preview: text.slice(0, 180),
-        staff_unread_count: 1
       };
       if (consentedPhone) {
         conversationPatch.visitor_phone = consentedPhone;
@@ -529,8 +528,7 @@ Deno.serve(async (req) => {
         }).select("created_at").single();
         if (escalationMessageError) throw escalationMessageError;
         await admin.from("chat_conversations").update({
-          last_message_at: escalationNotice.created_at, last_message_preview: "Solicitare consultant VALMEX",
-          staff_unread_count: 1, visitor_unread_count: 1
+          last_message_at: escalationNotice.created_at, last_message_preview: "Solicitare consultant VALMEX", visitor_unread_count: 1
         }).eq("id", conversation.id);
         escalatedToHuman = true;
       }
@@ -571,7 +569,7 @@ Deno.serve(async (req) => {
               }).select("id,body,created_at,message_type").single();
               if (fileError) throw fileError;
               await admin.from("chat_conversations").update({
-                last_message_at: fileMessage.created_at, last_message_preview: "Ofertă PDF VALMEX", staff_unread_count: 1
+                last_message_at: fileMessage.created_at, last_message_preview: "Ofertă PDF VALMEX"
               }).eq("id", conversation.id);
             }
           } catch (e) {
@@ -668,7 +666,6 @@ Deno.serve(async (req) => {
       const { error: contactError } = await admin.from("chat_conversations").update({
         visitor_name: fullName, visitor_phone: estimate.phone, consent_at: now,
         last_message_at: now, last_message_preview: "Date de contact completate · ofertă PDF generată",
-        staff_unread_count: 1
       }).eq("id", conversation.id);
       if (contactError) throw contactError;
 
@@ -684,7 +681,6 @@ Deno.serve(async (req) => {
       if (attachmentError) throw attachmentError;
       await admin.from("chat_conversations").update({
         last_message_at: attachment.created_at, last_message_preview: "Ofertă PDF VALMEX",
-        staff_unread_count: 1
       }).eq("id", conversation.id);
 
       await notifyVisitorChatMessage("Clientul a completat datele și a primit oferta PDF.", conversation.id, attachment.id,
@@ -1188,7 +1184,28 @@ ${transcriptText}
         .eq("conversation_id", id).is("deleted_at", null)
         .order("created_at", { ascending: true }).limit(500);
       if (error) throw error;
-      await admin.from("chat_conversations").update({ staff_unread_count: 0 }).eq("id", id);
+      const visitorMessageIds = (data || [])
+        .filter((m: any) => m.sender_type === "visitor" && m.visibility === "public")
+        .map((m: any) => m.id);
+      const { error: readSyncError } = await admin.rpc("valmex_mark_chat_messages_read", {
+        p_conversation_id: id,
+        p_message_ids: visitorMessageIds
+      });
+      if (readSyncError) {
+        console.error("VALMEX chat unread counter sync failed:", readSyncError.message);
+      }
+      if (visitorMessageIds.length) {
+        const eventKeys = visitorMessageIds.map((messageId: string) => "message-" + messageId);
+        const { error: notificationReadError } = await admin.from("crm_notifications")
+          .update({ read_at: new Date().toISOString() })
+          .eq("recipient_id", staff.id)
+          .eq("event_type", "chat")
+          .in("event_key", eventKeys)
+          .is("read_at", null);
+        if (notificationReadError) {
+          console.error("VALMEX chat notification read sync failed:", notificationReadError.message);
+        }
+      }
       const messages = await Promise.all((data || []).map(async (m: any) => {
         if (m.message_type !== "attachment" || !m.body) return m;
         const path = String(m.body), filename = path.split("/").pop() || "oferta-valmex.pdf";
