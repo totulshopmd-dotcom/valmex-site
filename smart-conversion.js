@@ -7,6 +7,9 @@
   var PRODUCT_TOPIC = { 'acoperis-la-cheie': 'acoperisuri', 'tigla-metalica': 'acoperisuri', 'fatada-la-cheie': 'fatade', 'panouri-amk': 'fatade', 'tencuiala-decorativa': 'fatade', 'pavaj': 'pavaje' };
   var SECTION_TOPIC = { amk: 'fatade' };
   var LABEL = { acoperisuri: 'Acoperiș metalic', fatade: 'Fațade decorative', 'rate-0': 'Rate 0%', proiecte: 'Proiecte', produse: 'Produse și materiale' };
+  var LABEL_RU = { acoperisuri: 'Металлическая кровля', fatade: 'Декоративные фасады', 'rate-0': 'Рассрочка 0%', proiecte: 'Проекты', produse: 'Товары и материалы' };
+  function isRussian() { var p = location.pathname.toLowerCase(); return p === '/ru' || p.indexOf('/ru/') === 0; }
+  function localizedPopup(p) { if (!isRussian()) return p; var q = Object.assign({}, p); ['question','yes','no','after','ctaLabel','ctaLink'].forEach(function(k){var ru=k+'Ru';if(typeof p[ru]==='string')q[k]=p[ru];}); return q; }
   var KEY = 'valmexSC', CONSENT_KEY = 'valmexCookieConsentV2', CHAT_KEY = 'valmexChatInvite', DAY = 864e5, WARMUP = 8000;
 
   /* ---------- Store: stare persistentă între pagini (doar cu consimțământ) ---------- */
@@ -115,12 +118,12 @@
 
   /* ---------- Chat contextual: folosește aceleași semnale Smart Conversion ---------- */
   var CHAT_COPY = {
-    acoperisuri: { text: 'Te interesează un acoperiș la cheie?', seed: 'Mă interesează un acoperiș la cheie. Aș dori să aflu ce variante sunt potrivite.' },
-    fatade: { text: 'Te interesează soluțiile pentru fațadă?', seed: 'Mă interesează soluțiile pentru fațada casei. Aș dori mai multe detalii.' },
-    pavaje: { text: 'Planifici amenajarea curții?', seed: 'Mă interesează lucrările de pavaj pentru curte. Aș dori mai multe detalii.' },
-    'rate-0': { text: 'Te interesează plata în rate?', seed: 'Mă interesează condițiile de plată în rate pentru lucrările VALMEX.' },
-    produse: { text: 'Cauți detalii despre materiale?', seed: 'Aș dori detalii despre materialele prezentate pe site.' },
-    proiecte: { text: 'Ai un proiect asemănător?', seed: 'Am consultat proiectele VALMEX și aș dori să discut despre o lucrare asemănătoare.' }
+    acoperisuri: { text: 'Te interesează un acoperiș la cheie?', seed: 'Mă interesează un acoperiș la cheie. Aș dori să aflu ce variante sunt potrivite.', ruText: 'Интересует кровля под ключ?', ruSeed: 'Меня интересует кровля под ключ. Хотелось бы узнать, какие варианты подойдут.' },
+    fatade: { text: 'Te interesează soluțiile pentru fațadă?', seed: 'Mă interesează soluțiile pentru fațada casei. Aș dori mai multe detalii.', ruText: 'Интересуют решения для фасада?', ruSeed: 'Меня интересуют решения для фасада дома. Хотелось бы узнать подробнее.' },
+    pavaje: { text: 'Planifici amenajarea curții?', seed: 'Mă interesează lucrările de pavaj pentru curte. Aș dori mai multe detalii.', ruText: 'Планируете благоустройство двора?', ruSeed: 'Меня интересуют работы по благоустройству двора. Хотелось бы узнать подробнее.' },
+    'rate-0': { text: 'Te interesează plata în rate?', seed: 'Mă interesează condițiile de plată în rate pentru lucrările VALMEX.', ruText: 'Интересует рассрочка 0%?', ruSeed: 'Меня интересуют условия рассрочки 0% на работы VALMEX.' },
+    produse: { text: 'Cauți detalii despre materiale?', seed: 'Aș dori detalii despre materialele prezentate pe site.', ruText: 'Нужна информация о материалах?', ruSeed: 'Хотелось бы получить подробную информацию о материалах на сайте.' },
+    proiecte: { text: 'Ai un proiect asemănător?', seed: 'Am consultat proiectele VALMEX și aș dori să discut despre o lucrare asemănătoare.', ruText: 'У вас похожий проект?', ruSeed: 'Я посмотрел проекты VALMEX и хотел бы обсудить похожую работу.' }
   };
   var chatInviteShown = false, chatInviteState = null;
   function chatTopic() {
@@ -146,12 +149,14 @@
     try { saved = JSON.parse(localStorage.getItem(CHAT_KEY) || '{}') || {}; } catch (e) {}
     if (saved[topic] && Date.now() - saved[topic] < 30 * DAY) return;
     chatInviteShown = true; try { sessionStorage.setItem(CHAT_KEY + ':shown','1'); } catch (e) {}
-    var copy = CHAT_COPY[topic], node = document.createElement('div');
+    var copy = CHAT_COPY[topic];
+    if (isRussian()) copy = { text: copy.ruText, seed: copy.ruSeed };
+    var node = document.createElement('div');
     node.className = 'vsc-chat-invite';
     node.setAttribute('role','status'); node.setAttribute('aria-live','polite');
     node.innerHTML = '<button type="button" class="vsc-chat-close" aria-label="Închide">×</button><button type="button" class="vsc-chat-open"><span></span><b></b></button>';
     node.querySelector('span').textContent = copy.text;
-    node.querySelector('b').textContent = 'Scrie-ne';
+    node.querySelector('b').textContent = isRussian() ? 'Написать нам' : 'Scrie-ne';
     document.body.appendChild(node);
     requestAnimationFrame(function(){node.classList.add('on');});
     var dismissed = false;
@@ -171,11 +176,11 @@
 
   /* ---------- Calculator în popup: reutilizează calculatoarele VALMEX existente ---------- */
   function openCalculatorPopup(p) {
-    var path = location.pathname.toLowerCase(), isRoof = p.key === 'acoperisuri';
+    var path = location.pathname.toLowerCase(), isRoof = p.key === 'acoperisuri', ru = isRussian();
     var isAmk = !isRoof && (path.indexOf('amk') > -1);
     var cards = document.querySelectorAll('[data-valmex-product="panouri-amk"]');
     if (!isRoof && cards.length && Array.prototype.some.call(cards, function(el){ return el.getBoundingClientRect().width > 0; })) isAmk = true;
-    var url = isRoof ? '/calculator-acoperis.html?valmexEmbed=1' : (isAmk ? '/calculator-amk.html?valmexEmbed=1' : '/calculator-fatada.html?valmexEmbed=1');
+    var url = (ru ? '/ru' : '') + (isRoof ? '/calculator-acoperis.html?valmexEmbed=1' : (isAmk ? '/calculator-amk.html?valmexEmbed=1' : '/calculator-fatada.html?valmexEmbed=1'));
     var old = document.getElementById('valmex-calculator-popup');
     if (old) old.remove();
     if (!document.getElementById('valmex-calculator-popup-style')) {
@@ -184,7 +189,7 @@
       document.head.appendChild(css);
     }
     var modal = document.createElement('div'); modal.id = 'valmex-calculator-popup';
-    modal.innerHTML = '<div class="vcp-box"><button type="button" class="vcp-close" aria-label="Închide calculatorul">×</button><iframe title="Calculator ofertă VALMEX" loading="eager"></iframe></div>';
+    modal.innerHTML = '<div class="vcp-box"><button type="button" class="vcp-close" aria-label="' + (ru ? 'Закрыть калькулятор' : 'Închide calculatorul') + '">×</button><iframe title="' + (ru ? 'Калькулятор VALMEX' : 'Calculator ofertă VALMEX') + '" loading="eager"></iframe></div>';
     modal.querySelector('iframe').src = url;
     document.body.appendChild(modal); document.body.style.overflow = 'hidden';
     function close(){ modal.remove(); document.body.style.overflow = ''; }
@@ -197,11 +202,12 @@
   /* ---------- UI: mic, discret, fără overlay, fără furt de focus ---------- */
   var UI = {
     el: null,
-    mk: function (html) { var d = document.createElement('div'); d.className = 'vsc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite'); d.setAttribute('aria-label', 'Sugestie Valmex'); d.innerHTML = html; document.body.appendChild(d); requestAnimationFrame(function () { d.classList.add('on'); }); return d; },
+    mk: function (html) { var d = document.createElement('div'); d.className = 'vsc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite'); d.setAttribute('aria-label', isRussian() ? 'Предложение VALMEX' : 'Sugestie Valmex'); d.innerHTML = html; document.body.appendChild(d); requestAnimationFrame(function () { d.classList.add('on'); }); return d; },
     esc: function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; },
     show: function (p) {
+      p = localizedPopup(p);
       shownNow = p; Store.bumpSession();
-      this.el = this.mk('<button class="vsc-x" type="button" aria-label="Închide">×</button><p class="vsc-q">' + this.esc(p.question) + '</p><div class="vsc-a"><button class="vsc-yes" type="button">' + this.esc(p.yes || 'Da') + '</button><button class="vsc-no" type="button">' + this.esc(p.no || 'Nu') + '</button></div>');
+      this.el = this.mk('<button class="vsc-x" type="button" aria-label="' + (isRussian() ? 'Закрыть' : 'Închide') + '">×</button><p class="vsc-q">' + this.esc(p.question) + '</p><div class="vsc-a"><button class="vsc-yes" type="button">' + this.esc(p.yes || (isRussian() ? 'Да' : 'Da')) + '</button><button class="vsc-no" type="button">' + this.esc(p.no || (isRussian() ? 'Нет' : 'Nu')) + '</button></div>');
       var self = this;
       this.el.querySelector('.vsc-yes').onclick = function () { self.yes(p); };
       this.el.querySelector('.vsc-no').onclick = this.el.querySelector('.vsc-x').onclick = function () { self.dismiss(p); };
@@ -228,11 +234,11 @@
       this.el.querySelectorAll('[data-k]').forEach(function (b) {
         b.onclick = function () {
           var k = b.getAttribute('data-k');
-          if (k === 'wa') window.open('https://wa.me/' + whats + '?text=' + encodeURIComponent('Bună ziua, doresc o ofertă (' + (document.title.split('|')[0].trim()) + ')'), '_blank', 'noopener');
+          if (k === 'wa') window.open('https://wa.me/' + whats + '?text=' + encodeURIComponent((isRussian() ? 'Здравствуйте, хочу получить предложение (' : 'Bună ziua, doresc o ofertă (') + (document.title.split('|')[0].trim()) + ')'), '_blank', 'noopener');
           else if (k === 'link') location.href = p.ctaLink;
           else if (p.key === 'acoperisuri') { if (location.pathname.indexOf('calculator-acoperis') > -1) { var roofTarget = document.getElementById('panel'); if (roofTarget) roofTarget.scrollIntoView({behavior:'smooth'}); } else location.href = '/calculator-acoperis.html'; }
           else if (p.key === 'fatade') { var isAmk = location.pathname.toLowerCase().indexOf('amk') > -1; var isCalc = location.pathname.indexOf('calculator-') > -1; if (isCalc) { var target = document.getElementById('detalii'); if (target) target.scrollIntoView({behavior:'smooth'}); } else location.href = isAmk ? '/calculator-amk.html' : '/calculator-fatada.html'; }
-          else { var o = document.querySelector('.openLeadModal'); if (o) { var old = o.getAttribute('data-service'); o.setAttribute('data-service', LABEL[p.key] || p.key); o.click(); if (old != null) o.setAttribute('data-service', old); } else location.href = (location.pathname.indexOf('/blog/') > -1 ? '../' : '') + 'contact.html'; }
+          else { var o = document.querySelector('.openLeadModal'); if (o) { var old = o.getAttribute('data-service'); o.setAttribute('data-service', (isRussian() ? LABEL_RU[p.key] : LABEL[p.key]) || p.key); o.click(); if (old != null) o.setAttribute('data-service', old); } else location.href = (isRussian() ? '/ru/contact.html' : '/contact.html'); }
           document.dispatchEvent(new CustomEvent('valmex:sc-converted', { detail: { topic: p.key, action: k } }));
           self.close();
         };
