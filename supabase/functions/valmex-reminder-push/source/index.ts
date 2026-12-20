@@ -95,14 +95,69 @@ Deno.serve(async(req:Request)=>{
           return !pref||pref.followup!==false;
         });
         const eventKey="reminder:"+reminder.id;
-        const title=reminder.title||"Reamintire VALMEX";
-        const body=reminder.message||title;
+        const reminderTitle=reminder.title||"Reamintire VALMEX";
+        const reminderMessage=reminder.message||reminderTitle;
         const target=reminder.target_url||"https://valmex.md/Crm/";
+
+        // Resolve the real CRM context so the reminder is actionable from its notification.
+        let clientId=reminder.client_id||null;
+        let quote:any=null;
+        let project:any=null;
+        if(reminder.quotation_id){
+          const {data,error}=await admin.from("quotations")
+            .select("id,quotation_code,title,client_id,project_id")
+            .eq("id",reminder.quotation_id).maybeSingle();
+          if(error)throw error;
+          quote=data;
+          if(!clientId)clientId=quote?.client_id||null;
+        }
+        if(reminder.project_id){
+          const {data,error}=await admin.from("projects")
+            .select("id,project_code,title,client_id")
+            .eq("id",reminder.project_id).maybeSingle();
+          if(error)throw error;
+          project=data;
+          if(!clientId)clientId=project?.client_id||null;
+        }
+        if(!project&&quote?.project_id){
+          const {data,error}=await admin.from("projects")
+            .select("id,project_code,title,client_id")
+            .eq("id",quote.project_id).maybeSingle();
+          if(error)throw error;
+          project=data;
+        }
+        let client:any=null;
+        if(clientId){
+          const {data,error}=await admin.from("clients")
+            .select("id,client_code,first_name,last_name")
+            .eq("id",clientId).maybeSingle();
+          if(error)throw error;
+          client=data;
+        }
+        const clientName=client?[client.first_name,client.last_name].filter(Boolean).join(" ").trim():"";
+        const clientLabel=clientName||"Client neidentificat";
+        const offerLabel=quote?[quote.quotation_code,quote.title].filter(Boolean).join(" · "):"";
+        const projectLabel=project?[project.project_code,project.title].filter(Boolean).join(" · "):"";
+        const contextLabel=quote
+          ? "Ofertă: "+(offerLabel||"Ofertă fără cod")
+          : project
+            ? "Proiect: "+(projectLabel||"Proiect fără denumire")
+            : "Solicitare VALMEX";
+        const title=clientLabel+" · "+contextLabel;
+        const body=reminderTitle+" — "+reminderMessage;
         const payload={
           reminder_id:reminder.id,
           entity_type:reminder.entity_type,
           entity_id:reminder.entity_id||"",
           source_type:reminder.source_type||"",
+          client_id:clientId||"",
+          client_name:clientName,
+          quotation_id:quote?.id||reminder.quotation_id||"",
+          quotation_code:quote?.quotation_code||"",
+          quotation_title:quote?.title||"",
+          project_id:project?.id||reminder.project_id||"",
+          project_code:project?.project_code||"",
+          project_title:project?.title||"",
           target_url:target
         };
         for(const recipient of feedRecipients){
