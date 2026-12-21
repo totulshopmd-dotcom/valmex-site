@@ -323,6 +323,18 @@
             breakdown: [{ label: "Lemn structură", quantity: woodVol.total, unit: "m³", unitPrice: Number(settings.woodCostPerM3) || 0, total: roundCurrency(woodCost), internalUnitPrice: Number(settings.woodCostPerM3) || 0, internalTotal: roundCurrency(woodCost) }]
           };
         }
+        if (formula === "fixed_value") {
+          const amount = roundCurrency(Math.max(0, Number(item.clientValue) || 0));
+          const internalCost = roundCurrency(Math.max(0, Number(item.internalCost) || 0));
+          return {
+            id: String(item.id), label: String(item.label || "Cadou promoțional"), formula,
+            amount, internalCost,
+            breakdown: [{
+              label: "Valoare introdusă în centralizator", quantity: 1, unit: "cadou",
+              unitPrice: amount, total: amount, internalUnitPrice: internalCost, internalTotal: internalCost
+            }]
+          };
+        }
         if (formula === "drainage") {
           return {
             id: String(item.id), label: String(item.label || "Sistemul de scurgere cadou"), formula,
