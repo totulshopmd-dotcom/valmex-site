@@ -791,7 +791,15 @@ async function makePrintdocBlob(){
  document.body.appendChild(cover);
  const cleanSelectors=['.top','header:not([data-valmex-pdf-brand])','.live-tag','.progress','.bottom','#nav','.screen-only','#archive','#settingsPanel','#settingsBtn','.dashboard-link'];
  const pages=[];
- const hasInk=canvas=>{const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return false;const step=18;for(let y=0;y<canvas.height;y+=step){for(let x=0;x<canvas.width;x+=step){const p=ctx.getImageData(x,y,1,1).data;if(p[3]>0&&(p[0]<242||p[1]<242||p[2]<242))return true;}}return false;};
+ const hasInk=canvas=>{
+  const sample=document.createElement('canvas');sample.width=96;sample.height=128;
+  const ctx=sample.getContext('2d',{willReadFrequently:true});if(!ctx)return false;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,sample.width,sample.height);
+  ctx.drawImage(canvas,0,0,sample.width,sample.height);
+  const data=ctx.getImageData(0,0,sample.width,sample.height).data;
+  for(let i=0;i<data.length;i+=4){if(data[i+3]>0&&(data[i]<242||data[i+1]<242||data[i+2]<242)){sample.width=1;sample.height=1;return true;}}
+  sample.width=1;sample.height=1;return false;
+ };
  try{
   const {jsPDF}=window.jspdf;
   const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
