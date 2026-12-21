@@ -72,7 +72,7 @@
      When a page begins inside a table, the table's thead is repeated at the top. */
   global.VALMEX_PDF_SPLIT_CANVAS = function (canvas, root, pageBodyHeightMm) {
     if (!canvas || !root) throw new Error("Randarea PDF VALMEX nu este disponibilă.");
-    const pageHeight = Math.max(100, Math.ceil(canvas.width * (Number(pageBodyHeightMm) || 252) / 210));
+    const pageHeight = Math.max(100, Math.ceil(canvas.width * (Number(pageBodyHeightMm) || 242) / 210));
     const rect = root.getBoundingClientRect();
     const scale = canvas.width / Math.max(1, rect.width || 794);
     const breakpoints = [];
@@ -95,6 +95,13 @@
         headHeight: Math.max(1, Math.round(headRect.height * scale))
       };
     }).filter(Boolean);
+    const sectionStarts = Array.from(root.querySelectorAll(".pdf-sheet"))
+      .filter(function (section) { return section !== root; })
+      .map(function (section) {
+        return Math.round((section.getBoundingClientRect().top - rect.top) * scale);
+      })
+      .filter(function (y) { return y > 2 && y < canvas.height - 2; })
+      .sort(function (a, b) { return a - b; });
     const pages = [];
     let sourceY = 0, guard = 0;
     while (sourceY < canvas.height - 2 && guard++ < 100) {
@@ -105,7 +112,14 @@
       const available = Math.max(100, pageHeight - repeatedHeadHeight);
       const nominalEnd = Math.min(canvas.height, sourceY + available);
       let endY = nominalEnd;
-      if (nominalEnd < canvas.height) {
+      /* A new PDF section starts on a fresh page when it can fit there.
+         Never pull the beginning of the materials appendix into the previous offer page. */
+      const nextSectionStart = sectionStarts.find(function (y) {
+        return y > sourceY + 24 && y <= nominalEnd;
+      });
+      if (nextSectionStart) {
+        endY = nextSectionStart;
+      } else if (nominalEnd < canvas.height) {
         const lowerBound = sourceY + available * 0.68;
         const safe = breakpoints.filter(function (y) { return y >= lowerBound && y <= nominalEnd; });
         if (safe.length) endY = Math.max.apply(null, safe);
@@ -189,7 +203,7 @@
       global.VALMEX_PDF_APPLY_STANDARD(clone);
       await global.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
       await new Promise(function (resolve) { requestAnimationFrame(function () { requestAnimationFrame(resolve); }); });
-      const bodyLimit = Math.round(1123 * 252 / 297);
+      const bodyLimit = Math.round(1123 * 242 / 297);
       if (clone.scrollHeight > bodyLimit && clone.scrollHeight < bodyLimit * 1.12) {
         global.VALMEX_PDF_COMPACT_CONTENT(clone, bodyLimit);
       }
@@ -200,7 +214,7 @@
         scrollX: 0, scrollY: 0, imageTimeout: 15000
       });
       if (!canvas || canvas.width < 300 || canvas.height < 80) throw new Error("Documentul nu a putut fi randat pentru PDF.");
-      const pages = global.VALMEX_PDF_SPLIT_CANVAS(canvas, clone, 252);
+      const pages = global.VALMEX_PDF_SPLIT_CANVAS(canvas, clone, 242);
       canvas.width = 1; canvas.height = 1;
       const visiblePages = [];
       pages.forEach(function (page) {
