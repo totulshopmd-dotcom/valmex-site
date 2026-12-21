@@ -204,10 +204,35 @@
       await global.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
       await new Promise(function (resolve) { requestAnimationFrame(function () { requestAnimationFrame(resolve); }); });
       const bodyLimit = Math.round(1123 * 242 / 297);
-      if (clone.scrollHeight > bodyLimit && clone.scrollHeight < bodyLimit * 1.12) {
+      const contentSections = Array.from(clone.querySelectorAll(".pdf-sheet"))
+        .filter(function (section) { return section !== clone; });
+      if (contentSections.length) {
+        contentSections.forEach(function (section) {
+          section.style.setProperty("height", "auto", "important");
+          section.style.setProperty("min-height", "0", "important");
+          section.style.setProperty("max-height", "none", "important");
+          section.style.setProperty("overflow", "visible", "important");
+          const sectionHeight = Math.max(
+            Number(section.scrollHeight) || 0,
+            Math.ceil(section.getBoundingClientRect().height || 0)
+          );
+          if (sectionHeight > bodyLimit && typeof global.VALMEX_PDF_COMPACT_CONTENT === "function") {
+            global.VALMEX_PDF_COMPACT_CONTENT(section, bodyLimit);
+          }
+        });
+      } else if (clone.scrollHeight > bodyLimit && typeof global.VALMEX_PDF_COMPACT_CONTENT === "function") {
         global.VALMEX_PDF_COMPACT_CONTENT(clone, bodyLimit);
       }
-      const height = Math.max(120, Math.ceil(clone.scrollHeight || clone.getBoundingClientRect().height || 120));
+      const cloneRect = clone.getBoundingClientRect();
+      const lastContentBottom = Array.from(clone.children).reduce(function (bottom, child) {
+        return Math.max(bottom, Math.ceil(child.getBoundingClientRect().bottom - cloneRect.top));
+      }, 0);
+      const height = Math.max(
+        120,
+        Number(clone.scrollHeight) || 0,
+        Math.ceil(clone.getBoundingClientRect().height || 0),
+        lastContentBottom
+      );
       const canvas = await global.html2canvas(holder, {
         scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#fff", logging: false,
         width: 794, height: height + 4, windowWidth: 794, windowHeight: height + 4,
