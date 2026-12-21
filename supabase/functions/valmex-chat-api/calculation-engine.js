@@ -252,6 +252,7 @@
     const labor = roofIncluded ? A * settings.laborCost : (state.type === "install" ? A * settings.laborCost : 0);
     const consumables = roofIncluded ? settings.consumables : 0;
     const woodCost = roofIncluded ? woodVol.total * settings.woodCostPerM3 : 0;
+    const roundCurrency = value => Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
     const scopeOptionsActive = Number(state.scopeOptionsVersion) >= 2;
     const revisedScopeOptions = Number(state.scopeOptionsVersion) >= 3;
     const eavePricingV4 = Number(state.scopeOptionsVersion) >= 4;
@@ -272,11 +273,11 @@
     const soffitArea = scopeOptionsActive && roofIncluded ? eaveCladdingArea(state) : 0;
     const soffitIncluded = scopeOptionsActive && roofIncluded && state.eaveCladding === "yes";
     const soffitMaterialCost = soffitIncluded
-      ? soffitArea * (eavePricingV4 ? soffitMaterialUnitPrice : Math.max(0, Number(settings.tileCost) || 0)) : 0;
+      ? roundCurrency(soffitArea * (eavePricingV4 ? soffitMaterialUnitPrice : Math.max(0, Number(settings.tileCost) || 0))) : 0;
     const soffitLaborCost = soffitIncluded
-      ? eavePricingV4 ? soffitLength * soffitLaborUnitPrice : soffitArea * Math.max(0, Number(settings.laborCost) || 0) : 0;
-    const soffitMaterialDeduction = eavePricingV4 ? soffitArea * soffitMaterialUnitPrice : 0;
-    const soffitLaborDeduction = eavePricingV4 ? soffitLength * soffitLaborUnitPrice : 0;
+      ? roundCurrency(eavePricingV4 ? soffitLength * soffitLaborUnitPrice : soffitArea * Math.max(0, Number(settings.laborCost) || 0)) : 0;
+    const soffitMaterialDeduction = eavePricingV4 ? roundCurrency(soffitArea * soffitMaterialUnitPrice) : 0;
+    const soffitLaborDeduction = eavePricingV4 ? roundCurrency(soffitLength * soffitLaborUnitPrice) : 0;
     const soffitDeduction = scopeOptionsActive && roofIncluded && state.eaveCladding === "no"
       ? eavePricingV4
         ? soffitMaterialDeduction + soffitLaborDeduction
