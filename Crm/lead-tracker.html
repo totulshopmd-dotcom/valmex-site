@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ro"><head>
-<link rel="stylesheet" href="components/operational-ui.css?v=20261221-refresh2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="components/operational-ui.css?v=20261221-refresh3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VALMEX – Auto Lead Tracker</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js"></script>
 <style>
 :root{--red:#e30613;--ink:#172033;--muted:#687386;--line:#e4e9f0;--bg:#f4f6f9}
@@ -46,7 +46,7 @@ button{cursor:pointer;font-weight:700}button.primary{background:var(--red);color
 </head><body>
 
 <main><h1>Solicitări primite</h1><div class="sub">Formulare website, calculatoare și conversații chat într-un singur registru.</div>
-<div class="toolbar"><select id="source"><option value="">Toate sursele</option><option value="website_form">Formular website</option><option value="rate_calculator">Calculator rate</option><option value="roof_calculator">Calculator acoperiș</option><option value="facade_calculator">Calculator fațadă</option><option value="amk_calculator">Calculator AMK</option><option value="contact_form">Contact</option><option value="chat">Chat</option></select><select id="status"><option value="">Toate statusurile</option><option value="nou">Nou</option><option value="in_lucru">În lucru</option><option value="convertit">Convertit</option><option value="inchis">Închis</option></select><button class="primary vmx-refresh-button" id="refresh" type="button" aria-label="Actualizează solicitările">Actualizează</button></div>
+<div class="toolbar"><select id="source"><option value="">Toate sursele</option><option value="website_form">Formular website</option><option value="rate_calculator">Calculator rate</option><option value="roof_calculator">Calculator acoperiș</option><option value="facade_calculator">Calculator fațadă</option><option value="amk_calculator">Calculator AMK</option><option value="contact_form">Contact</option><option value="chat">Chat</option></select><select id="status"><option value="">Toate statusurile</option><option value="nou">Nou</option><option value="in_lucru">În lucru</option><option value="convertit">Convertit</option><option value="inchis">Închis</option></select><button class="primary vmx-refresh-button" id="refresh" type="button" aria-label="Actualizează solicitările"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 18.8 6.2L20 7"/><path d="M18.4 15A7.5 7.5 0 0 1 5.2 17.8L4 17"/></svg><span>Actualizează</span></button></div>
 <div id="message" role="status">Se verifică accesul...</div><section id="list"></section><div class="toolbar" style="justify-content:center"><button id="prevPage">← Anterior</button><span id="pageInfo" style="padding:10px;color:var(--muted)">Pagina 1</span><button id="nextPage">Următorul →</button></div></main>
 <script>
 const db=window.VALMEX_DB; if(!db) throw new Error('Conexiunea CRM nu a fost inițializată.');
