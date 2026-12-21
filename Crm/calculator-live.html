@@ -451,6 +451,7 @@ function handleContinue(){const s=steps[index];if(s.key==='promotions'){syncProm
 $('back').onclick=()=>{if(index>0){do{index--;}while(index>0&&shouldAutoSkipStep(steps[index]));render()}};
 $('quit').onclick=()=>{if(confirm('Renunți la această ofertare? Datele introduse vor fi resetate.')){location.reload()}};
 async function finalView(){
+ if(crmSaveBusy||crmDocumentBusy)return;
  try{await loadCentralMaterialCatalog(true);}catch(error){alert('Nu am putut actualiza prețurile centrale: '+(error.message||error));return;}
  if(state.firstPayment<0)state.firstPayment=0;
  if(Number(state.scopeOptionsVersion)>=5&&Number(state.promotionSnapshotVersion)<1){
@@ -461,34 +462,32 @@ async function finalView(){
   state.promotionSnapshot=JSON.parse(JSON.stringify(liveCalculation.promotionDetails||[]));
   state.promotionSnapshotVersion=1;
  }
- const c=costs();
- if(state.payment==='installments'&&c.firstPayment>c.sale){alert('Avansul depășește valoarea actualizată a ofertei. Corectează suma.');index=steps.findIndex(x=>x.key==='firstPayment');render();return;}
- $('screen').classList.add('hidden');$('result').classList.remove('hidden');$('bar').style.width='100%';
- $('nav').classList.add('hidden');
- const exclusionRows=(state.type==='turnkey'&&Number(state.scopeOptionsVersion)>=2?[
-  state.eaveCladding==='no'?row('Închidere metalică pe dedesubt','Exclusă · '+fmt(c.soffitArea)+' m² · deducere '+money(c.soffitDeduction)):'',
-  (Number(state.scopeOptionsVersion)>=3?state.woodIncluded==='no':state.woodProvided==='yes')?row('Lemn','Exclus din ofertă · '+fmt(c.woodVol.total)+' m³ × '+fmt(settings.woodCostPerM3)+' lei/m³ · deducere '+money(c.woodDeduction)):'',
-  Number(state.scopeOptionsVersion)<3&&state.drainageRequired==='no'?row('Sistem de scurgere','Exclus · deducere '+money(c.drainageDeduction)):''
-].filter(Boolean).join(''):'');
- $('result').innerHTML=`<div class="stepcount">OFERTARE FINALIZATĂ</div><h1>Oferta este pregătită.</h1>
- <div class="summary">${row('Suprafață estimată',fmt(c.A)+' m²')}${row('Valoare inițială ofertă',money(c.grossSale))}${c.totalDeductions>0?row('Deduceri cumulate',money(c.totalDeductions)):''}${exclusionRows}${promoClientRows(c)}${state.beam==='yes'?row('Centură beton armat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei = '+money(c.beamCost)):''}${row('TOTAL FINAL DE ACHITAT',money(c.clientTotal))}${state.payment==='installments'?row('Comision intermediere ('+commissions()+'%) achitat de '+(state.payer==='valmex'?'VALMEX':'client'),money(c.commission)):''}${state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row(state.months+' rate – estimare fără dobânda Microinvest',money(c.monthlyBase)+' / lună · ultima '+money(c.lastMonthly)):''}</div>
- <div class="preflight-actions" aria-label="Pregătirea și finalizarea ofertei">
-  <button type="button" class="preflight-action detail" id="internalToggle"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Vezi calculul intern</strong><small>Consultă costurile fără a genera un PDF</small></span></button>
-  <button type="button" class="preflight-action add-project" id="addProject"><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Adaugă alt proiect</strong><small>Adaugă o altă casă pentru același client</small></span></button>
-  <button type="button" class="preflight-action finalize" id="finishPackage"><span class="action-icon" aria-hidden="true">✓</span><span class="action-copy"><strong>Finalizează oferta</strong><small>Continuă către salvarea în CRM și documentele PDF</small></span></button>
-  <button type="button" class="preflight-action new" id="startNewOffer"><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Începe altă ofertă</strong><small>Renunță la acest calcul și pornește unul nou</small></span></button>
- </div><div id="internalPanel" class="panel hidden"></div>
- <p class="note">PDF-urile oficiale se generează după salvarea ofertei în CRM și atribuirea codului VMX. Oferta clientului include necesarul de materiale fără prețuri interne.</p>`;
- $('internalToggle').onclick=()=>{
-   const panel=$('internalPanel');
-   const label=$('internalToggle').querySelector('strong');
-   if(panel.classList.contains('hidden')){panel.innerHTML=internalHtml();panel.classList.remove('hidden');if(label)label.textContent='Ascunde calculul intern';}
-   else{panel.classList.add('hidden');if(label)label.textContent='Vezi calculul intern';}
- };
- const legacyArchiveSave=$('saveArchive');if(legacyArchiveSave)legacyArchiveSave.onclick=saveCurrentOffer;
- $('addProject').onclick=addAnotherProject;
-  $('finishPackage').onclick=finalizeOfferPackage;
- $('startNewOffer').onclick=()=>{if(confirm('Începi o ofertă nouă?'))location.reload()};
+ const projects=[...offerProjects,JSON.parse(JSON.stringify(state))];
+ const first=projects[0];
+ const sameTerms=projects.every(project=>project.payment===first.payment&&(
+  first.payment!=='installments'||(Number(project.months)===Number(first.months)&&project.payer===first.payer)
+ ));
+ if(!sameTerms){alert('Toate proiectele din ofertă trebuie să folosească același tip de plată, aceeași durată și același plătitor al comisionului.');return;}
+ const totals=packageTotals(projects);
+ if(totals.totalAdvance>totals.totalSale+0.005){alert('Avansul cumulat depășește valoarea totală a proiectelor. Corectează avansurile înainte de salvare.');index=steps.findIndex(step=>step.key==='firstPayment');render();return;}
+ renderOfferPackage();
+}
+function packageProjectsForDisplay(){
+ return packageFinalized?offerProjects.map(project=>JSON.parse(JSON.stringify(project))):[...offerProjects,JSON.parse(JSON.stringify(state))];
+}
+function packageInternalHtml(projects){
+ if(!requireInternalCosts())return '<p>Acces restricționat.</p>';
+ const original=JSON.parse(JSON.stringify(state));
+ let html='';
+ try{
+  projects.forEach((project,i)=>{
+   Object.assign(state,stateDefaults(),project);
+   html+='<div class="panel" style="margin:0 0 12px"><h3 style="margin:0 0 8px">Proiect '+(i+1)+' · '+esc(project.clientAddress||'Adresă necompletată')+'</h3>'+internalHtml()+'</div>';
+  });
+ }finally{Object.assign(state,stateDefaults(),original);}
+ const totals=packageTotals(projects);
+ html+='<div class="summary">'+row('Cheltuieli cunoscute VALMEX',money(totals.totalKnown))+row('Rezultat estimativ cumulat',money(totals.remaining))+'<p class="note">Rezultatul este estimativ, nu reprezintă profit net și nu include cheltuieli care nu au fost introduse.</p></div>';
+ return html;
 }
 function internalHtml(){
  if(!requireInternalCosts())return '<p>Acces restricționat.</p>';
