@@ -58,9 +58,20 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 .pdf-actions .pdf-action.client:hover{background:#c90010;box-shadow:0 4px 14px rgba(227,6,19,.18)}
 .pdf-actions .pdf-action.internal{background:#22252a;color:#fff}
 .pdf-actions .pdf-action.internal:hover{background:#111318}
-.pdf-actions .pdf-action.save{background:#fff;color:#20242a;border-color:#d9dde3}
-.pdf-actions .pdf-action.save .action-icon{background:#fff0f0;color:#d50012}
-.pdf-actions .pdf-action.save:hover{border-color:#e30613;background:#fffafa}
+.pdf-actions .pdf-action.save{background:#e30613;color:#fff;border-color:#e30613}
+.pdf-actions .pdf-action.save .action-icon{background:rgba(255,255,255,.16);color:#fff}
+.pdf-actions .pdf-action.save:hover{border-color:#c90010;background:#c90010}
+.pdf-actions .pdf-action.save.complete{background:#eaf5ed;color:#205b34;border-color:#c9e4d0}
+.pdf-actions .pdf-action.save.complete .action-icon{background:#d4ead9;color:#205b34}
+.pdf-actions .pdf-action.client-download,.pdf-actions .pdf-action.presentation-download{background:#fff;color:#20242a;border-color:#d9dde3}
+.pdf-actions .pdf-action.client-download .action-icon,.pdf-actions .pdf-action.presentation-download .action-icon{background:#fff0f0;color:#d50012}
+.pdf-actions .pdf-action.client-download:hover,.pdf-actions .pdf-action.presentation-download:hover{border-color:#e30613;background:#fffafa}
+.crm-doc-status{display:grid;gap:7px;margin-top:12px;padding:11px 12px;border:1px solid #e4e7eb;border-radius:10px;background:#fafbfc}
+.crm-doc-status[hidden]{display:none!important}
+.crm-doc-status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#424952}
+.crm-doc-status-row strong{font-size:11px;white-space:nowrap}
+.crm-doc-status-row .done{color:#24723f}
+.crm-doc-status-row .pending{color:#a15c00}
 .pdf-actions .pdf-action.new{background:#f3f4f6;color:#252a32;border-color:#e4e7eb}
 .pdf-actions .pdf-action.new .action-icon{background:#e6e8ec;color:#353b45}
 .pdf-actions .pdf-action.new:hover{background:#e9ebef}
@@ -1672,14 +1683,36 @@ function setPackageActionButton(button,title,hint,disabled){
 }
 function refreshPackageActionState(){
  const codeReady=Boolean(currentQuotationCode());
- const clientButton=$('generateClientPdf'),internalButton=$('generateInternalPdf');
- const clientHint=$('generateClientPdfHint'),internalHint=$('generateInternalPdfHint');
- if(clientButton)clientButton.disabled=!codeReady;
- if(clientHint)clientHint.textContent=codeReady?'Document comercial · toate proiectele și materialele':'Codul VMX se atribuie la salvarea ofertei în CRM';
- if(internalButton)internalButton.disabled=!codeReady||!crmAccess.internalCosts;
- if(internalHint)internalHint.textContent=!crmAccess.internalCosts?'Acces restricționat · costuri interne':codeReady?'Document confidențial · costuri și deduceri':'Disponibil după salvarea în CRM';
+ const complete=!!crmSaveResult?.success&&crmOfferDocumentsComplete();
  const saveButton=$('saveToCrm');
- if(saveButton&&crmSaveResult?.success)setPackageActionButton(saveButton,'Ofertă salvată în CRM','Documentele au fost atașate în arhiva CRM',true);
+ const clientButton=$('generateClientPdf');
+ const presentationButton=$('generatePresentationPdf');
+ const internalButton=$('generateInternalPdf');
+ if(saveButton){
+  if(complete){
+   setPackageActionButton(saveButton,'Ofertă salvată în CRM','Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate',true);
+   saveButton.classList.add('complete');
+  }else if(crmSaveResult?.success){
+   setPackageActionButton(saveButton,'Reîncearcă arhivarea documentelor','Oferta există deja. Se reiau numai fișierele lipsă.',crmSaveBusy);
+   saveButton.classList.remove('complete');
+  }else{
+   setPackageActionButton(saveButton,'Salvează oferta în CRM','Creează codul VMX și înregistrează oferta o singură dată',crmSaveBusy);
+   saveButton.classList.remove('complete');
+  }
+  if(crmSaveBusy)saveButton.disabled=true;
+ }
+ const clientHint=$('generateClientPdfHint');
+ const presentationHint=$('generatePresentationPdfHint');
+ const internalHint=$('generateInternalPdfHint');
+ if(clientButton)clientButton.disabled=!codeReady||crmSaveBusy;
+ if(clientHint)clientHint.textContent=codeReady?'PDF comercial · ofertă și necesar de materiale':'Disponibil după salvarea ofertei în CRM';
+ if(presentationButton)presentationButton.disabled=!codeReady||crmSaveBusy;
+ if(presentationHint)presentationHint.textContent=codeReady?'A treia anexă · fotografii casă și profil metalic':'Disponibil după salvarea ofertei în CRM';
+ if(internalButton)internalButton.disabled=!codeReady||!crmAccess.internalCosts||crmSaveBusy;
+ if(internalHint)internalHint.textContent=!crmAccess.internalCosts?'Acces restricționat · costuri interne':codeReady?'Confidențial · costuri și deduceri':'Disponibil după salvarea ofertei în CRM';
+ const newButton=$('newOffer');
+ if(newButton)newButton.disabled=crmSaveBusy;
+ renderCrmDocumentStatus();
 }
 async function makeSinglePdf(kind,shouldPrint=true){
  if(kind==='internal'&&!requireInternalCosts())return;
@@ -1856,15 +1889,21 @@ function renderOfferPackage(){
   :'';
  const codeReady=Boolean(currentQuotationCode());
  const internalAllowed=Boolean(crmAccess.internalCosts);
- $('result').innerHTML='<div class="stepcount">OFERTĂ COMUNĂ FINALIZATĂ</div><h1>'+offerProjects.length+' proiecte pentru același client</h1><div class="summary">'+row('Client',offerProjects[0]?.clientName||'—')+row('Telefon',offerProjects[0]?.clientPhone||'—')+cards+row('Suprafață totală estimată',fmt(totals.totalArea)+' m²')+row('Valoare totală lucrări',money(totals.totalSale))+finance+row('Total achitat de client',money(totals.clientTotal))+'</div>'+
- '<div class="actions pdf-actions" aria-label="Documente și acțiuni VALMEX">'+
- '<button type="button" id="generateClientPdf" class="pdf-action client" onclick="makePdf(\'client\')" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="action-copy"><strong>Generează oferta PDF</strong><small id="generateClientPdfHint">'+(codeReady?'Document comercial · toate proiectele și materialele':'Codul VMX se atribuie la salvarea ofertei în CRM')+'</small></span></button>'+
- '<button type="button" id="generateInternalPdf" class="pdf-action internal" onclick="makePdf(\'internal\')" '+(codeReady&&internalAllowed?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4M12 15v3"/></svg></span><span class="action-copy"><strong>Generează calculul intern PDF</strong><small id="generateInternalPdfHint">'+(!internalAllowed?'Acces restricționat · costuri interne':codeReady?'Document confidențial · costuri și deduceri':'Disponibil după salvarea în CRM')+'</small></span></button>'+
- '<button type="button" id="saveToCrm" class="pdf-action save" '+(crmSaveResult?.success?'disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h10l4 4v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 3v6h8V3M8 20v-7h8v7"/></svg></span><span class="action-copy"><strong>'+(crmSaveResult?.success?'Ofertă salvată în CRM':'Salvează oferta în CRM')+'</strong><small>Creează codul VMX și arhivează documentele</small></span></button>'+
+ const complete=!!crmSaveResult?.success&&crmOfferDocumentsComplete();
+ const saveTitle=complete?'Ofertă salvată în CRM':crmSaveResult?.success?'Reîncearcă arhivarea documentelor':'Salvează oferta în CRM';
+ const saveHint=complete?'Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate':crmSaveResult?.success?'Oferta există deja. Se reiau numai fișierele lipsă.':'Creează codul VMX și înregistrează oferta o singură dată';
+ $('result').innerHTML='<div class="stepcount">OFERTĂ COMUNĂ FINALIZATĂ</div><h1>'+offerProjects.length+(offerProjects.length===1?' proiect pentru același client':' proiecte pentru același client')+'</h1><div class="summary">'+row('Client',offerProjects[0]?.clientName||'—')+row('Telefon',offerProjects[0]?.clientPhone||'—')+cards+row('Suprafață totală estimată',fmt(totals.totalArea)+' m²')+row('Valoare totală lucrări',money(totals.totalSale))+finance+row('Total achitat de client',money(totals.clientTotal))+'</div>'+
+ '<div class="actions pdf-actions" aria-label="Salvare și documente VALMEX">'+
+ '<button type="button" id="saveToCrm" class="pdf-action save '+(complete?'complete':'')+'" '+(complete||crmSaveBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h10l4 4v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 3v6h8V3M8 20v-7h8v7"/></svg></span><span class="action-copy"><strong>'+saveTitle+'</strong><small>'+saveHint+'</small></span></button>'+
+ '<button type="button" id="generateClientPdf" class="pdf-action client-download" onclick="downloadClientOfferPdf()" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="action-copy"><strong>Descarcă oferta clientului PDF</strong><small id="generateClientPdfHint">'+(codeReady?'Document comercial · ofertă și materiale':'Disponibil după salvarea ofertei în CRM')+'</small></span></button>'+
+ '<button type="button" id="generatePresentationPdf" class="pdf-action presentation-download" onclick="downloadVisualPresentationPdf()" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="action-copy"><strong>Descarcă prezentarea vizuală PDF</strong><small id="generatePresentationPdfHint">'+(codeReady?'Fotografii casă și profil metalic selectat':'Disponibil după salvarea ofertei în CRM')+'</small></span></button>'+
+ (internalAllowed?'<button type="button" id="generateInternalPdf" class="pdf-action internal" onclick="downloadInternalCalculationPdf()" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4M12 15v3"/></svg></span><span class="action-copy"><strong>Descarcă calculul intern PDF</strong><small id="generateInternalPdfHint">'+(codeReady?'Confidențial · costuri și deduceri':'Disponibil după salvarea ofertei în CRM')+'</small></span></button>':'')+
  '<button type="button" id="newOffer" class="pdf-action new"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="action-copy"><strong>Creează ofertă nouă</strong><small>Începe un calcul nou</small></span></button>'+
- '</div><div class="panel" id="crmPanel" style="margin-top:14px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note">Fiecare casă este înregistrată separat ca proiect al aceluiași client. Oferta comună și documentele sunt atașate în CRM.</p><div id="crmFeedback" class="note" role="status" aria-live="polite"></div></div><p class="note">PDF-ul clientului include necesarul de materiale fără prețuri interne. Calculul intern este disponibil doar utilizatorilor autorizați.</p>';
+ '</div><div class="panel" id="crmPanel" style="margin-top:14px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note">Oferta este înregistrată o singură dată în CRM. Cele trei documente sunt arhivate separat în dosarul beneficiarului.</p><div id="crmFeedback" class="note" role="status" aria-live="polite">'+(crmSaveResult?.success?'Cod ofertă: '+esc(crmSaveResult.quotation_code):'Salvează oferta pentru atribuirea codului VMX și arhivarea documentelor.')+'</div><div id="crmDocumentStatus" class="crm-doc-status" aria-live="polite" '+(crmSaveResult?.success?'':'hidden')+'></div></div><p class="note">Oferta clientului include necesarul de materiale fără prețuri interne. Prezentarea vizuală conține fotografii orientative. Calculul intern este disponibil numai utilizatorilor autorizați.</p>';
  $('saveToCrm').onclick=addToCrm;
- $('newOffer').onclick=()=>{if(confirm('Începi o ofertă nouă?'))location.reload()};
+ $('newOffer').onclick=()=>{if(!crmSaveResult?.success&&!confirm('Oferta nu este încă salvată în CRM. Începi o ofertă nouă și renunți la acest calcul?'))return;if(crmSaveBusy)return;if(confirm('Începi o ofertă nouă?'))location.reload()};
+ renderCrmDocumentStatus();
+ refreshPackageActionState();
 }
 function materialQuantities(project){
  Object.assign(state,stateDefaults(),project);
