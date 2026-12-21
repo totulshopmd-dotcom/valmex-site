@@ -11,7 +11,7 @@
    const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
    const money=v=>Number(v||0).toLocaleString("ro-MD",{minimumFractionDigits:2,maximumFractionDigits:2})+" MDL";
    const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"):"—";
-   const labels={oferta_client:"Ofertă pentru client",nota_recalculare:"Notiță / Recalculare ofertă",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată / extras bancar",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
+   const labels={oferta_client:"Ofertă pentru client",prezentare_oferta:"Prezentare vizuală VALMEX",nota_recalculare:"Notiță / Recalculare ofertă",confirmare_avans:"Confirmare de încasare a avansului",contract:"Contract",deviz:"Deviz",act_predare_primire:"Act de predare-primire",factura_fiscala:"Factură fiscală",confirmare_plata:"Încasare înregistrată",dovada_plata:"Dovadă de plată / extras bancar",autorizatie_construire:"Autorizație de construire",certificat_urbanism:"Certificat de urbanism",proiect_tehnic:"Proiect tehnic",proces_verbal_receptie:"Proces-verbal de recepție",proces_verbal_lucrari_ascunse:"Proces-verbal lucrări ascunse",proces_verbal_faze_determinante:"Proces-verbal faze determinante",certificat_calitate:"Certificat de calitate",garantie_materiale:"Certificat de garanție pentru materiale",garantie:"Certificat de garanție VALMEX",fotografie:"Fotografie",alt_document:"Alt document"};
    let profile=null,clients=[],projects=[],selectedClient=null,selectedProject=null,hubOperation=null,hubPickerStep="client",offerProjectOptions=[],pendingDocumentOperation=null,lastGeneratedDocument=null,workflowResultVisible=false,docs=[],payments=[],warranties=[],quotes=[],quoteItems=[],activeQuote=null,contractValue=null,canManageDocs=false,canSeeDocs=false,canManageFinance=false,canSeeFinance=false,canSeeWarranties=false,canSeeQuotes=false,docCategoryFilter="all",previewDocumentRecord=null,previewBlob=null,previewUrl=null;
    let pdfGenerationInProgress=false;
    function toast(t){$("feedback").textContent=t;$("feedback").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("feedback").style.display="none",4500)}
@@ -377,12 +377,12 @@
     const unlinkedOfferDocs=offerPdfRows.filter(d=>!linkedOfferPdfIds.has(d.id));
     const warrantyRows=warranties.filter(w=>!docs.some(d=>warrantyCategories.includes(d.category)&&(d.metadata?.warranty_id===w.id||d.document_number===w.warranty_code||d.file_name===w.warranty_code+".pdf"))).map(w=>({kind:"warranty",id:w.id,category:"garantie",title:"Certificat de garanție",file_name:w.warranty_type==="materiale"?"Garanție materiale":"Garanție VALMEX",number:w.warranty_code,date:w.issued_at?.slice(0,10)||w.start_date||"",created_at:w.created_at||"",version:1,statusKey:(w.status==="activa"&&w.end_date&&w.end_date<new Date().toISOString().slice(0,10))?"expirata":w.status||"pregatire",record:w}));
     let rows=[...documentRows.filter(d=>d.category!=="oferta_client"),...offerRows,...unlinkedOfferDocs,...warrantyRows];
-    if(docCategoryFilter==="offers")rows=[...offerRows,...unlinkedOfferDocs];
+    if(docCategoryFilter==="offers")rows=[...offerRows,...unlinkedOfferDocs,...documentRows.filter(d=>d.category==="prezentare_oferta")];
     else if(docCategoryFilter==="contracts")rows=rows.filter(x=>x.kind==="document"&&x.category==="contract");
     else if(docCategoryFilter==="financial")rows=rows.filter(x=>x.kind==="document"&&["factura_fiscala","dovada_plata","confirmare_avans","confirmare_plata"].includes(x.category));
     else if(docCategoryFilter==="warranties")rows=rows.filter(x=>(x.kind==="warranty")||(x.kind==="document"&&warrantyCategories.includes(x.category)));
     else if(docCategoryFilter==="protocols")rows=rows.filter(x=>x.kind==="document"&&protocolCategories.includes(x.category));
-    else if(docCategoryFilter==="other")rows=rows.filter(x=>x.kind==="document"&&x.category!=="contract"&&x.category!=="oferta_client"&&!warrantyCategories.includes(x.category)&&!protocolCategories.includes(x.category));
+    else if(docCategoryFilter==="other")rows=rows.filter(x=>x.kind==="document"&&x.category!=="contract"&&x.category!=="oferta_client"&&x.category!=="prezentare_oferta"&&!warrantyCategories.includes(x.category)&&!protocolCategories.includes(x.category));
     rows=rows.filter(x=>{
      const content=[x.title,x.file_name,x.number,x.category,x.record?.metadata?.issuer,x.record?.metadata?.notes,clientText,projectText].join(" ").toLocaleLowerCase("ro");
      if(query&&!content.includes(query))return false;
@@ -397,7 +397,7 @@
      const cmp=String(a.date||a.created_at||"").localeCompare(String(b.date||b.created_at||""));
      return sortMode==="date-asc"?cmp:-cmp;
     });
-    const titleMap={all:"Toate documentele",offers:"Oferte acceptate",contracts:"Contracte",financial:"Documente financiare",warranties:"Certificate de garanție",protocols:"Procese-verbale",other:"Alte documente"};
+    const titleMap={all:"Toate documentele",offers:"Oferte și prezentări",contracts:"Contracte",financial:"Documente financiare",warranties:"Certificate de garanție",protocols:"Procese-verbale",other:"Alte documente"};
     $("docListTitle").textContent=titleMap[docCategoryFilter]||titleMap.all;
     $("docListCount").textContent=rows.length+" înregistrări";
     const statusText=value=>({generated:"Generat",uploaded:"Încărcat",verified:"Verificat",acceptata:"Acceptată",activa:"Activă",expirata:"Expirată",pregatire:"În pregătire",anulata:"Anulată"})[value]||value||"—";
