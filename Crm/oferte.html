@@ -848,7 +848,7 @@ document.getElementById('list').addEventListener('click',async ev=>{const b=ev.t
  const quoteParam=new URLSearchParams(location.search).get('quote');if(quoteParam){const target=document.querySelector('[data-quote-id="'+quoteParam+'"]');if(target){await markOfferViewed(quoteParam);target.scrollIntoView({behavior:'smooth',block:'start'});target.style.borderColor='#e30613';target.style.boxShadow='0 0 0 3px rgba(227,6,19,.12)';}}
 }catch(e){root.innerHTML='<div class="wrap err" style="padding:28px"><strong>Registrul nu a putut fi încărcat.</strong><p>'+esc(e.message||e)+'</p><button type="button" id="retryOffers" class="btn vmx-refresh-button" aria-label="Actualizează registrul de oferte"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 18.8 6.2L20 7"/><path d="M18.4 15A7.5 7.5 0 0 1 5.2 17.8L4 17"/></svg><span>Actualizează</span></button></div>';document.getElementById('retryOffers')?.addEventListener('click',()=>location.reload())}})();
 </script><script src="components/persistent-nav.js?v=20261220-module-badges1"></script>
-<script src="action-icons.js?v=20261221-refresh-icon1" defer></script>
+<script src="action-icons.js?v=20261221-refresh-icon2" defer></script>
 <link rel="stylesheet" href="ui-components.css?v=20261206-2">
 
 <style id="offer-stage-icons-single">
