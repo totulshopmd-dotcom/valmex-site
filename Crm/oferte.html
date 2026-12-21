@@ -677,7 +677,7 @@ async function archiveOfferWithChoice(q,button){
   const docs=(documentRows.data||[]).filter(d=>d.metadata?.quotation_code===q.quotation_code||chainIds.includes(d.metadata?.quotation_id)||String(d.file_name||'').startsWith(q.quotation_code+'-')).length;
   const stats={otherOffers:otherOffers.count||0,projects:projectRows.count||0,documents:docs,contracts:contractRows.count||0,reminders:reminderRows.count||0};
   const choice=await showOfferArchiveChoice(q,stats);
-  if(!choice)return;
+  if(!choice){button.disabled=false;return;}
   const {data,error}=await db.rpc('archive_crm_offer',{p_quotation_id:q.id,p_archive_client:choice==='client'});
   if(error)throw error;
   const code=q.quotation_code;
