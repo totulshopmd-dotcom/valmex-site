@@ -702,7 +702,7 @@ function loadArchived(id){
  const r=getArchive().find(x=>x.id===id);if(!r)return;
  const archivedState=r.state||{};
  Object.assign(state,stateDefaults(),archivedState);
- if(Number(archivedState.scopeOptionsVersion)<2)state.scopeOptionsVersion=0;
+ const archivedScopeVersion=Number(archivedState.scopeOptionsVersion);if(!Number.isFinite(archivedScopeVersion)||archivedScopeVersion<2)state.scopeOptionsVersion=0;
  if(r.state&&r.state.masonryHeightCm===undefined&&r.state.masonryHeight!==undefined)state.masonryHeightCm=Math.round(Number(r.state.masonryHeight)*100/20)*20;
  if(r.state&&r.state.masonryLaborRate!==undefined&&r.state.masonryHeightCm===undefined)alert('Ofertă veche: verifică tariful de manoperă la zidărie. Versiunea veche folosea lei/m².');
  finalView();
@@ -723,7 +723,7 @@ async function exportArchived(id,kind){
  const r=getArchive().find(x=>x.id===id);if(!r)return;
  const old={...state},archivedState=r.state||{};
  Object.assign(state,stateDefaults(),archivedState);
- if(Number(archivedState.scopeOptionsVersion)<2)state.scopeOptionsVersion=0;
+ const archivedScopeVersion=Number(archivedState.scopeOptionsVersion);if(!Number.isFinite(archivedScopeVersion)||archivedScopeVersion<2)state.scopeOptionsVersion=0;
  try{await makePdf(kind);}finally{Object.assign(state,old);}
 }
 
