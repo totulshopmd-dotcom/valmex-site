@@ -816,7 +816,7 @@ async function makePrintdocBlob(){
    wrap.replaceChildren(styles,clone);
    window.VALMEX_PDF_APPLY_STANDARD(clone);
    const pageBodyPx=Math.round(1123*253/297);
-   if(clone.scrollHeight>pageBodyPx&&typeof window.VALMEX_PDF_COMPACT_CONTENT==='function')window.VALMEX_PDF_COMPACT_CONTENT(clone,pageBodyPx);
+   if(clone.scrollHeight>pageBodyPx&&clone.scrollHeight<pageBodyPx*1.12&&typeof window.VALMEX_PDF_COMPACT_CONTENT==='function')window.VALMEX_PDF_COMPACT_CONTENT(clone,pageBodyPx);
    await window.VALMEX_PDF_WAIT_FOR_IMAGES(clone);
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const renderHeight=Math.max(180,Math.ceil(clone.scrollHeight||clone.getBoundingClientRect().height||0));
