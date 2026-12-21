@@ -51,17 +51,17 @@
   global.VALMEX_PDF_DRAW_PAGE_CHROME = function (pdf, pageNumber, pageCount) {
     if (!pdf) throw new Error("Motorul PDF VALMEX nu este disponibil.");
     const left = 10, right = 200, ink = [23, 23, 23], muted = [102, 102, 102], red = [227, 6, 19], line = [220, 223, 228];
-    try { pdf.addImage(ICON_DATA, "PNG", left, 10, 14, 14); } catch (e) { console.warn("Iconul VALMEX nu a putut fi inserat în antet:", e); }
+    try { pdf.addImage(ICON_DATA, "PNG", left, 9.5, 15, 15); } catch (e) { console.warn("Iconul VALMEX nu a putut fi inserat în antet:", e); }
     pdf.setTextColor(...ink); pdf.setFont("helvetica", "bold"); pdf.setFontSize(16);
-    pdf.text("VAL", left + 17, 15.8);
+    pdf.text("VAL", left + 17, 16.2);
     const valWidth = pdf.getTextWidth("VAL");
-    pdf.setTextColor(...red); pdf.text("MEX", left + 17 + valWidth, 15.8);
-    pdf.setTextColor(...muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(6.8);
-    pdf.text("ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE", left + 17, 21.5);
-    pdf.text("valmex.md", right, 10.5, { align: "right" });
-    pdf.text("+373 780 26212", right, 16, { align: "right" });
-    pdf.text("Valmex.md@gmail.com", right, 21.5, { align: "right" });
-    pdf.setDrawColor(...red); pdf.setLineWidth(0.65); pdf.line(left, 27.7, right, 27.7);
+    pdf.setTextColor(...red); pdf.text("MEX", left + 17 + valWidth, 16.2);
+    pdf.setTextColor(...muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.2);
+    pdf.text("ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE", left + 17, 23.2);
+    pdf.text("valmex.md", right, 10.8, { align: "right" });
+    pdf.text("+373 780 26212", right, 17.0, { align: "right" });
+    pdf.text("Valmex.md@gmail.com", right, 23.2, { align: "right" });
+    pdf.setDrawColor(...red); pdf.setLineWidth(0.65); pdf.line(left, 30.5, right, 30.5);
     pdf.setDrawColor(...line); pdf.setLineWidth(0.25); pdf.line(left, 285, right, 285);
     pdf.setTextColor(...muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(6.8);
     pdf.text("VALMEX.MD · +373 780 26212 · Valmex.md@gmail.com", left, 290);
@@ -72,14 +72,20 @@
      When a page begins inside a table, the table's thead is repeated at the top. */
   global.VALMEX_PDF_SPLIT_CANVAS = function (canvas, root, pageBodyHeightMm) {
     if (!canvas || !root) throw new Error("Randarea PDF VALMEX nu este disponibilă.");
-    const pageHeight = Math.max(100, Math.ceil(canvas.width * (Number(pageBodyHeightMm) || 242) / 210));
+    const pageHeight = Math.max(100, Math.ceil(canvas.width * (Number(pageBodyHeightMm) || 240) / 210));
     const rect = root.getBoundingClientRect();
     const scale = canvas.width / Math.max(1, rect.width || 794);
     const breakpoints = [];
+    const addBreakpoint = function (y) {
+      const value = Math.round(Number(y) * scale);
+      if (value > 2 && value < canvas.height - 2) breakpoints.push(value);
+    };
+    /* Record both edges of blocks. If a paragraph or table row cannot fit at the
+       bottom of a page, the next page starts before that block instead of cutting it. */
     root.querySelectorAll("tr,[data-valmex-pdf-keep],h1,h2,h3,p,.signature,footer").forEach(function (node) {
       const r = node.getBoundingClientRect();
-      const y = Math.round((r.bottom - rect.top) * scale);
-      if (y > 0 && y < canvas.height) breakpoints.push(y);
+      addBreakpoint(r.top - rect.top);
+      addBreakpoint(r.bottom - rect.top);
     });
     const tables = Array.from(root.querySelectorAll("table")).map(function (table) {
       const tableRect = table.getBoundingClientRect();
@@ -95,13 +101,6 @@
         headHeight: Math.max(1, Math.round(headRect.height * scale))
       };
     }).filter(Boolean);
-    const sectionStarts = Array.from(root.querySelectorAll(".pdf-sheet"))
-      .filter(function (section) { return section !== root; })
-      .map(function (section) {
-        return Math.round((section.getBoundingClientRect().top - rect.top) * scale);
-      })
-      .filter(function (y) { return y > 2 && y < canvas.height - 2; })
-      .sort(function (a, b) { return a - b; });
     const pages = [];
     let sourceY = 0, guard = 0;
     while (sourceY < canvas.height - 2 && guard++ < 100) {
@@ -112,24 +111,19 @@
       const available = Math.max(100, pageHeight - repeatedHeadHeight);
       const nominalEnd = Math.min(canvas.height, sourceY + available);
       let endY = nominalEnd;
-      /* A new PDF section starts on a fresh page when it can fit there.
-         Never pull the beginning of the materials appendix into the previous offer page. */
-      const nextSectionStart = sectionStarts.find(function (y) {
-        return y > sourceY + 24 && y <= nominalEnd;
-      });
-      if (nextSectionStart) {
-        endY = nextSectionStart;
-      } else if (nominalEnd < canvas.height) {
-        const lowerBound = sourceY + available * 0.68;
+      if (nominalEnd < canvas.height) {
+        const lowerBound = sourceY + available * 0.62;
         const safe = breakpoints.filter(function (y) { return y >= lowerBound && y <= nominalEnd; });
         if (safe.length) endY = Math.max.apply(null, safe);
       }
       if (endY <= sourceY + 2) endY = nominalEnd;
       const bodyHeight = Math.max(1, endY - sourceY);
       const page = document.createElement("canvas");
-      page.width = canvas.width; page.height = repeatedHeadHeight + bodyHeight;
+      page.width = canvas.width;
+      page.height = repeatedHeadHeight + bodyHeight;
       const ctx = page.getContext("2d");
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, page.width, page.height);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, page.width, page.height);
       if (activeTable && repeatedHeadHeight > 0) {
         ctx.drawImage(canvas, activeTable.left, activeTable.headTop, activeTable.width, activeTable.headHeight,
           activeTable.left, 0, activeTable.width, repeatedHeadHeight);
@@ -184,84 +178,171 @@
     if (typeof global.html2canvas !== "function" || !global.jspdf || typeof global.jspdf.jsPDF !== "function") {
       throw new Error("Bibliotecile de generare PDF nu sunt încărcate.");
     }
+    const pageBodyHeightMm = 240;
+    const bodyLimit = Math.round(1123 * pageBodyHeightMm / 297);
     const holder = document.createElement("div");
-    holder.style.cssText = "position:fixed;left:0;top:0;width:794px;max-width:794px;margin:0;padding:0;background:#fff;color:#202124;z-index:2147483646;pointer-events:none;overflow:visible";
-    const clone = source.cloneNode(true);
-    clone.classList.add("pdf-sheet");
-    clone.querySelectorAll("[data-valmex-pdf-brand],footer").forEach(function (node) { node.remove(); });
-    clone.querySelectorAll("article").forEach(function (article) {
-      article.style.minHeight = "0"; article.style.height = "auto"; article.style.maxHeight = "none";
-      article.style.paddingTop = "0"; article.style.overflow = "visible";
-    });
-    clone.style.boxSizing = "border-box";
-    clone.style.width = "794px"; clone.style.maxWidth = "794px";
-    clone.style.height = "auto"; clone.style.minHeight = "0"; clone.style.maxHeight = "none";
-    clone.style.margin = "0"; clone.style.paddingTop = "0";
-    clone.style.background = "#fff"; clone.style.overflow = "visible";
-    holder.appendChild(clone); document.body.appendChild(holder);
-    try {
-      global.VALMEX_PDF_APPLY_STANDARD(clone);
-      await global.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
-      await new Promise(function (resolve) { requestAnimationFrame(function () { requestAnimationFrame(resolve); }); });
-      const bodyLimit = Math.round(1123 * 242 / 297);
-      const contentSections = Array.from(clone.querySelectorAll(".pdf-sheet"))
-        .filter(function (section) { return section !== clone; });
-      if (contentSections.length) {
-        contentSections.forEach(function (section) {
-          section.style.setProperty("height", "auto", "important");
-          section.style.setProperty("min-height", "0", "important");
-          section.style.setProperty("max-height", "none", "important");
-          section.style.setProperty("overflow", "visible", "important");
-          const sectionHeight = Math.max(
-            Number(section.scrollHeight) || 0,
-            Math.ceil(section.getBoundingClientRect().height || 0)
-          );
-          if (sectionHeight > bodyLimit && typeof global.VALMEX_PDF_COMPACT_CONTENT === "function") {
-            global.VALMEX_PDF_COMPACT_CONTENT(section, bodyLimit);
-          }
-        });
-      } else if (clone.scrollHeight > bodyLimit && typeof global.VALMEX_PDF_COMPACT_CONTENT === "function") {
-        global.VALMEX_PDF_COMPACT_CONTENT(clone, bodyLimit);
-      }
-      const cloneRect = clone.getBoundingClientRect();
-      const lastContentBottom = Array.from(clone.children).reduce(function (bottom, child) {
-        return Math.max(bottom, Math.ceil(child.getBoundingClientRect().bottom - cloneRect.top));
-      }, 0);
-      const height = Math.max(
-        120,
-        Number(clone.scrollHeight) || 0,
-        Math.ceil(clone.getBoundingClientRect().height || 0),
-        lastContentBottom
-      );
-      const canvas = await global.html2canvas(holder, {
-        scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#fff", logging: false,
-        width: 794, height: height + 4, windowWidth: 794, windowHeight: height + 4,
-        scrollX: 0, scrollY: 0, imageTimeout: 15000
-      });
-      if (!canvas || canvas.width < 300 || canvas.height < 80) throw new Error("Documentul nu a putut fi randat pentru PDF.");
-      const pages = global.VALMEX_PDF_SPLIT_CANVAS(canvas, clone, 242);
-      canvas.width = 1; canvas.height = 1;
-      const visiblePages = [];
-      pages.forEach(function (page) {
-        const ctx = page.getContext("2d", { willReadFrequently: true });
-        let ink = false;
-        if (ctx) {
-          const data = ctx.getImageData(0, 0, page.width, page.height).data;
-          for (let i = 0; i < data.length; i += 4 * 32) {
-            if (data[i + 3] > 0 && (data[i] < 242 || data[i + 1] < 242 || data[i + 2] < 242)) { ink = true; break; }
-          }
+    holder.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;max-width:794px;margin:0;padding:0;background:#fff;color:#202124;z-index:2147483646;pointer-events:none;overflow:visible";
+    document.body.appendChild(holder);
+    const sourceSections = source.matches && source.matches(".pdf-sheet")
+      ? [source]
+      : Array.from(source.querySelectorAll ? source.querySelectorAll(".pdf-sheet") : []);
+    const inputs = sourceSections.length ? sourceSections : [source];
+    const pageParts = [];
+    const hasInk = function (canvas) {
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return false;
+      const sample = document.createElement("canvas");
+      sample.width = 96; sample.height = 128;
+      const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
+      if (!sampleCtx) return false;
+      sampleCtx.fillStyle = "#fff";
+      sampleCtx.fillRect(0, 0, sample.width, sample.height);
+      sampleCtx.drawImage(canvas, 0, 0, sample.width, sample.height);
+      const pixels = sampleCtx.getImageData(0, 0, sample.width, sample.height).data;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] > 0 && (pixels[i] < 242 || pixels[i + 1] < 242 || pixels[i + 2] < 242)) {
+          sample.width = 1; sample.height = 1;
+          return true;
         }
-        if (ink) visiblePages.push(page); else { page.width = 1; page.height = 1; }
-      });
-      if (!visiblePages.length) throw new Error("Documentul PDF nu conține pagini cu informație.");
+      }
+      sample.width = 1; sample.height = 1;
+      return false;
+    };
+    try {
+      for (let sectionIndex = 0; sectionIndex < inputs.length; sectionIndex++) {
+        const clone = inputs[sectionIndex].cloneNode(true);
+        if (clone.matches && clone.matches("[data-valmex-pdf-brand],footer")) clone.remove();
+        clone.querySelectorAll("[data-valmex-pdf-brand],footer").forEach(function (node) { node.remove(); });
+        clone.classList.add("pdf-sheet");
+        clone.style.setProperty("box-sizing", "border-box", "important");
+        clone.style.setProperty("display", "block", "important");
+        clone.style.setProperty("visibility", "visible", "important");
+        clone.style.setProperty("position", "relative", "important");
+        clone.style.setProperty("width", "794px", "important");
+        clone.style.setProperty("max-width", "794px", "important");
+        clone.style.setProperty("height", "auto", "important");
+        clone.style.setProperty("min-height", "0", "important");
+        clone.style.setProperty("max-height", "none", "important");
+        clone.style.setProperty("margin", "0", "important");
+        clone.style.setProperty("padding-top", "0", "important");
+        clone.style.setProperty("overflow", "visible", "important");
+        clone.style.setProperty("background", "#fff", "important");
+        clone.style.setProperty("break-after", "auto", "important");
+        clone.style.setProperty("page-break-after", "auto", "important");
+        clone.querySelectorAll("article").forEach(function (article) {
+          article.style.setProperty("height", "auto", "important");
+          article.style.setProperty("min-height", "0", "important");
+          article.style.setProperty("max-height", "none", "important");
+          article.style.setProperty("overflow", "visible", "important");
+        });
+        clone.querySelectorAll("p").forEach(function (paragraph) {
+          paragraph.style.setProperty("display", "block", "important");
+          paragraph.style.setProperty("height", "auto", "important");
+          paragraph.style.setProperty("min-height", "0", "important");
+          paragraph.style.setProperty("max-height", "none", "important");
+          paragraph.style.setProperty("overflow", "visible", "important");
+          paragraph.style.setProperty("white-space", "normal", "important");
+          paragraph.style.setProperty("-webkit-line-clamp", "unset", "important");
+          paragraph.style.setProperty("text-overflow", "clip", "important");
+        });
+        if (/NECESAR.*MATERIALE/i.test(String(clone.querySelector("h1")?.textContent || ""))) {
+          clone.classList.add("materials-sheet");
+          const heading = clone.querySelector("h1");
+          if (heading) {
+            heading.style.setProperty("border", "0", "important");
+            heading.style.setProperty("background", "transparent", "important");
+            heading.style.setProperty("box-shadow", "none", "important");
+            heading.style.setProperty("padding", "0", "important");
+            heading.style.setProperty("margin", "0 0 10px", "important");
+            heading.style.setProperty("line-height", "1.2", "important");
+          }
+          clone.querySelectorAll("table").forEach(function (table) {
+            table.style.setProperty("width", "100%", "important");
+            table.style.setProperty("table-layout", "fixed", "important");
+            table.style.setProperty("font-size", "9px", "important");
+            table.style.setProperty("line-height", "1.12", "important");
+            const oldCols = table.querySelector("colgroup");
+            if (oldCols) oldCols.remove();
+            const colgroup = document.createElement("colgroup");
+            [36, 8, 42, 14].forEach(function (width) {
+              const col = document.createElement("col");
+              col.style.width = width + "%";
+              colgroup.appendChild(col);
+            });
+            table.insertBefore(colgroup, table.firstChild);
+            table.querySelectorAll("th,td").forEach(function (cell) {
+              cell.style.setProperty("padding", "3px 5px", "important");
+              cell.style.setProperty("line-height", "1.12", "important");
+              cell.style.setProperty("overflow-wrap", "anywhere", "important");
+              cell.style.setProperty("vertical-align", "top", "important");
+            });
+            table.querySelectorAll("td small").forEach(function (small) {
+              small.style.setProperty("font-size", "8.5px", "important");
+              small.style.setProperty("line-height", "1.15", "important");
+            });
+          });
+          clone.querySelectorAll("p").forEach(function (paragraph) {
+            paragraph.style.setProperty("font-size", "8.5px", "important");
+            paragraph.style.setProperty("line-height", "1.25", "important");
+            paragraph.style.setProperty("margin", "5px 0 0", "important");
+            paragraph.style.setProperty("overflow", "visible", "important");
+            paragraph.style.setProperty("max-height", "none", "important");
+          });
+        }
+        holder.replaceChildren(clone);
+        global.VALMEX_PDF_APPLY_STANDARD(clone);
+        await global.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
+        await new Promise(function (resolve) {
+          requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+        });
+        let heightInfo = function () {
+          const rootRect = clone.getBoundingClientRect();
+          let maxBottom = Math.max(
+            Number(clone.scrollHeight) || 0,
+            Number(clone.offsetHeight) || 0,
+            Math.ceil(rootRect.height || 0)
+          );
+          clone.querySelectorAll("*").forEach(function (node) {
+            const r = node.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) maxBottom = Math.max(maxBottom, Math.ceil(r.bottom - rootRect.top));
+          });
+          return maxBottom;
+        };
+        let cssHeight = heightInfo();
+        if (cssHeight > bodyLimit && typeof global.VALMEX_PDF_COMPACT_CONTENT === "function") {
+          global.VALMEX_PDF_COMPACT_CONTENT(clone, bodyLimit);
+          await new Promise(function (resolve) {
+            requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+          });
+          cssHeight = heightInfo();
+        }
+        cssHeight = Math.max(120, cssHeight + 24);
+        const canvas = await global.html2canvas(clone, {
+          scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#fff", logging: false,
+          width: 794, height: cssHeight, windowWidth: 794, windowHeight: Math.max(600, cssHeight),
+          scrollX: 0, scrollY: 0, imageTimeout: 15000
+        });
+        if (!canvas || canvas.width < 300 || canvas.height < 80) {
+          throw new Error("Secțiunea " + (sectionIndex + 1) + " nu a putut fi randată pentru PDF.");
+        }
+        const slices = global.VALMEX_PDF_SPLIT_CANVAS(canvas, clone, pageBodyHeightMm);
+        canvas.width = 1; canvas.height = 1;
+        slices.forEach(function (slice) {
+          if (hasInk(slice)) pageParts.push(slice);
+          else { slice.width = 1; slice.height = 1; }
+        });
+        if (!pageParts.length) throw new Error("Documentul PDF nu conține pagini cu informație.");
+      }
+      if (!pageParts.length) throw new Error("Documentul PDF nu conține pagini cu informație.");
       const JsPDF = global.jspdf.jsPDF;
       const pdf = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
-      const total = visiblePages.length;
-      visiblePages.forEach(function (page, index) {
+      const total = pageParts.length;
+      pageParts.forEach(function (page, index) {
         if (index > 0) pdf.addPage("a4", "portrait");
         global.VALMEX_PDF_DRAW_PAGE_CHROME(pdf, index + 1, total);
         const renderedHeight = page.height * 210 / page.width;
-        pdf.addImage(page.toDataURL("image/jpeg", 0.98), "JPEG", 0, 33, 210, Math.min(252, renderedHeight), undefined, "FAST");
+        pdf.addImage(page.toDataURL("image/jpeg", 0.98), "JPEG", 0, 35,
+          210, Math.min(pageBodyHeightMm, renderedHeight), undefined, "FAST");
         page.width = 1; page.height = 1;
       });
       const blob = pdf.output("blob");
