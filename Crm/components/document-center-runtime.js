@@ -753,6 +753,7 @@
    async function makePdf(html,category,number,extra={},prepare=null){
     if(pdfGenerationInProgress)throw Error("Un alt document PDF se generează deja. Așteaptă finalizarea acestuia.");
     if(!window.html2canvas||!window.jspdf?.jsPDF)throw Error("Componentele de randare PDF nu s-au încărcat. Reîncarcă modulul Documente.");
+    if(typeof window.VALMEX_PDF_DRAW_PAGE_CHROME!=="function"||typeof window.VALMEX_PDF_SPLIT_CANVAS!=="function")throw Error("Standardul comun de paginare VALMEX nu s-a încărcat. Reîncarcă modulul Documente.");
     pdfGenerationInProgress=true;
     const surface=createPdfRenderSurface(addValmexPdfIcon(html));
     const {holder}=surface;
@@ -763,23 +764,46 @@
      const target=holder.firstElementChild;
      if(!target)throw Error("Conținutul documentului lipsește.");
      if(typeof window.VALMEX_PDF_APPLY_STANDARD==="function")window.VALMEX_PDF_APPLY_STANDARD(target);
-     const targetHeight=Math.max(1123,Math.ceil(target.scrollHeight||target.getBoundingClientRect().height||1123));
+     const hasFixedLanguagePages=target.querySelectorAll(".warranty-page").length>0;
+     if(!hasFixedLanguagePages){
+      target.querySelectorAll("[data-valmex-pdf-brand],footer").forEach(node=>node.remove());
+      target.style.minHeight="0";target.style.height="auto";target.style.maxHeight="none";target.style.overflow="visible";
+      const bodyLimit=Math.round(1123*253/297);
+      if(target.scrollHeight>bodyLimit&&target.scrollHeight<bodyLimit*1.12&&typeof window.VALMEX_PDF_COMPACT_CONTENT==="function"){
+       window.VALMEX_PDF_COMPACT_CONTENT(target,bodyLimit);
+      }
+     }
+     const targetHeight=Math.max(80,Math.ceil(target.scrollHeight||target.getBoundingClientRect().height||80));
      const canvas=await window.html2canvas(target,{scale:2,useCORS:true,allowTaint:false,backgroundColor:"#fff",logging:false,width:794,height:targetHeight,windowWidth:794,windowHeight:targetHeight,scrollX:0,scrollY:0,imageTimeout:15000});
      if(!canvas||!canvas.width||!canvas.height)throw Error("Conținutul documentului nu a putut fi randat.");
      if(!pdfCanvasHasContent(canvas))throw Error("Randarea a produs o pagină albă. Documentul nu a fost arhivat.");
      const JsPDF=window.jspdf.jsPDF,pdf=new JsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:false});
-     const pagePixelHeight=Math.max(1,Math.ceil(canvas.width*297/210));
-     const pageCount=Math.max(1,Math.ceil(Math.max(1,canvas.height-2)/pagePixelHeight));
-     for(let page=0;page<pageCount;page++){
-      const start=page*pagePixelHeight,height=Math.min(pagePixelHeight,canvas.height-start);
-      const slice=document.createElement("canvas");slice.width=canvas.width;slice.height=height;
-      slice.getContext("2d").drawImage(canvas,0,start,canvas.width,height,0,0,canvas.width,height);
-      if(page>0)pdf.addPage("a4","portrait");
-      const renderedHeight=height*210/canvas.width;
-      pdf.addImage(slice.toDataURL("image/jpeg",.98),"JPEG",0,0,210,renderedHeight,undefined,"FAST");
-      slice.width=1;slice.height=1;
+     let pageParts=[];
+     if(hasFixedLanguagePages){
+      const pagePixelHeight=Math.max(1,Math.ceil(canvas.width*297/210));
+      for(let start=0;start<canvas.height-2;start+=pagePixelHeight){
+       const height=Math.min(pagePixelHeight,canvas.height-start);
+       const slice=document.createElement("canvas");slice.width=canvas.width;slice.height=height;
+       slice.getContext("2d").drawImage(canvas,0,start,canvas.width,height,0,0,canvas.width,height);
+       if(pdfCanvasHasContent(slice))pageParts.push({canvas:slice,chrome:false});
+       else{slice.width=1;slice.height=1;}
+      }
+     }else{
+      pageParts=window.VALMEX_PDF_SPLIT_CANVAS(canvas,target,253).map(slice=>({canvas:slice,chrome:true})).filter(part=>{
+       const visible=pdfCanvasHasContent(part.canvas);if(!visible){part.canvas.width=1;part.canvas.height=1;}return visible;
+      });
      }
      canvas.width=1;canvas.height=1;
+     if(!pageParts.length)throw Error("Documentul nu conține pagini care pot fi arhivate.");
+     const pageCount=pageParts.length;
+     pageParts.forEach((part,index)=>{
+      if(index>0)pdf.addPage("a4","portrait");
+      const pageCanvas=part.canvas;
+      if(part.chrome)window.VALMEX_PDF_DRAW_PAGE_CHROME(pdf,index+1,pageCount);
+      const renderedHeight=pageCanvas.height*210/pageCanvas.width;
+      pdf.addImage(pageCanvas.toDataURL("image/jpeg",.98),"JPEG",0,part.chrome?30:0,210,Math.min(part.chrome?253:297,renderedHeight),undefined,"FAST");
+      pageCanvas.width=1;pageCanvas.height=1;
+     });
      if(pdf.internal.getNumberOfPages()!==pageCount)throw Error("Numărul paginilor PDF nu corespunde randării.");
      const blob=pdf.output("blob");
      if(!blob||blob.size<1500)throw Error("PDF-ul generat este incomplet.");
