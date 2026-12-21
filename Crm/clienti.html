@@ -165,6 +165,7 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
 </div>
 <div class="overlay" id="deleteConfirmOverlay"><section class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle"><div class="modalhead"><h2 id="deleteConfirmTitle">Confirmare ștergere</h2></div><p id="deleteConfirmText">Doriți să ștergeți acest client?</p><div class="confirm-actions"><button type="button" class="btn secondary" id="deleteCancelBtn">Anulează</button><button type="button" class="btn danger" id="deleteYesBtn">Da, șterge</button></div></section></div>
 
+<script src="client-match.js?v=20261221-client-match1"></script>
 <script>
 const SUPABASE_URL = "https://qejnbbzhpvfjeqzwotwt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov";
@@ -411,6 +412,19 @@ $("clientForm").addEventListener("submit", async event => {
 
   if (!payload.first_name || !payload.last_name || !payload.phone) {
     feedback("Completează prenumele, numele și telefonul."); return;
+  }
+
+  if (!id) {
+    if (!window.VALMEX_CLIENT_MATCH) { feedback("Verificarea clienților existenți nu este disponibilă. Reîncarcă pagina."); return; }
+    const match = await window.VALMEX_CLIENT_MATCH.resolve(db, payload);
+    if (match.action === "error") { feedback(match.error.message); return; }
+    if (match.action === "cancel") return;
+    if (match.action === "existing") {
+      closeModal();
+      openModal(match.client);
+      feedback("Fișa existentă " + match.client.client_code + " a fost selectată. Nu am creat un client duplicat.");
+      return;
+    }
   }
 
   $("saveBtn").disabled = true;
