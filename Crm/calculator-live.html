@@ -1193,7 +1193,7 @@ async function uploadVisualPresentationPdf(result,presentationPdf,clientNameOver
  if(userError||!user)throw new Error('Sesiunea CRM a expirat. Autentifică-te din nou.');
  await validateGeneratedPdf(presentationPdf,'Prezentarea vizuală VALMEX');
  const fileName=buildOfferPdfFilename('presentation',result.quotation_code,clientNameOverride);
- const path=\`clients/\${result.client_id}/projects/\${result.project_id}/\${result.quotation_code}-prezentare-valmex.pdf\`;
+ const path='clients/'+result.client_id+'/projects/'+result.project_id+'/'+result.quotation_code+'-prezentare-valmex.pdf';
  const {error:uploadError}=await crmDb.storage.from('valmex-clienti').upload(path,presentationPdf,{contentType:'application/pdf',upsert:true});
  if(uploadError)throw new Error('Prezentarea vizuală nu a putut fi încărcată: '+uploadError.message);
  await verifyStoredPdf('valmex-clienti',path,'Prezentarea vizuală VALMEX');
