@@ -111,11 +111,48 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
   <button class="next hidden" id="continue">Continuă →</button>
 </footer>
 </div>
-<script src="../supabase/functions/valmex-chat-api/calculation-engine.js?v=20261221-eave-cladding-pricing-v4"></script>
+<script src="../supabase/functions/valmex-chat-api/calculation-engine.js?v=20261221-promotional-gifts-v1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const SETTINGS_KEY='valmex_live_settings_v2';
-const DEFAULT_SETTINGS={roofTariffs:[1250,1350,1450,1600],laborSalePerM2:300,eaveCladdingLaborPerMl:150,tileCost:136,accessoriesPercent:35,laborCost:300,consumables:10000,woodCostPerM3:6800,beamCostPerM3:4000,beamWidth:0.2,beamHeight:0.2,blockLengthCm:40,blockHeightCm:20,blockThicknessCm:20,blockWastePercent:0,masonryLaborPerM3:1600,blockPrice:0,concretePriceDefault:4000,pumpCostDefault:0,slabOtherCostDefault:0,commission:{6:7.5,10:11.5,12:13.5}};
+const DEFAULT_PROMOTION_GIFTS=[
+ {id:'eave_cladding',label:'Șandrama cadou',formula:'eave_cladding',active:true},
+ {id:'wood',label:'Lemnul cadou',formula:'wood',active:true},
+ {id:'drainage',label:'Sistemul de scurgere cadou',formula:'drainage',active:true}
+];
+function normalizePromotionGifts(value){
+ const source=Array.isArray(value)?value:DEFAULT_PROMOTION_GIFTS;
+ const defaults=new Map(DEFAULT_PROMOTION_GIFTS.map(item=>[item.id,item]));
+ const seen=new Set(),usedFormulas=new Set();
+ return source.filter(item=>{
+  if(!item)return false;
+  const id=String(item.id||''),formula=String(item.formula||defaults.get(id)?.formula||'');
+  const builtIn=defaults.has(id);
+  if(!/^[a-z0-9_]{2,64}$/i.test(id)||seen.has(id))return false;
+  if(builtIn&&formula!==defaults.get(id).formula)return false;
+  if(!builtIn&&formula!=='fixed_value')return false;
+  if(formula!=='fixed_value'&&usedFormulas.has(formula))return false;
+  seen.add(id);usedFormulas.add(formula);return true;
+ }).map(item=>{
+  const id=String(item.id),base=defaults.get(id),formula=base?base.formula:String(item.formula);
+  const label=String(item.label||(base&&base.label)||'Cadou promoțional').trim().slice(0,70);
+  const normalized={id,formula,label:label||(base&&base.label)||'Cadou promoțional',active:item.active!==false};
+  if(formula==='fixed_value'){
+   normalized.clientValue=Math.max(0,Number(item.clientValue)||0);
+   normalized.internalCost=Math.max(0,Number(item.internalCost)||0);
+  }
+  return normalized;
+ });
+}
+function promotionGiftCardHtml(item){
+ const id=esc(item.id),fixed=item.formula==='fixed_value';
+ return '<div class="field" style="border:1px solid #e5e7eb;border-radius:9px;padding:10px">'+
+  '<label for="promotion_label_'+id+'">Denumire afișată: '+id+'</label>'+
+  '<input id="promotion_label_'+id+'" type="text" maxlength="70" value="'+esc(item.label)+'">'+
+  (fixed?'<div class="fields" style="margin-top:8px"><div class="field"><label>Valoare avantaj client (lei)</label><input id="promotion_value_'+id+'" type="number" min="0.01" step="0.01" value="'+Number(item.clientValue||0)+'"></div><div class="field"><label>Cost intern (lei)</label><input id="promotion_cost_'+id+'" type="number" min="0" step="0.01" value="'+Number(item.internalCost||0)+'"></div></div>':'')+
+  '<label style="display:flex;align-items:center;gap:8px;margin-top:9px"><input id="promotion_active_'+id+'" type="checkbox" '+(item.active?'checked':'')+' style="width:18px;height:18px;accent-color:#e30613"> Activă în lista de promoții</label></div>';
+}
+const DEFAULT_SETTINGS={roofTariffs:[1250,1350,1450,1600],laborSalePerM2:300,eaveCladdingLaborPerMl:150,tileCost:136,accessoriesPercent:35,laborCost:300,consumables:10000,woodCostPerM3:6800,beamCostPerM3:4000,beamWidth:0.2,beamHeight:0.2,blockLengthCm:40,blockHeightCm:20,blockThicknessCm:20,blockWastePercent:0,masonryLaborPerM3:1600,blockPrice:0,concretePriceDefault:4000,pumpCostDefault:0,slabOtherCostDefault:0,commission:{6:7.5,10:11.5,12:13.5},promotionGifts:DEFAULT_PROMOTION_GIFTS};
 function loadSettings(){
  const fallback={...DEFAULT_SETTINGS,roofTariffs:[...DEFAULT_SETTINGS.roofTariffs],commission:{...DEFAULT_SETTINGS.commission}};
  try{
@@ -126,8 +163,9 @@ function loadSettings(){
   if(!Array.isArray(x.roofTariffs)||x.roofTariffs.length!==4||x.roofTariffs.some(v=>!Number.isFinite(Number(v))||Number(v)<=0))merged.roofTariffs=[...DEFAULT_SETTINGS.roofTariffs];
   else merged.roofTariffs=x.roofTariffs.map(Number);
   merged.commission={...DEFAULT_SETTINGS.commission,...(x.commission&&typeof x.commission==='object'?Object.fromEntries(Object.entries(x.commission).filter(([k])=>['6','10','12'].includes(k))):{})};
+  merged.promotionGifts=normalizePromotionGifts(x.promotionGifts);
   for(const k of Object.keys(DEFAULT_SETTINGS)){
-   if(k==='roofTariffs'||k==='commission')continue;
+   if(k==='roofTariffs'||k==='commission'||k==='promotionGifts')continue;
    if(!Number.isFinite(Number(merged[k]))||Number(merged[k])<0)merged[k]=DEFAULT_SETTINGS[k];
    else merged[k]=Number(merged[k]);
   }
@@ -137,7 +175,7 @@ function loadSettings(){
 let settings=loadSettings();
 function saveSettings(){try{const stored={...settings};delete stored.materialCatalog;delete stored.materialCatalogLoadedAt;localStorage.setItem(SETTINGS_KEY,JSON.stringify(stored));return true}catch(e){alert('Setările nu au putut fi salvate în acest browser.');return false}}
 const state={
- type:'turnkey', scopeOptionsVersion:4, length:10,width:12, slopes:2,pitch:35,eave:.6,eaveCladding:'yes',woodIncluded:'yes',drainageRequired:'yes',beam:'no', buildingLevel:1,drainHeight:3.3,
+ type:'turnkey', scopeOptionsVersion:5, promoGifts:[],promoScopeRestore:{},promotionSnapshot:[],promotionSnapshotVersion:0, length:10,width:12, slopes:2,pitch:35,eave:.6,eaveCladding:'yes',woodIncluded:'yes',drainageRequired:'yes',beam:'no', buildingLevel:1,drainHeight:3.3,
  tile:'Kvadro 0,45 mm', tileNote:'Modelul și culoarea se aleg ulterior.', clientName:'', clientPhone:'', clientAddress:'', clientEmail:'',
  payment:'installments', months:36, payer:'valmex', price:1250,
  customPrice:1250, beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,
@@ -146,7 +184,7 @@ const state={
   firstPayment:0, hasAdvance:false, extraItems:[]
 };
 const history=[];
-function stateDefaults(){return {type:'turnkey',scopeOptionsVersion:4,length:10,width:12,slopes:2,pitch:35,eave:.6,eaveCladding:'yes',woodIncluded:'yes',drainageRequired:'yes',beam:'no',buildingLevel:1,drainHeight:3.3,tile:'Kvadro 0,45 mm',tileNote:'Modelul și culoarea se aleg ulterior.',clientName:'',clientPhone:'',clientAddress:'',clientEmail:'',payment:'installments',months:36,payer:'valmex',price:1250,customPrice:1250,beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,masonry:'no',masonryType:'walls',masonrySegments:[{length:0,heightCm:280}],masonryHeightCm:20,openingsArea:0,blockPrice:settings.blockPrice,masonryLaborRate:settings.masonryLaborPerM3,fronton:'no',frontonMaterial:'sheet',frontonOpeningsArea:0,slab:'no',slabThickness:0,concretePrice:settings.concretePriceDefault,pumpCost:settings.pumpCostDefault,slabOtherCost:settings.slabOtherCostDefault,firstPayment:0,hasAdvance:false,extraItems:[]};}
+function stateDefaults(){return {type:'turnkey',scopeOptionsVersion:5,promoGifts:[],promoScopeRestore:{},promotionSnapshot:[],promotionSnapshotVersion:0,length:10,width:12,slopes:2,pitch:35,eave:.6,eaveCladding:'yes',woodIncluded:'yes',drainageRequired:'yes',beam:'no',buildingLevel:1,drainHeight:3.3,tile:'Kvadro 0,45 mm',tileNote:'Modelul și culoarea se aleg ulterior.',clientName:'',clientPhone:'',clientAddress:'',clientEmail:'',payment:'installments',months:36,payer:'valmex',price:1250,customPrice:1250,beamWidth:settings.beamWidth,beamHeight:settings.beamHeight,masonry:'no',masonryType:'walls',masonrySegments:[{length:0,heightCm:280}],masonryHeightCm:20,openingsArea:0,blockPrice:settings.blockPrice,masonryLaborRate:settings.masonryLaborPerM3,fronton:'no',frontonMaterial:'sheet',frontonOpeningsArea:0,slab:'no',slabThickness:0,concretePrice:settings.concretePriceDefault,pumpCost:settings.pumpCostDefault,slabOtherCost:settings.slabOtherCostDefault,firstPayment:0,hasAdvance:false,extraItems:[]};}
 const steps=[
  {key:'type',q:'Ce tip de lucrare dorește clientul?',opts:[['turnkey','Acoperiș la cheie'],['install','Montare acoperiș'],['materials','Doar materiale']]},
  {key:'dimensions',q:'Care sunt dimensiunile casei?',hint:'Introdu dimensiunile în metri.',fields:[['length','Lungime (m)','number'],['width','Lățime (m)','number']]},
@@ -177,6 +215,7 @@ const steps=[
  {key:'clientPhone',q:'La ce număr de telefon contactăm clientul?',hint:'Prefixul +373 este fix. Introdu cele 8 cifre ale numărului din Republica Moldova.',input:'tel',placeholder:'XXXXXXXX'},
  {key:'clientAddress',q:'Unde se află obiectul lucrării?',hint:'Localitate și adresă. Acest câmp poate fi lăsat necompletat.',input:'text',placeholder:'Localitate, stradă...'},
  {key:'extras',q:'Lucrări suplimentare / nestandard',hint:'Adaugă orice lucrare sau material care nu apare în calculator. Fiecare poziție are descriere și preț fix în lei. Prețurile se adună automat la oferta finală.'},
+ {key:'promotions',q:'Aveți o ofertă promoțională activă?',hint:'Poți selecta simultan mai multe cadouri. Fiecare avantaj este calculat separat și scăzut din valoarea ofertei.'},
  {key:'confirm',q:'Verifică datele lucrării',hint:'Confirmă pentru a genera oferta clientului și calculul intern.'}
 ];
 let index=0, manualMode=false;
@@ -189,6 +228,54 @@ function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&
 function fmt(n){return Number(n||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function fmtPrecise(n){return Number(n||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:6})}
 function money(n){return fmt(n)+' lei'}
+function promoFormulaSelected(formula){
+ const selected=new Set(Array.isArray(state.promoGifts)?state.promoGifts.map(String):[]);
+ return (settings.promotionGifts||[]).some(item=>item.active!==false&&item.formula===formula&&selected.has(String(item.id)));
+}
+function syncPromotionScope(){
+ state.promoScopeRestore=state.promoScopeRestore&&typeof state.promoScopeRestore==='object'?state.promoScopeRestore:{};
+ [['eave_cladding','eaveCladding'],['wood','woodIncluded']].forEach(([formula,key])=>{
+  if(promoFormulaSelected(formula)){
+   if(state[key]!=='yes'){if(!Object.prototype.hasOwnProperty.call(state.promoScopeRestore,key))state.promoScopeRestore[key]=state[key]||'no';state[key]='yes';}
+  }else if(Object.prototype.hasOwnProperty.call(state.promoScopeRestore,key)){
+   state[key]=state.promoScopeRestore[key];delete state.promoScopeRestore[key];
+  }
+ });
+}
+function setPromotionAwareScopeChoice(key,formula,value){
+ state[key]=value;
+ if(promoFormulaSelected(formula)){
+  if(value==='no')state.promoScopeRestore[key]='no';
+  else delete state.promoScopeRestore[key];
+ }
+ syncPromotionScope();
+}
+function togglePromotionGift(id,checked){
+ const selected=new Set(Array.isArray(state.promoGifts)?state.promoGifts.map(String):[]);
+ if(checked)selected.add(String(id));else selected.delete(String(id));
+ state.promoGifts=Array.from(selected);
+ state.promotionSnapshot=[];state.promotionSnapshotVersion=0;
+ syncPromotionScope();
+ render();
+}
+function promoClientRows(c){
+ if(!c||!Array.isArray(c.promotionDetails)||!c.promotionDetails.length)return '';
+ return c.promotionDetails.map(item=>row('🎁 '+item.label,'Avantaj oferit: '+money(item.amount))).join('')+
+  row('Total avantaje promoționale',money(c.promotionTotal));
+}
+function promoInternalRows(c){
+ if(!c||!Array.isArray(c.promotionDetails)||!c.promotionDetails.length)return '';
+ let html='<h3 style="margin:10px 0 6px">🎁 Detalierea cadourilor promoționale</h3>';
+ c.promotionDetails.forEach(item=>{
+  html+=row('Cadou: '+item.label,'Avantaj acordat clientului '+money(item.amount)+' · cost intern '+money(item.internalCost));
+  (item.breakdown||[]).forEach(line=>{
+   html+=row(item.label+' · '+line.label,fmtPrecise(line.quantity)+' '+line.unit+' × '+fmt(line.unitPrice)+' lei = '+money(line.total)+
+    ' · cost intern '+fmt(line.internalUnitPrice)+' lei/unit. = '+money(line.internalTotal));
+  });
+ });
+ html+=row('Total avantaje promoționale',money(c.promotionTotal))+row('Cost intern total al cadourilor',money(c.promotionInternalCost));
+ return html;
+}
 function roofGeometry(){return VALMEX_CALC.roofGeometry(state)}
 function area(){return VALMEX_CALC.area(state)}
 function wood(){return VALMEX_CALC.wood(state)}
@@ -214,6 +301,22 @@ function render(){
   stepOptions.forEach(([v,label])=>html+=`<button class="option" data-value="${v}">${label}</button>`);
   html+='</div>';
  }
+ if(s.key==='promotions'){
+  syncPromotionScope();
+  const activeGifts=(settings.promotionGifts||[]).filter(item=>item.active!==false);
+  const selected=new Set((state.promoGifts||[]).map(String));
+  html+='<div class="panel" style="margin:0 0 12px;border-left:3px solid #e30613"><div style="font-size:17px;font-weight:800;margin-bottom:6px">🎁 Oferte promoționale</div><p class="note" style="margin:0">Selectarea unui cadou include automat componenta în lucrare. Dacă elimini cadoul, se restabilește alegerea anterioară privind includerea materialului.</p></div>';
+  if(activeGifts.length){
+   html+='<div class="options" style="gap:10px">';
+   activeGifts.forEach(item=>{
+    html+='<label class="panel" style="display:flex;align-items:center;gap:12px;margin:0;padding:14px;cursor:pointer;border-color:'+(selected.has(item.id)?'#e30613':'#e5e7eb')+'"><input type="checkbox" data-promo-gift="'+esc(item.id)+'" '+(selected.has(item.id)?'checked':'')+' style="width:20px;height:20px;accent-color:#e30613;flex:0 0 auto"><span style="font-weight:700">'+esc(item.label)+'</span></label>';
+   });
+   html+='</div>';
+  }else{
+   html+='<div class="panel"><strong>Nu există promoții active.</strong><p class="note">Oferta va fi calculată standard.</p></div>';
+  }
+  html+='<div class="summary" style="margin-top:12px">'+row('Promoții selectate',selected.size?selected.size+' cadou/cadouri':'Fără promoție – calcul standard')+'<p class="note">Valorile avantajelor se calculează la final, folosind cantitățile acoperișului și prețurile actuale din catalogul central.</p></div>';
+ }
  if(s.fields){
   if(s.key==='masonryData'&&state.masonryType!=='custom'){html+=`<div class="field" style="margin-bottom:14px"><label>Înălțime zidărie (cm)</label><select id="masonryHeightCm">${Array.from({length:25},(_,i)=>(i+1)*20).map(v=>`<option value="${v}" ${Number(state.masonryHeightCm)===v?'selected':''}>${v} cm</option>`).join('')}</select></div>`;}
   if(s.key==='masonryData'&&state.masonryType==='custom'){const segments=Array.isArray(state.masonrySegments)&&state.masonrySegments.length?state.masonrySegments:[{length:0,heightCm:280}];html+=`<div class="options" id="masonrySegmentRows">${segments.map((segment,i)=>`<div class="panel" style="margin:0"><strong>Suprafața ${i+1}</strong><div class="fields" style="margin-top:10px"><div class="field"><label>Lungime (m)</label><input id="masonry_segment_length_${i}" type="number" min="0" step="any" value="${esc(segment.length??'')}"></div><div class="field"><label>Înălțime (cm)</label><input id="masonry_segment_height_${i}" type="number" min="0" step="any" value="${esc(segment.heightCm??'')}"></div></div>${segments.length>1?`<button type="button" class="plain-btn danger-btn" data-remove-masonry-segment="${i}" style="margin-top:10px">Elimină suprafața</button>`:''}</div>`).join('')}</div><button type="button" class="option" id="addMasonrySegment" style="text-align:center;margin:10px 0 14px">+ Adaugă altă suprafață</button>`;}
@@ -237,7 +340,7 @@ function render(){
   const c=costs();
   html+=`<div class="summary">
    ${row('Dimensiuni',state.length+' × '+state.width+' m')}${row('Acoperiș',({1:'1 apă',2:'2 ape',3:'3 ape',4:'4 ape'}[Number(state.slopes)]||'Configurație')+' · '+state.pitch+'° · șandrama '+Math.round(state.eave*100)+' cm')}
-   ${row('Client',state.clientName||'—')}${row('Telefon',state.clientPhone||'—')}${row('Adresă obiect',state.clientAddress||'Necompletată')}${row('Suprafață estimată',fmt(c.A)+' m²')}${row('Tip lucrare',state.type==='turnkey'?'Acoperiș la cheie':state.type==='install'?'Montare acoperiș':'Doar materiale')}${row('Tarif acoperiș la cheie',money(state.price)+'/m²')}${state.type==='turnkey'?row('Manoperă inclusă în tarif',fmt(settings.laborSalePerM2)+' lei/m² × '+fmt(c.A)+' m² = '+money(c.A*settings.laborSalePerM2)):''}${row('Valoare lucrare',money(c.roofSale))}${state.type==='turnkey'?'<p style="font-size:11px;color:#555;margin:4px 0 10px">Manopera este inclusă în tariful la cheie și nu se adaugă separat la total.</p>':''}${state.beam==='yes'?row('Centură beton armat',money(c.beamCost)):''}${state.masonry==='yes'?row('Zidărie pereți',fmt(c.masonryArea)+' m² · '+fmt(c.masonryVolume)+' m³ · '+c.blockCount+' blocuri · '+money(c.masonryCost)):''}${state.fronton==='yes'?row((Number(state.slopes)===3?'Un fronton – ':'Două frontoane – ')+(state.frontonMaterial==='sheet'?'tablă cutată':'zidărie'),fmt(c.frontonArea)+' m² · '+money(state.frontonMaterial==='sheet'?c.frontonSheetSale:c.frontonMasonryCost)):''}${state.slab==='yes'?row('Planșeu',fmt(c.slabVolume)+' m³ · '+money(c.slabCost)):''}${(state.extraItems||[]).map((it,i)=>row('Suplimentar: '+it.description,money(it.price))).join('')}${(state.extraItems||[]).length?row('Total suplimentare',money(c.extraTotal)):''}${row('Valoare totală ofertă',money(c.sale))}
+   ${row('Client',state.clientName||'—')}${row('Telefon',state.clientPhone||'—')}${row('Adresă obiect',state.clientAddress||'Necompletată')}${row('Suprafață estimată',fmt(c.A)+' m²')}${row('Tip lucrare',state.type==='turnkey'?'Acoperiș la cheie':state.type==='install'?'Montare acoperiș':'Doar materiale')}${row('Tarif acoperiș la cheie',money(state.price)+'/m²')}${state.type==='turnkey'?row('Manoperă inclusă în tarif',fmt(settings.laborSalePerM2)+' lei/m² × '+fmt(c.A)+' m² = '+money(c.A*settings.laborSalePerM2)):''}${row('Valoare lucrare',money(c.roofSale))}${state.type==='turnkey'?'<p style="font-size:11px;color:#555;margin:4px 0 10px">Manopera este inclusă în tariful la cheie și nu se adaugă separat la total.</p>':''}${state.beam==='yes'?row('Centură beton armat',money(c.beamCost)):''}${state.masonry==='yes'?row('Zidărie pereți',fmt(c.masonryArea)+' m² · '+fmt(c.masonryVolume)+' m³ · '+c.blockCount+' blocuri · '+money(c.masonryCost)):''}${state.fronton==='yes'?row((Number(state.slopes)===3?'Un fronton – ':'Două frontoane – ')+(state.frontonMaterial==='sheet'?'tablă cutată':'zidărie'),fmt(c.frontonArea)+' m² · '+money(state.frontonMaterial==='sheet'?c.frontonSheetSale:c.frontonMasonryCost)):''}${state.slab==='yes'?row('Planșeu',fmt(c.slabVolume)+' m³ · '+money(c.slabCost)):''}${(state.extraItems||[]).map((it,i)=>row('Suplimentar: '+it.description,money(it.price))).join('')}${(state.extraItems||[]).length?row('Total suplimentare',money(c.extraTotal)):''}${promoClientRows(c)}${row('Valoare totală ofertă',money(c.sale))}
    ${row('Plată',state.payment==='cash'?'Integrală':`Credit în ${state.months} rate lunare`)}
    ${state.payment==='installments'&&state.payer==='client'?row('Comision intermediere achitat de client',money(c.commission)):''}
 ${state.payment==='installments'?row('Total achitat de client',money(c.clientTotal)):''}
@@ -245,12 +348,15 @@ ${state.payment==='installments'?row('Total achitat de client',money(c.clientTot
   </div><button class="option" id="finishOffer" style="background:#e30613;color:white;text-align:center;border:0;margin-bottom:90px">Finalizează oferta</button>`;
  }
  $('screen').innerHTML=(offerProjects.length?'<div class="panel" style="margin:0 0 14px"><strong>Ofertă cu mai multe obiecte</strong><p class="note" style="margin:5px 0 0">Proiecte finalizate: '+offerProjects.length+'. Acum completezi proiectul '+(offerProjects.length+1)+'.</p></div>':'')+html;
+ if(s.key==='promotions'){
+  document.querySelectorAll('[data-promo-gift]').forEach(input=>input.addEventListener('change',()=>togglePromotionGift(input.dataset.promoGift,input.checked)));
+ }
  if(s.key==='extras'){
   $('addExtra').onclick=()=>{collectExtraItems();state.extraItems.push({description:'',price:''});render();};
   document.querySelectorAll('[data-remove-extra]').forEach(b=>b.onclick=()=>{collectExtraItems();state.extraItems.splice(Number(b.dataset.removeExtra),1);render();});
  }
  if(stepOptions) document.querySelectorAll('.option').forEach(b=>b.onclick=()=>choose(b.dataset.value));
- $('back').disabled=index===0;$('continue').classList.toggle('hidden',!s.fields&&!s.input&&s.key!=='extras'&&!s.customMonths);
+ $('back').disabled=index===0;$('continue').classList.toggle('hidden',!s.fields&&!s.input&&s.key!=='extras'&&s.key!=='promotions'&&!s.customMonths);
  $('skipStep').classList.toggle('hidden',s.key==='confirm');
  $('skipStep').onclick=()=>{if(!confirm('Treci peste această etapă fără să salvezi valorile introduse aici?'))return;advance()};
  $('continue').disabled=false;
@@ -270,16 +376,24 @@ function choose(v){
   $('continue').classList.remove('hidden');$('continue').onclick=()=>{let n=Number($('manual').value);if(n<=0||!Number.isFinite(n)||(k==='pitch'&&n>=80)||(k==='eave'&&n>3))return alert('Introdu o valoare validă.');state[k]=n;advance()};return;
  }
  if(k==='buildingLevel'){state.buildingLevel=Number(v);state.drainHeight=state.buildingLevel===2?6.3:3.3;}
- if(k==='slopes'&&v==='custom'){alert('Configurația personalizată nu este disponibilă încă. Selectează 1, 2, 3 sau 4 ape.');return;}else if(k==='tile'&&v==='other'){state.tile='Model și culoare la alegerea clientului';}else if(k==='price'){state.price=Number(v)}else if(k==='months'){state.months=Number(v)}else if(k==='payer'){state.payer=v}else if(k==='beam'){state.beam=v}else if(k==='eaveCladding'){state.eaveCladding=v}else if(k==='woodIncluded'){state.woodIncluded=v}else if(k==='drainageRequired'){state.drainageRequired=v}else if(k==='masonry'){state.masonry=v}else if(k==='masonryType'){state.masonryType=v}else if(k==='fronton'){state.fronton=v}else if(k==='frontonMaterial'){state.frontonMaterial=v}else if(k==='slab'){state.slab=v}else if(k==='firstPaymentChoice'){state.hasAdvance=v==='yes';state.firstPayment=0}else if(k==='payment'){state.payment=v}else if(k==='pitch'){state.pitch=Number(v)}else if(k==='eave'){state.eave=Number(v)}else if(k==='type'){state.type=v}else if(k==='slopes'){state.slopes=Number(v)}else if(k==='tile'){state.tile=v}
+ if(k==='slopes'&&v==='custom'){alert('Configurația personalizată nu este disponibilă încă. Selectează 1, 2, 3 sau 4 ape.');return;}else if(k==='tile'&&v==='other'){state.tile='Model și culoare la alegerea clientului';}else if(k==='price'){state.price=Number(v)}else if(k==='months'){state.months=Number(v)}else if(k==='payer'){state.payer=v}else if(k==='beam'){state.beam=v }else if(k==='eaveCladding'){setPromotionAwareScopeChoice('eaveCladding','eave_cladding',v)}else if(k==='woodIncluded'){setPromotionAwareScopeChoice('woodIncluded','wood',v)}else if(k==='drainageRequired'){state.drainageRequired=v}else if(k==='masonry'){state.masonry=v}else if(k==='masonryType'){state.masonryType=v}else if(k==='fronton'){state.fronton=v}else if(k==='frontonMaterial'){state.frontonMaterial=v}else if(k==='slab'){state.slab=v}else if(k==='firstPaymentChoice'){state.hasAdvance=v==='yes';state.firstPayment=0}else if(k==='payment'){state.payment=v}else if(k==='pitch'){state.pitch=Number(v)}else if(k==='eave'){state.eave=Number(v)}else if(k==='type'){state.type=v}else if(k==='slopes'){state.slopes=Number(v)}else if(k==='tile'){state.tile=v}
  advance();
 }
-function advance(){history.push(index);index++;while(index<steps.length){const k=steps[index].key;if((state.type!=='turnkey'&&['eaveCladding','woodIncluded'].includes(k))||(['masonryType','masonryData'].includes(k)&&state.masonry!=='yes')||(k==='slabData'&&state.slab!=='yes')||(k==='fronton'&&![2,3].includes(Number(state.slopes)))||(k==='frontonMaterial'&&state.fronton!=='yes')||(k==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(k))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(k))||(k==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))){index++;continue;}break;}if(index>=steps.length)index=steps.length-1;render()}
-function handleContinue(){const s=steps[index];if(s.customMonths){const selected=Number(state.months);if(!Number.isInteger(selected)||!([6,10].includes(selected)||(selected>=12&&selected<=60)))return alert('Alege o durată între 6 și 60 luni.');advance();return;}if(s.key==='extras'){collectExtraItems();for(let i=0;i<state.extraItems.length;i++){const it=state.extraItems[i];const n=it.price===''?0:Number(it.price);if(!Number.isFinite(n)||n<0)return alert('Verifică prețul poziției suplimentare '+(i+1)+'.');if(it.description&&!it.description.trim())return alert('Completează descrierea poziției suplimentare '+(i+1)+'.');if(!it.description&&n>0)return alert('Adaugă descrierea pentru poziția suplimentară '+(i+1)+'.');}state.extraItems=state.extraItems.filter(x=>x.description&&Number(x.price)>0).map(x=>({description:x.description,price:Number(x.price)}));advance();return;}if(s.fields){if(s.key==='masonryData'){if(state.masonryType==='custom'){collectMasonrySegments();for(let i=0;i<state.masonrySegments.length;i++){const seg=state.masonrySegments[i],length=Number(seg.length),height=Number(seg.heightCm);if(!Number.isFinite(length)||length<=0||!Number.isFinite(height)||height<=0)return alert('Introdu lungimea și înălțimea corectă pentru suprafața '+(i+1)+'.');}}else state.masonryHeightCm=Number($('masonryHeightCm').value);}for(const [k,label,type,required=true] of s.fields){const raw=$('f_'+k).value;const v=raw===''?0:Number(raw);if(!Number.isFinite(v)||v<0||(required&&v<=0)||(k==='length'&&v>100)||(k==='width'&&v>100)||(k==='slabThickness'&&v>100)||(k==='openingsArea'&&v>Math.max(0,Number(costs().masonryGrossArea)||0))||(k==='frontonOpeningsArea'&&v>Math.max(0,Number(costs().frontonGrossArea)||0)))return alert('Verifică valoarea: '+label+'.');state[k]=v;}}else if(s.input){const v=$('singleInput').value.trim();if(s.key==='clientName'&&!v)return alert('Introdu numele clientului.');if(s.key==='clientPhone'&&!/^[0-9]{8}$/.test(v))return alert('Introdu exact 8 cifre după +373.');if(s.key==='firstPayment'){const amount=Number(v||0),c=costs();if(!Number.isFinite(amount)||amount<=0||amount>c.sale)return alert('Avansul trebuie să fie mai mare decât 0 și nu poate depăși valoarea totală a lucrărilor.');state.firstPayment=amount;}else state[s.key]=s.key==='clientPhone'?'+373'+v:v;}advance()}
+function advance(){history.push(index);index++;while(index<steps.length){const k=steps[index].key;if((state.type!=='turnkey'&&['eaveCladding','woodIncluded','promotions'].includes(k))||(['masonryType','masonryData'].includes(k)&&state.masonry!=='yes')||(k==='slabData'&&state.slab!=='yes')||(k==='fronton'&&![2,3].includes(Number(state.slopes)))||(k==='frontonMaterial'&&state.fronton!=='yes')||(k==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(k))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(k))||(k==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))){index++;continue;}break;}if(index>=steps.length)index=steps.length-1;render()}
+function handleContinue(){const s=steps[index];if(s.key==='promotions'){syncPromotionScope();state.promotionSnapshot=[];state.promotionSnapshotVersion=0;advance();return;}if(s.customMonths){const selected=Number(state.months);if(!Number.isInteger(selected)||!([6,10].includes(selected)||(selected>=12&&selected<=60)))return alert('Alege o durată între 6 și 60 luni.');advance();return;}if(s.key==='extras'){collectExtraItems();for(let i=0;i<state.extraItems.length;i++){const it=state.extraItems[i];const n=it.price===''?0:Number(it.price);if(!Number.isFinite(n)||n<0)return alert('Verifică prețul poziției suplimentare '+(i+1)+'.');if(it.description&&!it.description.trim())return alert('Completează descrierea poziției suplimentare '+(i+1)+'.');if(!it.description&&n>0)return alert('Adaugă descrierea pentru poziția suplimentară '+(i+1)+'.');}state.extraItems=state.extraItems.filter(x=>x.description&&Number(x.price)>0).map(x=>({description:x.description,price:Number(x.price)}));advance();return;}if(s.fields){if(s.key==='masonryData'){if(state.masonryType==='custom'){collectMasonrySegments();for(let i=0;i<state.masonrySegments.length;i++){const seg=state.masonrySegments[i],length=Number(seg.length),height=Number(seg.heightCm);if(!Number.isFinite(length)||length<=0||!Number.isFinite(height)||height<=0)return alert('Introdu lungimea și înălțimea corectă pentru suprafața '+(i+1)+'.');}}else state.masonryHeightCm=Number($('masonryHeightCm').value);}for(const [k,label,type,required=true] of s.fields){const raw=$('f_'+k).value;const v=raw===''?0:Number(raw);if(!Number.isFinite(v)||v<0||(required&&v<=0)||(k==='length'&&v>100)||(k==='width'&&v>100)||(k==='slabThickness'&&v>100)||(k==='openingsArea'&&v>Math.max(0,Number(costs().masonryGrossArea)||0))||(k==='frontonOpeningsArea'&&v>Math.max(0,Number(costs().frontonGrossArea)||0)))return alert('Verifică valoarea: '+label+'.');state[k]=v;}}else if(s.input){const v=$('singleInput').value.trim();if(s.key==='clientName'&&!v)return alert('Introdu numele clientului.');if(s.key==='clientPhone'&&!/^[0-9]{8}$/.test(v))return alert('Introdu exact 8 cifre după +373.');if(s.key==='firstPayment'){const amount=Number(v||0),c=costs();if(!Number.isFinite(amount)||amount<=0||amount>c.sale)return alert('Avansul trebuie să fie mai mare decât 0 și nu poate depăși valoarea totală a lucrărilor.');state.firstPayment=amount;}else state[s.key]=s.key==='clientPhone'?'+373'+v:v;}advance()}
 $('back').onclick=()=>{if(index>0){do{index--;}while(index>0&&((state.type!=='turnkey'&&['eaveCladding','woodProvided','drainageRequired'].includes(steps[index].key))||(['masonryType','masonryData'].includes(steps[index].key)&&state.masonry!=='yes')||(steps[index].key==='slabData'&&state.slab!=='yes')||(steps[index].key==='fronton'&&![2,3].includes(Number(state.slopes)))||(steps[index].key==='frontonMaterial'&&state.fronton!=='yes')||(steps[index].key==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(steps[index].key==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(steps[index].key))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(steps[index].key))));render()}};
 $('quit').onclick=()=>{if(confirm('Renunți la această ofertare? Datele introduse vor fi resetate.')){location.reload()}};
 async function finalView(){
  try{await loadCentralMaterialCatalog(true);}catch(error){alert('Nu am putut actualiza prețurile centrale: '+(error.message||error));return;}
  if(state.firstPayment<0)state.firstPayment=0;
+ if(Number(state.scopeOptionsVersion)>=5&&Number(state.promotionSnapshotVersion)<1){
+  const activeIds=new Set((settings.promotionGifts||[]).filter(item=>item.active!==false).map(item=>String(item.id)));
+  state.promoGifts=(state.promoGifts||[]).filter(id=>activeIds.has(String(id)));
+  syncPromotionScope();
+  const liveCalculation=costs();
+  state.promotionSnapshot=JSON.parse(JSON.stringify(liveCalculation.promotionDetails||[]));
+  state.promotionSnapshotVersion=1;
+ }
  const c=costs();
  if(state.payment==='installments'&&c.firstPayment>c.sale){alert('Avansul depășește valoarea actualizată a ofertei. Corectează suma.');index=steps.findIndex(x=>x.key==='firstPayment');render();return;}
  $('screen').classList.add('hidden');$('result').classList.remove('hidden');$('bar').style.width='100%';
@@ -290,7 +404,7 @@ async function finalView(){
   Number(state.scopeOptionsVersion)<3&&state.drainageRequired==='no'?row('Sistem de scurgere','Exclus · deducere '+money(c.drainageDeduction)):''
 ].filter(Boolean).join(''):'');
  $('result').innerHTML=`<div class="stepcount">OFERTARE FINALIZATĂ</div><h1>Oferta este pregătită.</h1>
- <div class="summary">${row('Suprafață estimată',fmt(c.A)+' m²')}${row('Valoare inițială ofertă',money(c.grossSale))}${c.totalDeductions>0?row('Deduceri cumulate',money(c.totalDeductions)):''}${exclusionRows}${state.beam==='yes'?row('Centură beton armat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei = '+money(c.beamCost)):''}${row('TOTAL FINAL DE ACHITAT',money(c.clientTotal))}${state.payment==='installments'?row('Comision intermediere ('+commissions()+'%) achitat de '+(state.payer==='valmex'?'VALMEX':'client'),money(c.commission)):''}${state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row(state.months+' rate – estimare fără dobânda Microinvest',money(c.monthlyBase)+' / lună · ultima '+money(c.lastMonthly)):''}</div>
+ <div class="summary">${row('Suprafață estimată',fmt(c.A)+' m²')}${row('Valoare inițială ofertă',money(c.grossSale))}${c.totalDeductions>0?row('Deduceri cumulate',money(c.totalDeductions)):''}${exclusionRows}${promoClientRows(c)}${state.beam==='yes'?row('Centură beton armat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei = '+money(c.beamCost)):''}${row('TOTAL FINAL DE ACHITAT',money(c.clientTotal))}${state.payment==='installments'?row('Comision intermediere ('+commissions()+'%) achitat de '+(state.payer==='valmex'?'VALMEX':'client'),money(c.commission)):''}${state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row(state.months+' rate – estimare fără dobânda Microinvest',money(c.monthlyBase)+' / lună · ultima '+money(c.lastMonthly)):''}</div>
  <div class="actions">
   <button onclick="makeSinglePdf('client')">Exportă oferta client · PDF</button>
   <button class="secondary" id="internalToggle">Calcul intern</button>
@@ -347,9 +461,11 @@ function internalHtml(){
    (c.soffitDeduction>0?row('Deducere material și montare șandramă',fmt(c.soffitArea)+' m² × ('+fmt(c.soffitMaterialClientPrice)+' + '+fmt(c.soffitLaborClientPrice)+') lei/m² = '+money(c.soffitDeduction)):'')+
    (c.woodDeduction>0?row('Deducere lemn exclus din ofertă',fmt(w.total)+' m³ × '+fmt(settings.woodCostPerM3)+' lei/m³ = '+money(c.woodDeduction)):'')+
    (c.drainageDeduction>0?row('Deducere sistem de scurgere',money(c.drainageDeduction)):'')+
+   (c.promotionTotal>0?row('Deduceri prin cadouri promoționale',money(c.promotionTotal)):'')+
    row('TOTAL DEDUCERI',money(c.totalDeductions))+
    row('TOTAL FINAL DE ACHITAT',money(c.clientTotal));
  }
+ h+=promoInternalRows(c);
  h+=row('Cheltuieli cunoscute',money(c.known));if(crmAccess.internalProfit)h+=row('Diferență înainte de alte cheltuieli',money(c.remaining));
  h+='</div><p class="note">'+(Number(state.slopes)===1?'La 1 apă, panta se calculează pe lățimea casei, iar lungimea acoperișului urmează lungimea casei. Suprafața închiderii inferioare este estimată pe perimetrul casei și se confirmă la măsurători. ':Number(state.slopes)===3?'La 3 ape, calculul include două suprafețe laterale, o suprafață triunghiulară în spate și un fronton în față. Verificarea finală se face după măsurători. ':Number(state.slopes)===4?'La 4 ape, lemnul este estimat separat pentru căpriori comuni, căpriori de capăt și 4 căpriori diagonali. Verificarea finală se face după măsurători. ':'')+'Diferența nu este profit net. Include doar costurile introduse în calculator; transportul și eventualele cheltuieli suplimentare trebuie adăugate separat. Cantitățile de lemn sunt estimative. Sistemul pluvial este estimat din catalog pe baza cârligelor KR-70 și brățărilor BTP-87; varianta exactă și pozițiile de montaj se verifică la măsurători.</p><button class="plain-btn" id="exportInternalPdf">Exportă calculul intern · PDF</button>';
  return h;
@@ -609,7 +725,7 @@ function loadArchived(id){
  const r=getArchive().find(x=>x.id===id);if(!r)return;
  const archivedState=r.state||{};
  Object.assign(state,stateDefaults(),archivedState);
- if(Number(archivedState.scopeOptionsVersion)<2)state.scopeOptionsVersion=0;
+ const archivedScopeVersion=Number(archivedState.scopeOptionsVersion);if(!Number.isFinite(archivedScopeVersion)||archivedScopeVersion<2)state.scopeOptionsVersion=0;
  if(r.state&&r.state.masonryHeightCm===undefined&&r.state.masonryHeight!==undefined)state.masonryHeightCm=Math.round(Number(r.state.masonryHeight)*100/20)*20;
  if(r.state&&r.state.masonryLaborRate!==undefined&&r.state.masonryHeightCm===undefined)alert('Ofertă veche: verifică tariful de manoperă la zidărie. Versiunea veche folosea lei/m².');
  finalView();
@@ -630,7 +746,7 @@ async function exportArchived(id,kind){
  const r=getArchive().find(x=>x.id===id);if(!r)return;
  const old={...state},archivedState=r.state||{};
  Object.assign(state,stateDefaults(),archivedState);
- if(Number(archivedState.scopeOptionsVersion)<2)state.scopeOptionsVersion=0;
+ const archivedScopeVersion=Number(archivedState.scopeOptionsVersion);if(!Number.isFinite(archivedScopeVersion)||archivedScopeVersion<2)state.scopeOptionsVersion=0;
  try{await makePdf(kind);}finally{Object.assign(state,old);}
 }
 
@@ -642,14 +758,36 @@ function renderSettings(){
  const fields=[['accessoriesPercent','Accesorii (% din costul țiglei)'],['laborCost','Cost INTERN manoperă acoperiș (lei/m²)'],['consumables','Consumabile (lei/ofertă)'],['beamCostPerM3','Cost beton centură (lei/m³)'],['beamWidth','Lățime centură implicită (m)'],['beamHeight','Înălțime centură implicită (m)'],['blockLengthCm','Lungime bloc (cm)'],['blockHeightCm','Înălțime bloc (cm)'],['blockThicknessCm','Grosime bloc (cm)'],['blockWastePercent','Rezervă blocuri (%)'],['masonryLaborPerM3','Manoperă zidărie implicită (lei/m³)']];
  let h='<div style="display:flex;justify-content:space-between;align-items:center"><h2>Setări calculator</h2><button class="plain-btn" id="closeSettings">Închide</button></div><p class="note">Tarifele și costurile sunt centralizate în Supabase. Prețul țiglei metalice și al lemnului se preia exclusiv din Catalogul Materiale. Modificările administratorului se aplică tuturor conturilor autorizate. Tarifele standard inițiale pentru acoperiș la cheie sunt 1.250, 1.350, 1.450 și 1.600 lei/m².</p><h3>Tarife fixe de vânzare – acoperiș la cheie</h3><div class="fields">';
  settings.roofTariffs.forEach((v,i)=>h+=`<div class="field"><label>Tarif ${i+1} (lei/m²)</label><input type="number" min="1" step="1" id="tariff_${i}" value="${v}"></div>`);
- h+='</div><h3>Tarife de manoperă centralizate</h3><div class="fields"><div class="field"><label>Manoperă acoperiș afișată clientului (lei/m²)</label><input type="number" min="0" step="any" id="setting_laborSalePerM2" value="'+Number(settings.laborSalePerM2??300)+'"></div><div class="field"><label>Manoperă șandramă (lei/ml)</label><input type="number" min="0" step="any" id="setting_eaveCladdingLaborPerMl" value="'+Number(settings.eaveCladdingLaborPerMl??150)+'"></div></div><h3>Costuri interne și parametri</h3><div class="fields">';
+ h+='</div><h3>🎁 Cadouri promoționale disponibile în calculator</h3><div id="promotionGiftRows" class="fields">';
+ (settings.promotionGifts||[]).forEach(item=>h+=promotionGiftCardHtml(item));
+ h+='</div><div class="fields" style="margin-top:10px"><div class="field"><label for="new_promotion_label">Cadou nou – denumire</label><input id="new_promotion_label" type="text" maxlength="70" placeholder="Ex.: Material oferit cadou"></div><div class="field"><label for="new_promotion_value">Valoare avantaj client (lei)</label><input id="new_promotion_value" type="number" min="0.01" step="0.01" placeholder="0.00"></div><div class="field"><label for="new_promotion_cost">Cost intern (lei)</label><input id="new_promotion_cost" type="number" min="0" step="0.01" placeholder="0.00"></div></div><button type="button" class="plain-btn" id="addPromotionGift" style="margin-top:8px">+ Adaugă cadou cu valoare fixă</button><p class="note">Cele trei cadouri standard se calculează automat din catalog. Cadourile noi adăugate aici folosesc valorile comerciale și costurile interne introduse. Pentru promoții cu formule noi bazate pe cantități, calculul trebuie definit separat.</p><h3>Tarife de manoperă centralizate</h3><div class="fields"><div class="field"><label>Manoperă acoperiș afișată clientului (lei/m²)</label><input type="number" min="0" step="any" id="setting_laborSalePerM2" value="'+Number(settings.laborSalePerM2??300)+'"></div><div class="field"><label>Manoperă șandramă (lei/ml)</label><input type="number" min="0" step="any" id="setting_eaveCladdingLaborPerMl" value="'+Number(settings.eaveCladdingLaborPerMl??150)+'"></div></div><h3>Costuri interne și parametri</h3><div class="fields">';
  fields.forEach(([k,l])=>h+=`<div class="field"><label>${l}</label><input type="number" min="0" step="any" id="setting_${k}" value="${settings[k]}"></div>`);
  h+='</div><h3>Comision de intermediere – termenele VALMEX</h3><div class="fields">';
  Object.entries(settings.commission).filter(([k])=>['6','10','12'].includes(k)).forEach(([k,v])=>h+=`<div class="field"><label>Comision pentru ${k==='12'?'12–60 luni':k+' luni'}</label><input type="number" min="0" step="any" id="commission_${k}" value="${v}"></div>`);
  h+='</div><div class="actions" style="margin-top:14px"><button id="saveSettings">Salvează setările</button><button class="secondary" id="resetSettings">Restabilește valorile inițiale</button></div><p class="note">Salvarea se face în baza de date centrală. Costurile interne sunt protejate prin permisiuni CRM și nu sunt disponibile conturilor fără acces la costuri.</p>';
  p.innerHTML=h;p.classList.remove('hidden');$('closeSettings').onclick=()=>p.classList.add('hidden');
- $('saveSettings').onclick=async()=>{const btn=$('saveSettings');if(btn.disabled)return;btn.disabled=true;btn.textContent='Se salvează…';try{if(!crmAccess.admin)throw new Error('Doar administratorul poate modifica tarifele centrale.');const candidate={...settings,roofTariffs:settings.roofTariffs.map((_,i)=>Number($('tariff_'+i).value)),laborSalePerM2:Number($('setting_laborSalePerM2').value),eaveCladdingLaborPerMl:Number($('setting_eaveCladdingLaborPerMl').value),commission:{...settings.commission}};if(candidate.roofTariffs.some(x=>!Number.isFinite(x)||x<=0)||new Set(candidate.roofTariffs).size!==candidate.roofTariffs.length)throw new Error('Tarifele trebuie să fie pozitive și diferite.');if(!Number.isFinite(candidate.laborSalePerM2)||candidate.laborSalePerM2<0)throw new Error('Prețul manoperei pentru client trebuie să fie 0 sau mai mare.');if(!Number.isFinite(candidate.eaveCladdingLaborPerMl)||candidate.eaveCladdingLaborPerMl<0)throw new Error('Manopera șandramei trebuie să fie 0 sau mai mare.');for(const [k] of fields){const raw=$('setting_'+k).value;if(raw.trim()==='')throw new Error('Completează câmpul: '+k);const n=Number(raw);if(!Number.isFinite(n)||n<0||(['blockLengthCm','blockHeightCm','blockThicknessCm'].includes(k)&&n===0))throw new Error('Valoare invalidă: '+k);candidate[k]=n;}for(const k of ['6','10','12']){const raw=$('commission_'+k).value;if(raw.trim()==='')throw new Error('Completează comisionul pentru '+k+' luni.');const n=Number(raw);if(!Number.isFinite(n)||n<0)throw new Error('Comision invalid pentru '+k+' luni.');candidate.commission[k]=n;}await saveCentralCalculatorSettings(candidate);settings=candidate;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(candidate));}catch(_){}state.beamWidth=settings.beamWidth;state.beamHeight=settings.beamHeight;state.masonryLaborRate=settings.masonryLaborPerM3;state.concretePrice=settings.concretePriceDefault;state.pumpCost=settings.pumpCostDefault;state.slabOtherCost=settings.slabOtherCostDefault;alert('Tarifele și costurile au fost salvate în Supabase și verificate. Toate conturile vor prelua valorile centrale.');p.classList.add('hidden');}catch(e){console.error('VALMEX central calculator settings:',e);alert('Salvarea centrală a eșuat: '+(e.message||e));}finally{btn.disabled=false;btn.textContent='Salvează setările';}}
- $('resetSettings').onclick=async()=>{if(!crmAccess.admin)return alert('Doar administratorul poate modifica tarifele centrale.');if(!confirm('Restabilești valorile inițiale pentru toate conturile?'))return;const defaults={...DEFAULT_SETTINGS,roofTariffs:[...DEFAULT_SETTINGS.roofTariffs],commission:{...settings.commission,...DEFAULT_SETTINGS.commission,...(settings.commission&&settings.commission['4']!==undefined?{'4':settings.commission['4']}:{})}};try{await saveCentralCalculatorSettings(defaults);settings=defaults;state.beamWidth=settings.beamWidth;state.beamHeight=settings.beamHeight;state.masonryLaborRate=settings.masonryLaborPerM3;state.concretePrice=settings.concretePriceDefault;state.pumpCost=settings.pumpCostDefault;state.slabOtherCost=settings.slabOtherCostDefault;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));renderSettings();alert('Valorile inițiale au fost restabilite în Supabase pentru toate conturile.');}catch(e){alert('Restabilirea centrală a eșuat: '+(e.message||e));}};
+ $('addPromotionGift').onclick=async()=>{
+  if(!crmAccess.admin)return alert('Doar administratorul poate administra promoțiile centrale.');
+  const label=$('new_promotion_label').value.trim(),clientValue=Number($('new_promotion_value').value),internalCost=Number($('new_promotion_cost').value);
+  if(!label)return alert('Completează denumirea noului cadou.');
+  if(!Number.isFinite(clientValue)||clientValue<=0)return alert('Valoarea avantajului client trebuie să fie mai mare decât zero.');
+  if(!Number.isFinite(internalCost)||internalCost<0)return alert('Costul intern trebuie să fie zero sau mai mare.');
+  if((settings.promotionGifts||[]).some(item=>item.label.toLocaleLowerCase()===label.toLocaleLowerCase()))return alert('Există deja o promoție cu această denumire.');
+  let idNumber=1;while((settings.promotionGifts||[]).some(item=>item.id==='custom_'+idNumber))idNumber++;
+  const gift={id:'custom_'+idNumber,label,formula:'fixed_value',clientValue,internalCost,active:true};
+  const candidate={...settings,promotionGifts:normalizePromotionGifts([...(settings.promotionGifts||[]),gift])};
+  const addButton=$('addPromotionGift');addButton.disabled=true;addButton.textContent='Se salvează…';
+  try{
+   await saveCentralCalculatorSettings(candidate);
+   settings.promotionGifts=candidate.promotionGifts;
+   try{const stored={...settings};delete stored.materialCatalog;delete stored.materialCatalogLoadedAt;localStorage.setItem(SETTINGS_KEY,JSON.stringify(stored));}catch(_){}
+   $('promotionGiftRows').insertAdjacentHTML('beforeend',promotionGiftCardHtml(gift));
+   $('new_promotion_label').value='';$('new_promotion_value').value='';$('new_promotion_cost').value='';
+  }catch(error){alert('Cadoul nu a putut fi salvat: '+(error.message||error));}
+  finally{addButton.disabled=false;addButton.textContent='+ Adaugă cadou cu valoare fixă';}
+ };
+ $('saveSettings').onclick=async()=>{const btn=$('saveSettings');if(btn.disabled)return;btn.disabled=true;btn.textContent='Se salvează…';try{if(!crmAccess.admin)throw new Error('Doar administratorul poate modifica tarifele centrale.');const candidate={...settings,roofTariffs:settings.roofTariffs.map((_,i)=>Number($('tariff_'+i).value)),laborSalePerM2:Number($('setting_laborSalePerM2').value),eaveCladdingLaborPerMl:Number($('setting_eaveCladdingLaborPerMl').value),promotionGifts:normalizePromotionGifts((settings.promotionGifts||[]).map(item=>({...item,label:$('promotion_label_'+item.id).value.trim(),active:$('promotion_active_'+item.id).checked,clientValue:item.formula==='fixed_value'?Number($('promotion_value_'+item.id).value):item.clientValue,internalCost:item.formula==='fixed_value'?Number($('promotion_cost_'+item.id).value):item.internalCost}))),commission:{...settings.commission}};if(candidate.roofTariffs.some(x=>!Number.isFinite(x)||x<=0)||new Set(candidate.roofTariffs).size!==candidate.roofTariffs.length)throw new Error('Tarifele trebuie să fie pozitive și diferite.');if(candidate.promotionGifts.some(item=>!item.label.trim()||(item.formula==='fixed_value'&&(!Number.isFinite(item.clientValue)||item.clientValue<=0||!Number.isFinite(item.internalCost)||item.internalCost<0)))||new Set(candidate.promotionGifts.map(item=>item.label.toLocaleLowerCase())).size!==candidate.promotionGifts.length)throw new Error('Denumirile și valorile promoțiilor trebuie completate corect și să fie diferite.');if(!Number.isFinite(candidate.laborSalePerM2)||candidate.laborSalePerM2<0)throw new Error('Prețul manoperei pentru client trebuie să fie 0 sau mai mare.');if(!Number.isFinite(candidate.eaveCladdingLaborPerMl)||candidate.eaveCladdingLaborPerMl<0)throw new Error('Manopera șandramei trebuie să fie 0 sau mai mare.');for(const [k] of fields){const raw=$('setting_'+k).value;if(raw.trim()==='')throw new Error('Completează câmpul: '+k);const n=Number(raw);if(!Number.isFinite(n)||n<0||(['blockLengthCm','blockHeightCm','blockThicknessCm'].includes(k)&&n===0))throw new Error('Valoare invalidă: '+k);candidate[k]=n;}for(const k of ['6','10','12']){const raw=$('commission_'+k).value;if(raw.trim()==='')throw new Error('Completează comisionul pentru '+k+' luni.');const n=Number(raw);if(!Number.isFinite(n)||n<0)throw new Error('Comision invalid pentru '+k+' luni.');candidate.commission[k]=n;}await saveCentralCalculatorSettings(candidate);settings=candidate;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(candidate));}catch(_){}state.beamWidth=settings.beamWidth;state.beamHeight=settings.beamHeight;state.masonryLaborRate=settings.masonryLaborPerM3;state.concretePrice=settings.concretePriceDefault;state.pumpCost=settings.pumpCostDefault;state.slabOtherCost=settings.slabOtherCostDefault;alert('Tarifele și costurile au fost salvate în Supabase și verificate. Toate conturile vor prelua valorile centrale.');p.classList.add('hidden');}catch(e){console.error('VALMEX central calculator settings:',e);alert('Salvarea centrală a eșuat: '+(e.message||e));}finally{btn.disabled=false;btn.textContent='Salvează setările';}}
+ $('resetSettings').onclick=async()=>{if(!crmAccess.admin)return alert('Doar administratorul poate modifica tarifele centrale.');if(!confirm('Restabilești valorile inițiale pentru toate conturile?'))return;const defaults={...DEFAULT_SETTINGS,roofTariffs:[...DEFAULT_SETTINGS.roofTariffs],promotionGifts:normalizePromotionGifts(DEFAULT_PROMOTION_GIFTS),commission:{...settings.commission,...DEFAULT_SETTINGS.commission,...(settings.commission&&settings.commission['4']!==undefined?{'4':settings.commission['4']}:{})}};try{await saveCentralCalculatorSettings(defaults);settings=defaults;state.beamWidth=settings.beamWidth;state.beamHeight=settings.beamHeight;state.masonryLaborRate=settings.masonryLaborPerM3;state.concretePrice=settings.concretePriceDefault;state.pumpCost=settings.pumpCostDefault;state.slabOtherCost=settings.slabOtherCostDefault;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));renderSettings();alert('Valorile inițiale au fost restabilite în Supabase pentru toate conturile.');}catch(e){alert('Restabilirea centrală a eșuat: '+(e.message||e));}};
 }
 
 // Integrare CRM VALMEX – folosește aceeași sesiune Supabase ca modulele CRM.
@@ -690,9 +828,9 @@ async function saveCentralCalculatorSettings(candidate){
  if(!crmDb||!crmAccess.admin)throw new Error('Doar administratorul poate modifica tarifele centrale.');
  const {data:{user},error:authError}=await crmDb.auth.getUser();
  if(authError||!user?.id)throw new Error('Sesiunea administratorului nu este validă.');
- const {roofTariffs,laborSalePerM2,eaveCladdingLaborPerMl,tileCost,woodCostPerM3,materialCatalog,materialCatalogLoadedAt,...internalValues}=candidate;
+ const {roofTariffs,laborSalePerM2,eaveCladdingLaborPerMl,promotionGifts,tileCost,woodCostPerM3,materialCatalog,materialCatalogLoadedAt,...internalValues}=candidate;
  const rows=[
-  {setting_key:'roof_pricing',scope:'public',setting_value:{roofTariffs,laborSalePerM2,eaveCladdingLaborPerMl},updated_at:new Date().toISOString(),updated_by:user.id},
+  {setting_key:'roof_pricing',scope:'public',setting_value:{roofTariffs,laborSalePerM2,eaveCladdingLaborPerMl,promotionGifts:normalizePromotionGifts(promotionGifts)},updated_at:new Date().toISOString(),updated_by:user.id},
   {setting_key:'internal_costs',scope:'internal',setting_value:internalValues,updated_at:new Date().toISOString(),updated_by:user.id}
  ];
  const {error}=await crmDb.from('calculator_settings').upsert(rows,{onConflict:'setting_key,scope'});
@@ -702,7 +840,7 @@ async function saveCentralCalculatorSettings(candidate){
  const byKey=new Map((verified||[]).map(x=>[x.setting_key,x]));
  const publicSaved=byKey.get('roof_pricing')?.setting_value;
  const internalSaved=byKey.get('internal_costs')?.setting_value;
- if(!publicSaved||!internalSaved||JSON.stringify(publicSaved.roofTariffs)!==JSON.stringify(roofTariffs)||Number(publicSaved.laborSalePerM2)!==Number(laborSalePerM2)||Number(publicSaved.eaveCladdingLaborPerMl)!==Number(eaveCladdingLaborPerMl))throw new Error('Verificarea tarifelor publice în baza de date a eșuat.');
+ if(!publicSaved||!internalSaved||JSON.stringify(publicSaved.roofTariffs)!==JSON.stringify(roofTariffs)||Number(publicSaved.laborSalePerM2)!==Number(laborSalePerM2)||Number(publicSaved.eaveCladdingLaborPerMl)!==Number(eaveCladdingLaborPerMl)||JSON.stringify(normalizePromotionGifts(publicSaved.promotionGifts))!==JSON.stringify(normalizePromotionGifts(promotionGifts)))throw new Error('Verificarea tarifelor publice în baza de date a eșuat.');
  for(const [key,value] of Object.entries(internalValues)){if(JSON.stringify(internalSaved[key])!==JSON.stringify(value))throw new Error('Verificarea costului intern '+key+' a eșuat.');}
 }
 async function loadCentralMaterialCatalog(force=true){
@@ -736,7 +874,7 @@ async function loadCentralCalculatorSettings(){
  const byKey=new Map((data||[]).map(x=>[x.setting_key,x]));
  const publicValues=byKey.get('roof_pricing')?.setting_value;
  if(!publicValues||!Array.isArray(publicValues.roofTariffs)||publicValues.roofTariffs.length!==4)throw new Error('Tarifele centrale pentru acoperiș lipsesc sau sunt incomplete.');
- settings.roofTariffs=publicValues.roofTariffs.map(Number);settings.laborSalePerM2=Number.isFinite(Number(publicValues.laborSalePerM2))?Number(publicValues.laborSalePerM2):DEFAULT_SETTINGS.laborSalePerM2;settings.eaveCladdingLaborPerMl=Number.isFinite(Number(publicValues.eaveCladdingLaborPerMl))?Number(publicValues.eaveCladdingLaborPerMl):DEFAULT_SETTINGS.eaveCladdingLaborPerMl;
+ settings.roofTariffs=publicValues.roofTariffs.map(Number);settings.laborSalePerM2=Number.isFinite(Number(publicValues.laborSalePerM2))?Number(publicValues.laborSalePerM2):DEFAULT_SETTINGS.laborSalePerM2;settings.eaveCladdingLaborPerMl=Number.isFinite(Number(publicValues.eaveCladdingLaborPerMl))?Number(publicValues.eaveCladdingLaborPerMl):DEFAULT_SETTINGS.eaveCladdingLaborPerMl;settings.promotionGifts=normalizePromotionGifts(publicValues.promotionGifts);
  const internalValues=byKey.get('internal_costs')?.setting_value;
  if(internalValues){
   for(const [key,value] of Object.entries(internalValues)){
@@ -766,11 +904,18 @@ function crmItems(c){const items=[];const add=(name,description,quantity,unit,un
  if(state.masonry==='yes'){if(c.blockCount)add('Blocuri zidărie',`${settings.blockLengthCm}×${settings.blockHeightCm}×${settings.blockThicknessCm} cm`,c.blockCount,'buc.',Number(state.blockPrice));if(c.masonryVolume)add('Manoperă zidărie','Manoperă calculată la volum',c.masonryVolume,'m³',Number(state.masonryLaborRate));}
  if(state.slab==='yes'){if(c.slabVolume)add('Beton planșeu','Volum geometric estimativ',c.slabVolume,'m³',Number(state.concretePrice));if(Number(state.pumpCost)>0)add('Pompă beton','Cost fix',1,'serviciu',Number(state.pumpCost));if(Number(state.slabOtherCost)>0)add('Alte cheltuieli planșeu','Cost fix',1,'serviciu',Number(state.slabOtherCost));}
  (state.extraItems||[]).forEach((it,i)=>add(it.description,'Lucrare suplimentară / nestandard',1,'serviciu',Number(it.price)));
+ (c.promotionDetails||[]).forEach(gift=>{
+  if(Number(gift.amount)>0)items.push({
+   item_type:'serviciu',name:'🎁 '+String(gift.label||'Cadou promoțional'),
+   description:'Cadou inclus în lucrare; valoare avantaj '+fmt(gift.amount)+' lei.',
+   quantity:1,unit:'cadou',unit_price:Number(gift.amount),discount_percent:100,position:items.length+1
+  });
+ });
  return items;}
 function crmPayload(){const c=costs(),name=splitClientName(state.clientName),address=String(state.clientAddress||'').trim(),locality=address?address.split(',')[0].trim():null;const packageFinance=packageFinalized&&offerProjects.length>1?packageTotals(offerProjects):null;
  const phone=String(state.clientPhone||'').replace(/\D/g,'');
  if(!/^373\d{8}$/.test(phone))throw new Error('Numărul trebuie să conțină +373 și exact 8 cifre.');
- const technical={project_number:crmProjectNumber,roof:{type:crmWorkType(),length_m:Number(state.length),width_m:Number(state.width),slopes:Number(state.slopes),pitch_degrees:Number(state.pitch),eave_m:Number(state.eave),area_m2:c.A,tile:state.tile,tariff_m2:Number(state.price),wood_estimate_m3:c.woodVol.total},scope_options:{eave_cladding_included:state.eaveCladding!=='no',eave_cladding_area_m2:c.soffitArea,eave_cladding_length_ml:c.soffitLength,eave_cladding_material_unit_price:c.soffitMaterialUnitPrice,eave_cladding_labor_unit_price_per_ml:c.soffitLaborUnitPrice,wood_provided_by_client:state.scopeOptionsVersion>=3?state.woodIncluded==='no':state.woodProvided==='yes',wood_included_in_offer:state.scopeOptionsVersion>=3?state.woodIncluded==='yes':state.woodProvided!=='yes',drainage_included:state.scopeOptionsVersion>=3?true:state.drainageRequired!=='no'},deductions:{eave_cladding:c.soffitDeduction,eave_cladding_material:c.soffitMaterialDeduction,eave_cladding_labor:c.soffitLaborDeduction,wood:c.woodDeduction,drainage:c.drainageDeduction,total:c.totalDeductions,drainage_components:c.drainage.items},beam:{included:state.beam==='yes',volume_m3:c.beamVol,cost:c.beamCost,width_m:settings.beamWidth,height_m:settings.beamHeight},masonry:{included:state.masonry==='yes',type:state.masonryType||'walls',height_cm:Number(state.masonryHeightCm),segments:state.masonryType==='custom'?(state.masonrySegments||[]):[],gross_area_m2:c.masonryGrossArea,openings_area_m2:Number(state.openingsArea),area_m2:c.masonryArea,volume_m3:c.masonryVolume,block_count:c.blockCount,block_dimensions_cm:[settings.blockLengthCm,settings.blockHeightCm,settings.blockThicknessCm],block_price:Number(state.blockPrice),labor_rate_m3:Number(state.masonryLaborRate),cost:c.masonryCost},fronton:{included:state.fronton==='yes',count:Number(state.slopes)===2?2:(Number(state.slopes)===3?1:0),material:state.frontonMaterial||null,gross_area_m2:c.frontonGrossArea,openings_area_m2:Number(state.frontonOpeningsArea),area_m2:c.frontonArea,sheet_sale:c.frontonSheetSale,sheet_material_cost:c.frontonSheetMaterialCost,sheet_accessories_cost:c.frontonSheetAccessoriesCost,sheet_labor_cost:c.frontonSheetLaborCost,masonry_volume_m3:c.frontonMasonryVolume,block_count:c.frontonBlockCount,masonry_cost:c.frontonMasonryCost},slab:{included:state.slab==='yes',area_m2:c.slabArea,thickness_cm:Number(state.slabThickness),volume_m3:c.slabVolume,concrete_price_m3:Number(state.concretePrice),pump_cost:Number(state.pumpCost),other_cost:Number(state.slabOtherCost),cost:c.slabCost},extras:state.extraItems||[],package_financing:packageFinance?{project_count:offerProjects.length,total_area_m2:packageFinance.totalArea,gross_offer:packageFinance.totalGrossSale,total_deductions:packageFinance.totalDeductions,total_offer:packageFinance.totalSale,advance_total:packageFinance.totalAdvance,financed_balance:packageFinance.financedBalance,months:packageFinance.months,monthly_payment:packageFinance.monthlyBase,last_payment:packageFinance.lastMonthly,commission_percent:packageFinance.commissionPercent,commission_amount:packageFinance.commission,commission_payer:packageFinance.payer,client_total:packageFinance.clientTotal}:null,financial:{gross_offer:c.grossSale,total_deductions:c.totalDeductions,total_offer:c.sale,client_total:c.clientTotal,advance_to_valmex:c.firstPayment,financed_balance:c.financedBalance,months:Number(state.months),monthly_payment:c.monthlyBase,last_payment:c.lastMonthly,commission_percent:state.payment==='installments'?commissions():0,commission_amount:c.commission,commission_payer:state.payment==='installments'?state.payer:null,payment:state.payment}};
+ const technical={project_number:crmProjectNumber,roof:{type:crmWorkType(),length_m:Number(state.length),width_m:Number(state.width),slopes:Number(state.slopes),pitch_degrees:Number(state.pitch),eave_m:Number(state.eave),area_m2:c.A,tile:state.tile,tariff_m2:Number(state.price),wood_estimate_m3:c.woodVol.total},scope_options:{eave_cladding_included:state.eaveCladding!=='no',eave_cladding_area_m2:c.soffitArea,eave_cladding_length_ml:c.soffitLength,eave_cladding_material_unit_price:c.soffitMaterialUnitPrice,eave_cladding_labor_unit_price_per_ml:c.soffitLaborUnitPrice,wood_provided_by_client:state.scopeOptionsVersion>=3?state.woodIncluded==='no':state.woodProvided==='yes',wood_included_in_offer:state.scopeOptionsVersion>=3?state.woodIncluded==='yes':state.woodProvided!=='yes',drainage_included:state.scopeOptionsVersion>=3?true:state.drainageRequired!=='no',promotional_gifts:c.promotionDetails,promotion_total:c.promotionTotal},deductions:{eave_cladding:c.soffitDeduction,eave_cladding_material:c.soffitMaterialDeduction,eave_cladding_labor:c.soffitLaborDeduction,wood:c.woodDeduction,drainage:c.drainageDeduction,promotions:c.promotionDetails,promotion_total:c.promotionTotal,total:c.totalDeductions,drainage_components:c.drainage.items},beam:{included:state.beam==='yes',volume_m3:c.beamVol,cost:c.beamCost,width_m:settings.beamWidth,height_m:settings.beamHeight},masonry:{included:state.masonry==='yes',type:state.masonryType||'walls',height_cm:Number(state.masonryHeightCm),segments:state.masonryType==='custom'?(state.masonrySegments||[]):[],gross_area_m2:c.masonryGrossArea,openings_area_m2:Number(state.openingsArea),area_m2:c.masonryArea,volume_m3:c.masonryVolume,block_count:c.blockCount,block_dimensions_cm:[settings.blockLengthCm,settings.blockHeightCm,settings.blockThicknessCm],block_price:Number(state.blockPrice),labor_rate_m3:Number(state.masonryLaborRate),cost:c.masonryCost},fronton:{included:state.fronton==='yes',count:Number(state.slopes)===2?2:(Number(state.slopes)===3?1:0),material:state.frontonMaterial||null,gross_area_m2:c.frontonGrossArea,openings_area_m2:Number(state.frontonOpeningsArea),area_m2:c.frontonArea,sheet_sale:c.frontonSheetSale,sheet_material_cost:c.frontonSheetMaterialCost,sheet_accessories_cost:c.frontonSheetAccessoriesCost,sheet_labor_cost:c.frontonSheetLaborCost,masonry_volume_m3:c.frontonMasonryVolume,block_count:c.frontonBlockCount,masonry_cost:c.frontonMasonryCost},slab:{included:state.slab==='yes',area_m2:c.slabArea,thickness_cm:Number(state.slabThickness),volume_m3:c.slabVolume,concrete_price_m3:Number(state.concretePrice),pump_cost:Number(state.pumpCost),other_cost:Number(state.slabOtherCost),cost:c.slabCost},extras:state.extraItems||[],package_financing:packageFinance?{project_count:offerProjects.length,total_area_m2:packageFinance.totalArea,gross_offer:packageFinance.totalGrossSale,total_deductions:packageFinance.totalDeductions,total_offer:packageFinance.totalSale,advance_total:packageFinance.totalAdvance,financed_balance:packageFinance.financedBalance,months:packageFinance.months,monthly_payment:packageFinance.monthlyBase,last_payment:packageFinance.lastMonthly,commission_percent:packageFinance.commissionPercent,commission_amount:packageFinance.commission,commission_payer:packageFinance.payer,client_total:packageFinance.clientTotal}:null,financial:{gross_offer:c.grossSale,total_deductions:c.totalDeductions,total_offer:c.sale,client_total:c.clientTotal,advance_to_valmex:c.firstPayment,financed_balance:c.financedBalance,months:Number(state.months),monthly_payment:c.monthlyBase,last_payment:c.lastMonthly,commission_percent:state.payment==='installments'?commissions():0,commission_amount:c.commission,commission_payer:state.payment==='installments'?state.payer:null,payment:state.payment}};
  const scopeNotes=[state.eaveCladding==='no'?'Închiderea metalică pe dedesubtul șandramei nu este inclusă.':'',(state.scopeOptionsVersion>=3?(state.woodIncluded==='no'?'Lemnul nu este inclus în ofertă. Volum estimat: '+fmt(c.woodVol.total)+' m³. Deducere aplicată: '+money(c.woodDeduction)+'.':''):(state.woodProvided==='yes'?'Lemnul necesar pentru acoperiș este asigurat de beneficiar.':'')),state.scopeOptionsVersion<3&&state.drainageRequired==='no'?'Sistemul de scurgere nu este inclus.':''].filter(Boolean).join(' ');
  const notes=`Ofertă generată în VALMEX LIVE. ${scopeNotes} Total proiect: ${fmt(c.clientTotal)} lei. ${state.payment==='installments'?`Avans proiect: ${fmt(c.firstPayment)} lei. Sold proiect estimativ: ${fmt(c.financedBalance)} lei. ${state.months} rate; rată lunară estimativă proiect: ${fmt(c.monthlyBase)} lei; ultima ${fmt(c.lastMonthly)} lei. `:'Plată integrală.'}${packageFinance?` PACHET COMUN ${offerProjects.length} PROIECTE: valoare totală ${fmt(packageFinance.totalSale)} lei; avans cumulat ${fmt(packageFinance.totalAdvance)} lei; sold finanțat ${fmt(packageFinance.financedBalance)} lei; comision unic ${fmt(packageFinance.commissionPercent)}% = ${fmt(packageFinance.commission)} lei; achitat de ${packageFinance.payer==='valmex'?'VALMEX':'client'}; ${packageFinance.months} rate de ${fmt(packageFinance.monthlyBase)} lei, ultima ${fmt(packageFinance.lastMonthly)} lei. `:''}`;
  return {p_client:{phone:'+373'+phone.slice(3),first_name:name.first_name,last_name:name.last_name,email:state.clientEmail||null,region:null,locality,address:address||null,work_type:crmWorkType()},p_project:{title:`Proiect ${crmProjectNumber} – ${crmWorkType()} – ${state.clientName}`,work_type:crmWorkType(),address:address||null},p_measurement:{work_type:crmWorkType(),length_m:Number(state.length),width_m:Number(state.width),height_m:state.masonry==='yes'&&state.masonryType!=='custom'?Number(state.masonryHeightCm)/100:null,area_m2:c.A,slope_degrees:Number(state.pitch),technical_details:technical,notes},p_quotation:{title:`Ofertă proiect ${crmProjectNumber} – ${crmWorkType()} – ${state.clientName}`,status:'ciorna',valid_until:null,discount_percent:0,notes,terms:packageFinance?`Finanțare comună pentru ${offerProjects.length} proiecte. Total pachet: ${fmt(packageFinance.totalSale)} lei; avans cumulat: ${fmt(packageFinance.totalAdvance)} lei; sold finanțat: ${fmt(packageFinance.financedBalance)} lei; ${packageFinance.months} rate de ${fmt(packageFinance.monthlyBase)} lei, ultima rată ${fmt(packageFinance.lastMonthly)} lei.`:state.payment==='installments'?`Avans către VALMEX: ${fmt(c.firstPayment)} lei. Sold finanțat: ${fmt(c.financedBalance)} lei în ${state.months} rate către compania de finanțare.`:'Plată integrală.'},p_items:crmItems(c)};
@@ -916,7 +1061,7 @@ async function addToCrm(){
      masonry_volume_m3:c.masonryVolume,fronton:state.fronton==='yes',
      fronton_area_m2:c.frontonArea,slab:state.slab==='yes',slab_volume_m3:c.slabVolume,
      scope_options:{eave_cladding_included:state.eaveCladding!=='no',eave_cladding_area_m2:c.soffitArea,eave_cladding_length_ml:c.soffitLength,eave_cladding_material_unit_price:c.soffitMaterialUnitPrice,eave_cladding_labor_unit_price_per_ml:c.soffitLaborUnitPrice,wood_provided_by_client:state.woodProvided==='yes',drainage_included:state.drainageRequired!=='no'},
-     deductions:{eave_cladding:c.soffitDeduction,eave_cladding_material:c.soffitMaterialDeduction,eave_cladding_labor:c.soffitLaborDeduction,wood:c.woodDeduction,drainage:c.drainageDeduction,total:c.totalDeductions,drainage_components:c.drainage.items},extras:state.extraItems||[]}
+     deductions:{eave_cladding:c.soffitDeduction,eave_cladding_material:c.soffitMaterialDeduction,eave_cladding_labor:c.soffitLaborDeduction,wood:c.woodDeduction,drainage:c.drainageDeduction,promotions:c.promotionDetails,promotion_total:c.promotionTotal,total:c.totalDeductions,drainage_components:c.drainage.items},promotional_gifts:c.promotionDetails||[],extras:state.extraItems||[]}
    });
    const projectItems=crmItems(c);
    // Aliniază subtotalul pozițiilor CRM la valoarea proiectului din motorul de calcul.
@@ -1125,9 +1270,10 @@ async function makeSinglePdf(kind,shouldPrint=true){
   ${state.slab==='yes'?row('Cost total planșeu',money(c.slabCost)):''}
   ${(state.extraItems||[]).map((it,i)=>row('Suplimentar '+(i+1)+': '+it.description,money(it.price))).join('')}
   ${(state.extraItems||[]).length?row('Total lucrări suplimentare',money(c.extraTotal)):''}
- ${kind==='internal'&&Number(state.scopeOptionsVersion)>=2&&c.totalDeductions>0?row('Valoare inițială ofertă',money(c.grossSale))+(c.soffitDeduction>0?row('Deducere material și montare șandramă',fmt(c.soffitArea)+' m² × ('+fmt(c.soffitMaterialClientPrice)+' + '+fmt(c.soffitLaborClientPrice)+') lei/m² = '+money(c.soffitDeduction)):'')+(c.woodDeduction>0?row('Deducere lemn exclus din ofertă',fmt(w.total)+' m³ × '+fmt(settings.woodCostPerM3)+' lei/m³ = '+money(c.woodDeduction)):'')+(c.drainageDeduction>0?row('Deducere sistem de scurgere',money(c.drainageDeduction)):'')+row('TOTAL DEDUCERI',money(c.totalDeductions))+row('Valoare după deduceri',money(c.sale))+row('TOTAL FINAL DE ACHITAT',money(c.clientTotal)):''}
+ ${kind==='internal'&&Number(state.scopeOptionsVersion)>=2&&c.totalDeductions>0?row('Valoare inițială ofertă',money(c.grossSale))+(c.soffitDeduction>0?row('Deducere material și montare șandramă',fmt(c.soffitArea)+' m² × ('+fmt(c.soffitMaterialClientPrice)+' + '+fmt(c.soffitLaborClientPrice)+') lei/m² = '+money(c.soffitDeduction)):'')+(c.woodDeduction>0?row('Deducere lemn exclus din ofertă',fmt(w.total)+' m³ × '+fmt(settings.woodCostPerM3)+' lei/m³ = '+money(c.woodDeduction)):'')+(c.drainageDeduction>0?row('Deducere sistem de scurgere',money(c.drainageDeduction)):'')+(c.promotionTotal>0?row('Deduceri prin cadouri promoționale',money(c.promotionTotal)):'')+row('TOTAL DEDUCERI',money(c.totalDeductions))+row('Valoare după deduceri',money(c.sale))+row('TOTAL FINAL DE ACHITAT',money(c.clientTotal)):''}
  ${kind==='client'&&state.payment==='installments'&&state.payer==='client'?row('Comision finanțare',money(c.commission)):''}
  ${kind==='client'&&state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row('Numărul ratelor lunare',String(state.months))+row('Rate lunare orientative fără dobânda Microinvest',money(c.monthlyBase)+' · ultima rată '+money(c.lastMonthly)):''}
+ ${kind==='client'?promoClientRows(c):''}
  ${kind==='client'?row('TOTAL FINAL DE ACHITAT',money(c.clientTotal)):''}
  </div>${Number(state.slopes)===4?'<p>Acoperiș în 4 ape: calcul geometric separat pentru două versante trapezoidale și două triunghiulare. Suprafața poate coincide cu cea a unui acoperiș în 2 ape la aceeași amprentă și aceeași înclinație. Cantitățile de lemn sunt estimative și trebuie verificate la măsurători.</p>':''}`;
  if(kind==='internal'){
@@ -1169,6 +1315,7 @@ async function makeSinglePdf(kind,shouldPrint=true){
   body+=(pdfPackageProjectIndex<0?row('Comision finanțare ('+commissions()+'%)',money(c.commission)):'')+row('Cheltuieli cunoscute',money(c.known));
   if(pdfPackageProjectIndex>=0)body+='<p>Comisionul pentru finanțarea ofertei comune este calculat o singură dată în centralizatorul financiar.</p>';
   if(crmAccess.internalProfit)body+=row('Diferență înainte de alte cheltuieli',money(c.remaining));
+  body+=promoInternalRows(c);
   body+='</div><div style="border-left:3px solid #e30613;padding:8px 10px;background:#f7f7f7;margin-top:10px"><strong>Notă financiară</strong><p style="margin:4px 0 0">Rezultatul afișat este o diferență estimativă, nu profit net. Nu include transportul și cheltuielile care nu au fost introduse. Cantitatea de lemn este estimativă, iar centura este calculată pe perimetrul casei conform parametrilor din Setări. Sistemul pluvial este estimat pe baza cârligelor KR-70 și brățărilor BTP-87; varianta exactă și pozițiile de montaj se verifică la măsurători.</p></div>';
  }
  if(kind==='client'&&state.masonry==='yes')body+='<p>Tip zidărie: '+(state.masonryType==='fronton'?'fronton':state.masonryType==='custom'?'dimensiuni manuale':'pereți')+'. Suprafață brută: '+fmt(c.masonryGrossArea)+' m²; goluri: '+fmt(state.openingsArea)+' m². Blocuri: dimensiuni '+settings.blockLengthCm+'×'+settings.blockHeightCm+'×'+settings.blockThicknessCm+' cm; rezervă '+settings.blockWastePercent+'%. Volumul și cantitățile sunt estimative.</p>';
