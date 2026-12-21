@@ -1271,7 +1271,7 @@ async function loadTrash(){
   if(error){btn.disabled=false;btn.textContent="Restaurează";$("notice").textContent="Restaurarea a eșuat: "+error.message;return;}
   const restored=data?.preserved_records||{};
   const labels=[["măsurători",restored.measurements],["documente",restored.documents],["contracte",restored.contracts],["plăți",restored.payments],["garanții",restored.warranties],["fotografii",restored.photos],["materiale",restored.materials],["oferte",restored.quotations],["sarcini",restored.tasks],["intervenții",restored.interventions],["reminder",restored.reminders],["activități",restored.activities],["conversații chat",restored.chat_conversations],["rapoarte AI",restored.chat_ai_reports],["situații financiare",restored.financial_summaries],["legături oferte",restored.quotation_links],["pontaje",restored.work_sessions],["totaluri pontaj",restored.work_session_totals]].filter(([,n])=>Number(n)>0).map(([name,n])=>n+" "+name);
-  const summary=btn.dataset.restoreType==="client"?"Clientul și "+Number(data?.restored_projects||0)+" proiect(e) au fost restaurate.":"Proiectul a fost restaurat.";
+  const summary=btn.dataset.restoreType==="client"?"Clientul, "+Number(data?.restored_projects||0)+" proiect(e) și "+Number(data?.restored_offers||0)+" ofert(e) arhivate împreună au fost restaurate.":"Proiectul a fost restaurat.";
   $("notice").textContent=summary+(labels.length?" Înregistrări asociate păstrate: "+labels.join(", ")+".":" Nu au fost găsite înregistrări asociate.");await loadTrash();
  }));
 }
