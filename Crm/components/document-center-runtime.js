@@ -777,7 +777,7 @@
       });
       target.style.minHeight="0";target.style.height="auto";target.style.maxHeight="none";target.style.overflow="visible";
       const bodyLimit=Math.round(1123*253/297);
-      if(target.scrollHeight>bodyLimit&&typeof window.VALMEX_PDF_COMPACT_CONTENT==="function"){
+      if(target.scrollHeight>bodyLimit&&target.scrollHeight<bodyLimit*1.12&&typeof window.VALMEX_PDF_COMPACT_CONTENT==="function"){
        window.VALMEX_PDF_COMPACT_CONTENT(target,bodyLimit);
       }
      }
