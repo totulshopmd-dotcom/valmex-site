@@ -187,6 +187,7 @@ let crmProjectNumber=1;
 let pdfPackageProjectIndex=-1;
 function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(n){return Number(n||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtPrecise(n){return Number(n||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:6})}
 function money(n){return fmt(n)+' lei'}
 function roofGeometry(){return VALMEX_CALC.roofGeometry(state)}
 function area(){return VALMEX_CALC.area(state)}
@@ -1111,12 +1112,12 @@ async function makeSinglePdf(kind,shouldPrint=true){
     if(state.woodIncluded==='no')body+=row('Lemn exclus din ofertă',fmt(w.total)+' m³ × '+fmt(settings.woodCostPerM3)+' lei/m³ = deducere '+money(c.woodDeduction));
     if(state.scopeOptionsVersion>=4){
     if(state.eaveCladding==='no'){
-     body+=row('Material șandramă exclus',fmt(c.soffitArea)+' m² × '+fmt(c.soffitMaterialUnitPrice)+' lei/m² = '+money(c.soffitMaterialDeduction))
-      +row('Manoperă șandramă exclusă',fmt(c.soffitLength)+' ml × '+fmt(c.soffitLaborUnitPrice)+' lei/ml = '+money(c.soffitLaborDeduction))
+     body+=row('Material șandramă exclus',fmtPrecise(c.soffitArea)+' m² × '+fmt(c.soffitMaterialUnitPrice)+' lei/m² = '+money(c.soffitMaterialDeduction))
+      +row('Manoperă șandramă exclusă',fmtPrecise(c.soffitLength)+' ml × '+fmt(c.soffitLaborUnitPrice)+' lei/ml = '+money(c.soffitLaborDeduction))
       +row('Total deducere șandramă',money(c.soffitDeduction));
     }else{
-     body+=row('Material șandramă inclus – cost catalog',fmt(c.soffitArea)+' m² × '+fmt(c.soffitMaterialUnitPrice)+' lei/m² = '+money(c.soffitMaterialCost))
-      +row('Manoperă montaj șandramă inclusă',fmt(c.soffitLength)+' ml × '+fmt(c.soffitLaborUnitPrice)+' lei/ml = '+money(c.soffitLaborCost));
+     body+=row('Material șandramă inclus – cost catalog',fmtPrecise(c.soffitArea)+' m² × '+fmt(c.soffitMaterialUnitPrice)+' lei/m² = '+money(c.soffitMaterialCost))
+      +row('Manoperă montaj șandramă inclusă',fmtPrecise(c.soffitLength)+' ml × '+fmt(c.soffitLaborUnitPrice)+' lei/ml = '+money(c.soffitLaborCost));
     }
    }else if(state.eaveCladding==='no')body+=row('Șandramă exclusă',fmt(c.soffitArea)+' m² × ('+fmt(c.soffitMaterialClientPrice)+' + '+fmt(c.soffitLaborClientPrice)+') lei/m² = deducere '+money(c.soffitDeduction));
    }
