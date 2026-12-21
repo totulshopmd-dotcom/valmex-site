@@ -1381,6 +1381,32 @@ async function addToCrm(){
   crmSaveResult={...result,success:true,pdfUploaded:true,visualPdfUploaded:visualPresentationUploaded,visualPdfError:visualPresentationError,internalPdfUploaded:!!crmAccess.internalCosts};
   crmSaveResults=[crmSaveResult];
   crmFeedback('Oferta comună a fost salvată o singură dată în CRM pentru '+offerProjects.length+' proiecte. Cod: '+result.quotation_code+'. PDF-ul ofertei '+(visualPresentationUploaded?'și prezentarea vizuală VALMEX au fost atașate în arhivă.': 'este atașat. Prezentarea vizuală nu a putut fi arhivată: '+visualPresentationError));
+  if(!visualPresentationUploaded){
+   const retryPresentation=document.createElement('button');
+   retryPresentation.type='button';
+   retryPresentation.className='option';
+   retryPresentation.style.cssText='display:inline-flex;width:auto;margin-top:8px;border-color:#e30613;color:#b5000d;background:#fff';
+   retryPresentation.textContent='Reîncearcă arhivarea prezentării vizuale';
+   retryPresentation.onclick=async()=>{
+    retryPresentation.disabled=true;
+    retryPresentation.textContent='Se generează prezentarea…';
+    try{
+     const retryPdf=await makeVisualPresentationPdfBlob();
+     await uploadVisualPresentationPdf(result,retryPdf,original.clientName);
+     crmSaveResult.visualPdfUploaded=true;crmSaveResult.visualPdfError='';
+     retryPresentation.textContent='Prezentare vizuală arhivată';
+     retryPresentation.disabled=true;
+     crmFeedback('Prezentarea vizuală VALMEX a fost generată și atașată în arhiva clientului.');
+    }catch(retryError){
+     retryPresentation.disabled=false;
+     retryPresentation.textContent='Reîncearcă arhivarea prezentării vizuale';
+     crmFeedback('Prezentarea nu a putut fi arhivată: '+(retryError.message||retryError));
+     $('crmFeedback').appendChild(retryPresentation);
+    }
+   };
+   $('crmFeedback').appendChild(document.createElement('br'));
+   $('crmFeedback').appendChild(retryPresentation);
+  }
   setPackageActionButton(button,'Ofertă salvată în CRM','Documentele au fost atașate în arhiva CRM',true);
   refreshPackageActionState();
   const first=offerProjects[0]||{},link=document.createElement('a');
