@@ -31,22 +31,26 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 .summary{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:10px 0 18px}
 .sumrow{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}.sumrow:last-child{border:0}.sumrow strong{text-align:right}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button{border:0;border-radius:11px;padding:16px 10px;font-weight:800;background:var(--red);color:#fff}.actions button.secondary{background:#222}
-.preflight-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.preflight-action{display:flex;align-items:center;gap:10px;min-width:0;min-height:66px;padding:12px 14px;border:1px solid #dce0e5;border-radius:11px;background:#fff;color:#20242a;text-align:left;font-weight:700;cursor:pointer}
-.preflight-action .action-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#f0f1f3;color:#303640;font-size:19px;font-weight:700}
-.preflight-action.finalize .action-icon{background:rgba(255,255,255,.16);color:#fff}
-.preflight-action.detail .action-icon{background:rgba(255,255,255,.14);color:#fff}
-.preflight-action .action-copy{display:grid;gap:3px}
-.preflight-action .action-copy strong{font-size:13px;line-height:1.25}
-.preflight-action .action-copy small{font-size:11px;line-height:1.3;color:#68717d;font-weight:500}
+.preflight-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.preflight-action{display:flex;align-items:center;gap:13px;min-width:0;min-height:76px;padding:14px 16px;border:1px solid #dfe3e8;border-radius:13px;background:#fff;color:#20242a;text-align:left;font-weight:700;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.preflight-action:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 16px rgba(20,28,38,.08);border-color:#c6ccd4}
+.preflight-action:disabled{cursor:not-allowed;opacity:.72}
+.preflight-action .action-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px;background:#f0f2f5;color:#303640}
+.preflight-action .action-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.preflight-action .action-copy{display:grid;gap:4px;min-width:0}
+.preflight-action .action-copy strong{font-size:14px;line-height:1.25}
+.preflight-action .action-copy small{font-size:12px;line-height:1.35;color:#68717d;font-weight:500}
 .preflight-action.add-project{background:#fff;border-color:#d6dbe2}
-.preflight-action.finalize{background:#e30613;color:#fff;border-color:#e30613}
-.preflight-action.finalize .action-copy small{color:#fff;opacity:.88}
-.preflight-action.new{background:#f3f4f6;border-color:#e4e7eb}
-.preflight-action.detail{background:#22252a;color:#fff;border-color:#22252a}
+.preflight-action.finalize{grid-column:1/-1;min-height:82px;background:#e30613;color:#fff;border-color:#e30613;box-shadow:0 4px 12px rgba(227,6,19,.12)}
+.preflight-action.finalize:hover:not(:disabled){background:#cc0611;border-color:#cc0611}
+.preflight-action.finalize .action-icon{background:rgba(255,255,255,.16);color:#fff}
+.preflight-action.finalize .action-copy small{color:#fff;opacity:.9}
+.preflight-action.new{background:#f6f7f8;border-color:#e4e7eb}
+.preflight-action.detail{grid-column:1/-1;min-height:66px;background:#25292f;color:#fff;border-color:#25292f}
+.preflight-action.detail .action-icon{width:40px;height:40px;flex-basis:40px;background:rgba(255,255,255,.12);color:#fff}
 .preflight-action.detail .action-copy small{color:#fff;opacity:.78}
-.preflight-action:focus-visible{outline:3px solid rgba(227,6,19,.2);outline-offset:2px}
-@media(max-width:520px){.preflight-actions{grid-template-columns:1fr;gap:8px}.preflight-action{min-height:60px}}
+.preflight-action:focus-visible{outline:3px solid rgba(227,6,19,.24);outline-offset:3px}
+@media(max-width:600px){.preflight-actions{grid-template-columns:1fr;gap:9px}.preflight-action,.preflight-action.finalize,.preflight-action.detail{grid-column:1;min-height:68px}.preflight-action.finalize{min-height:76px}}
 .actions.pdf-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .pdf-actions .pdf-action{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:0;min-height:82px;padding:14px 16px;border:1px solid transparent;border-radius:12px;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}
 .pdf-actions .action-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.16)}
@@ -1736,10 +1740,10 @@ function renderOfferPackage(){
  const saveTitle=complete?'Ofertă salvată în CRM':crmSaveResult?.success?'Reîncearcă arhivarea documentelor':'Adaugă la Oferte';
  const saveHint=complete?'Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate':crmSaveResult?.success?'Oferta există deja. Se reiau numai fișierele lipsă.':'Înregistrează oferta o singură dată și arhivează documentele';
  let actions='<div class="preflight-actions" aria-label="Acțiuni ofertă VALMEX">';
- if(internalAllowed)actions+='<button type="button" class="preflight-action detail" id="internalToggle"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Vezi calculul intern</strong><small>Costuri și rezultat estimativ pentru proiecte</small></span></button>';
- actions+='<button type="button" class="preflight-action add-project" id="addProject" '+(packageFinalized?'hidden disabled':'')+'><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Adaugă alt proiect</strong><small>Adaugă o altă casă pentru același client</small></span></button>';
- actions+='<button type="button" id="saveToCrm" class="preflight-action finalize" '+(complete||crmSaveBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true">✓</span><span class="action-copy"><strong>'+saveTitle+'</strong><small>'+saveHint+'</small></span></button>';
- actions+='<button type="button" id="newOffer" class="preflight-action new" '+(crmSaveBusy||crmDocumentBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Creează ofertă nouă</strong><small>Începe un calcul separat</small></span></button>';
+ actions+='<button type="button" id="saveToCrm" class="preflight-action finalize" '+(complete||crmSaveBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></svg></span><span class="action-copy"><strong>'+saveTitle+'</strong><small>'+saveHint+'</small></span></button>';
+ actions+='<button type="button" class="preflight-action add-project" id="addProject" '+(packageFinalized?'hidden disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><path d="M3 3h18v18H3z" opacity=".0"/></svg></span><span class="action-copy"><strong>Adaugă alt proiect</strong><small>Adaugă o altă casă pentru același client</small></span></button>';
+ actions+='<button type="button" id="newOffer" class="preflight-action new" '+(crmSaveBusy||crmDocumentBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M13 3v5h5M16 3l5 5M16 14h6M19 11v6"/></svg></span><span class="action-copy"><strong>Creează ofertă nouă</strong><small>Începe un calcul separat</small></span></button>';
+ if(internalAllowed)actions+='<button type="button" class="preflight-action detail" id="internalToggle"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="action-copy"><strong>Vezi calculul intern</strong><small>Costuri și rezultat estimativ · acces autorizat</small></span></button>';
  actions+='</div>';
  let documentActions='<div id="savedDocumentActions" class="actions pdf-actions '+(crmSaveResult?.success?'':'hidden')+'" aria-label="Documente arhivate VALMEX">';
  documentActions+='<button type="button" id="generateClientPdf" class="pdf-action client-download" onclick="downloadClientOfferPdf()" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="action-copy"><strong>Descarcă oferta comercială PDF</strong><small id="generateClientPdfHint">Document arhivat · 3 pagini</small></span></button>';
