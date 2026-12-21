@@ -1102,7 +1102,8 @@ async function makeVisualPresentationPdfBlob(){
    const dimensions=(Number(state.length)||0)+' × '+(Number(state.width)||0)+' m';
    const slopeNames={1:'1 apă',2:'2 ape',3:'3 ape',4:'4 ape'};
    const configuration=(slopeNames[Number(state.slopes)]||'Configurație')+' · '+fmt(state.pitch)+'° · șandrama '+Math.round((Number(state.eave)||0)*100)+' cm';
-   const note=String(state.tileNote||'').trim();
+   const rawTileNote=String(state.tileNote||'').trim();
+   const note=/modelul și culoarea se aleg ulterior/i.test(rawTileNote)?'':rawTileNote;
    const projectAddress=String(state.clientAddress||'').trim();
    const modelCaption=profile.referenceOnly
     ?'Imagine orientativă de învelitoare metalică. Modelul exact se confirmă separat.'
