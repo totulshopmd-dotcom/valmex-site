@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ro"><head>
-<link rel="stylesheet" href="components/operational-ui.css?v=20261221-refresh3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="components/operational-ui.css?v=20261221-refresh4"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VALMEX – Auto Lead Tracker</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js"></script>
 <style>
 :root{--red:#e30613;--ink:#172033;--muted:#687386;--line:#e4e9f0;--bg:#f4f6f9}
@@ -105,5 +105,5 @@ load().catch(e=>$('message').textContent='Eroare: '+e.message);
 let liveRefreshTimer=null;const liveChannel=db.channel('vmlive-tracker-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'lead_events'},()=>{clearTimeout(liveRefreshTimer);liveRefreshTimer=setTimeout(()=>load().catch(e=>$('message').textContent='Eroare sincronizare: '+e.message),450)}).subscribe(status=>{window.__VMX_TRACKER_LIVE_STATUS=status});
 window.addEventListener('beforeunload',()=>{clearTimeout(liveRefreshTimer);db.removeChannel(liveChannel)});
 </script><script src="components/persistent-nav.js?v=20261220-module-badges1"></script>
-<script src="action-icons.js?v=20261206-5" defer></script>
+<script src="action-icons.js?v=20261221-refresh-icon1" defer></script>
 </body></html>
