@@ -1285,6 +1285,9 @@ async function uploadInternalPdf(result,internalPdf,clientNameOverride){
  return true;
 }
 const CRM_LIVE_SAVE_CACHE_PREFIX='valmex-live-saved-offer-v2:';
+const CRM_LIVE_REQUEST_PREFIX='valmex-live-request-v1:';
+const CRM_LIVE_DRAFT_PREFIX='valmex-live-offer-draft-v1:';
+let crmSaveDraftKey=null,crmSaveRequestId=null,crmCurrentUserId=null;
 function crmLiveOfferFingerprint(userId,payload){
  const source=String(userId||'')+'|'+JSON.stringify(payload);
  let h1=2166136261>>>0,h2=2246822519>>>0;
@@ -1295,29 +1298,47 @@ function crmLiveOfferFingerprint(userId,payload){
  }
  return String(userId||'user')+'-'+h1.toString(16)+'-'+h2.toString(16);
 }
+function getOrCreateCrmLiveRequestId(draftKey){
+ if(!draftKey)throw new Error('Cheia unică a salvării nu este disponibilă.');
+ const key=CRM_LIVE_REQUEST_PREFIX+draftKey;
+ if(crmSaveDraftKey===draftKey&&crmSaveRequestId)return crmSaveRequestId;
+ try{
+  const stored=localStorage.getItem(key);
+  if(stored&&/^[A-Za-z0-9-]{16,100}$/.test(stored)){crmSaveRequestId=stored;return stored;}
+ }catch(error){console.warn('VALMEX: cheia cererii nu a putut fi citită:',error);}
+ const generated=window.crypto&&typeof window.crypto.randomUUID==='function'
+  ?window.crypto.randomUUID()
+  :'vmlive-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);
+ try{localStorage.setItem(key,generated);}catch(error){throw new Error('Browserul nu poate păstra cheia de reluare. Nu salva oferta până când spațiul local nu este disponibil.');}
+ crmSaveRequestId=generated;
+ return generated;
+}
 function clearCrmLiveOfferState(key){
  if(!key)return;
- try{sessionStorage.removeItem(CRM_LIVE_SAVE_CACHE_PREFIX+key);}catch(error){console.warn('VALMEX: memoria temporară a ofertei nu a putut fi curățată:',error);}
+ try{localStorage.removeItem(CRM_LIVE_SAVE_CACHE_PREFIX+key);sessionStorage.removeItem(CRM_LIVE_SAVE_CACHE_PREFIX+key);}catch(error){console.warn('VALMEX: memoria temporară a ofertei nu a putut fi curățată:',error);}
 }
 function persistCrmLiveOfferState(key,userId,clientName){
  if(!key||!crmSaveResult?.quotation_id)return false;
  try{
   const snapshot={
    key,userId,result:crmSaveResult,
+   requestDraftKey:crmSaveDraftKey,
+   requestId:crmSaveRequestId,
    documents:{...crmDocumentStatus},
    clientName:String(clientName||''),
    savedAt:Date.now()
   };
-  sessionStorage.setItem(CRM_LIVE_SAVE_CACHE_PREFIX+key,JSON.stringify(snapshot));
+  localStorage.setItem(CRM_LIVE_SAVE_CACHE_PREFIX+key,JSON.stringify(snapshot));
   return true;
  }catch(error){
-  console.warn('VALMEX: starea salvării nu a putut fi păstrată în sesiune:',error);
+  console.warn('VALMEX: starea salvării nu a putut fi păstrată:',error);
   return false;
  }
 }
 function restoreCrmLiveOfferState(key,userId){
  try{
-  const raw=sessionStorage.getItem(CRM_LIVE_SAVE_CACHE_PREFIX+key);
+  let raw=localStorage.getItem(CRM_LIVE_SAVE_CACHE_PREFIX+key);
+  if(!raw){raw=sessionStorage.getItem(CRM_LIVE_SAVE_CACHE_PREFIX+key);if(raw)localStorage.setItem(CRM_LIVE_SAVE_CACHE_PREFIX+key,raw);}
   if(!raw)return null;
   const snapshot=JSON.parse(raw);
   if(snapshot.key!==key||snapshot.userId!==userId||!snapshot.result?.quotation_id||!snapshot.result?.quotation_code)return null;
@@ -1328,14 +1349,67 @@ function restoreCrmLiveOfferState(key,userId){
   return null;
  }
 }
+function persistCrmLiveDraft(userId,saveKey){
+ if(!userId||!crmSaveDraftKey||!crmSaveRequestId)return false;
+ try{
+  const snapshot={
+   userId,draftKey:crmSaveDraftKey,requestId:crmSaveRequestId,saveKey,
+   projects:JSON.parse(JSON.stringify(offerProjects)),
+   primaryProject:JSON.parse(JSON.stringify(offerProjects[0]||state)),
+   settings:JSON.parse(JSON.stringify(settings)),
+   result:crmSaveResult?JSON.parse(JSON.stringify(crmSaveResult)):null,
+   documents:{...crmDocumentStatus},
+   savedAt:Date.now()
+  };
+  localStorage.setItem(CRM_LIVE_DRAFT_PREFIX+userId,JSON.stringify(snapshot));
+  return true;
+ }catch(error){
+  console.warn('VALMEX: oferta în curs nu a putut fi păstrată pentru recuperare:',error);
+  return false;
+ }
+}
+function restoreCrmLiveDraft(userId){
+ if(!userId)return false;
+ try{
+  const key=CRM_LIVE_DRAFT_PREFIX+userId,raw=localStorage.getItem(key);
+  if(!raw)return false;
+  const snapshot=JSON.parse(raw);
+  if(snapshot.userId!==userId||!snapshot.draftKey||!snapshot.requestId||!Array.isArray(snapshot.projects)||!snapshot.projects.length)return false;
+  if(!snapshot.savedAt||Date.now()-snapshot.savedAt>7*24*60*60*1000){localStorage.removeItem(key);return false;}
+  Object.assign(state,stateDefaults(),snapshot.primaryProject||snapshot.projects[0]);
+  offerProjects=JSON.parse(JSON.stringify(snapshot.projects));
+  packageFinalized=true;
+  if(snapshot.settings&&typeof snapshot.settings==='object')settings=snapshot.settings;
+  crmSaveDraftKey=snapshot.draftKey;
+  crmSaveRequestId=snapshot.requestId;
+  crmSaveStateKey=snapshot.saveKey||null;
+  crmSaveResult=snapshot.result?{...snapshot.result,success:true}:null;
+  crmDocumentStatus={client:!!snapshot.documents?.client,internal:!!snapshot.documents?.internal};
+  crmPdfUploaded=crmDocumentStatus.client;
+  if(crmSaveResult)crmSaveResults=[crmSaveResult];
+  crmCurrentUserId=userId;
+  return true;
+ }catch(error){
+  console.warn('VALMEX: oferta în curs nu a putut fi recuperată:',error);
+  return false;
+ }
+}
+function clearCrmLiveDraft(userId=crmCurrentUserId){
+ if(!userId)return;
+ try{localStorage.removeItem(CRM_LIVE_DRAFT_PREFIX+userId);}catch(error){console.warn('VALMEX: schița salvată nu a putut fi eliminată:',error);}
+ if(crmSaveDraftKey){
+  try{localStorage.removeItem(CRM_LIVE_REQUEST_PREFIX+crmSaveDraftKey);}catch(_){}
+ }
+ crmSaveDraftKey=null;crmSaveRequestId=null;
+}
 function persistCurrentCrmOffer(){
  if(!crmSaveStateKey||!crmSaveResult)return;
  crmSaveResult.documents={...crmDocumentStatus};
  crmSaveResult.pdfUploaded=!!crmDocumentStatus.client;
- crmSaveResult.visualPdfUploaded=!!crmDocumentStatus.presentation;
  crmSaveResult.internalPdfUploaded=crmAccess.internalCosts?!!crmDocumentStatus.internal:null;
- if(crmOfferDocumentsComplete()){clearCrmLiveOfferState(crmSaveStateKey);return;}
+ if(crmOfferDocumentsComplete()){clearCrmLiveOfferState(crmSaveStateKey);clearCrmLiveDraft();return;}
  persistCrmLiveOfferState(crmSaveStateKey,crmSaveResult.actor_id||crmSaveResult.created_by||crmSaveResult.user_id,crmSaveResult.client_name);
+ persistCrmLiveDraft(crmCurrentUserId,crmSaveStateKey);
 }
 function crmOfferDocumentsComplete(){
  return !!crmDocumentStatus.client&&(!crmAccess.internalCosts||!!crmDocumentStatus.internal);
