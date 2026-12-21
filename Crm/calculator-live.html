@@ -1108,7 +1108,7 @@ async function addToCrm(){
  if(crmSaveBusy)return;
  const button=$('saveToCrm');if(!button)return;
  if(!packageFinalized||!offerProjects.length)return alert('Finalizează mai întâi oferta comună.');
- crmSaveBusy=true;button.disabled=true;button.textContent='Se salvează oferta comună...';
+ crmSaveBusy=true;setPackageActionButton(button,'Se salvează oferta...','Se înregistrează proiectele și documentele',true);
  const original=JSON.parse(JSON.stringify(state));
  try{
   if(!crmDb)crmDb=crmClient();
@@ -1120,7 +1120,7 @@ async function addToCrm(){
   await loadCentralMaterialCatalog(true);
   if(crmSaveResult?.success&&crmSaveResult?.pdfUploaded){
    crmFeedback('Oferta comună este deja salvată în CRM.');
-   button.textContent='Oferta salvată în CRM ✓';button.disabled=true;refreshPackageActionState();return;
+   setPackageActionButton(button,'Ofertă salvată în CRM','Documentele sunt deja arhivate',true);refreshPackageActionState();return;
   }
   let combinedPdf=await makeClientPdfBlob();
   Object.assign(state,stateDefaults(),offerProjects[0]);
@@ -1244,7 +1244,7 @@ async function addToCrm(){
   crmSaveResult={...result,success:true,pdfUploaded:true,internalPdfUploaded:!!crmAccess.internalCosts};
   crmSaveResults=[crmSaveResult];
   crmFeedback('Oferta comună a fost salvată o singură dată în CRM pentru '+offerProjects.length+' proiecte. Un singur cod de ofertă: '+result.quotation_code+'. PDF-ul comun este atașat în arhivă.');
-  button.textContent='Oferta salvată în CRM ✓';button.disabled=true;
+  setPackageActionButton(button,'Ofertă salvată în CRM','Documentele au fost atașate în arhiva CRM',true);
   refreshPackageActionState();
   const first=offerProjects[0]||{},link=document.createElement('a');
   link.href='https://valmex.md/Crm/clienti.html?phone='+encodeURIComponent(first.clientPhone||'');
@@ -1252,7 +1252,7 @@ async function addToCrm(){
   $('crmFeedback').appendChild(document.createElement('br'));$('crmFeedback').appendChild(link);
  }catch(error){
   crmFeedback('Salvarea ofertei comune nu a fost finalizată: '+(error.message||error)+'. Verifică registrul înainte de a relua, pentru a evita o înregistrare duplicată.');
-  button.textContent='Reîncearcă salvarea ofertei';button.disabled=false;
+  setPackageActionButton(button,'Reîncearcă salvarea ofertei','Verifică mesajul de mai jos și reia salvarea',false);
  }finally{
   crmOfferNumber=null;
   Object.assign(state,stateDefaults(),original);
@@ -1339,6 +1339,13 @@ function buildOfferPdfFilename(kind,codeOverride,clientNameOverride){
  const label=kind==='internal'?'Calcul intern VALMEX':'Oferta VALMEX';
  return client+'-'+code+'-'+label+'.pdf';
 }
+function setPackageActionButton(button,title,hint,disabled){
+ if(!button)return;
+ const strong=button.querySelector('strong'),small=button.querySelector('small');
+ if(strong)strong.textContent=title;else button.textContent=title;
+ if(small&&hint)small.textContent=hint;
+ button.disabled=Boolean(disabled);
+}
 function refreshPackageActionState(){
  const codeReady=Boolean(currentQuotationCode());
  const clientButton=$('generateClientPdf'),internalButton=$('generateInternalPdf');
@@ -1348,7 +1355,7 @@ function refreshPackageActionState(){
  if(internalButton)internalButton.disabled=!codeReady||!crmAccess.internalCosts;
  if(internalHint)internalHint.textContent=!crmAccess.internalCosts?'Acces restricționat · costuri interne':codeReady?'Document confidențial · costuri și deduceri':'Disponibil după salvarea în CRM';
  const saveButton=$('saveToCrm');
- if(saveButton&&crmSaveResult?.success){saveButton.disabled=true;const label=saveButton.querySelector('strong');if(label)label.textContent='Ofertă salvată în CRM';}
+ if(saveButton&&crmSaveResult?.success)setPackageActionButton(saveButton,'Ofertă salvată în CRM','Documentele au fost atașate în arhiva CRM',true);
 }
 async function makeSinglePdf(kind,shouldPrint=true){
  if(kind==='internal'&&!requireInternalCosts())return;
