@@ -1538,8 +1538,9 @@ function refreshPackageActionState(){
    saveButton.classList.remove('complete');
   }else{
    const permitted=crmAccess.clientPdf&&crmAccess.documentsView;
-   setPackageActionButton(saveButton,permitted?'Adaugă la Oferte':'Acces necesar la documente',
-    permitted?'Înregistrează oferta o singură dată și arhivează PDF-urile':'Sunt necesare permisiunile quotes.pdf_client și documents.view',
+   const retry=packageFinalized;
+   setPackageActionButton(saveButton,permitted?(retry?'Reîncearcă salvarea aceleiași oferte':'Adaugă la Oferte'):'Acces necesar la documente',
+    permitted?(retry?'Se reia aceeași cerere CRM; nu se creează o ofertă duplicată':'Înregistrează oferta o singură dată și arhivează PDF-urile'):'Sunt necesare permisiunile quotes.pdf_client și documents.view',
     !permitted||crmSaveBusy||crmDocumentBusy);
    saveButton.classList.remove('complete');
   }
@@ -1706,11 +1707,23 @@ function packageTotals(projects=offerProjects){
   payment,months,payer,commissionPercent,commission,clientTotal,financedBalance,
   monthlyBase,lastMonthly,totalKnown,remaining:totalSale-totalKnown};
 }
+function packageProjectCardHtml(project,index){
+ const original=JSON.parse(JSON.stringify(state));
+ try{
+  Object.assign(state,stateDefaults(),project);
+  const c=costs();
+  const slopeNames={1:'1 apă',2:'2 ape',3:'3 ape',4:'4 ape'};
+  const type=state.type==='turnkey'?'Acoperiș la cheie':state.type==='install'?'Montare acoperiș':'Doar materiale';
+  const config=(slopeNames[Number(state.slopes)]||'Configurație')+' · '+fmt(state.pitch)+'° · șandrama '+Math.round((Number(state.eave)||0)*100)+' cm';
+  const promo=(c.promotionDetails||[]).map(item=>item.label||item.name).filter(Boolean);
+  return '<div class="sumrow"><span><strong>Proiect '+(index+1)+'</strong><br>'+esc(state.clientAddress||'Adresă necompletată')+'<br><small>'+esc(String(state.length)+' × '+String(state.width)+' m')+' · '+fmt(c.A)+' m² · '+esc(config)+'<br>'+esc(type)+' · '+esc(state.tile||'Învelitoare de confirmat')+(promo.length?'<br>Promoții: '+esc(promo.join(', ')):'')+'</small></span><strong>'+money(c.clientTotal)+'</strong></div>';
+ }finally{Object.assign(state,stateDefaults(),original);}
+}
 function renderOfferPackage(){
  $('screen').classList.add('hidden');$('result').classList.add('hidden');$('archive').classList.add('hidden');$('nav').classList.add('hidden');$('result').classList.remove('hidden');$('bar').style.width='100%';
  const projects=packageProjectsForDisplay();
  const totals=packageTotals(projects);
- const cards=totals.projects.map((project,i)=>'<div class="sumrow"><span><strong>Proiect '+(i+1)+'</strong><br>'+esc(project.address)+' · '+esc(project.dimensions)+' · '+fmt(project.area)+' m²</span><strong>'+money(project.sale)+'</strong></div>').join('');
+ const cards=projects.map((project,i)=>packageProjectCardHtml(project,i)).join('');
  const finance=totals.payment==='installments'
   ?row('Comision intermediere ('+fmt(totals.commissionPercent)+'%) – '+(totals.payer==='valmex'?'suportat de VALMEX':'achitat de client'),money(totals.commission))
    +row('Avans cumulat',money(totals.totalAdvance))
