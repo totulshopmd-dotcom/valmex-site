@@ -298,24 +298,48 @@ function renderClients() {
 }
 
 async function confirmClientDeletion(client, fullName) {
-  const [projectResult, documentResult, quoteResult, measurementResult] = await Promise.all([
-    db.from("projects").select("id", {count:"exact",head:true}).eq("client_id",client.id).is("deleted_at",null),
-    db.from("documents").select("id", {count:"exact",head:true}).eq("client_id",client.id),
-    db.from("quotations").select("id", {count:"exact",head:true}).eq("client_id",client.id),
-    db.from("measurements").select("id", {count:"exact",head:true}).eq("client_id",client.id)
-  ]);
-  const failed=[projectResult,documentResult,quoteResult,measurementResult].find(x=>x.error);
-  if(failed){feedback("Nu s-au putut verifica înregistrările asociate. Clientul nu a fost arhivat: "+failed.error.message);return false;}
-  const projectCount=projectResult.count||0, documentCount=documentResult.count||0;
-  const quoteCount=quoteResult.count||0, measurementCount=measurementResult.count||0;
-  $("deleteConfirmTitle").textContent="Arhivează clientul?";
-  $("deleteConfirmText").textContent="Client: "+(client.client_code||"")+" – "+fullName+".\n\nVor fi mutate în Coș clientul și "+projectCount+" proiect(e) active. Măsurătorile, documentele, ofertele, contractele, plățile, garanțiile, fotografiile, sarcinile și activitățile asociate se păstrează cu identificatorii și legăturile existente. Nu se șterg fișierele din stocarea privată. Restaurarea clientului readuce proiectele arhivate împreună cu el, iar dosarul asociat rămâne disponibil în fișele active.";
+  const {data:projectRows,error:projectError}=await db.from("projects")
+    .select("id").eq("client_id",client.id).is("deleted_at",null);
+  if(projectError){feedback("Nu s-au putut verifica proiectele clientului. Arhivarea a fost anulată: "+projectError.message);return false;}
+  const projectIds=(projectRows||[]).map(x=>x.id);
+  const projectFilters=projectIds.length;
+  const checks=[
+    db.from("documents").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("documents").select("id",{count:"exact",head:true}).in("project_id",projectIds.length?projectIds:["00000000-0000-0000-0000-000000000000"]),
+    db.from("quotations").select("id",{count:"exact",head:true}).eq("client_id",client.id).is("deleted_at",null),
+    db.from("measurements").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("contracts").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("warranties").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("tasks").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("interventions").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("crm_reminders").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("activities").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("project_photos").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("chat_conversations").select("id",{count:"exact",head:true}).eq("client_id",client.id)
+  ];
+  if(projectFilters){
+    checks.push(
+      db.from("payments").select("id",{count:"exact",head:true}).in("project_id",projectIds),
+      db.from("project_materials").select("id",{count:"exact",head:true}).in("project_id",projectIds),
+      db.from("work_sessions").select("id",{count:"exact",head:true}).in("project_id",projectIds)
+    );
+  }
+  const results=await Promise.all(checks);
+  const failed=results.find(x=>x.error);
+  if(failed){feedback("Nu s-au putut verifica toate legăturile clientului. Arhivarea a fost anulată: "+failed.error.message);return false;}
+  const counts=results.map(x=>x.count||0);
+  const docCount=counts[0]+counts[1],quoteCount=counts[2],measurementCount=counts[3];
+  const contractCount=counts[4],warrantyCount=counts[5],taskCount=counts[6],interventionCount=counts[7];
+  const reminderCount=counts[8],activityCount=counts[9],photoCount=counts[10],chatCount=counts[11];
+  const paymentCount=projectFilters?counts[12]:0,materialCount=projectFilters?counts[13]:0,sessionCount=projectFilters?counts[14]:0;
+  $("deleteConfirmTitle").textContent="Arhivează clientul și proiectele?";
+  $("deleteConfirmText").textContent="Client: "+(client.client_code||"")+" – "+fullName+".\n\nVor fi mutate în Coș clientul și "+projectIds.length+" proiect(e) active. Înregistrările asociate vor fi păstrate și vor reveni la restaurare.\n\nDocumente: "+docCount+" · Oferte active: "+quoteCount+" · Măsurători: "+measurementCount+" · Contracte: "+contractCount+" · Plăți: "+paymentCount+" · Garanții: "+warrantyCount+" · Fotografii: "+photoCount+" · Materiale: "+materialCount+" · Sarcini: "+taskCount+" · Intervenții: "+interventionCount+" · Reamintiri: "+reminderCount+" · Activități: "+activityCount+" · Conversații: "+chatCount+" · Pontaje: "+sessionCount+".\n\nFișierele din arhivarea privată nu sunt șterse.";
   $("deleteYesBtn").textContent="Mută în Coș";
   return new Promise(resolve => {
-    const overlay = $("deleteConfirmOverlay"), yes = $("deleteYesBtn"), no = $("deleteCancelBtn");
-    const finish = value => { overlay.classList.remove("show"); yes.removeEventListener("click", onYes); no.removeEventListener("click", onNo); yes.textContent="Da, șterge"; resolve(value); };
-    const onYes = () => finish(true), onNo = () => finish(false);
-    yes.addEventListener("click", onYes); no.addEventListener("click", onNo); overlay.classList.add("show");
+    const overlay=$("deleteConfirmOverlay"),yes=$("deleteYesBtn"),no=$("deleteCancelBtn");
+    const finish=value=>{overlay.classList.remove("show");yes.removeEventListener("click",onYes);no.removeEventListener("click",onNo);yes.textContent="Da, șterge";resolve(value);};
+    const onYes=()=>finish(true),onNo=()=>finish(false);
+    yes.addEventListener("click",onYes);no.addEventListener("click",onNo);overlay.classList.add("show");
   });
 }
 async function deleteClient(id) {
