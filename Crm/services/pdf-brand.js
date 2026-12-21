@@ -164,6 +164,72 @@
     return { fit, level: appliedLevel, height: root.scrollHeight, maximumHeight: max };
   };
 
+  /* Render an ordinary CRM HTML document with shared A4 chrome, safe page splits and repeated table headers. */
+  global.VALMEX_PDF_RENDER_ELEMENT = async function (source, filename, options) {
+    if (!source) throw new Error("Conținutul documentului PDF lipsește.");
+    if (typeof global.html2canvas !== "function" || !global.jspdf || typeof global.jspdf.jsPDF !== "function") {
+      throw new Error("Bibliotecile de generare PDF nu sunt încărcate.");
+    }
+    const holder = document.createElement("div");
+    holder.style.cssText = "position:fixed;left:0;top:0;width:794px;max-width:794px;margin:0;padding:0;background:#fff;color:#202124;z-index:2147483646;pointer-events:none;overflow:visible";
+    const clone = source.cloneNode(true);
+    clone.querySelectorAll("[data-valmex-pdf-brand],footer").forEach(function (node) { node.remove(); });
+    clone.style.boxSizing = "border-box";
+    clone.style.width = "794px"; clone.style.maxWidth = "794px";
+    clone.style.height = "auto"; clone.style.minHeight = "0"; clone.style.maxHeight = "none";
+    clone.style.margin = "0"; clone.style.paddingTop = "0";
+    clone.style.background = "#fff"; clone.style.overflow = "visible";
+    holder.appendChild(clone); document.body.appendChild(holder);
+    try {
+      global.VALMEX_PDF_APPLY_STANDARD(clone);
+      await global.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
+      await new Promise(function (resolve) { requestAnimationFrame(function () { requestAnimationFrame(resolve); }); });
+      const bodyLimit = Math.round(1123 * 253 / 297);
+      if (clone.scrollHeight > bodyLimit && clone.scrollHeight < bodyLimit * 1.12) {
+        global.VALMEX_PDF_COMPACT_CONTENT(clone, bodyLimit);
+      }
+      const height = Math.max(120, Math.ceil(clone.scrollHeight || clone.getBoundingClientRect().height || 120));
+      const canvas = await global.html2canvas(holder, {
+        scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#fff", logging: false,
+        width: 794, height: height + 4, windowWidth: 794, windowHeight: height + 4,
+        scrollX: 0, scrollY: 0, imageTimeout: 15000
+      });
+      if (!canvas || canvas.width < 300 || canvas.height < 80) throw new Error("Documentul nu a putut fi randat pentru PDF.");
+      const pages = global.VALMEX_PDF_SPLIT_CANVAS(canvas, clone, 253);
+      canvas.width = 1; canvas.height = 1;
+      const visiblePages = [];
+      pages.forEach(function (page) {
+        const ctx = page.getContext("2d", { willReadFrequently: true });
+        let ink = false;
+        if (ctx) {
+          const data = ctx.getImageData(0, 0, page.width, page.height).data;
+          for (let i = 0; i < data.length; i += 4 * 32) {
+            if (data[i + 3] > 0 && (data[i] < 242 || data[i + 1] < 242 || data[i + 2] < 242)) { ink = true; break; }
+          }
+        }
+        if (ink) visiblePages.push(page); else { page.width = 1; page.height = 1; }
+      });
+      if (!visiblePages.length) throw new Error("Documentul PDF nu conține pagini cu informație.");
+      const JsPDF = global.jspdf.jsPDF;
+      const pdf = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+      const total = visiblePages.length;
+      visiblePages.forEach(function (page, index) {
+        if (index > 0) pdf.addPage("a4", "portrait");
+        global.VALMEX_PDF_DRAW_PAGE_CHROME(pdf, index + 1, total);
+        const renderedHeight = page.height * 210 / page.width;
+        pdf.addImage(page.toDataURL("image/jpeg", 0.98), "JPEG", 0, 30, 210, Math.min(253, renderedHeight), undefined, "FAST");
+        page.width = 1; page.height = 1;
+      });
+      const blob = pdf.output("blob");
+      if (!blob || blob.size < 1500) throw new Error("PDF-ul generat este incomplet.");
+      const signature = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
+      if (String.fromCharCode.apply(null, signature) !== "%PDF-") throw new Error("Fișierul rezultat nu are format PDF valid.");
+      return blob;
+    } finally {
+      holder.remove();
+    }
+  };
+
   /* Never export a PDF while a logo or another embedded image is still loading. */
   global.VALMEX_PDF_WAIT_FOR_IMAGES = async function (root) {
     if (!root || !root.querySelectorAll) throw new Error("Containerul PDF nu este disponibil.");
