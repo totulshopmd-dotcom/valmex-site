@@ -1133,7 +1133,7 @@ async function makeSinglePdf(kind,shouldPrint=true){
   if(kind==='client'&&state.type==='turnkey'&&Number(state.scopeOptionsVersion)>=2){
    const scopeNotes=[
     state.eaveCladding==='no'?'Închiderea metalică și montarea pe dedesubtul șandramei nu sunt incluse. Suprafață estimată: '+fmt(c.soffitArea)+' m². Deducere aplicată: '+money(c.soffitDeduction)+'.':'',
-    state.woodProvided==='yes'?'Lemnul necesar pentru acoperiș este asigurat de beneficiar.':'',
+    (state.scopeOptionsVersion>=3?(state.woodIncluded==='no'?'Lemnul nu este inclus în ofertă. Volum estimat: '+fmt(c.woodVol.total)+' m³. Deducere aplicată: '+money(c.woodDeduction)+'.':''):(state.woodProvided==='yes'?'Lemnul necesar pentru acoperiș este asigurat de beneficiar.':'')),
     state.scopeOptionsVersion<3&&state.drainageRequired==='no'?'Sistemul de scurgere nu este inclus în ofertă.':''
    ].filter(Boolean);
    if(scopeNotes.length)body+='<div style="margin-top:12px;padding:10px 12px;border-left:3px solid #e30613;background:#f7f7f7"><strong>Lucrări și materiale stabilite cu beneficiarul</strong><ul style="margin:6px 0 0;padding-left:18px">'+scopeNotes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
