@@ -51,7 +51,7 @@
   global.VALMEX_PDF_DRAW_PAGE_CHROME = function (pdf, pageNumber, pageCount) {
     if (!pdf) throw new Error("Motorul PDF VALMEX nu este disponibil.");
     const left = 10, right = 200, ink = [23, 23, 23], muted = [102, 102, 102], red = [227, 6, 19], line = [220, 223, 228];
-    try { pdf.addImage(ICON_DATA, "PNG", left, 7.5, 14, 14); } catch (e) { console.warn("Iconul VALMEX nu a putut fi inserat în antet:", e); }
+    try { pdf.addImage(ICON_DATA, "PNG", left, 10, 14, 14); } catch (e) { console.warn("Iconul VALMEX nu a putut fi inserat în antet:", e); }
     pdf.setTextColor(...ink); pdf.setFont("helvetica", "bold"); pdf.setFontSize(16);
     pdf.text("VAL", left + 17, 15.8);
     const valWidth = pdf.getTextWidth("VAL");
@@ -61,7 +61,7 @@
     pdf.text("valmex.md", right, 10.5, { align: "right" });
     pdf.text("+373 780 26212", right, 16, { align: "right" });
     pdf.text("Valmex.md@gmail.com", right, 21.5, { align: "right" });
-    pdf.setDrawColor(...red); pdf.setLineWidth(0.65); pdf.line(left, 27, right, 27);
+    pdf.setDrawColor(...red); pdf.setLineWidth(0.65); pdf.line(left, 27.7, right, 27.7);
     pdf.setDrawColor(...line); pdf.setLineWidth(0.25); pdf.line(left, 285, right, 285);
     pdf.setTextColor(...muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(6.8);
     pdf.text("VALMEX.MD · +373 780 26212 · Valmex.md@gmail.com", left, 290);
@@ -72,7 +72,7 @@
      When a page begins inside a table, the table's thead is repeated at the top. */
   global.VALMEX_PDF_SPLIT_CANVAS = function (canvas, root, pageBodyHeightMm) {
     if (!canvas || !root) throw new Error("Randarea PDF VALMEX nu este disponibilă.");
-    const pageHeight = Math.max(100, Math.ceil(canvas.width * (Number(pageBodyHeightMm) || 253) / 210));
+    const pageHeight = Math.max(100, Math.ceil(canvas.width * (Number(pageBodyHeightMm) || 252) / 210));
     const rect = root.getBoundingClientRect();
     const scale = canvas.width / Math.max(1, rect.width || 794);
     const breakpoints = [];
@@ -189,7 +189,7 @@
       global.VALMEX_PDF_APPLY_STANDARD(clone);
       await global.VALMEX_PDF_WAIT_FOR_IMAGES(holder);
       await new Promise(function (resolve) { requestAnimationFrame(function () { requestAnimationFrame(resolve); }); });
-      const bodyLimit = Math.round(1123 * 253 / 297);
+      const bodyLimit = Math.round(1123 * 252 / 297);
       if (clone.scrollHeight > bodyLimit && clone.scrollHeight < bodyLimit * 1.12) {
         global.VALMEX_PDF_COMPACT_CONTENT(clone, bodyLimit);
       }
@@ -200,7 +200,7 @@
         scrollX: 0, scrollY: 0, imageTimeout: 15000
       });
       if (!canvas || canvas.width < 300 || canvas.height < 80) throw new Error("Documentul nu a putut fi randat pentru PDF.");
-      const pages = global.VALMEX_PDF_SPLIT_CANVAS(canvas, clone, 253);
+      const pages = global.VALMEX_PDF_SPLIT_CANVAS(canvas, clone, 252);
       canvas.width = 1; canvas.height = 1;
       const visiblePages = [];
       pages.forEach(function (page) {
@@ -222,7 +222,7 @@
         if (index > 0) pdf.addPage("a4", "portrait");
         global.VALMEX_PDF_DRAW_PAGE_CHROME(pdf, index + 1, total);
         const renderedHeight = page.height * 210 / page.width;
-        pdf.addImage(page.toDataURL("image/jpeg", 0.98), "JPEG", 0, 30, 210, Math.min(253, renderedHeight), undefined, "FAST");
+        pdf.addImage(page.toDataURL("image/jpeg", 0.98), "JPEG", 0, 33, 210, Math.min(252, renderedHeight), undefined, "FAST");
         page.width = 1; page.height = 1;
       });
       const blob = pdf.output("blob");
