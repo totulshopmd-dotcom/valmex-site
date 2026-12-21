@@ -730,7 +730,7 @@
    function createPdfRenderSurface(markup,message="Se pregătește documentul PDF…"){
     const holder=document.createElement("div");
     holder.style.cssText="position:fixed;left:0;top:0;width:794px;max-width:794px;margin:0;padding:0;background:#fff;color:#202124;z-index:2147483646;pointer-events:none;overflow:visible";
-    holder.innerHTML=markup;
+    holder.innerHTML='<div data-valmex-pdf-render-root="1" style="box-sizing:border-box;width:794px;max-width:794px;margin:0 auto;padding:0;background:#fff;color:#202124">'+markup+'</div>';
     const cover=document.createElement("div");
     cover.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(255,255,255,.98);display:flex;align-items:center;justify-content:center;padding:20px;font:600 14px Arial,sans-serif;color:#202124";
     cover.textContent=message;
