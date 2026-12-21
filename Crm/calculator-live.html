@@ -834,7 +834,8 @@ function renderSettings(){
 const CRM_SUPABASE_URL='https://qejnbbzhpvfjeqzwotwt.supabase.co';
 const CRM_SUPABASE_KEY='sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov';
 const CRM_STORAGE_KEY='sb-qejnbbzhpvfjeqzwotwt-auth-token';
-let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false, crmOfferNumber=null;
+let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false, crmOfferNumber=null, crmSaveStateKey=null;
+let crmDocumentStatus={client:false,presentation:false,internal:false};
 function crmStorage(){return localStorage.getItem(CRM_STORAGE_KEY)?localStorage:(sessionStorage.getItem(CRM_STORAGE_KEY)?sessionStorage:localStorage)}
 function crmClient(){const storage=crmStorage();if(!storage)return null;return window.supabase.createClient(CRM_SUPABASE_URL,CRM_SUPABASE_KEY,{auth:{storage,storageKey:CRM_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
 let crmAccess={admin:false,calculator:false,materials:false,internalCosts:false,internalProfit:false,ready:false};
@@ -1239,6 +1240,112 @@ async function uploadInternalPdf(result,internalPdf,clientNameOverride){
  }
  return true;
 }
+const CRM_LIVE_SAVE_CACHE_PREFIX='valmex-live-saved-offer-v2:';
+function crmLiveOfferFingerprint(userId,payload){
+ const source=String(userId||'')+'|'+JSON.stringify(payload);
+ let h1=2166136261>>>0,h2=2246822519>>>0;
+ for(let i=0;i<source.length;i++){
+  const code=source.charCodeAt(i);
+  h1=Math.imul(h1^code,16777619)>>>0;
+  h2=Math.imul(h2^(code+i),3266489917)>>>0;
+ }
+ return String(userId||'user')+'-'+h1.toString(16)+'-'+h2.toString(16);
+}
+function persistCrmLiveOfferState(key,userId,clientName){
+ if(!key||!crmSaveResult?.quotation_id)return false;
+ try{
+  const snapshot={
+   key,userId,result:crmSaveResult,
+   documents:{...crmDocumentStatus},
+   clientName:String(clientName||''),
+   savedAt:Date.now()
+  };
+  sessionStorage.setItem(CRM_LIVE_SAVE_CACHE_PREFIX+key,JSON.stringify(snapshot));
+  return true;
+ }catch(error){
+  console.warn('VALMEX: starea salvării nu a putut fi păstrată în sesiune:',error);
+  return false;
+ }
+}
+function restoreCrmLiveOfferState(key,userId){
+ try{
+  const raw=sessionStorage.getItem(CRM_LIVE_SAVE_CACHE_PREFIX+key);
+  if(!raw)return null;
+  const snapshot=JSON.parse(raw);
+  if(snapshot.key!==key||snapshot.userId!==userId||!snapshot.result?.quotation_id||!snapshot.result?.quotation_code)return null;
+  if(!snapshot.savedAt||Date.now()-snapshot.savedAt>7*24*60*60*1000)return null;
+  return snapshot;
+ }catch(error){
+  console.warn('VALMEX: starea salvării anterioare nu a putut fi citită:',error);
+  return null;
+ }
+}
+function persistCurrentCrmOffer(){
+ if(!crmSaveStateKey||!crmSaveResult)return;
+ crmSaveResult.documents={...crmDocumentStatus};
+ crmSaveResult.pdfUploaded=!!crmDocumentStatus.client;
+ crmSaveResult.visualPdfUploaded=!!crmDocumentStatus.presentation;
+ crmSaveResult.internalPdfUploaded=crmAccess.internalCosts?!!crmDocumentStatus.internal:null;
+ persistCrmLiveOfferState(crmSaveStateKey,crmSaveResult.actor_id||crmSaveResult.created_by||crmSaveResult.user_id,crmSaveResult.client_name);
+}
+function crmOfferDocumentsComplete(){
+ return !!crmDocumentStatus.client&&!!crmDocumentStatus.presentation&&(!crmAccess.internalCosts||!!crmDocumentStatus.internal);
+}
+function renderCrmDocumentStatus(){
+ const host=$('crmDocumentStatus');
+ if(!host)return;
+ const rows=[
+  {key:'client',label:'Oferta clientului'},
+  {key:'presentation',label:'Prezentarea vizuală'},
+  ...(crmAccess.internalCosts?[{key:'internal',label:'Calculul intern'}]:[])
+ ];
+ host.innerHTML=rows.map(item=>{
+  const done=!!crmDocumentStatus[item.key];
+  return '<div class="crm-doc-status-row"><span>'+item.label+'</span><strong class="'+(done?'done':'pending')+'">'+(done?'Arhivat în CRM':'În așteptare')+'</strong></div>';
+ }).join('');
+ host.hidden=!rows.length;
+}
+async function downloadOfferPdfAction(kind){
+ if(!crmSaveResult?.success||!currentQuotationCode())return alert('Salvează mai întâi oferta în CRM.');
+ if(kind==='internal'&&!requireInternalCosts())return;
+ const button=$(kind==='client'?'generateClientPdf':kind==='presentation'?'generatePresentationPdf':'generateInternalPdf');
+ const title=kind==='client'?'Descarcă oferta clientului':kind==='presentation'?'Descarcă prezentarea':'Descarcă calculul intern';
+ setPackageActionButton(button,'Se pregătește PDF-ul...','Documentul este generat și actualizat în arhiva CRM',true);
+ try{
+  let blob,fileName;
+  if(kind==='client'){
+   blob=await makePdfBlob('client');
+   await uploadClientPdf(crmSaveResult,blob);
+   crmDocumentStatus.client=true;
+   fileName=buildOfferPdfFilename('client',crmSaveResult.quotation_code,offerProjects[0]?.clientName);
+  }else if(kind==='presentation'){
+   blob=await makeVisualPresentationPdfBlob(crmSaveResult.quotation_code);
+   await uploadVisualPresentationPdf(crmSaveResult,blob,offerProjects[0]?.clientName);
+   crmDocumentStatus.presentation=true;
+   fileName=buildOfferPdfFilename('presentation',crmSaveResult.quotation_code,offerProjects[0]?.clientName);
+  }else{
+   blob=await makePdfBlob('internal');
+   await uploadInternalPdf(crmSaveResult,blob,offerProjects[0]?.clientName);
+   crmDocumentStatus.internal=true;
+   fileName=buildOfferPdfFilename('internal',crmSaveResult.quotation_code,offerProjects[0]?.clientName);
+  }
+  persistCurrentCrmOffer();
+  renderCrmDocumentStatus();
+  refreshPackageActionState();
+  await openGeneratedPdf(blob,fileName);
+  crmFeedback(title+' a fost generat și actualizat în arhiva CRM.');
+ }catch(error){
+  persistCurrentCrmOffer();
+  renderCrmDocumentStatus();
+  refreshPackageActionState();
+  crmFeedback(title+' nu a putut fi finalizat: '+(error?.message||String(error)));
+ }finally{
+  refreshPackageActionState();
+ }
+}
+window.downloadClientOfferPdf=()=>downloadOfferPdfAction('client');
+window.downloadVisualPresentationPdf=()=>downloadOfferPdfAction('presentation');
+window.downloadInternalCalculationPdf=()=>downloadOfferPdfAction('internal');
 async function addToCrm(){
  if(crmSaveBusy)return;
  const button=$('saveToCrm');if(!button)return;
@@ -1253,13 +1360,7 @@ async function addToCrm(){
   const {data:profile,error:profileError}=await crmDb.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
   if(profileError||!profile||profile.active!==true)throw new Error('Contul CRM nu este activ sau profilul CRM nu este configurat.');
   await loadCentralMaterialCatalog(true);
-  if(crmSaveResult?.success&&crmSaveResult?.pdfUploaded){
-   crmFeedback('Oferta comună este deja salvată în CRM.');
-   setPackageActionButton(button,'Ofertă salvată în CRM','Documentele sunt deja arhivate',true);refreshPackageActionState();return;
-  }
-  let combinedPdf=await makeClientPdfBlob();
-  // Prezentarea vizuală este opțională și nu trebuie să blocheze salvarea ofertei în CRM.
-  let visualPresentationPdf=null;
+  // Documentele sunt generate numai după atribuirea codului VMX; o eroare PDF nu anulează oferta CRM.
   Object.assign(state,stateDefaults(),offerProjects[0]);
   crmProjectNumber=1;
   const payload=crmPayload();
@@ -1364,68 +1465,118 @@ async function addToCrm(){
   }
   payload.p_items=allItems;
   if(!payload.p_items.length)throw new Error('Oferta comună nu conține poziții pentru CRM.');
-  const {data,error}=await crmDb.rpc('valmex_live_save_offer',payload);
-  if(error)throw new Error('Oferta comună nu a putut fi salvată: '+error.message);
-  const result=Array.isArray(data)?data[0]:data;
-  if(!result?.success||!result.client_id||!result.project_id||!result.quotation_id||!result.quotation_code)
-   throw new Error('CRM nu a confirmat salvarea unică a ofertei comune.');
-  crmOfferNumber=result.quotation_code;
-  try{combinedPdf=await makeClientPdfBlob();}
-  catch(pdfError){console.warn('VALMEX PDF with final quotation code could not be regenerated; preflight PDF retained:',pdfError);}
-  await uploadClientPdf(result,combinedPdf);
-  let finalVisualPresentationPdf=visualPresentationPdf;
-  let visualPresentationUploaded=false,visualPresentationError='';
-  try{
-   finalVisualPresentationPdf=await makeVisualPresentationPdfBlob(result.quotation_code);
-   await uploadVisualPresentationPdf(result,finalVisualPresentationPdf,original.clientName);
-   visualPresentationUploaded=true;
-  }catch(presentationError){
-   visualPresentationError=presentationError?.message||String(presentationError);
-   console.error('VALMEX: prezentarea vizuală nu a putut fi arhivată:',presentationError);
-  }
-  if(crmAccess.internalCosts){
-   const internalPdf=await makePdfBlob('internal');
-   await uploadInternalPdf(result,internalPdf);
-  }
-  crmOfferNumber=null;
-  crmSaveResult={...result,success:true,pdfUploaded:true,visualPdfUploaded:visualPresentationUploaded,visualPdfError:visualPresentationError,internalPdfUploaded:!!crmAccess.internalCosts};
-  crmSaveResults=[crmSaveResult];
-  crmFeedback('Oferta comună a fost salvată o singură dată în CRM pentru '+offerProjects.length+' proiecte. Cod: '+result.quotation_code+'. PDF-ul ofertei '+(visualPresentationUploaded?'și prezentarea vizuală VALMEX au fost atașate în arhivă.': 'este atașat. Prezentarea vizuală nu a putut fi arhivată: '+visualPresentationError));
-  if(!visualPresentationUploaded){
-   const retryPresentation=document.createElement('button');
-   retryPresentation.type='button';
-   retryPresentation.className='option';
-   retryPresentation.style.cssText='display:inline-flex;width:auto;margin-top:8px;border-color:#e30613;color:#b5000d;background:#fff';
-   retryPresentation.textContent='Reîncearcă arhivarea prezentării vizuale';
-   retryPresentation.onclick=async()=>{
-    retryPresentation.disabled=true;
-    retryPresentation.textContent='Se generează prezentarea…';
-    try{
-     const retryPdf=await makeVisualPresentationPdfBlob(result.quotation_code);
-     await uploadVisualPresentationPdf(result,retryPdf,original.clientName);
-     crmSaveResult.visualPdfUploaded=true;crmSaveResult.visualPdfError='';
-     retryPresentation.textContent='Prezentare vizuală arhivată';
-     retryPresentation.disabled=true;
-     crmFeedback('Prezentarea vizuală VALMEX a fost generată și atașată în arhiva clientului.');
-    }catch(retryError){
-     retryPresentation.disabled=false;
-     retryPresentation.textContent='Reîncearcă arhivarea prezentării vizuale';
-     crmFeedback('Prezentarea nu a putut fi arhivată: '+(retryError.message||retryError));
-     $('crmFeedback').appendChild(retryPresentation);
+  const saveKey=crmLiveOfferFingerprint(session.user.id,payload);
+  let result=null;
+  if(crmSaveResult?.success&&crmSaveStateKey===saveKey){
+   result=crmSaveResult;
+  }else{
+   const cached=restoreCrmLiveOfferState(saveKey,session.user.id);
+   if(cached){
+    const {data:existingQuote,error:quoteLookupError}=await crmDb.from('quotations').select('id,quotation_code').eq('id',cached.result.quotation_id).maybeSingle();
+    if(quoteLookupError)throw new Error('Oferta salvată anterior nu a putut fi verificată în CRM: '+quoteLookupError.message);
+    if(existingQuote){
+     result=cached.result;
+     crmSaveResult={...cached.result,success:true};
+     crmDocumentStatus={client:!!cached.documents?.client,presentation:!!cached.documents?.presentation,internal:!!cached.documents?.internal};
+     crmPdfUploaded=crmDocumentStatus.client;
+     crmSaveStateKey=saveKey;
+     crmSaveResults=[crmSaveResult];
     }
-   };
-   $('crmFeedback').appendChild(document.createElement('br'));
-   $('crmFeedback').appendChild(retryPresentation);
+   }
   }
-  setPackageActionButton(button,'Ofertă salvată în CRM','Documentele au fost atașate în arhiva CRM',true);
+  if(!result){
+   const {data,error}=await crmDb.rpc('valmex_live_save_offer',payload);
+   if(error)throw new Error('Oferta comună nu a putut fi salvată: '+error.message);
+   result=Array.isArray(data)?data[0]:data;
+   if(!result?.success||!result.client_id||!result.project_id||!result.quotation_id||!result.quotation_code)
+    throw new Error('CRM nu a confirmat salvarea unică a ofertei comune.');
+   crmSaveStateKey=saveKey;
+   crmDocumentStatus={client:false,presentation:false,internal:!crmAccess.internalCosts};
+   crmSaveResult={...result,success:true,documents:{...crmDocumentStatus},pdfUploaded:false,visualPdfUploaded:false,internalPdfUploaded:crmAccess.internalCosts?false:null,client_name:original.clientName};
+   crmSaveResults=[crmSaveResult];
+   crmPdfUploaded=false;
+   /* Persist the CRM quotation immediately, before generating or uploading any PDF. */
+   persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+  }else{
+   crmSaveStateKey=saveKey;
+   crmSaveResult={...crmSaveResult,...result,success:true,client_name:crmSaveResult.client_name||original.clientName};
+  }
+  crmOfferNumber=result.quotation_code;
+  crmSaveResult.actor_id=session.user.id;
+  crmSaveResult.client_name=original.clientName;
+  crmSaveResult.success=true;
+  persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+  crmFeedback('Oferta este înregistrată în CRM cu codul '+result.quotation_code+'. Se verifică arhivarea documentelor.');
+  const documentErrors=[];
+  if(!crmDocumentStatus.client){
+   try{
+    const clientPdf=await makePdfBlob('client');
+    await uploadClientPdf(result,clientPdf);
+    crmDocumentStatus.client=true;crmPdfUploaded=true;
+    persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+   }catch(error){
+    documentErrors.push('Oferta clientului: '+(error?.message||String(error)));
+    console.error('VALMEX: arhivarea PDF-ului clientului a eșuat:',error);
+   }
+  }
+  if(!crmDocumentStatus.presentation){
+   try{
+    const presentationPdf=await makeVisualPresentationPdfBlob(result.quotation_code);
+    await uploadVisualPresentationPdf(result,presentationPdf,original.clientName);
+    crmDocumentStatus.presentation=true;
+    persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+   }catch(error){
+    documentErrors.push('Prezentarea vizuală: '+(error?.message||String(error)));
+    console.error('VALMEX: arhivarea prezentării vizuale a eșuat:',error);
+   }
+  }
+  if(crmAccess.internalCosts&&!crmDocumentStatus.internal){
+   try{
+    const internalPdf=await makePdfBlob('internal');
+    await uploadInternalPdf(result,internalPdf,original.clientName);
+    crmDocumentStatus.internal=true;
+    persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+   }catch(error){
+    documentErrors.push('Calculul intern: '+(error?.message||String(error)));
+    console.error('VALMEX: arhivarea calculului intern a eșuat:',error);
+   }
+  }
+  if(!crmAccess.internalCosts)crmDocumentStatus.internal=true;
+  crmSaveResult={
+   ...crmSaveResult,...result,success:true,
+   documents:{...crmDocumentStatus},
+   pdfUploaded:!!crmDocumentStatus.client,
+   visualPdfUploaded:!!crmDocumentStatus.presentation,
+   internalPdfUploaded:crmAccess.internalCosts?!!crmDocumentStatus.internal:null,
+   visualPdfError:documentErrors.find(x=>x.startsWith('Prezentarea vizuală:'))||''
+  };
+  crmSaveResults=[crmSaveResult];
+  persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+  renderCrmDocumentStatus();
+  const complete=crmOfferDocumentsComplete();
+  if(complete){
+   setPackageActionButton(button,'Ofertă salvată în CRM','Cod '+result.quotation_code+' · toate documentele sunt arhivate',true);
+   button.classList.add('complete');
+   crmFeedback('Oferta '+result.quotation_code+' și toate documentele disponibile au fost înregistrate în CRM.');
+  }else{
+   setPackageActionButton(button,'Reîncearcă arhivarea documentelor','Oferta '+result.quotation_code+' este salvată. Se reiau numai fișierele lipsă.',false);
+   button.classList.remove('complete');
+   crmFeedback('Oferta '+result.quotation_code+' este salvată în CRM. Documente rămase: '+documentErrors.join(' | '));
+  }
   refreshPackageActionState();
   const first=offerProjects[0]||{},link=document.createElement('a');
   link.href='https://valmex.md/Crm/clienti.html?phone='+encodeURIComponent(first.clientPhone||'');
-  link.textContent='Deschide clientul în CRM';link.style.cssText='display:inline-block;margin-top:10px;color:#e30613;font-weight:700';
-  $('crmFeedback').appendChild(document.createElement('br'));$('crmFeedback').appendChild(link);
+  link.textContent='Deschide clientul în CRM';
+  link.style.cssText='display:inline-block;margin-top:10px;color:#e30613;font-weight:700';
+  const feedback=$('crmFeedback');
+  if(feedback){feedback.appendChild(document.createElement('br'));feedback.appendChild(link);}
  }catch(error){
-  crmFeedback('Salvarea ofertei comune nu a fost finalizată: '+(error.message||error)+'. Verifică registrul înainte de a relua, pentru a evita o înregistrare duplicată.');
-  setPackageActionButton(button,'Reîncearcă salvarea ofertei','Verifică mesajul de mai jos și reia salvarea',false);
+  const saved=!!crmSaveResult?.success&&!!crmSaveResult?.quotation_code;
+  crmFeedback(saved
+   ?'Oferta '+crmSaveResult.quotation_code+' există deja în CRM. Reîncearcă arhivarea documentelor; nu se va crea o ofertă nouă. Detalii: '+(error.message||error)
+   :'Oferta nu a fost confirmată de CRM: '+(error.message||error));
+  setPackageActionButton(button,saved?'Reîncearcă arhivarea documentelor':'Reîncearcă salvarea ofertei',saved?'Se vor relua doar documentele lipsă':'Verifică mesajul și reia salvarea',false);
+  if(saved){button.classList.remove('complete');renderCrmDocumentStatus();refreshPackageActionState();}
  }finally{
   crmOfferNumber=null;
   Object.assign(state,stateDefaults(),original);
