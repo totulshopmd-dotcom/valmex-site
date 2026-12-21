@@ -1031,9 +1031,8 @@ async function makePrintdocBlob(){
 }
 async function openGeneratedPdf(blob,title){
  if(!blob||blob.size<1000)throw new Error('PDF-ul generat este gol sau incomplet.');
- const safeTitle=(String(title||'Document VALMEX').normalize('NFC').split('/').join(' ').split(String.fromCharCode(92)).join(' ').replace(/[<>:"|?*\\x00-\\x1F]/g,' ').replace(/\\s+/g,' ').trim()||'Document VALMEX');
+ const safeTitle=safePdfNamePart(title||'Document VALMEX')||'Document VALMEX';
  const fileName=safeTitle.toLowerCase().endsWith('.pdf')?safeTitle:safeTitle+'.pdf';
- const fileName=safeTitle+'.pdf';
  if(window.VALMEXScanner&&typeof window.VALMEXScanner.printPdf==="function"){
   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('PDF-ul nu a putut fi pregătit pentru imprimare.'));reader.readAsDataURL(blob)});
   const base64=dataUrl.substring(dataUrl.indexOf(',')+1);
@@ -1327,8 +1326,8 @@ $('settingsBtn').onclick=renderSettings;
 function safePdfNamePart(value){
  return String(value||'').normalize('NFC')
   .split('/').join(' ').split(String.fromCharCode(92)).join(' ')
-  .replace(/[<>:"|?*\\x00-\\x1F]/g,' ')
-  .replace(/\\s+/g,' ').trim().replace(/[. ]+$/,'');
+  .replace(/[<>:"|?*\x00-\x1F]/g,' ')
+  .replace(/\s+/g,' ').trim().replace(/[. ]+$/,'');
 }
 function currentQuotationCode(){
  return String(crmOfferNumber||crmSaveResult?.quotation_code||'').trim();
