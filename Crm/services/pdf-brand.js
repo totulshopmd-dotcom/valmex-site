@@ -56,8 +56,43 @@
     pdf.text("VAL", left + 17, 16.2);
     const valWidth = pdf.getTextWidth("VAL");
     pdf.setTextColor(...red); pdf.text("MEX", left + 17 + valWidth, 16.2);
+    /* jsPDF's built-in Helvetica font does not contain the Romanian Ș/Ț/Ă/Â/Î glyphs.
+       Render only the brand tagline with the browser's Unicode font stack, then place
+       the resulting transparent PNG in the PDF. This preserves the exact Romanian text
+       while the rest of the masthead remains crisp vector text. */
+    const tagline = "ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE";
+    const taglineScale = 4;
+    const taglineFont = '9px Arial, "Noto Sans", "DejaVu Sans", sans-serif';
+    const measureCanvas = document.createElement("canvas");
+    const measureContext = measureCanvas.getContext("2d");
+    if (!measureContext) throw new Error("Nu s-a putut inițializa randarea Unicode pentru antetul VALMEX.");
+    measureContext.font = taglineFont;
+    const letterSpacing = 0.7;
+    const characters = Array.from(tagline);
+    const textWidth = characters.reduce(function (width, character) {
+      return width + measureContext.measureText(character).width;
+    }, 0) + Math.max(0, characters.length - 1) * letterSpacing;
+    const logicalWidth = Math.ceil(textWidth + 2);
+    const taglineCanvas = document.createElement("canvas");
+    taglineCanvas.width = logicalWidth * taglineScale;
+    taglineCanvas.height = 16 * taglineScale;
+    const taglineContext = taglineCanvas.getContext("2d");
+    if (!taglineContext) throw new Error("Nu s-a putut crea imaginea Unicode pentru sloganul VALMEX.");
+    taglineContext.scale(taglineScale, taglineScale);
+    taglineContext.font = taglineFont;
+    taglineContext.fillStyle = "rgb(102, 102, 102)";
+    taglineContext.textBaseline = "alphabetic";
+    let taglineX = 1;
+    characters.forEach(function (character) {
+      taglineContext.fillText(character, taglineX, 11);
+      taglineX += taglineContext.measureText(character).width + letterSpacing;
+    });
+    const taglinePng = taglineCanvas.toDataURL("image/png");
+    const taglineWidthMm = logicalWidth * 210 / 794;
+    pdf.addImage(taglinePng, "PNG", left + 17, 20.0, taglineWidthMm, 4.2);
+    taglineCanvas.width = 1; taglineCanvas.height = 1;
+    measureCanvas.width = 1; measureCanvas.height = 1;
     pdf.setTextColor(...muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.2);
-    pdf.text("ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE", left + 17, 23.2);
     pdf.text("valmex.md", right, 10.8, { align: "right" });
     pdf.text("+373 780 26212", right, 17.0, { align: "right" });
     pdf.text("Valmex.md@gmail.com", right, 23.2, { align: "right" });
