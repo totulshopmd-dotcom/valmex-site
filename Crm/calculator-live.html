@@ -1314,7 +1314,7 @@ function renderCrmDocumentStatus(){
   const done=!!crmDocumentStatus[item.key];
   return '<div class="crm-doc-status-row"><span>'+item.label+'</span><strong class="'+(done?'done':'pending')+'">'+(done?'Arhivat în CRM':'În așteptare')+'</strong></div>';
  }).join('');
- host.hidden=!rows.length;
+ host.hidden=!crmSaveResult?.success||!rows.length;
 }
 async function downloadOfferPdfAction(kind){
  if(!crmSaveResult?.success||!currentQuotationCode())return alert('Salvează mai întâi oferta în CRM.');
@@ -1592,6 +1592,7 @@ async function addToCrm(){
   crmOfferNumber=null;
   Object.assign(state,stateDefaults(),original);
   crmSaveBusy=false;
+  refreshPackageActionState();
  }
 }
 
@@ -1901,7 +1902,7 @@ function renderOfferPackage(){
  '<button type="button" id="newOffer" class="pdf-action new"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="action-copy"><strong>Creează ofertă nouă</strong><small>Începe un calcul nou</small></span></button>'+
  '</div><div class="panel" id="crmPanel" style="margin-top:14px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note">Oferta este înregistrată o singură dată în CRM. Cele trei documente sunt arhivate separat în dosarul beneficiarului.</p><div id="crmFeedback" class="note" role="status" aria-live="polite">'+(crmSaveResult?.success?'Cod ofertă: '+esc(crmSaveResult.quotation_code):'Salvează oferta pentru atribuirea codului VMX și arhivarea documentelor.')+'</div><div id="crmDocumentStatus" class="crm-doc-status" aria-live="polite" '+(crmSaveResult?.success?'':'hidden')+'></div></div><p class="note">Oferta clientului include necesarul de materiale fără prețuri interne. Prezentarea vizuală conține fotografii orientative. Calculul intern este disponibil numai utilizatorilor autorizați.</p>';
  $('saveToCrm').onclick=addToCrm;
- $('newOffer').onclick=()=>{if(!crmSaveResult?.success&&!confirm('Oferta nu este încă salvată în CRM. Începi o ofertă nouă și renunți la acest calcul?'))return;if(crmSaveBusy)return;if(confirm('Începi o ofertă nouă?'))location.reload()};
+ $('newOffer').onclick=()=>{if(crmSaveBusy)return;const message=crmSaveResult?.success?'Oferta curentă este salvată în CRM. Începi o ofertă nouă?':'Oferta nu este încă salvată în CRM. Dacă începi altă ofertă, datele curente se pierd. Continui?';if(confirm(message))location.reload()};
  renderCrmDocumentStatus();
  refreshPackageActionState();
 }
