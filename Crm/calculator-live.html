@@ -89,7 +89,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 }
 .finance-slider{background:#fff;border:1px solid #e8e8e8;border-radius:13px;padding:18px;margin-top:8px}.finance-slider-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.finance-slider-head label{font-size:13px;color:#555;font-weight:700}.finance-slider-head strong{font-size:22px;color:#e30613}.finance-slider input[type=range]{width:100%;accent-color:#e30613;cursor:pointer}.finance-slider-scale{display:flex;justify-content:space-between;color:#777;font-size:12px;margin-top:8px}.finance-slider .hint{margin:12px 0 0}
 </style><link rel="stylesheet" href="ui-components.css?v=20261206-4">
-<script src="services/pdf-brand.js?v=20261221-pages4"></script>
+<script src="services/pdf-brand.js?v=20261221-margins1"></script>
 <link rel="preload" as="image" href="/favicon-96x96.png?v=20261211-pdf-brand4">
 </head>
 <body>
@@ -935,19 +935,61 @@ async function makePrintdocBlob(){
   renderRoot.replaceChildren(singleSheet);
   sheets=[singleSheet];
  }
+ const pdfStandard=window.VALMEX_PDF_STANDARD||{};
+ const lateralInset=Math.round((Number(pdfStandard.widthPx)||794)*(Number(pdfStandard.safeMarginMm)||10)/210);
  sheets.forEach(sheet=>{
   sheet.style.setProperty('display','block','important');
   sheet.style.setProperty('visibility','visible','important');
   sheet.style.setProperty('position','relative','important');
+  sheet.style.setProperty('box-sizing','border-box','important');
   sheet.style.setProperty('width','100%','important');
   sheet.style.setProperty('height','auto','important');
   sheet.style.setProperty('min-height','0','important');
   sheet.style.setProperty('max-height','none','important');
-  sheet.style.setProperty('margin','0 0 12px','important');
-  sheet.style.setProperty('padding','0','important');
+  sheet.style.setProperty('margin','0','important');
+  sheet.style.setProperty('padding','0 '+lateralInset+'px','important');
   sheet.style.setProperty('overflow','visible','important');
   sheet.style.setProperty('break-after','auto','important');
   sheet.style.setProperty('page-break-after','auto','important');
+
+  // Materialele folosesc aceeași zonă A4 utilă, cu un tabel compact pentru a evita
+  // mutarea paragrafului explicativ pe o pagină aproape goală.
+  const sectionTitle=sheet.querySelector('h1')?.textContent||'';
+  if(/NECESAR.*MATERIALE/i.test(sectionTitle)){
+   sheet.classList.add('materials-sheet');
+   sheet.querySelectorAll('table').forEach(table=>{
+    table.style.setProperty('width','100%','important');
+    table.style.setProperty('table-layout','fixed','important');
+    table.style.setProperty('font-size','9.5px','important');
+    table.style.setProperty('line-height','1.15','important');
+    const oldCols=table.querySelector('colgroup');
+    if(oldCols)oldCols.remove();
+    const colgroup=document.createElement('colgroup');
+    [36,8,42,14].forEach(width=>{
+     const col=document.createElement('col');
+     col.style.width=width+'%';
+     colgroup.appendChild(col);
+    });
+    table.insertBefore(colgroup,table.firstChild);
+    table.querySelectorAll('th,td').forEach(cell=>{
+     cell.style.setProperty('padding','4px 5px','important');
+     cell.style.setProperty('line-height','1.15','important');
+     cell.style.setProperty('overflow-wrap','anywhere','important');
+     cell.style.setProperty('vertical-align','top','important');
+    });
+    table.querySelectorAll('td small').forEach(small=>{
+     small.style.setProperty('font-size','8.5px','important');
+     small.style.setProperty('line-height','1.15','important');
+    });
+    const note=table.nextElementSibling;
+    if(note&&note.tagName==='P'){
+     note.style.setProperty('font-size','9px','important');
+     note.style.setProperty('line-height','1.2','important');
+     note.style.setProperty('margin','7px 0 0','important');
+     note.style.setProperty('overflow-wrap','anywhere','important');
+    }
+   });
+  }
  });
  const visibleText=String(renderRoot.textContent||'').replace(/\\s+/g,' ').trim();
  const contentRows=renderRoot.querySelectorAll('.sumrow,table tr').length;
