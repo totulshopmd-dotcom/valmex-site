@@ -861,6 +861,13 @@ function crmItems(c){const items=[];const add=(name,description,quantity,unit,un
  if(state.masonry==='yes'){if(c.blockCount)add('Blocuri zidărie',`${settings.blockLengthCm}×${settings.blockHeightCm}×${settings.blockThicknessCm} cm`,c.blockCount,'buc.',Number(state.blockPrice));if(c.masonryVolume)add('Manoperă zidărie','Manoperă calculată la volum',c.masonryVolume,'m³',Number(state.masonryLaborRate));}
  if(state.slab==='yes'){if(c.slabVolume)add('Beton planșeu','Volum geometric estimativ',c.slabVolume,'m³',Number(state.concretePrice));if(Number(state.pumpCost)>0)add('Pompă beton','Cost fix',1,'serviciu',Number(state.pumpCost));if(Number(state.slabOtherCost)>0)add('Alte cheltuieli planșeu','Cost fix',1,'serviciu',Number(state.slabOtherCost));}
  (state.extraItems||[]).forEach((it,i)=>add(it.description,'Lucrare suplimentară / nestandard',1,'serviciu',Number(it.price)));
+ (c.promotionDetails||[]).forEach(gift=>{
+  if(Number(gift.amount)>0)items.push({
+   item_type:'serviciu',name:'🎁 '+String(gift.label||'Cadou promoțional'),
+   description:'Cadou inclus în lucrare; valoare avantaj '+fmt(gift.amount)+' lei.',
+   quantity:1,unit:'cadou',unit_price:Number(gift.amount),discount_percent:100,position:items.length+1
+  });
+ });
  return items;}
 function crmPayload(){const c=costs(),name=splitClientName(state.clientName),address=String(state.clientAddress||'').trim(),locality=address?address.split(',')[0].trim():null;const packageFinance=packageFinalized&&offerProjects.length>1?packageTotals(offerProjects):null;
  const phone=String(state.clientPhone||'').replace(/\D/g,'');
