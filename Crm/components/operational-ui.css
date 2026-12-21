@@ -26,66 +26,20 @@ button.btn.primary,button.btn.red,button.primary{background:#e30613;color:#fff;b
 @media(max-width:760px){.crm-tablebox,.tablebox,.table-wrap,.tablewrap{border-radius:10px}.crm-tablebox th,.tablebox th,.table-wrap th,.tablewrap th{padding:12px 10px}.crm-tablebox td,.tablebox td,.table-wrap td,.tablewrap td{padding:12px 10px}.toolbar,.tools{padding:10px}.lead{grid-template-columns:1fr!important}.lead .actions,.quote .actions{justify-content:flex-start}}
 
 
-/* VALMEX CRM — butoane Reîncarcă: stil compact, comun și responsive */
-button#refresh,
-button[id*="refresh" i],
-button[id*="reload" i],
-button[id*="reincarca" i],
-button[id*="reîncarcă" i]{
-  min-height:40px!important;
-  min-width:0!important;
-  padding:9px 14px!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:8px!important;
-  border:1px solid #E4E7EC!important;
-  border-radius:10px!important;
-  background:#fff!important;
-  color:#263244!important;
-  box-shadow:0 1px 2px rgba(16,24,40,.04)!important;
-  font-size:14px!important;
-  font-weight:650!important;
-  line-height:1.2!important;
-  white-space:nowrap!important;
-  transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease!important;
+
+/* VALMEX CRM — acțiune comună de actualizare */
+button.vmx-refresh-button{
+  min-height:40px!important;min-width:112px!important;padding:9px 14px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  border:1px solid #dfe3e8!important;border-radius:10px!important;background:#fff!important;color:#263244!important;
+  box-shadow:0 1px 2px rgba(16,24,40,.04)!important;font-size:14px!important;font-weight:650!important;
+  line-height:1.2!important;white-space:nowrap!important;transition:background .16s ease,border-color .16s ease,color .16s ease!important;
 }
-button#refresh::before,
-button[id*="refresh" i]::before,
-button[id*="reload" i]::before,
-button[id*="reincarca" i]::before,
-button[id*="reîncarcă" i]::before{
-  content:"↻";
-  display:inline-block;
-  color:#E30613;
-  font-size:19px;
-  font-weight:500;
-  line-height:1;
+button.vmx-refresh-button::before{
+  content:"";display:inline-block;flex:0 0 17px;width:17px;height:17px;background-color:#e30613;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7v5h-5'/%3E%3Cpath d='M4 17v-5h5'/%3E%3Cpath d='M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7v5h-5'/%3E%3Cpath d='M4 17v-5h5'/%3E%3Cpath d='M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3'/%3E%3C/svg%3E") center/contain no-repeat;
 }
-button#refresh:hover,
-button[id*="refresh" i]:hover,
-button[id*="reload" i]:hover,
-button[id*="reincarca" i]:hover,
-button[id*="reîncarcă" i]:hover{
-  background:#FFF7F7!important;
-  border-color:#E8B7BB!important;
-  color:#B42332!important;
-}
-button#refresh:disabled,
-button[id*="refresh" i]:disabled,
-button[id*="reload" i]:disabled{
-  opacity:.65!important;
-  cursor:wait!important;
-  box-shadow:none!important;
-}
-@media(max-width:600px){
-  button#refresh,
-  button[id*="refresh" i],
-  button[id*="reload" i],
-  button[id*="reincarca" i],
-  button[id*="reîncarcă" i]{
-    min-height:40px!important;
-    padding:9px 12px!important;
-    font-size:13px!important;
-  }
-}
+button.vmx-refresh-button:hover{background:#fff7f7!important;border-color:#e8b7bb!important;color:#b42332!important}
+button.vmx-refresh-button:disabled{opacity:.6!important;cursor:wait!important;box-shadow:none!important}
+@media(max-width:600px){button.vmx-refresh-button{min-height:40px!important;min-width:104px!important;padding:9px 12px!important;font-size:13px!important}}
