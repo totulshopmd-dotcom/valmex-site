@@ -455,60 +455,7 @@ async function printOfferDocument(q,kind){
   }
   const safeTitle=(kind==='internal'?'Calcul intern - CONFIDENTIAL':'Oferta client')+' - '+(q.quotation_code||'VALMEX');
   tab.document.open();
-  tab.document.write('<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title><style>html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif}#status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#333;font-size:15px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><div id="status">Se pregătește imprimarea…</div><iframe id="pdf" title="Document PDF"></iframe><script>const frame=document.getElementById("pdf");frame.onload=()=>{document.getElementById("status").style.display="none";setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){document.getElementById("status").style.display="flex";document.getElementById("status").textContent="PDF-ul este deschis. Folosește meniul browserului pentru Imprimare."}},900)};frame.src="__PDF_URL__";<\/script>
-<style id="offer-archive-actions-aligned">
-/* Arhivare ofertă: acțiuni verticale, egale și ordonate după importanță. */
-body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions{
- display:grid!important;
- grid-template-columns:minmax(0,1fr)!important;
- grid-auto-flow:row!important;
- gap:9px!important;
- width:100%!important;
- margin-top:24px!important;
-}
-body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button{
- display:flex!important;
- align-items:center!important;
- justify-content:center!important;
- width:100%!important;
- min-width:0!important;
- min-height:48px!important;
- margin:0!important;
- padding:11px 16px!important;
- box-sizing:border-box!important;
- border-radius:11px!important;
- font:700 14px/1.25 Arial,sans-serif!important;
- white-space:normal!important;
- text-align:center!important;
-}
-body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-continue{
- order:1!important;
- background:#e30613!important;
- border:1px solid #e30613!important;
- color:#fff!important;
-}
-body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-client{
- order:2!important;
- background:#fff5f5!important;
- border:1px solid #efb8bd!important;
- color:#b42318!important;
-}
-body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-cancel{
- order:3!important;
- background:#f3f5f8!important;
- border:1px solid #e6e9ee!important;
- color:#344054!important;
-}
-body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button:focus-visible{
- outline:3px solid rgba(227,6,19,.22)!important;
- outline-offset:2px!important;
-}
-@media(max-width:480px){
- body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions{gap:8px!important;margin-top:20px!important}
- body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button{min-height:46px!important;font-size:13px!important;padding:10px 12px!important}
-}
-</style>
-</body></html>'.replace('__PDF_URL__',url));
+  tab.document.write('<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title><style>html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif}#status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#333;font-size:15px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><div id="status">Se pregătește imprimarea…</div><iframe id="pdf" title="Document PDF"></iframe><script>const frame=document.getElementById("pdf");frame.onload=()=>{document.getElementById("status").style.display="none";setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){document.getElementById("status").style.display="flex";document.getElementById("status").textContent="PDF-ul este deschis. Folosește meniul browserului pentru Imprimare."}},900)};frame.src="__PDF_URL__";<\/script></body></html>'.replace('__PDF_URL__',url));
   tab.document.close();
   setTimeout(()=>URL.revokeObjectURL(url),180000);
  }catch(error){tab.close();alert(error.message||String(error));}
@@ -941,4 +888,56 @@ document.getElementById('list').addEventListener('click',async ev=>{const b=ev.t
 .offer-confirm-dialog.is-reverting .offer-confirm-continue{background:#9a6700!important}
 .offer-confirm-actions button:active{transform:translateY(1px)}
 @media(max-width:480px){.offer-confirm-overlay{padding:16px!important}.offer-confirm-dialog{padding:22px!important;border-radius:18px!important}.offer-confirm-title{font-size:20px!important}.offer-confirm-message{font-size:14px!important}.offer-confirm-actions{display:grid!important;grid-template-columns:1fr 1.35fr!important;gap:8px!important}.offer-confirm-actions button{padding:0 10px!important;font-size:13px!important;min-width:0!important}}
-</style></body></html>
+</style><style id="offer-archive-actions-aligned">
+/* Arhivare ofertă: acțiuni verticale, egale și ordonate după importanță. */
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-auto-flow:row!important;
+ gap:9px!important;
+ width:100%!important;
+ margin-top:24px!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:48px!important;
+ margin:0!important;
+ padding:11px 16px!important;
+ box-sizing:border-box!important;
+ border-radius:11px!important;
+ font:700 14px/1.25 Arial,sans-serif!important;
+ white-space:normal!important;
+ text-align:center!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-continue{
+ order:1!important;
+ background:#e30613!important;
+ border:1px solid #e30613!important;
+ color:#fff!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-client{
+ order:2!important;
+ background:#fff5f5!important;
+ border:1px solid #efb8bd!important;
+ color:#b42318!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-cancel{
+ order:3!important;
+ background:#f3f5f8!important;
+ border:1px solid #e6e9ee!important;
+ color:#344054!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button:focus-visible{
+ outline:3px solid rgba(227,6,19,.22)!important;
+ outline-offset:2px!important;
+}
+@media(max-width:480px){
+ body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions{gap:8px!important;margin-top:20px!important}
+ body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button{min-height:46px!important;font-size:13px!important;padding:10px 12px!important}
+}
+</style>
+</body></html>
