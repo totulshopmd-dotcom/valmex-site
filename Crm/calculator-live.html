@@ -1401,10 +1401,9 @@ window.downloadInternalCalculationPdf=()=>downloadOfferPdfAction('internal');
 async function addToCrm(){
  if(crmSaveBusy||crmDocumentBusy)return;
  const button=$('saveToCrm');if(!button)return;
- if(!packageFinalized||!offerProjects.length)return alert('Finalizează mai întâi oferta comună.');
  crmSaveBusy=true;
  refreshPackageActionState();
- setPackageActionButton(button,'Se salvează oferta...','Se înregistrează proiectele și documentele',true);
+ setPackageActionButton(button,'Se adaugă în Oferte...','Se verifică proiectele și se înregistrează o singură ofertă',true);
  const original=JSON.parse(JSON.stringify(state));
  try{
   if(!crmDb)crmDb=crmClient();
@@ -1413,7 +1412,22 @@ async function addToCrm(){
   if(sessionError||!session)throw new Error('Nu există o sesiune CRM activă. Autentifică-te în CRM, apoi redeschide calculatorul.');
   const {data:profile,error:profileError}=await crmDb.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
   if(profileError||!profile||profile.active!==true)throw new Error('Contul CRM nu este activ sau profilul CRM nu este configurat.');
-  await loadCentralMaterialCatalog(true);
+  if(!crmAccess.clientPdf)throw new Error('Lipsește permisiunea quotes.pdf_client necesară pentru arhivarea ofertei comerciale. Solicită acces administratorului.');
+  if(!crmAccess.documentsView)throw new Error('Lipsește permisiunea documents.view necesară verificării documentelor arhivate. Solicită acces administratorului.');
+  if(!packageFinalized){
+   const candidateProjects=[...offerProjects,JSON.parse(JSON.stringify(state))];
+   const firstProject=candidateProjects[0];
+   const sameTerms=candidateProjects.every(project=>project.payment===firstProject.payment&&(
+    firstProject.payment!=='installments'||(Number(project.months)===Number(firstProject.months)&&project.payer===firstProject.payer)
+   ));
+   if(!sameTerms)throw new Error('Toate proiectele din ofertă trebuie să folosească același tip de plată, aceeași durată și același plătitor al comisionului.');
+   const candidateTotals=packageTotals(candidateProjects);
+   if(candidateTotals.totalAdvance>candidateTotals.totalSale+0.005)throw new Error('Avansul cumulat depășește valoarea totală a proiectelor. Corectează avansurile înainte de salvare.');
+   offerProjects.push(JSON.parse(JSON.stringify(state)));
+   packageFinalized=true;
+  }
+  if(!offerProjects.length)throw new Error('Oferta nu conține proiecte.');
+  // PDF-urile folosesc același snapshot de prețuri afișat la verificarea finală.
   // Documentele sunt generate numai după atribuirea codului VMX; o eroare PDF nu anulează oferta CRM.
   Object.assign(state,stateDefaults(),offerProjects[0]);
   crmProjectNumber=1;
