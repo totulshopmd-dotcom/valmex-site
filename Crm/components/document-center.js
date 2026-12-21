@@ -12,7 +12,7 @@
   ["qrcode","https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js",()=>!!w.QRCode],
   ["jszip","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",()=>!!w.JSZip],
   ["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>!!(w.jspdf&&w.jspdf.jsPDF)],
-  ["pdf-brand",base+"services/pdf-brand.js?v=20261221-pages3",()=>!!w.VALMEX_PDF_BRAND_HEADER],
+  ["pdf-brand",base+"services/pdf-brand.js?v=20261221-pages6",()=>!!w.VALMEX_PDF_BRAND_HEADER],
   ["template",base+"components/document-center-template.js?v=20261213-flow2",()=>typeof w.VALMEX_DOCUMENT_CENTER_TEMPLATE==="string"],
 
   ["scanner",base+"components/document-scanner.js?v=20261213-center1",()=>!!d.querySelector('script[data-valmex-document-dep="scanner"][data-loaded="1"]')]
@@ -42,7 +42,7 @@
   if(!host)throw new Error("Este necesar containerul Document Center.");
   if(host.__valmexDocumentCenter){host.__valmexDocumentCenter.destroy();host.__valmexDocumentCenter=null;}
   await ensureDependencies();
-  if(!w.VALMEX_DOCUMENT_CENTER_RUNTIME||w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION!=="20261221-pages3")throw new Error("Motorul intern Documente nu este disponibil. Reîncarcă modulul.");
+  if(!w.VALMEX_DOCUMENT_CENTER_RUNTIME||w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION!=="20261221-pages6")throw new Error("Motorul intern Documente nu este disponibil. Reîncarcă modulul.");
   const template=w.VALMEX_DOCUMENT_CENTER_TEMPLATE;
   if(typeof template!=="string"||!template.trim())throw new Error("Șablonul fluxului de generare nu este încărcat.");
   const shadow=host.shadowRoot||host.attachShadow({mode:"open"});
@@ -63,7 +63,7 @@
 /* VALMEX Document Center runtime — isolated mount, no page-level auto-init. */
 (function(w){
  'use strict';
- w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261221-pages3";
+ w.VALMEX_DOCUMENT_CENTER_RUNTIME_VERSION="20261221-pages6";
  w.VALMEX_DOCUMENT_CENTER_RUNTIME={
   async mount({host,root,context={},onClose=null}){
    if(!host||!root)throw new Error("Containerul de generare a documentelor lipsește.");
