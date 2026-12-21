@@ -1102,7 +1102,7 @@ function visualRoofProfile(tile){
   referenceOnly:true
  };
 }
-async function makeVisualPresentationPdfBlob(quotationCodeOverride){
+async function makeVisualPresentationPdfBlob(quotationCodeOverride,returnHtml=false){
  const original=JSON.parse(JSON.stringify(state));
  const projects=Array.isArray(offerProjects)&&offerProjects.length?offerProjects.map(x=>JSON.parse(JSON.stringify(x))):[original];
  const houseImage='/images/acoperisuri/Acoperis-finisat2.png';
@@ -1165,6 +1165,7 @@ async function makeVisualPresentationPdfBlob(quotationCodeOverride){
  }finally{
   Object.assign(state,stateDefaults(),original);
  }
+ if(returnHtml)return sections.join('');
  const printdoc=$('printdoc');
  if(!printdoc)throw new Error('Zona de pregătire PDF nu este disponibilă.');
  const previous=printdoc.innerHTML;
@@ -1307,14 +1308,13 @@ function persistCurrentCrmOffer(){
  persistCrmLiveOfferState(crmSaveStateKey,crmSaveResult.actor_id||crmSaveResult.created_by||crmSaveResult.user_id,crmSaveResult.client_name);
 }
 function crmOfferDocumentsComplete(){
- return !!crmDocumentStatus.client&&!!crmDocumentStatus.presentation&&(!crmAccess.internalCosts||!!crmDocumentStatus.internal);
+ return !!crmDocumentStatus.client&&(!crmAccess.internalCosts||!!crmDocumentStatus.internal);
 }
 function renderCrmDocumentStatus(){
  const host=$('crmDocumentStatus');
  if(!host)return;
  const rows=[
-  {key:'client',label:'Oferta clientului'},
-  {key:'presentation',label:'Prezentarea vizuală'},
+  {key:'client',label:'Oferta comercială · 3 pagini'},
   ...(crmAccess.internalCosts?[{key:'internal',label:'Calculul intern'}]:[])
  ];
  host.innerHTML=rows.map(item=>{
@@ -1337,7 +1337,7 @@ async function downloadOfferPdfAction(kind){
   if(kind==='client'){
    blob=await makePdfBlob('client');
    await uploadClientPdf(crmSaveResult,blob);
-   crmDocumentStatus.client=true;
+   crmDocumentStatus.client=true;crmDocumentStatus.presentation=true;
    fileName=buildOfferPdfFilename('client',crmSaveResult.quotation_code,offerProjects[0]?.clientName);
   }else if(kind==='presentation'){
    blob=await makeVisualPresentationPdfBlob(crmSaveResult.quotation_code);
@@ -1532,22 +1532,11 @@ async function addToCrm(){
    try{
     const clientPdf=await makePdfBlob('client');
     await uploadClientPdf(result,clientPdf);
-    crmDocumentStatus.client=true;crmPdfUploaded=true;
+    crmDocumentStatus.client=true;crmDocumentStatus.presentation=true;crmPdfUploaded=true;
     persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
    }catch(error){
     documentErrors.push('Oferta clientului: '+(error?.message||String(error)));
     console.error('VALMEX: arhivarea PDF-ului clientului a eșuat:',error);
-   }
-  }
-  if(!crmDocumentStatus.presentation){
-   try{
-    const presentationPdf=await makeVisualPresentationPdfBlob(result.quotation_code);
-    await uploadVisualPresentationPdf(result,presentationPdf,original.clientName);
-    crmDocumentStatus.presentation=true;
-    persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
-   }catch(error){
-    documentErrors.push('Prezentarea vizuală: '+(error?.message||String(error)));
-    console.error('VALMEX: arhivarea prezentării vizuale a eșuat:',error);
    }
   }
   if(crmAccess.internalCosts&&!crmDocumentStatus.internal){
@@ -2017,6 +2006,7 @@ async function makePdf(kind,shouldPrint=true){
   pdfPackageProjectIndex=-1;
   if(kind==='internal'||offerProjects.length>1)sections.push(pricingSummaryAppendixHtml(kind));
   sections.push(materialsAppendixHtml());
+  sections.push(await makeVisualPresentationPdfBlob(currentQuotationCode(),true));
   $('printdoc').innerHTML=sections.join('');
  }finally{
   pdfPackageProjectIndex=-1;
