@@ -186,8 +186,12 @@
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       const pages=Array.from(holder.querySelectorAll(".warranty-page"));
       if(pages.length!==2)throw Error("Certificatul trebuie să aibă două pagini.");
+      pages.forEach(page=>{
+       if(typeof window.VALMEX_PDF_COMPACT_CONTENT==="function")window.VALMEX_PDF_COMPACT_CONTENT(page,page.clientHeight-6);
+      });
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       const overflow=pages.find(p=>p.scrollHeight>p.clientHeight+8);
-      if(overflow)throw Error("Conținutul depășește pagina "+(pages.indexOf(overflow)+1)+". Redu textul înainte de emitere.");
+      if(overflow)throw Error("Conținutul depășește pagina "+(pages.indexOf(overflow)+1)+". Textul a fost compactat până la limita lizibilității; scurtează formularea înainte de emitere.");
      });
      $("warrantyEditorModal").classList.remove("show");warranties.unshift({id:issued.id,warranty_code:issued.warranty_code,status:issued.status||"activa",warranty_type:"lucrari",start_date:issued.start_date||date,end_date:issued.end_date||warrantyEndDate(date),issued_at:new Date().toISOString(),created_at:new Date().toISOString()});renderStats();renderDocs();toast("Certificatul "+issued.warranty_code+" a fost generat și atașat automat la proiectul "+(selectedProject.project_code||"")+".");switchView("documents");
     }catch(err){console.error(err);toast(issued?"Certificatul "+issued.warranty_code+" a fost înregistrat, dar PDF-ul nu a putut fi arhivat: "+err.message:"Certificatul nu a fost emis: "+err.message)}
