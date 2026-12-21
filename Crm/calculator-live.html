@@ -1513,7 +1513,7 @@ function buildOfferPdfFilename(kind,codeOverride,clientNameOverride){
  const client=safePdfNamePart(clientNameOverride||offerProjects[0]?.clientName||state.clientName)||'Client';
  const code=safePdfNamePart(codeOverride||currentQuotationCode());
  if(!code)throw new Error('Salvează oferta în CRM pentru atribuirea codului VMX înainte de generarea PDF-ului.');
- const label=kind==='internal'?'Calcul intern VALMEX':kind==='presentation'?'Prezentare VALMEX':'Oferta VALMEX';
+ const label=kind==='internal'?'Calcul intern VALMEX':'Oferta VALMEX';
  return client+'-'+code+'-'+label+'.pdf';
 }
 function setPackageActionButton(button,title,hint,disabled){
