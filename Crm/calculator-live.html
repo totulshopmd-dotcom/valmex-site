@@ -1078,7 +1078,8 @@ const VALMEX_VISUAL_ROOF_PROFILES=[
 ];
 function visualRoofProfile(tile){
  const value=String(tile||'').trim();
- const found=VALMEX_VISUAL_ROOF_PROFILES.find(profile=>profile.match.test(value));
+ const normalized=value.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/ț/gi,'t').replace(/ș/gi,'s').toLowerCase();
+ const found=VALMEX_VISUAL_ROOF_PROFILES.find(profile=>profile.match.test(normalized));
  if(found)return {...found,label:value,referenceOnly:false};
  return {
   name:value&&value.toLowerCase()!=='other'?value:'Modelul urmează să fie confirmat',
