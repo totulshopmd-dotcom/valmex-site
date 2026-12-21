@@ -47,7 +47,7 @@ function enhance(root=document){
    el.querySelectorAll('svg').forEach(node=>{if(!node.classList.contains('vmx-refresh-icon'))node.remove();});
    let refreshIcon=el.querySelector('svg.vmx-refresh-icon');
    if(!refreshIcon){refreshIcon=document.createElementNS('http://www.w3.org/2000/svg','svg');refreshIcon.classList.add('vmx-refresh-icon');el.prepend(refreshIcon);}
-   refreshIcon.setAttribute('viewBox','0 0 24 24');refreshIcon.setAttribute('aria-hidden','true');refreshIcon.setAttribute('focusable','false');refreshIcon.innerHTML=icons.refresh;
+   refreshIcon.setAttribute('viewBox','0 0 24 24');refreshIcon.setAttribute('aria-hidden','true');refreshIcon.setAttribute('focusable','false');if(refreshIcon.dataset.vmxRefreshIconVersion!=='variant-1'){refreshIcon.innerHTML=icons.refresh;refreshIcon.dataset.vmxRefreshIconVersion='variant-1';}
    el.querySelectorAll('.vmx-action-icon').forEach(node=>node.remove());
    el.dataset.vmxIconDone='1';return;
   }
