@@ -872,6 +872,7 @@ async function initializeCrmAccess(){
  if(!crmDb)throw new Error('Sesiunea CRM nu a fost găsită. Autentifică-te pentru a utiliza calculatorul.');
  const {data:{session},error}=await crmDb.auth.getSession();
  if(error||!session)throw new Error('Autentificarea CRM este necesară.');
+ crmCurrentUserId=session.user.id;
  const {data:profile,error:profileError}=await crmDb.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
  if(profileError||!profile||profile.active!==true)throw new Error('Contul CRM nu este activ.');
  crmAccess.admin=profile.role==='administrator';
@@ -2028,7 +2029,7 @@ function renderOfferPackage(){
   if(crmSaveBusy||crmDocumentBusy)return;
   const saved=!!crmSaveResult?.success;
   const message=saved?'Oferta '+crmSaveResult.quotation_code+' este salvată. Începi o ofertă nouă?':'Datele calculului curent vor fi resetate. Începi o ofertă nouă?';
-  if(confirm(message)){clearCrmLiveOfferState(crmSaveStateKey);clearCrmLiveRequestId(crmSaveDraftKey);location.reload();}
+  if(confirm(message)){clearCrmLiveOfferState(crmSaveStateKey);clearCrmLiveDraft();location.reload();}
  };
  const internalButton=$('internalToggle');
  if(internalButton)internalButton.onclick=()=>{
@@ -2174,7 +2175,7 @@ function showLiveStartupError(err){
 window.addEventListener('error',event=>{if(event.error)showLiveStartupError(event.error);});
 window.addEventListener('unhandledrejection',event=>showLiveStartupError(event.reason));
 try{render();}catch(renderError){showLiveStartupError(renderError);}
-initializeCrmAccess().then(async()=>{checkReminders();try{render();}catch(renderError){showLiveStartupError(renderError);}try{await handleInternalArchiveAttach();}catch(attachError){alert(attachError.message||String(attachError));}}).catch(showLiveStartupError);
+initializeCrmAccess().then(async()=>{try{if(restoreCrmLiveDraft(crmCurrentUserId))renderOfferPackage();else render();}catch(renderError){showLiveStartupError(renderError);}try{await handleInternalArchiveAttach();}catch(attachError){alert(attachError.message||String(attachError));}}).catch(showLiveStartupError);
 
 </script>
 <script src="components/persistent-nav.js?v=20261220-module-badges1"></script>
