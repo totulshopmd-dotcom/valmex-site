@@ -305,9 +305,6 @@ function render(){
   if(s.key==='clientPhone'){html+=`<div class="fields"><div class="field full"><label>Telefon Moldova</label><div style="display:flex;align-items:center;gap:10px"><strong style="padding:14px;border:1px solid #ddd;border-radius:10px;background:#fff">+373</strong><input id="singleInput" type="tel" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="XXXXXXXX" value="${esc(String(state.clientPhone||'').replace(/^\+373/,''))}" style="min-width:0;flex:1;padding:15px;border:1px solid #ddd;border-radius:10px"></div></div></div>`;}else html+=`<div class="fields"><div class="field full"><input id="singleInput" type="${s.input}" placeholder="${s.placeholder||''}" value="${esc(state[s.key]<0?'':(state[s.key]||''))}" autocomplete="on"></div></div>`;
  }
  if(s.key==='masonryData'&&state.masonryType==='custom'){$('addMasonrySegment').onclick=()=>{collectMasonrySegments();state.masonrySegments.push({length:0,heightCm:280});render();};document.querySelectorAll('[data-remove-masonry-segment]').forEach(b=>b.onclick=()=>{collectMasonrySegments();state.masonrySegments.splice(Number(b.dataset.removeMasonrySegment),1);if(!state.masonrySegments.length)state.masonrySegments.push({length:0,heightCm:280});render();});}
- if(s.key==='promotions'){
-  document.querySelectorAll('[data-promo-gift]').forEach(input=>input.addEventListener('change',()=>togglePromotionGift(input.dataset.promoGift,input.checked)));
- }
  if(s.key==='extras'){
   const items=Array.isArray(state.extraItems)?state.extraItems:[];
   html+='<div id="extraRows" class="options">';
@@ -328,6 +325,9 @@ ${state.payment==='installments'?row('Total achitat de client',money(c.clientTot
   </div><button class="option" id="finishOffer" style="background:#e30613;color:white;text-align:center;border:0;margin-bottom:90px">Finalizează oferta</button>`;
  }
  $('screen').innerHTML=(offerProjects.length?'<div class="panel" style="margin:0 0 14px"><strong>Ofertă cu mai multe obiecte</strong><p class="note" style="margin:5px 0 0">Proiecte finalizate: '+offerProjects.length+'. Acum completezi proiectul '+(offerProjects.length+1)+'.</p></div>':'')+html;
+ if(s.key==='promotions'){
+  document.querySelectorAll('[data-promo-gift]').forEach(input=>input.addEventListener('change',()=>togglePromotionGift(input.dataset.promoGift,input.checked)));
+ }
  if(s.key==='extras'){
   $('addExtra').onclick=()=>{collectExtraItems();state.extraItems.push({description:'',price:''});render();};
   document.querySelectorAll('[data-remove-extra]').forEach(b=>b.onclick=()=>{collectExtraItems();state.extraItems.splice(Number(b.dataset.removeExtra),1);render();});
