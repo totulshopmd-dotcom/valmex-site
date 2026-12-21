@@ -845,7 +845,7 @@ function renderSettings(){
 const CRM_SUPABASE_URL='https://qejnbbzhpvfjeqzwotwt.supabase.co';
 const CRM_SUPABASE_KEY='sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov';
 const CRM_STORAGE_KEY='sb-qejnbbzhpvfjeqzwotwt-auth-token';
-let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false, crmOfferNumber=null, crmSaveStateKey=null;
+let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false, crmDocumentBusy=false, crmOfferNumber=null, crmSaveStateKey=null;
 let crmDocumentStatus={client:false,presentation:false,internal:false};
 function crmStorage(){return localStorage.getItem(CRM_STORAGE_KEY)?localStorage:(sessionStorage.getItem(CRM_STORAGE_KEY)?sessionStorage:localStorage)}
 function crmClient(){const storage=crmStorage();if(!storage)return null;return window.supabase.createClient(CRM_SUPABASE_URL,CRM_SUPABASE_KEY,{auth:{storage,storageKey:CRM_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
@@ -1322,10 +1322,13 @@ function renderCrmDocumentStatus(){
  host.hidden=!crmSaveResult?.success||!rows.length;
 }
 async function downloadOfferPdfAction(kind){
+ if(crmSaveBusy||crmDocumentBusy)return;
  if(!crmSaveResult?.success||!currentQuotationCode())return alert('Salvează mai întâi oferta în CRM.');
  if(kind==='internal'&&!requireInternalCosts())return;
  const button=$(kind==='client'?'generateClientPdf':kind==='presentation'?'generatePresentationPdf':'generateInternalPdf');
  const title=kind==='client'?'Descarcă oferta clientului':kind==='presentation'?'Descarcă prezentarea':'Descarcă calculul intern';
+ crmDocumentBusy=true;
+ refreshPackageActionState();
  setPackageActionButton(button,'Se pregătește PDF-ul...','Documentul este generat și actualizat în arhiva CRM',true);
  try{
   let blob,fileName;
@@ -1356,6 +1359,7 @@ async function downloadOfferPdfAction(kind){
   refreshPackageActionState();
   crmFeedback(title+' nu a putut fi finalizat: '+(error?.message||String(error)));
  }finally{
+  crmDocumentBusy=false;
   refreshPackageActionState();
  }
 }
@@ -1363,10 +1367,12 @@ window.downloadClientOfferPdf=()=>downloadOfferPdfAction('client');
 window.downloadVisualPresentationPdf=()=>downloadOfferPdfAction('presentation');
 window.downloadInternalCalculationPdf=()=>downloadOfferPdfAction('internal');
 async function addToCrm(){
- if(crmSaveBusy)return;
+ if(crmSaveBusy||crmDocumentBusy)return;
  const button=$('saveToCrm');if(!button)return;
  if(!packageFinalized||!offerProjects.length)return alert('Finalizează mai întâi oferta comună.');
- crmSaveBusy=true;setPackageActionButton(button,'Se salvează oferta...','Se înregistrează proiectele și documentele',true);
+ crmSaveBusy=true;
+ refreshPackageActionState();
+ setPackageActionButton(button,'Se salvează oferta...','Se înregistrează proiectele și documentele',true);
  const original=JSON.parse(JSON.stringify(state));
  try{
   if(!crmDb)crmDb=crmClient();
@@ -1488,16 +1494,12 @@ async function addToCrm(){
   }else{
    const cached=restoreCrmLiveOfferState(saveKey,session.user.id);
    if(cached){
-    const {data:existingQuote,error:quoteLookupError}=await crmDb.from('quotations').select('id,quotation_code').eq('id',cached.result.quotation_id).maybeSingle();
-    if(quoteLookupError)throw new Error('Oferta salvată anterior nu a putut fi verificată în CRM: '+quoteLookupError.message);
-    if(existingQuote){
-     result=cached.result;
-     crmSaveResult={...cached.result,success:true};
-     crmDocumentStatus={client:!!cached.documents?.client,presentation:!!cached.documents?.presentation,internal:!!cached.documents?.internal};
-     crmPdfUploaded=crmDocumentStatus.client;
-     crmSaveStateKey=saveKey;
-     crmSaveResults=[crmSaveResult];
-    }
+    result=cached.result;
+    crmSaveResult={...cached.result,success:true};
+    crmDocumentStatus={client:!!cached.documents?.client,presentation:!!cached.documents?.presentation,internal:!!cached.documents?.internal};
+    crmPdfUploaded=crmDocumentStatus.client;
+    crmSaveStateKey=saveKey;
+    crmSaveResults=[crmSaveResult];
    }
   }
   if(!result){
@@ -1700,25 +1702,25 @@ function refreshPackageActionState(){
    setPackageActionButton(saveButton,'Ofertă salvată în CRM','Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate',true);
    saveButton.classList.add('complete');
   }else if(crmSaveResult?.success){
-   setPackageActionButton(saveButton,'Reîncearcă arhivarea documentelor','Oferta există deja. Se reiau numai fișierele lipsă.',crmSaveBusy);
+   setPackageActionButton(saveButton,'Reîncearcă arhivarea documentelor','Oferta există deja. Se reiau numai fișierele lipsă.',crmSaveBusy||crmDocumentBusy);
    saveButton.classList.remove('complete');
   }else{
-   setPackageActionButton(saveButton,'Salvează oferta în CRM','Creează codul VMX și înregistrează oferta o singură dată',crmSaveBusy);
+   setPackageActionButton(saveButton,'Salvează oferta în CRM','Creează codul VMX și înregistrează oferta o singură dată',crmSaveBusy||crmDocumentBusy);
    saveButton.classList.remove('complete');
   }
-  if(crmSaveBusy)saveButton.disabled=true;
+  if(crmSaveBusy||crmDocumentBusy)saveButton.disabled=true;
  }
  const clientHint=$('generateClientPdfHint');
  const presentationHint=$('generatePresentationPdfHint');
  const internalHint=$('generateInternalPdfHint');
- if(clientButton)clientButton.disabled=!codeReady||crmSaveBusy;
+ if(clientButton)clientButton.disabled=!codeReady||crmSaveBusy||crmDocumentBusy;
  if(clientHint)clientHint.textContent=codeReady?'PDF comercial · ofertă și necesar de materiale':'Disponibil după salvarea ofertei în CRM';
- if(presentationButton)presentationButton.disabled=!codeReady||crmSaveBusy;
+ if(presentationButton)presentationButton.disabled=!codeReady||crmSaveBusy||crmDocumentBusy;
  if(presentationHint)presentationHint.textContent=codeReady?'A treia anexă · fotografii casă și profil metalic':'Disponibil după salvarea ofertei în CRM';
- if(internalButton)internalButton.disabled=!codeReady||!crmAccess.internalCosts||crmSaveBusy;
+ if(internalButton)internalButton.disabled=!codeReady||!crmAccess.internalCosts||crmSaveBusy||crmDocumentBusy;
  if(internalHint)internalHint.textContent=!crmAccess.internalCosts?'Acces restricționat · costuri interne':codeReady?'Confidențial · costuri și deduceri':'Disponibil după salvarea ofertei în CRM';
  const newButton=$('newOffer');
- if(newButton)newButton.disabled=crmSaveBusy;
+ if(newButton)newButton.disabled=crmSaveBusy||crmDocumentBusy;
  renderCrmDocumentStatus();
 }
 async function makeSinglePdf(kind,shouldPrint=true){
