@@ -47,6 +47,63 @@
     return root;
   };
 
+  /* The same VALMEX masthead and footer are drawn on every generated A4 page. */
+  global.VALMEX_PDF_DRAW_PAGE_CHROME = function (pdf, pageNumber, pageCount) {
+    if (!pdf) throw new Error("Motorul PDF VALMEX nu este disponibil.");
+    const left = 10, right = 200, ink = [23, 23, 23], muted = [102, 102, 102], red = [227, 6, 19], line = [220, 223, 228];
+    try { pdf.addImage(ICON_DATA, "PNG", left, 7.5, 14, 14); } catch (e) { console.warn("Iconul VALMEX nu a putut fi inserat în antet:", e); }
+    pdf.setTextColor(...ink); pdf.setFont("helvetica", "bold"); pdf.setFontSize(16);
+    pdf.text("VAL", left + 17, 15.8);
+    const valWidth = pdf.getTextWidth("VAL");
+    pdf.setTextColor(...red); pdf.text("MEX", left + 17 + valWidth, 15.8);
+    pdf.setTextColor(...muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(6.8);
+    pdf.text("ACOPERIȘURI · FAȚADE · LUCRĂRI EXTERIOARE", left + 17, 21.5);
+    pdf.text("valmex.md", right, 10.5, { align: "right" });
+    pdf.text("+373 780 26212", right, 16, { align: "right" });
+    pdf.text("Valmex.md@gmail.com", right, 21.5, { align: "right" });
+    pdf.setDrawColor(...red); pdf.setLineWidth(0.65); pdf.line(left, 27, right, 27);
+    pdf.setDrawColor(...line); pdf.setLineWidth(0.25); pdf.line(left, 285, right, 285);
+    pdf.setTextColor(...muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(6.8);
+    pdf.text("VALMEX.MD · +373 780 26212 · Valmex.md@gmail.com", left, 290);
+    pdf.text("Pagina " + pageNumber + " / " + pageCount, right, 290, { align: "right" });
+  };
+
+  /* Progressive compaction preserves the A4 masthead; body copy never drops below 7.5 pt. */
+  global.VALMEX_PDF_COMPACT_CONTENT = function (root, maximumHeight, options) {
+    if (!root) throw new Error("Conținutul PDF VALMEX lipsește.");
+    const levels = [
+      { body: "10px", table: "9.5px", cell: "5px", paragraph: "4px 0", row: "5px 2px", heading: "16px" },
+      { body: "9.5px", table: "9px", cell: "4px", paragraph: "3px 0", row: "4px 2px", heading: "15px" },
+      { body: "9px", table: "8.5px", cell: "3px", paragraph: "2px 0", row: "3px 2px", heading: "14px" },
+      { body: "8.5px", table: "8px", cell: "2.5px", paragraph: "2px 0", row: "2.5px 2px", heading: "13px" }
+    ];
+    const max = Number(maximumHeight) || 0;
+    const startLevel = Math.max(0, Math.min(levels.length - 1, Number(options && options.startLevel) || 0));
+    let style = root.querySelector(":scope > style[data-valmex-pdf-compact]");
+    if (!style) {
+      style = root.ownerDocument.createElement("style");
+      style.setAttribute("data-valmex-pdf-compact", "1");
+      root.insertBefore(style, root.firstChild);
+    }
+    let fit = false, appliedLevel = startLevel;
+    for (let i = startLevel; i < levels.length; i++) {
+      const v = levels[i]; appliedLevel = i;
+      style.textContent =
+        ".pdf-sheet,.warranty-page,.document-page{font-size:" + v.body + "!important;line-height:1.22!important}" +
+        ".pdf-sheet table,.warranty-page table,.document-page table{font-size:" + v.table + "!important;line-height:1.15!important}" +
+        ".pdf-sheet th,.pdf-sheet td,.warranty-page th,.warranty-page td,.document-page th,.document-page td{padding:" + v.cell + "!important;line-height:1.15!important}" +
+        ".pdf-sheet p,.warranty-page p,.document-page p{font-size:max(7.5px," + v.body + ")!important;line-height:1.22!important;margin:" + v.paragraph + "!important}" +
+        ".pdf-sheet .sumrow,.document-page .sumrow{font-size:" + v.body + "!important;padding:" + v.row + "!important;line-height:1.15!important}" +
+        ".pdf-sheet h1,.warranty-page h1,.document-page h1{font-size:" + v.heading + "!important;line-height:1.15!important}" +
+        ".pdf-sheet h2,.warranty-page h2,.document-page h2{font-size:12px!important;line-height:1.15!important;margin:4px 0!important}" +
+        ".pdf-sheet h3,.warranty-page h3,.document-page h3{font-size:9px!important;line-height:1.15!important;margin:3px 0 2px!important}" +
+        "table tr,[data-valmex-pdf-keep],.signature,footer{break-inside:avoid!important;page-break-inside:avoid!important}";
+      void root.offsetHeight;
+      if (!max || root.scrollHeight <= max + 2) { fit = true; break; }
+    }
+    return { fit, level: appliedLevel, height: root.scrollHeight, maximumHeight: max };
+  };
+
   /* Never export a PDF while a logo or another embedded image is still loading. */
   global.VALMEX_PDF_WAIT_FOR_IMAGES = async function (root) {
     if (!root || !root.querySelectorAll) throw new Error("Containerul PDF nu este disponibil.");
