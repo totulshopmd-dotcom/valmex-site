@@ -105,26 +105,29 @@
       rafterLengthTotal, counterLengthTotal, battenLengthTotal };
   }
 
-  // Suprafața închiderii metalice inferioare a șandramei.
+  // Lungimea totală a marginilor șandramei, măsurată în metri liniari.
   // Lățimea șandramei rămâne măsurată orizontal, conform geometriei din calculator.
-  function eaveCladdingArea(state) {
-    // Formula de măsurare aprobată: adâncimea șandramei este proiecția orizontală,
-    // iar lungimile se raportează la dimensiunile casei, nu la amprenta extinsă a învelitorii.
-    const depth = Math.max(0, Number(state.eave) || 0);
+  function eaveCladdingLength(state) {
     const sideA = Math.max(0, Number(state.length) || 0);
     const sideB = Math.max(0, Number(state.width) || 0);
     const pitch = Number(state.pitch) * Math.PI / 180;
-    if (depth <= 0 || sideA <= 0 || sideB <= 0 ||
+    if (sideA <= 0 || sideB <= 0 ||
         !Number.isFinite(pitch) || pitch < 0 || pitch >= Math.PI / 2) return 0;
     const L = Math.max(sideA, sideB);
     const W = Math.min(sideA, sideB);
     const inclinedSide = (W / 2) / Math.cos(pitch);
     const slopes = Number(state.slopes);
-    let edgeLength = 0;
-    if (slopes === 2) edgeLength = 2 * L + 4 * inclinedSide;
-    else if (slopes === 3) edgeLength = 2 * L + 2 * inclinedSide + W;
-    else if (slopes === 4 || slopes === 1) edgeLength = 2 * L + 2 * W;
-    return Math.max(0, depth * edgeLength);
+    if (slopes === 2) return Math.max(0, 2 * L + 4 * inclinedSide);
+    if (slopes === 3) return Math.max(0, 2 * L + 2 * inclinedSide + W);
+    if (slopes === 4 || slopes === 1) return Math.max(0, 2 * L + 2 * W);
+    return 0;
+  }
+
+  // Suprafața închiderii metalice inferioare a șandramei.
+  // Nu se adaugă la suprafața acoperișului; servește numai la evaluarea materialului.
+  function eaveCladdingArea(state) {
+    const depth = Math.max(0, Number(state.eave) || 0);
+    return depth * eaveCladdingLength(state);
   }
 
   function packCatalogLengths(length, availableLengths) {
@@ -251,18 +254,34 @@
     const woodCost = roofIncluded ? woodVol.total * settings.woodCostPerM3 : 0;
     const scopeOptionsActive = Number(state.scopeOptionsVersion) >= 2;
     const revisedScopeOptions = Number(state.scopeOptionsVersion) >= 3;
+    const eavePricingV4 = Number(state.scopeOptionsVersion) >= 4;
     const woodExcluded = revisedScopeOptions ? state.woodIncluded === "no" : state.woodProvided === "yes";
-    // În versiunea nouă, deducerea șandramei include materialul la preț comercial
-    // din catalog și manopera client configurată central. Suprafața nu se adaugă la m² acoperiș.
+    // Versiunile vechi își păstrează formula arhivată. Din versiunea 4,
+    // materialul se evaluează la costul central al țiglei (lei/m²), iar montajul
+    // se evaluează separat la tariful central al șandramei (lei/ml).
     const soffitMaterialClientPrice = Math.max(0, Number(settings.materialCatalog?.tile_cost?.client_price) || 0);
     const soffitLaborClientPrice = Math.max(0, Number(settings.laborSalePerM2) || 0);
+    const soffitMaterialUnitPrice = eavePricingV4
+      ? Math.max(0, Number(settings.materialCatalog?.tile_cost?.internal_price ?? settings.tileCost) || 0)
+      : Math.max(0, Number(settings.tileCost) || 0);
+    const soffitLaborUnitPrice = eavePricingV4
+      ? Math.max(0, Number(settings.eaveCladdingLaborPerMl) || 0)
+      : Math.max(0, Number(settings.laborCost) || 0);
     const soffitClientRate = soffitMaterialClientPrice + soffitLaborClientPrice;
+    const soffitLength = scopeOptionsActive && roofIncluded ? eaveCladdingLength(state) : 0;
     const soffitArea = scopeOptionsActive && roofIncluded ? eaveCladdingArea(state) : 0;
     const soffitIncluded = scopeOptionsActive && roofIncluded && state.eaveCladding === "yes";
-    const soffitMaterialCost = soffitIncluded ? soffitArea * Number(settings.tileCost || 0) : 0;
-    const soffitLaborCost = soffitIncluded ? soffitArea * Number(settings.laborCost || 0) : 0;
+    const soffitMaterialCost = soffitIncluded
+      ? soffitArea * (eavePricingV4 ? soffitMaterialUnitPrice : Math.max(0, Number(settings.tileCost) || 0)) : 0;
+    const soffitLaborCost = soffitIncluded
+      ? eavePricingV4 ? soffitLength * soffitLaborUnitPrice : soffitArea * Math.max(0, Number(settings.laborCost) || 0) : 0;
+    const soffitMaterialDeduction = eavePricingV4 ? soffitArea * soffitMaterialUnitPrice : 0;
+    const soffitLaborDeduction = eavePricingV4 ? soffitLength * soffitLaborUnitPrice : 0;
     const soffitDeduction = scopeOptionsActive && roofIncluded && state.eaveCladding === "no"
-      ? soffitArea * (revisedScopeOptions ? soffitClientRate : Number(settings.tileCost || 0)) : 0;
+      ? eavePricingV4
+        ? soffitMaterialDeduction + soffitLaborDeduction
+        : soffitArea * (revisedScopeOptions ? soffitClientRate : Number(settings.tileCost) || 0)
+      : 0;
     const woodDeduction = scopeOptionsActive && roofIncluded && woodExcluded ? woodCost : 0;
     const drainage = scopeOptionsActive && roofIncluded ? drainageSystem(state, settings) : { items: [], clientTotal: 0, internalTotal: 0 };
     const drainageDeduction = scopeOptionsActive && roofIncluded && !revisedScopeOptions && state.drainageRequired === "no" ? drainage.clientTotal : 0;
@@ -328,7 +347,9 @@
     const lastMonthly = state.payment === "installments" ?
       Math.round((financedBalance - monthlyBase * (Number(state.months) - 1)) * 100) / 100 : 0;
     return { A, roofSale, grossSale, sale, extraTotal, totalDeductions, tile, accessories, labor, consumables, woodVol, woodCost,
-      soffitArea, soffitMaterialCost, soffitLaborCost, soffitMaterialClientPrice, soffitLaborClientPrice, soffitClientRate,
+      soffitArea, soffitLength, soffitMaterialCost, soffitLaborCost,
+      soffitMaterialClientPrice, soffitLaborClientPrice, soffitClientRate,
+      soffitMaterialUnitPrice, soffitLaborUnitPrice, soffitMaterialDeduction, soffitLaborDeduction,
       soffitDeduction, woodDeduction, drainageDeduction, drainageInternalCost, drainage,
       beamVol, beamCost, commission, known, clientTotal, remaining: sale - known, beamPerimeter,
       masonryPerimeter, masonryGrossArea, masonryArea, masonryVolume, theoreticalBlocks, blockCount,
@@ -338,5 +359,5 @@
       slabArea, slabVolume, concreteCost, slabExtras,
       slabCost, firstPayment, financedBalance, monthlyBase, lastMonthly };
   }
-  root.VALMEX_CALC = Object.freeze({ roofGeometry, geometricArea, area, wood, eaveCladdingArea, drainageEstimate, drainageSystem, commissions, costs });
+  root.VALMEX_CALC = Object.freeze({ roofGeometry, geometricArea, area, wood, eaveCladdingLength, eaveCladdingArea, drainageEstimate, drainageSystem, commissions, costs });
 })(globalThis);
