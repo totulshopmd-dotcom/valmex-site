@@ -1892,25 +1892,11 @@ function packageTotals(projects=offerProjects){
   payment,months,payer,commissionPercent,commission,clientTotal,financedBalance,
   monthlyBase,lastMonthly,totalKnown,remaining:totalSale-totalKnown};
 }
-async function finalizeOfferPackage(){
- if(packageFinalized)return;
- try{await loadCentralMaterialCatalog(true);}catch(error){alert('Nu am putut actualiza prețurile centrale: '+(error.message||error));return;}
- const projects=[...offerProjects,JSON.parse(JSON.stringify(state))];
- const first=projects[0];
- const sameTerms=projects.every(p=>p.payment===first.payment&&(
-  first.payment!=='installments'||(Number(p.months)===Number(first.months)&&p.payer===first.payer)
- ));
- if(!sameTerms)return alert('Toate proiectele din ofertă trebuie să folosească același tip de plată, aceeași durată și același plătitor al comisionului.');
- const totals=packageTotals(projects);
- if(totals.totalAdvance>totals.totalSale+0.005)return alert('Avansul cumulat depășește valoarea totală a proiectelor. Corectează avansurile înainte de finalizare.');
- offerProjects.push(projects[projects.length-1]);
- packageFinalized=true;
- renderOfferPackage();
-}
 function renderOfferPackage(){
  $('screen').classList.add('hidden');$('result').classList.add('hidden');$('archive').classList.add('hidden');$('nav').classList.add('hidden');$('result').classList.remove('hidden');$('bar').style.width='100%';
- const totals=packageTotals(offerProjects);
- const cards=totals.projects.map((p,i)=>'<div class="sumrow"><span><strong>Proiect '+(i+1)+'</strong><br>'+esc(p.address)+' · '+esc(p.dimensions)+' · '+fmt(p.area)+' m²</span><strong>'+money(p.sale)+'</strong></div>').join('');
+ const projects=packageProjectsForDisplay();
+ const totals=packageTotals(projects);
+ const cards=totals.projects.map((project,i)=>'<div class="sumrow"><span><strong>Proiect '+(i+1)+'</strong><br>'+esc(project.address)+' · '+esc(project.dimensions)+' · '+fmt(project.area)+' m²</span><strong>'+money(project.sale)+'</strong></div>').join('');
  const finance=totals.payment==='installments'
   ?row('Comision intermediere ('+fmt(totals.commissionPercent)+'%) – '+(totals.payer==='valmex'?'suportat de VALMEX':'achitat de client'),money(totals.commission))
    +row('Avans cumulat',money(totals.totalAdvance))
@@ -1920,18 +1906,39 @@ function renderOfferPackage(){
  const codeReady=Boolean(currentQuotationCode());
  const internalAllowed=Boolean(crmAccess.internalCosts);
  const complete=!!crmSaveResult?.success&&crmOfferDocumentsComplete();
- const saveTitle=complete?'Ofertă salvată în CRM':crmSaveResult?.success?'Reîncearcă arhivarea documentelor':'Salvează oferta în CRM';
- const saveHint=complete?'Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate':crmSaveResult?.success?'Oferta există deja. Se reiau numai fișierele lipsă.':'Creează codul VMX și înregistrează oferta o singură dată';
- $('result').innerHTML='<div class="stepcount">OFERTĂ COMUNĂ FINALIZATĂ</div><h1>'+offerProjects.length+(offerProjects.length===1?' proiect pentru același client':' proiecte pentru același client')+'</h1><div class="summary">'+row('Client',offerProjects[0]?.clientName||'—')+row('Telefon',offerProjects[0]?.clientPhone||'—')+cards+row('Suprafață totală estimată',fmt(totals.totalArea)+' m²')+row('Valoare totală lucrări',money(totals.totalSale))+finance+row('Total achitat de client',money(totals.clientTotal))+'</div>'+
- '<div class="actions pdf-actions" aria-label="Salvare și documente VALMEX">'+
- '<button type="button" id="saveToCrm" class="pdf-action save '+(complete?'complete':'')+'" '+(complete||crmSaveBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h10l4 4v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 3v6h8V3M8 20v-7h8v7"/></svg></span><span class="action-copy"><strong>'+saveTitle+'</strong><small>'+saveHint+'</small></span></button>'+
- '<button type="button" id="generateClientPdf" class="pdf-action client-download" onclick="downloadClientOfferPdf()" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="action-copy"><strong>Descarcă oferta clientului PDF</strong><small id="generateClientPdfHint">'+(codeReady?'Document comercial · ofertă și materiale':'Disponibil după salvarea ofertei în CRM')+'</small></span></button>'+
- ''+
- (internalAllowed?'<button type="button" id="generateInternalPdf" class="pdf-action internal" onclick="downloadInternalCalculationPdf()" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4M12 15v3"/></svg></span><span class="action-copy"><strong>Descarcă calculul intern PDF</strong><small id="generateInternalPdfHint">'+(codeReady?'Confidențial · costuri și deduceri':'Disponibil după salvarea ofertei în CRM')+'</small></span></button>':'')+
- '<button type="button" id="newOffer" class="pdf-action new"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="action-copy"><strong>Creează ofertă nouă</strong><small>Începe un calcul nou</small></span></button>'+
- '</div><div class="panel" id="crmPanel" style="margin-top:14px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note">Oferta este înregistrată o singură dată în CRM. Cele trei documente sunt arhivate separat în dosarul beneficiarului.</p><div id="crmFeedback" class="note" role="status" aria-live="polite">'+(crmSaveResult?.success?'Cod ofertă: '+esc(crmSaveResult.quotation_code):'Salvează oferta pentru atribuirea codului VMX și arhivarea documentelor.')+'</div><div id="crmDocumentStatus" class="crm-doc-status" aria-live="polite" '+(crmSaveResult?.success?'':'hidden')+'></div></div><p class="note">Oferta clientului include necesarul de materiale fără prețuri interne. Prezentarea vizuală conține fotografii orientative. Calculul intern este disponibil numai utilizatorilor autorizați.</p>';
- $('saveToCrm').onclick=addToCrm;
- $('newOffer').onclick=()=>{if(crmSaveBusy)return;const message=crmSaveResult?.success?'Oferta curentă este salvată în CRM. Începi o ofertă nouă?':'Oferta nu este încă salvată în CRM. Dacă începi altă ofertă, datele curente se pierd. Continui?';if(confirm(message)){clearCrmLiveOfferState(crmSaveStateKey);location.reload()}};
+ const saveTitle=complete?'Ofertă salvată în CRM':crmSaveResult?.success?'Reîncearcă arhivarea documentelor':'Adaugă la Oferte';
+ const saveHint=complete?'Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate':crmSaveResult?.success?'Oferta există deja. Se reiau numai fișierele lipsă.':'Înregistrează oferta o singură dată și arhivează documentele';
+ let actions='<div class="preflight-actions" aria-label="Acțiuni ofertă VALMEX">';
+ if(internalAllowed)actions+='<button type="button" class="preflight-action detail" id="internalToggle"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Vezi calculul intern</strong><small>Costuri și rezultat estimativ pentru proiecte</small></span></button>';
+ actions+='<button type="button" class="preflight-action add-project" id="addProject" '+(packageFinalized?'hidden disabled':'')+'><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Adaugă alt proiect</strong><small>Adaugă o altă casă pentru același client</small></span></button>';
+ actions+='<button type="button" id="saveToCrm" class="preflight-action finalize" '+(complete||crmSaveBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true">✓</span><span class="action-copy"><strong>'+saveTitle+'</strong><small>'+saveHint+'</small></span></button>';
+ actions+='<button type="button" id="newOffer" class="preflight-action new" '+(crmSaveBusy||crmDocumentBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Creează ofertă nouă</strong><small>Începe un calcul separat</small></span></button>';
+ actions+='</div>';
+ let documentActions='<div id="savedDocumentActions" class="actions pdf-actions '+(crmSaveResult?.success?'':'hidden')+'" aria-label="Documente arhivate VALMEX">';
+ documentActions+='<button type="button" id="generateClientPdf" class="pdf-action client-download" onclick="downloadClientOfferPdf()" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="action-copy"><strong>Descarcă oferta comercială PDF</strong><small id="generateClientPdfHint">Document arhivat · 3 pagini</small></span></button>';
+ if(internalAllowed)documentActions+='<button type="button" id="generateInternalPdf" class="pdf-action internal" onclick="downloadInternalCalculationPdf()" '+(codeReady?'':'disabled')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4M12 15v3"/></svg></span><span class="action-copy"><strong>Descarcă calculul intern PDF</strong><small id="generateInternalPdfHint">Confidențial · acces autorizat</small></span></button>';
+ documentActions+='</div>';
+ $('result').innerHTML='<div class="stepcount">'+(crmSaveResult?.success?'OFERTĂ ÎNREGISTRATĂ':'VERIFICARE FINALĂ')+'</div><h1>'+projects.length+(projects.length===1?' proiect pentru client':' proiecte pentru client')+'</h1><div class="summary">'+row('Client',projects[0]?.clientName||'—')+row('Telefon',projects[0]?.clientPhone||'—')+cards+row('Suprafață totală estimată',fmt(totals.totalArea)+' m²')+row('Valoare totală lucrări',money(totals.totalSale))+finance+row('Total achitat de client',money(totals.clientTotal))+'</div>'+
+ actions+'<div id="internalPanel" class="panel hidden"></div>'+
+ '<div class="panel" id="crmPanel" style="margin-top:14px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note">Oferta se înregistrează o singură dată. PDF-ul comercial are 3 pagini: ofertă, necesar de materiale și prezentare vizuală. Calculul intern se arhivează separat și este disponibil numai utilizatorilor autorizați.</p><div id="crmFeedback" class="note" role="status" aria-live="polite">'+(crmSaveResult?.success?'Cod ofertă: '+esc(crmSaveResult.quotation_code):'Apasă „Adaugă la Oferte” pentru înregistrarea ofertei în CRM.')+'</div><div id="crmDocumentStatus" class="crm-doc-status" aria-live="polite" '+(crmSaveResult?.success?'':'hidden')+'></div></div>'+
+ documentActions;
+ const saveButton=$('saveToCrm');
+ if(saveButton)saveButton.onclick=addToCrm;
+ const addButton=$('addProject');
+ if(addButton)addButton.onclick=addAnotherProject;
+ const newButton=$('newOffer');
+ if(newButton)newButton.onclick=()=>{
+  if(crmSaveBusy||crmDocumentBusy)return;
+  const saved=!!crmSaveResult?.success;
+  const message=saved?'Oferta '+crmSaveResult.quotation_code+' este salvată. Începi o ofertă nouă?':'Datele calculului curent vor fi resetate. Începi o ofertă nouă?';
+  if(confirm(message)){clearCrmLiveOfferState(crmSaveStateKey);clearCrmLiveRequestId(crmSaveDraftKey);location.reload();}
+ };
+ const internalButton=$('internalToggle');
+ if(internalButton)internalButton.onclick=()=>{
+  const panel=$('internalPanel'),label=internalButton.querySelector('strong');
+  if(panel.classList.contains('hidden')){panel.innerHTML=packageInternalHtml(projects);panel.classList.remove('hidden');if(label)label.textContent='Ascunde calculul intern';}
+  else{panel.classList.add('hidden');if(label)label.textContent='Vezi calculul intern';}
+ };
  renderCrmDocumentStatus();
  refreshPackageActionState();
 }
