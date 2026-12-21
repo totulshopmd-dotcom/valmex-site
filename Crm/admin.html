@@ -84,7 +84,7 @@ header.top{display:none!important;}
 </section>
 <section class="page" id="images">
  <div class="head"><div><div class="eyebrow">FIȘIERE ȘI FOTOGRAFII</div><h1>Bibliotecă imagini</h1><p class="sub">Imaginile sunt redimensionate (max. 1600 px) și convertite în WebP înainte de încărcare.</p></div><button class="btn primary" onclick="openUpload('proiecte')">＋ Încarcă imagini</button></div>
- <div class="card"><div class="cardhead"><div><h2>Imagini din repository</h2><p id="libCount">0 imagini</p></div><div class="toolbar"><select id="libFolder" onchange="renderLib()"><option value="">Toate directoarele</option><option>proiecte</option><option>bannere</option><option>seo</option><option>produse</option></select><button class="btn light" onclick="refreshLib()">Reîncarcă</button></div></div><div class="body"><div class="tiles" id="libGrid"></div></div></div>
+ <div class="card"><div class="cardhead"><div><h2>Imagini din repository</h2><p id="libCount">0 imagini</p></div><div class="toolbar"><select id="libFolder" onchange="renderLib()"><option value="">Toate directoarele</option><option>proiecte</option><option>bannere</option><option>seo</option><option>produse</option></select><button class="btn light vmx-refresh-button" onclick="refreshLib()" type="button" aria-label="Actualizează biblioteca de imagini">Actualizează</button></div></div><div class="body"><div class="tiles" id="libGrid"></div></div></div>
 </section>
 <section class="page" id="seo">
  <div class="head"><div><div class="eyebrow">OPTIMIZARE PENTRU CĂUTARE</div><h1>SEO și sitemap</h1><p class="sub">Meta Title, Description, cuvinte-cheie și Open Graph pentru fiecare pagină. „Aplică în pagină” scrie aceste valori direct în fișierul HTML, pe ramura main, ca să le vadă și Google și rețelele sociale. Câmpurile goale nu modifică nimic.</p></div><div><button class="btn light" onclick="importSitemap()">Importă din sitemap.xml</button> <button class="btn darkbtn" onclick="applySeoAll()">Aplică toate</button> <button class="btn primary" onclick="openSeo()">＋ Adaugă pagină</button></div></div>
@@ -109,7 +109,7 @@ header.top{display:none!important;}
  <div class="card"><div class="cardhead"><div><h2>Solicitări</h2><p id="fmCount">0 cereri</p></div><div class="toolbar"><select id="fmStatus" onchange="renderForms()"><option value="">Toate statusurile</option></select><input id="fmFrom" type="date" onchange="renderForms()" title="De la"><input id="fmTo" type="date" onchange="renderForms()" title="Până la"><input id="fmQ" placeholder="Caută…" oninput="renderForms()"></div></div><div class="body" id="fmList" style="overflow-x:auto"><div class="empty">Conectează-te pentru a vedea cererile.</div></div></div>
 </section>
 <section class="page" id="history">
- <div class="head"><div><div class="eyebrow">VERSIUNI</div><h1>Istoric și restaurare</h1><p class="sub">Fiecare salvare este un commit Git cu dată și oră.</p></div><button class="btn light" onclick="loadHistory()">Reîncarcă</button></div>
+ <div class="head"><div><div class="eyebrow">VERSIUNI</div><h1>Istoric și restaurare</h1><p class="sub">Fiecare salvare este un commit Git cu dată și oră.</p></div><button class="btn light vmx-refresh-button" onclick="loadHistory()" type="button" aria-label="Actualizează istoricul">Actualizează</button></div>
  <div class="card"><div class="body" id="histList"><div class="empty">Conectează-te pentru a vedea istoricul.</div></div></div>
 </section>
 <section class="page" id="backup">
