@@ -111,7 +111,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
   <button class="next hidden" id="continue">Continuă →</button>
 </footer>
 </div>
-<script src="../supabase/functions/valmex-chat-api/calculation-engine.js?v=20261221-promotional-gifts-v1"></script>
+<script src="../supabase/functions/valmex-chat-api/calculation-engine.js?v=20261221-promotional-gifts-pdf-fix1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const SETTINGS_KEY='valmex_live_settings_v2';
@@ -965,7 +965,7 @@ async function makePrintdocBlob(){
    await window.VALMEX_PDF_WAIT_FOR_IMAGES(clone);
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const renderHeight=Math.max(180,Math.ceil(clone.scrollHeight||clone.getBoundingClientRect().height||0));
-   const canvas=await html2canvas(wrap,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(794,wrap.scrollWidth),windowHeight:Math.max(260,renderHeight+30),imageTimeout:15000});
+   const canvas=await html2canvas(clone,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,width:794,height:renderHeight+30,windowWidth:794,windowHeight:Math.max(260,renderHeight+30),scrollX:0,scrollY:0,imageTimeout:15000});
    if(!canvas||canvas.width<300||canvas.height<80)throw new Error('Pagina '+(i+1)+' nu a putut fi randată pentru PDF.');
    const pageCanvases=window.VALMEX_PDF_SPLIT_CANVAS(canvas,clone,252);
    pageCanvases.forEach(pageCanvas=>{if(hasInk(pageCanvas))pages.push(pageCanvas);pageCanvas.width=1;pageCanvas.height=1;});
