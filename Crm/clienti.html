@@ -445,8 +445,9 @@ $("clientForm").addEventListener("submit", async event => {
     if (match.action === "cancel") return;
     if (match.action === "existing") {
       closeModal();
-      openModal(match.client);
-      feedback("Fișa existentă " + match.client.client_code + " a fost selectată. Nu am creat un client duplicat.");
+      $("search").value = match.client.client_code || [match.client.first_name,match.client.last_name].join(" ");
+      renderClients();
+      feedback("Fișa existentă " + match.client.client_code + " a fost identificată. Nu am creat un client duplicat.");
       return;
     }
   }
