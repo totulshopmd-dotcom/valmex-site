@@ -778,44 +778,55 @@ function crmPayload(){const c=costs(),name=splitClientName(state.clientName),add
 async function makePrintdocBlob(){
  if(typeof window.html2canvas!=='function')throw new Error('Biblioteca html2canvas nu s-a încărcat.');
  if(!window.jspdf||typeof window.jspdf.jsPDF!=='function')throw new Error('Biblioteca jsPDF nu s-a încărcat.');
+ if(typeof window.VALMEX_PDF_DRAW_PAGE_CHROME!=='function'||typeof window.VALMEX_PDF_SPLIT_CANVAS!=='function')throw new Error('Standardul comun de paginare VALMEX nu s-a încărcat. Reîncarcă pagina.');
  const source=$('printdoc');
  if(!source||!source.innerHTML.trim())throw new Error('Conținutul ofertei PDF este gol.');
  const wrap=document.createElement('div');
  wrap.setAttribute('aria-hidden','true');
- wrap.style.cssText='position:fixed;left:0;top:0;width:210mm;min-height:297mm;margin:0;padding:0;box-sizing:border-box;z-index:2147483646;background:#fff;color:#171717;font-family:Arial,Helvetica,sans-serif;display:block;visibility:visible;opacity:1;pointer-events:none;overflow:visible;';
+ wrap.style.cssText='position:fixed;left:0;top:0;width:210mm;min-height:0;height:auto;margin:0;padding:0;box-sizing:border-box;z-index:2147483646;background:#fff;color:#171717;font-family:Arial,Helvetica,sans-serif;display:block;visibility:visible;opacity:1;pointer-events:none;overflow:visible;';
  const cover=document.createElement('div');
  cover.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(255,255,255,.98);display:flex;align-items:center;justify-content:center;padding:20px;font:600 14px Arial,sans-serif;color:#202124;';
  cover.textContent='Se pregătește documentul PDF…';
  document.body.appendChild(wrap);
  document.body.appendChild(cover);
  const cleanSelectors=['.top','header:not([data-valmex-pdf-brand])','.live-tag','.progress','.bottom','#nav','.screen-only','#archive','#settingsPanel','#settingsBtn','.dashboard-link'];
+ const pages=[];
+ const hasInk=canvas=>{const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return false;const step=18;for(let y=0;y<canvas.height;y+=step){for(let x=0;x<canvas.width;x+=step){const p=ctx.getImageData(x,y,1,1).data;if(p[3]>0&&(p[0]<242||p[1]<242||p[2]<242))return true;}}return false;};
  try{
   const {jsPDF}=window.jspdf;
-  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-  const pageWidth=pdf.internal.pageSize.getWidth(),pageHeight=pdf.internal.pageSize.getHeight(),margin=0,contentWidth=pageWidth,contentHeight=pageHeight;
+  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
   const sheets=source.querySelectorAll('.pdf-sheet'),targets=sheets.length?Array.from(sheets):[source];
   for(let i=0;i<targets.length;i++){
    const clone=targets[i].cloneNode(true);
    if(clone.matches&&cleanSelectors.some(selector=>clone.matches(selector)))continue;
    clone.querySelectorAll(cleanSelectors.join(',')).forEach(node=>node.remove());
+   clone.querySelectorAll('[data-valmex-pdf-brand],footer').forEach(node=>node.remove());
    if(!clone.classList.contains('pdf-sheet'))clone.classList.add('pdf-sheet');
-   clone.style.cssText+=';display:block!important;visibility:visible!important;position:relative!important;left:auto!important;top:auto!important;width:210mm!important;min-height:297mm!important;margin:0!important;padding:10mm!important;box-sizing:border-box!important;background:#fff!important;color:#171717!important;box-shadow:none!important;border:0!important;font-family:Arial,Helvetica,sans-serif!important;';
+   clone.style.cssText+=';display:block!important;visibility:visible!important;position:relative!important;left:auto!important;top:auto!important;width:210mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:10mm!important;overflow:visible!important;box-sizing:border-box!important;background:#fff!important;color:#171717!important;box-shadow:none!important;border:0!important;font-family:Arial,Helvetica,sans-serif!important;break-after:auto!important;page-break-after:auto!important;';
    const styles=document.createElement('style');
-   styles.textContent='.pdf-sheet{font-family:Arial,Helvetica,sans-serif!important;color:#171717!important;background:#fff!important}.pdf-sheet h1{font-size:22px!important;line-height:1.25!important;letter-spacing:.2px!important;color:#171717!important}.pdf-sheet h2{font-size:16px!important;color:#171717!important}.pdf-sheet .summary{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:14px 0!important}.pdf-sheet .sumrow{display:flex!important;justify-content:space-between!important;gap:18px!important;padding:10px 2px!important;border-bottom:1px solid #e5e7eb!important;font-size:12px!important;line-height:1.4!important}.pdf-sheet .sumrow strong{text-align:right!important;max-width:58%!important}.pdf-sheet table{width:100%!important;border-collapse:collapse!important;font-size:10px!important}.pdf-sheet th,.pdf-sheet td{border:1px solid #d8dce2!important;padding:7px!important;text-align:left!important;vertical-align:top!important}.pdf-sheet th{background:#f3f4f6!important;font-weight:700!important}.pdf-sheet p{line-height:1.45!important}.pdf-sheet small{color:#555!important}';
-   wrap.replaceChildren(styles,clone);window.VALMEX_PDF_APPLY_STANDARD(clone);
+   styles.textContent='.pdf-sheet{font-family:Arial,Helvetica,sans-serif!important;color:#171717!important;background:#fff!important}.pdf-sheet h1{font-size:22px!important;line-height:1.25!important;letter-spacing:.2px!important;color:#171717!important}.pdf-sheet h2{font-size:16px!important;color:#171717!important}.pdf-sheet .summary{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:10px 0!important}.pdf-sheet .sumrow{display:flex!important;justify-content:space-between!important;gap:18px!important;padding:7px 2px!important;border-bottom:1px solid #e5e7eb!important;font-size:11px!important;line-height:1.3!important}.pdf-sheet .sumrow strong{text-align:right!important;max-width:58%!important}.pdf-sheet table{width:100%!important;border-collapse:collapse!important;font-size:10px!important}.pdf-sheet th,.pdf-sheet td{border:1px solid #d8dce2!important;padding:5px!important;text-align:left!important;vertical-align:top!important}.pdf-sheet th{background:#f3f4f6!important;font-weight:700!important}.pdf-sheet p{line-height:1.35!important;margin:5px 0!important}.pdf-sheet small{color:#555!important}.pdf-sheet tr,[data-valmex-pdf-keep]{break-inside:avoid!important;page-break-inside:avoid!important}';
+   wrap.replaceChildren(styles,clone);
+   window.VALMEX_PDF_APPLY_STANDARD(clone);
+   const pageBodyPx=Math.round(1123*253/297);
+   if(clone.scrollHeight>pageBodyPx&&typeof window.VALMEX_PDF_COMPACT_CONTENT==='function')window.VALMEX_PDF_COMPACT_CONTENT(clone,pageBodyPx);
    await window.VALMEX_PDF_WAIT_FOR_IMAGES(clone);
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   // Randare la rezoluție înaltă: 3 pixeli pentru fiecare pixel CSS.
-   // PNG păstrează muchiile textului și liniile tabelelor fără artefactele JPEG.
-   const canvas=await html2canvas(wrap,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(794,wrap.scrollWidth),windowHeight:Math.max(1123,wrap.scrollHeight),imageTimeout:15000});
-   if(!canvas||canvas.width<300||canvas.height<300)throw new Error('Pagina '+(i+1)+' nu a putut fi randată pentru PDF.');
-   const imageData=canvas.toDataURL('image/png');
-   if(!imageData||imageData.length<1000)throw new Error('Pagina '+(i+1)+' este goală.');
-   if(i>0)pdf.addPage();
-   const ratio=Math.min(contentWidth/canvas.width,contentHeight/canvas.height),imageWidth=canvas.width*ratio,imageHeight=canvas.height*ratio;
-   pdf.addImage(imageData,'PNG',(pageWidth-imageWidth)/2,(pageHeight-imageHeight)/2,imageWidth,imageHeight,undefined,'SLOW');
+   const renderHeight=Math.max(180,Math.ceil(clone.scrollHeight||clone.getBoundingClientRect().height||0));
+   const canvas=await html2canvas(wrap,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(794,wrap.scrollWidth),windowHeight:Math.max(260,renderHeight+30),imageTimeout:15000});
+   if(!canvas||canvas.width<300||canvas.height<80)throw new Error('Pagina '+(i+1)+' nu a putut fi randată pentru PDF.');
+   const pageCanvases=window.VALMEX_PDF_SPLIT_CANVAS(canvas,clone,253);
+   pageCanvases.forEach(pageCanvas=>{if(hasInk(pageCanvas))pages.push(pageCanvas);pageCanvas.width=1;pageCanvas.height=1;});
    canvas.width=1;canvas.height=1;
   }
+  if(!pages.length)throw new Error('Documentul PDF nu conține pagini cu informație.');
+  const totalPages=pages.length;
+  pages.forEach((pageCanvas,index)=>{
+   if(index>0)pdf.addPage('a4','portrait');
+   window.VALMEX_PDF_DRAW_PAGE_CHROME(pdf,index+1,totalPages);
+   const renderedHeight=pageCanvas.height*210/pageCanvas.width;
+   pdf.addImage(pageCanvas.toDataURL('image/png'),'PNG',0,30,210,Math.min(253,renderedHeight),undefined,'FAST');
+   pageCanvas.width=1;pageCanvas.height=1;
+  });
   const blob=pdf.output('blob');
   if(!blob||blob.size<1000)throw new Error('PDF-ul generat nu conține date suficiente.');
   const header=new Uint8Array(await blob.slice(0,5).arrayBuffer());
