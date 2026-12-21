@@ -1198,7 +1198,6 @@ async function uploadVisualPresentationPdf(result,presentationPdf,clientNameOver
  const path='clients/'+result.client_id+'/projects/'+result.project_id+'/'+result.quotation_code+'-prezentare-valmex.pdf';
  const {error:uploadError}=await crmDb.storage.from('valmex-clienti').upload(path,presentationPdf,{contentType:'application/pdf',upsert:true});
  if(uploadError)throw new Error('Prezentarea vizuală nu a putut fi încărcată: '+uploadError.message);
- await verifyStoredPdf('valmex-clienti',path,'Prezentarea vizuală VALMEX');
  const {data:existingDoc,error:lookupError}=await crmDb.from('documents').select('id').eq('storage_path',path).eq('category','prezentare_oferta').limit(1);
  if(lookupError)throw new Error('Prezentarea a fost încărcată, dar verificarea registrului a eșuat: '+lookupError.message);
  const metadata={document_type:'visual_offer_presentation',quotation_code:result.quotation_code,generated_by:'Calculator LIVE'};
@@ -1207,8 +1206,12 @@ async function uploadVisualPresentationPdf(result,presentationPdf,clientNameOver
   if(renameError)throw new Error('Prezentarea a fost încărcată, dar denumirea din arhivă nu a putut fi actualizată: '+renameError.message);
  }else{
   const {error:docError}=await crmDb.from('documents').insert({client_id:result.client_id,project_id:result.project_id,file_name:fileName,storage_path:path,category:'prezentare_oferta',metadata,uploaded_by:user.id});
-  if(docError)throw new Error('Prezentarea a fost încărcată, dar înregistrarea documentului a eșuat: '+docError.message);
+  if(docError){
+   const {error:cleanupError}=await crmDb.storage.from('valmex-clienti').remove([path]);
+   throw new Error('Prezentarea a fost încărcată, dar înregistrarea documentului a eșuat: '+docError.message+(cleanupError?' · Curățarea fișierului temporar a eșuat: '+cleanupError.message:''));
+  }
  }
+ await verifyStoredPdf('valmex-clienti',path,'Prezentarea vizuală VALMEX');
  return true;
 }
 async function uploadInternalPdf(result,internalPdf,clientNameOverride){
