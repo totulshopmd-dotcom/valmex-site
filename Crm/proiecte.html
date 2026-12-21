@@ -348,15 +348,33 @@ function renderProjectBoard(rows,canEdit){
  });
 }
 
-function confirmProjectDeletion(project){
+async function confirmProjectDeletion(project){
+ const checks=await Promise.all([
+  db.from("documents").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("measurements").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("quotations").select("id",{count:"exact",head:true}).eq("project_id",project.id).is("deleted_at",null),
+  db.from("contracts").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("payments").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("warranties").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("project_photos").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("project_materials").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("tasks").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("interventions").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("crm_reminders").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("activities").select("id",{count:"exact",head:true}).eq("project_id",project.id),
+  db.from("work_sessions").select("id",{count:"exact",head:true}).eq("project_id",project.id)
+ ]);
+ const failed=checks.find(x=>x.error);
+ if(failed){feedback("Nu s-au putut verifica toate legăturile proiectului. Arhivarea a fost anulată: "+failed.error.message);return false;}
+ const labels=["Documente","Măsurători","Oferte active","Contracte","Plăți","Garanții","Fotografii","Materiale","Sarcini","Intervenții","Reamintiri","Activități","Pontaje"];
+ const details=checks.map((x,i)=>labels[i]+": "+(x.count||0)).join(" · ");
+ $("deleteConfirmText").textContent="Confirmi arhivarea proiectului "+project.project_code+" – "+project.title+"?\n\nProiectul va fi mutat în Coș și poate fi restaurat ulterior. Toate asocierile rămân păstrate.\n\n"+details;
+ $("deleteConfirmTitle").textContent="Arhivează proiectul?";
  return new Promise(resolve=>{
-  $("deleteConfirmText").textContent="Confirmați ștergerea proiectului "+project.project_code+" – "+project.title+"? Înregistrarea va fi mutată în Coș și poate fi restaurată ulterior din Dashboard.";
-  const overlay=$("deleteConfirmOverlay");
-  const yes=$("deleteYesBtn"),no=$("deleteCancelBtn");
+  const overlay=$("deleteConfirmOverlay"),yes=$("deleteYesBtn"),no=$("deleteCancelBtn");
   const finish=value=>{overlay.classList.remove("show");yes.removeEventListener("click",onYes);no.removeEventListener("click",onNo);resolve(value);};
   const onYes=()=>finish(true),onNo=()=>finish(false);
-  yes.addEventListener("click",onYes);no.addEventListener("click",onNo);
-  overlay.classList.add("show");
+  yes.addEventListener("click",onYes);no.addEventListener("click",onNo);overlay.classList.add("show");
  });
 }
 async function deleteProject(id){
