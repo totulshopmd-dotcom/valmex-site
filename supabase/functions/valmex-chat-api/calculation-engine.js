@@ -256,7 +256,20 @@
     const scopeOptionsActive = Number(state.scopeOptionsVersion) >= 2;
     const revisedScopeOptions = Number(state.scopeOptionsVersion) >= 3;
     const eavePricingV4 = Number(state.scopeOptionsVersion) >= 4;
-    const woodExcluded = revisedScopeOptions ? state.woodIncluded === "no" : state.woodProvided === "yes";
+    const promotionFeatureActive = Number(state.scopeOptionsVersion) >= 5 && roofIncluded;
+    const selectedPromoIds = new Set(Array.isArray(state.promoGifts) ? state.promoGifts.map(String) : []);
+    const configuredPromotions = Array.isArray(settings.promotionGifts) ? settings.promotionGifts : [];
+    const snapshotPromotions = Number(state.promotionSnapshotVersion) >= 1 && Array.isArray(state.promotionSnapshot)
+      ? state.promotionSnapshot : [];
+    const selectedPromoFormulas = new Set(configuredPromotions
+      .filter(item => item && item.active !== false && selectedPromoIds.has(String(item.id)))
+      .map(item => String(item.formula || "")));
+    snapshotPromotions.forEach(item => { if (item && item.formula) selectedPromoFormulas.add(String(item.formula)); });
+    const eaveGiftSelected = promotionFeatureActive && selectedPromoFormulas.has("eave_cladding");
+    const woodGiftSelected = promotionFeatureActive && selectedPromoFormulas.has("wood");
+    const woodExcluded = revisedScopeOptions
+      ? state.woodIncluded === "no" && !woodGiftSelected
+      : state.woodProvided === "yes";
     // Versiunile vechi își păstrează formula arhivată. Din versiunea 4,
     // materialul se evaluează la costul central al țiglei (lei/m²), iar montajul
     // se evaluează separat la tariful central al șandramei (lei/ml).
@@ -271,14 +284,14 @@
     const soffitClientRate = soffitMaterialClientPrice + soffitLaborClientPrice;
     const soffitLength = scopeOptionsActive && roofIncluded ? eaveCladdingLength(state) : 0;
     const soffitArea = scopeOptionsActive && roofIncluded ? eaveCladdingArea(state) : 0;
-    const soffitIncluded = scopeOptionsActive && roofIncluded && state.eaveCladding === "yes";
+    const soffitIncluded = scopeOptionsActive && roofIncluded && (state.eaveCladding === "yes" || eaveGiftSelected);
     const soffitMaterialCost = soffitIncluded
       ? roundCurrency(soffitArea * (eavePricingV4 ? soffitMaterialUnitPrice : Math.max(0, Number(settings.tileCost) || 0))) : 0;
     const soffitLaborCost = soffitIncluded
       ? roundCurrency(eavePricingV4 ? soffitLength * soffitLaborUnitPrice : soffitArea * Math.max(0, Number(settings.laborCost) || 0)) : 0;
     const soffitMaterialDeduction = eavePricingV4 ? roundCurrency(soffitArea * soffitMaterialUnitPrice) : 0;
     const soffitLaborDeduction = eavePricingV4 ? roundCurrency(soffitLength * soffitLaborUnitPrice) : 0;
-    const soffitDeduction = scopeOptionsActive && roofIncluded && state.eaveCladding === "no"
+    const soffitDeduction = scopeOptionsActive && roofIncluded && state.eaveCladding === "no" && !eaveGiftSelected
       ? eavePricingV4
         ? soffitMaterialDeduction + soffitLaborDeduction
         : soffitArea * (revisedScopeOptions ? soffitClientRate : Number(settings.tileCost) || 0)
@@ -287,6 +300,48 @@
     const drainage = scopeOptionsActive && roofIncluded ? drainageSystem(state, settings) : { items: [], clientTotal: 0, internalTotal: 0 };
     const drainageDeduction = scopeOptionsActive && roofIncluded && !revisedScopeOptions && state.drainageRequired === "no" ? drainage.clientTotal : 0;
     const drainageInternalCost = scopeOptionsActive && roofIncluded && (revisedScopeOptions || state.drainageRequired === "yes") ? drainage.internalTotal : 0;
+    const calculatedPromotionDetails = promotionFeatureActive
+      ? configuredPromotions.filter(item => item && item.active !== false && selectedPromoIds.has(String(item.id))).map(item => {
+        const formula = String(item.formula || "");
+        if (formula === "eave_cladding") {
+          const materialTotal = roundCurrency(soffitArea * soffitMaterialUnitPrice);
+          const laborTotal = roundCurrency(soffitLength * soffitLaborUnitPrice);
+          return {
+            id: String(item.id), label: String(item.label || "Șandrama cadou"), formula,
+            amount: roundCurrency(materialTotal + laborTotal),
+            internalCost: roundCurrency(materialTotal + laborTotal),
+            breakdown: [
+              { label: "Material șandramă", quantity: soffitArea, unit: "m²", unitPrice: soffitMaterialUnitPrice, total: materialTotal, internalUnitPrice: soffitMaterialUnitPrice, internalTotal: materialTotal },
+              { label: "Manoperă șandramă", quantity: soffitLength, unit: "ml", unitPrice: soffitLaborUnitPrice, total: laborTotal, internalUnitPrice: soffitLaborUnitPrice, internalTotal: laborTotal }
+            ]
+          };
+        }
+        if (formula === "wood") {
+          return {
+            id: String(item.id), label: String(item.label || "Lemnul cadou"), formula,
+            amount: roundCurrency(woodCost), internalCost: roundCurrency(woodCost),
+            breakdown: [{ label: "Lemn structură", quantity: woodVol.total, unit: "m³", unitPrice: Number(settings.woodCostPerM3) || 0, total: roundCurrency(woodCost), internalUnitPrice: Number(settings.woodCostPerM3) || 0, internalTotal: roundCurrency(woodCost) }]
+          };
+        }
+        if (formula === "drainage") {
+          return {
+            id: String(item.id), label: String(item.label || "Sistemul de scurgere cadou"), formula,
+            amount: roundCurrency(drainage.clientTotal), internalCost: roundCurrency(drainage.internalTotal),
+            breakdown: (drainage.items || []).map(entry => ({
+              label: entry.name, quantity: entry.quantity, unit: entry.unit,
+              unitPrice: entry.clientUnitPrice, total: roundCurrency(entry.clientTotal),
+              internalUnitPrice: entry.internalUnitPrice, internalTotal: roundCurrency(entry.internalTotal)
+            }))
+          };
+        }
+        return null;
+      }).filter(item => item && item.amount > 0)
+      : [];
+    const promotionDetails = Number(state.promotionSnapshotVersion) >= 1 && Array.isArray(state.promotionSnapshot)
+      ? snapshotPromotions.map(item => ({ ...item, breakdown: Array.isArray(item.breakdown) ? item.breakdown : [] }))
+      : calculatedPromotionDetails;
+    const promotionTotal = roundCurrency(promotionDetails.reduce((sum, item) => sum + Math.max(0, Number(item.amount) || 0), 0));
+    const promotionInternalCost = roundCurrency(promotionDetails.reduce((sum, item) => sum + Math.max(0, Number(item.internalCost) || 0), 0));
     const beamPerimeter = 2 * (Number(state.length) + Number(state.width));
     const beamVol = state.beam === "yes" ? beamPerimeter * state.beamWidth * state.beamHeight : 0;
     const beamCost = beamVol * settings.beamCostPerM3, roofSale = A * Number(state.price);
@@ -332,7 +387,7 @@
     const baseWorkSale = state.type === "turnkey" ? roofSale : (state.type === "install" ? A * Number(state.price || 0) : A * Number(state.price || 0));
     const extraTotal = (Array.isArray(state.extraItems) ? state.extraItems : []).reduce((sum, it) => sum + Math.max(0, Number(it.price) || 0), 0);
     const grossSale = baseWorkSale + frontonSheetSale + frontonMasonryCost + beamCost + masonryCost + slabCost + extraTotal;
-    const totalDeductions = soffitDeduction + woodDeduction + drainageDeduction;
+    const totalDeductions = soffitDeduction + woodDeduction + drainageDeduction + promotionTotal;
     const sale = Math.max(0, grossSale - totalDeductions);
     const firstPayment = state.payment === "installments" ? Math.max(0, Number(state.firstPayment) || 0) : 0;
     const financedPrincipal = Math.max(0, sale - firstPayment);
@@ -352,6 +407,7 @@
       soffitMaterialClientPrice, soffitLaborClientPrice, soffitClientRate,
       soffitMaterialUnitPrice, soffitLaborUnitPrice, soffitMaterialDeduction, soffitLaborDeduction,
       soffitDeduction, woodDeduction, drainageDeduction, drainageInternalCost, drainage,
+      promotionDetails, promotionTotal, promotionInternalCost,
       beamVol, beamCost, commission, known, clientTotal, remaining: sale - known, beamPerimeter,
       masonryPerimeter, masonryGrossArea, masonryArea, masonryVolume, theoreticalBlocks, blockCount,
       blockCost, masonryLaborCost, masonryCost, frontonGrossArea, frontonArea, frontonSheetArea, frontonSheetSale,
