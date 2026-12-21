@@ -1607,7 +1607,14 @@ async function addToCrm(){
   }
   payload.p_items=allItems;
   if(!payload.p_items.length)throw new Error('Oferta comună nu conține poziții pentru CRM.');
+  const requestDraftKey=crmSaveDraftKey||crmLiveOfferFingerprint(session.user.id,payload);
+  crmSaveDraftKey=requestDraftKey;
+  crmCurrentUserId=session.user.id;
+  const requestId=getOrCreateCrmLiveRequestId(requestDraftKey);
+  payload.p_quotation={...payload.p_quotation,client_request_id:requestId};
   const saveKey=crmLiveOfferFingerprint(session.user.id,payload);
+  crmSaveStateKey=saveKey;
+  if(!persistCrmLiveDraft(session.user.id,saveKey))throw new Error('Oferta nu a putut fi păstrată pentru recuperare. Verifică spațiul disponibil în browser și reia salvarea.');
   let result=null;
   if(crmSaveResult?.success&&crmSaveStateKey===saveKey){
    result=crmSaveResult;
@@ -1616,7 +1623,7 @@ async function addToCrm(){
    if(cached){
     result=cached.result;
     crmSaveResult={...cached.result,success:true};
-    crmDocumentStatus={client:!!cached.documents?.client,presentation:!!cached.documents?.presentation,internal:!!cached.documents?.internal};
+    crmDocumentStatus={client:!!cached.documents?.client,internal:!!cached.documents?.internal};
     crmPdfUploaded=crmDocumentStatus.client;
     crmSaveStateKey=saveKey;
     crmSaveResults=[crmSaveResult];
@@ -1629,12 +1636,13 @@ async function addToCrm(){
    if(!result?.success||!result.client_id||!result.project_id||!result.quotation_id||!result.quotation_code)
     throw new Error('CRM nu a confirmat salvarea unică a ofertei comune.');
    crmSaveStateKey=saveKey;
-   crmDocumentStatus={client:false,presentation:false,internal:!crmAccess.internalCosts};
-   crmSaveResult={...result,success:true,documents:{...crmDocumentStatus},pdfUploaded:false,visualPdfUploaded:false,internalPdfUploaded:crmAccess.internalCosts?false:null,client_name:original.clientName};
+   crmDocumentStatus={client:false,internal:!crmAccess.internalCosts};
+   crmSaveResult={...result,success:true,documents:{...crmDocumentStatus},pdfUploaded:false,internalPdfUploaded:crmAccess.internalCosts?false:null,client_name:original.clientName};
    crmSaveResults=[crmSaveResult];
    crmPdfUploaded=false;
    /* Persist the CRM quotation immediately, before generating or uploading any PDF. */
    persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+   persistCrmLiveDraft(session.user.id,saveKey);
   }else{
    crmSaveStateKey=saveKey;
    crmSaveResult={...crmSaveResult,...result,success:true,client_name:crmSaveResult.client_name||original.clientName};
@@ -1650,8 +1658,9 @@ async function addToCrm(){
    try{
     const clientPdf=await makePdfBlob('client');
     await uploadClientPdf(result,clientPdf);
-    crmDocumentStatus.client=true;crmDocumentStatus.presentation=true;crmPdfUploaded=true;
+    crmDocumentStatus.client=true;crmPdfUploaded=true;
     persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+    persistCrmLiveDraft(session.user.id,saveKey);
    }catch(error){
     documentErrors.push('Oferta clientului: '+(error?.message||String(error)));
     console.error('VALMEX: arhivarea PDF-ului clientului a eșuat:',error);
@@ -1663,6 +1672,7 @@ async function addToCrm(){
     await uploadInternalPdf(result,internalPdf,original.clientName);
     crmDocumentStatus.internal=true;
     persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+    persistCrmLiveDraft(session.user.id,saveKey);
    }catch(error){
     documentErrors.push('Calculul intern: '+(error?.message||String(error)));
     console.error('VALMEX: arhivarea calculului intern a eșuat:',error);
@@ -1673,15 +1683,14 @@ async function addToCrm(){
    ...crmSaveResult,...result,success:true,
    documents:{...crmDocumentStatus},
    pdfUploaded:!!crmDocumentStatus.client,
-   visualPdfUploaded:!!crmDocumentStatus.presentation,
-   internalPdfUploaded:crmAccess.internalCosts?!!crmDocumentStatus.internal:null,
-   visualPdfError:documentErrors.find(x=>x.startsWith('Prezentarea vizuală:'))||''
+   internalPdfUploaded:crmAccess.internalCosts?!!crmDocumentStatus.internal:null
   };
   crmSaveResults=[crmSaveResult];
   persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+  persistCrmLiveDraft(session.user.id,saveKey);
   renderCrmDocumentStatus();
   const complete=crmOfferDocumentsComplete();
-  if(complete)clearCrmLiveOfferState(saveKey);
+  if(complete){clearCrmLiveOfferState(saveKey);clearCrmLiveDraft(session.user.id);}
   if(complete){
    setPackageActionButton(button,'Ofertă salvată în CRM','Cod '+result.quotation_code+' · toate documentele sunt arhivate',true);
    button.classList.add('complete');
