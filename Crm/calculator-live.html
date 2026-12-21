@@ -447,7 +447,7 @@ async function finalView(){
   <button type="button" class="preflight-action detail" id="internalToggle"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Vezi calculul intern</strong><small>Consultă costurile fără a genera un PDF</small></span></button>
   <button type="button" class="preflight-action add-project" id="addProject"><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Adaugă alt proiect</strong><small>Adaugă o altă casă pentru același client</small></span></button>
   <button type="button" class="preflight-action finalize" id="finishPackage"><span class="action-icon" aria-hidden="true">✓</span><span class="action-copy"><strong>Finalizează oferta</strong><small>Continuă către salvarea în CRM și documentele PDF</small></span></button>
-  <button type="button" class="preflight-action new" id="newOffer"><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Începe altă ofertă</strong><small>Renunță la acest calcul și pornește unul nou</small></span></button>
+  <button type="button" class="preflight-action new" id="startNewOffer"><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Începe altă ofertă</strong><small>Renunță la acest calcul și pornește unul nou</small></span></button>
  </div><div id="internalPanel" class="panel hidden"></div>
  <p class="note">PDF-urile oficiale se generează după salvarea ofertei în CRM și atribuirea codului VMX. Oferta clientului include necesarul de materiale fără prețuri interne.</p>`;
  $('internalToggle').onclick=()=>{
@@ -459,7 +459,7 @@ async function finalView(){
  const legacyArchiveSave=$('saveArchive');if(legacyArchiveSave)legacyArchiveSave.onclick=saveCurrentOffer;
  $('addProject').onclick=addAnotherProject;
   $('finishPackage').onclick=finalizeOfferPackage;
- $('newOffer').onclick=()=>{if(confirm('Începi o ofertă nouă?'))location.reload()};
+ $('startNewOffer').onclick=()=>{if(confirm('Începi o ofertă nouă?'))location.reload()};
 }
 function internalHtml(){
  if(!requireInternalCosts())return '<p>Acces restricționat.</p>';
