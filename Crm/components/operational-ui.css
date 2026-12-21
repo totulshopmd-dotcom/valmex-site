@@ -50,6 +50,10 @@ button.vmx-refresh-button{
 }
 button.vmx-refresh-button::before,
 button.vmx-refresh-button::after{content:none!important;display:none!important}
+button.vmx-refresh-button>svg:not(.vmx-refresh-icon),
+button.vmx-refresh-button>.vmx-action-icon{display:none!important}
+button.vmx-refresh-button>.vmx-refresh-icon{display:block!important}
+button.vmx-refresh-button>.vmx-refresh-label{display:inline-block!important}
 button.vmx-refresh-button .vmx-refresh-icon{
   display:block!important;
   width:19px!important;
