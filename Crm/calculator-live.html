@@ -921,71 +921,39 @@ function crmPayload(){const c=costs(),name=splitClientName(state.clientName),add
  return {p_client:{phone:'+373'+phone.slice(3),first_name:name.first_name,last_name:name.last_name,email:state.clientEmail||null,region:null,locality,address:address||null,work_type:crmWorkType()},p_project:{title:`Proiect ${crmProjectNumber} – ${crmWorkType()} – ${state.clientName}`,work_type:crmWorkType(),address:address||null},p_measurement:{work_type:crmWorkType(),length_m:Number(state.length),width_m:Number(state.width),height_m:state.masonry==='yes'&&state.masonryType!=='custom'?Number(state.masonryHeightCm)/100:null,area_m2:c.A,slope_degrees:Number(state.pitch),technical_details:technical,notes},p_quotation:{title:`Ofertă proiect ${crmProjectNumber} – ${crmWorkType()} – ${state.clientName}`,status:'ciorna',valid_until:null,discount_percent:0,notes,terms:packageFinance?`Finanțare comună pentru ${offerProjects.length} proiecte. Total pachet: ${fmt(packageFinance.totalSale)} lei; avans cumulat: ${fmt(packageFinance.totalAdvance)} lei; sold finanțat: ${fmt(packageFinance.financedBalance)} lei; ${packageFinance.months} rate de ${fmt(packageFinance.monthlyBase)} lei, ultima rată ${fmt(packageFinance.lastMonthly)} lei.`:state.payment==='installments'?`Avans către VALMEX: ${fmt(c.firstPayment)} lei. Sold finanțat: ${fmt(c.financedBalance)} lei în ${state.months} rate către compania de finanțare.`:'Plată integrală.'},p_items:crmItems(c)};
 }
 async function makePrintdocBlob(){
- if(typeof window.html2canvas!=='function')throw new Error('Biblioteca html2canvas nu s-a încărcat.');
- if(!window.jspdf||typeof window.jspdf.jsPDF!=='function')throw new Error('Biblioteca jsPDF nu s-a încărcat.');
- if(typeof window.VALMEX_PDF_DRAW_PAGE_CHROME!=='function'||typeof window.VALMEX_PDF_SPLIT_CANVAS!=='function')throw new Error('Standardul comun de paginare VALMEX nu s-a încărcat. Reîncarcă pagina.');
+ if(typeof window.VALMEX_PDF_RENDER_ELEMENT!=='function')throw new Error('Generatorul comun PDF VALMEX nu s-a încărcat. Reîncarcă Calculator LIVE.');
  const source=$('printdoc');
  if(!source||!source.innerHTML.trim())throw new Error('Conținutul ofertei PDF este gol.');
- const wrap=document.createElement('div');
- wrap.setAttribute('aria-hidden','true');
- wrap.style.cssText='position:fixed;left:0;top:0;width:210mm;min-height:0;height:auto;margin:0;padding:0;box-sizing:border-box;z-index:2147483646;background:#fff;color:#171717;font-family:Arial,Helvetica,sans-serif;display:block;visibility:visible;opacity:1;pointer-events:none;overflow:visible;';
- const cover=document.createElement('div');
- cover.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(255,255,255,.98);display:flex;align-items:center;justify-content:center;padding:20px;font:600 14px Arial,sans-serif;color:#202124;';
- cover.textContent='Se pregătește documentul PDF…';
- document.body.appendChild(wrap);
- document.body.appendChild(cover);
- const cleanSelectors=['.top','header:not([data-valmex-pdf-brand])','.live-tag','.progress','.bottom','#nav','.screen-only','#archive','#settingsPanel','#settingsBtn','.dashboard-link'];
- const pages=[];
- const hasInk=canvas=>{
-  const sample=document.createElement('canvas');sample.width=96;sample.height=128;
-  const ctx=sample.getContext('2d',{willReadFrequently:true});if(!ctx)return false;
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,sample.width,sample.height);
-  ctx.drawImage(canvas,0,0,sample.width,sample.height);
-  const data=ctx.getImageData(0,0,sample.width,sample.height).data;
-  for(let i=0;i<data.length;i+=4){if(data[i+3]>0&&(data[i]<242||data[i+1]<242||data[i+2]<242)){sample.width=1;sample.height=1;return true;}}
-  sample.width=1;sample.height=1;return false;
- };
- try{
-  const {jsPDF}=window.jspdf;
-  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-  const sheets=source.querySelectorAll('.pdf-sheet'),targets=sheets.length?Array.from(sheets):[source];
-  for(let i=0;i<targets.length;i++){
-   const clone=targets[i].cloneNode(true);
-   if(clone.matches&&cleanSelectors.some(selector=>clone.matches(selector)))continue;
-   clone.querySelectorAll(cleanSelectors.join(',')).forEach(node=>node.remove());
-   clone.querySelectorAll('[data-valmex-pdf-brand],footer').forEach(node=>node.remove());
-   if(!clone.classList.contains('pdf-sheet'))clone.classList.add('pdf-sheet');
-   clone.style.cssText+=';display:block!important;visibility:visible!important;position:relative!important;left:auto!important;top:auto!important;width:210mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 10mm 0!important;overflow:visible!important;box-sizing:border-box!important;background:#fff!important;color:#171717!important;box-shadow:none!important;border:0!important;font-family:Arial,Helvetica,sans-serif!important;break-after:auto!important;page-break-after:auto!important;';
-   const styles=document.createElement('style');
-   styles.textContent='.pdf-sheet{font-family:Arial,Helvetica,sans-serif!important;color:#171717!important;background:#fff!important}.pdf-sheet h1{font-size:22px!important;line-height:1.25!important;letter-spacing:.2px!important;color:#171717!important}.pdf-sheet h2{font-size:16px!important;color:#171717!important}.pdf-sheet .summary{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:10px 0!important}.pdf-sheet .sumrow{display:flex!important;justify-content:space-between!important;gap:18px!important;padding:7px 2px!important;border-bottom:1px solid #e5e7eb!important;font-size:11px!important;line-height:1.3!important}.pdf-sheet .sumrow strong{text-align:right!important;max-width:58%!important}.pdf-sheet table{width:100%!important;border-collapse:collapse!important;font-size:10px!important}.pdf-sheet th,.pdf-sheet td{border:1px solid #d8dce2!important;padding:5px!important;text-align:left!important;vertical-align:top!important}.pdf-sheet th{background:#f3f4f6!important;font-weight:700!important}.pdf-sheet p{line-height:1.35!important;margin:5px 0!important}.pdf-sheet small{color:#555!important}.pdf-sheet tr,[data-valmex-pdf-keep]{break-inside:avoid!important;page-break-inside:avoid!important}';
-   wrap.replaceChildren(styles,clone);
-   window.VALMEX_PDF_APPLY_STANDARD(clone);
-   const pageBodyPx=Math.round(1123*252/297);
-   if(clone.scrollHeight>pageBodyPx&&clone.scrollHeight<pageBodyPx*1.12&&typeof window.VALMEX_PDF_COMPACT_CONTENT==='function')window.VALMEX_PDF_COMPACT_CONTENT(clone,pageBodyPx);
-   await window.VALMEX_PDF_WAIT_FOR_IMAGES(clone);
-   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const renderHeight=Math.max(180,Math.ceil(clone.scrollHeight||clone.getBoundingClientRect().height||0));
-   const canvas=await html2canvas(wrap,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(794,wrap.scrollWidth),windowHeight:Math.max(260,renderHeight+30),imageTimeout:15000});
-   if(!canvas||canvas.width<300||canvas.height<80)throw new Error('Pagina '+(i+1)+' nu a putut fi randată pentru PDF.');
-   const pageCanvases=window.VALMEX_PDF_SPLIT_CANVAS(canvas,clone,252);
-   pageCanvases.forEach(pageCanvas=>{if(hasInk(pageCanvas))pages.push(pageCanvas);pageCanvas.width=1;pageCanvas.height=1;});
-   canvas.width=1;canvas.height=1;
-  }
-  if(!pages.length)throw new Error('Documentul PDF nu conține pagini cu informație.');
-  const totalPages=pages.length;
-  pages.forEach((pageCanvas,index)=>{
-   if(index>0)pdf.addPage('a4','portrait');
-   window.VALMEX_PDF_DRAW_PAGE_CHROME(pdf,index+1,totalPages);
-   const renderedHeight=pageCanvas.height*210/pageCanvas.width;
-   pdf.addImage(pageCanvas.toDataURL('image/png'),'PNG',0,33,210,Math.min(252,renderedHeight),undefined,'FAST');
-   pageCanvas.width=1;pageCanvas.height=1;
-  });
-  const blob=pdf.output('blob');
-  if(!blob||blob.size<1000)throw new Error('PDF-ul generat nu conține date suficiente.');
-  const header=new Uint8Array(await blob.slice(0,5).arrayBuffer());
-  if(String.fromCharCode(...header)!=='%PDF-')throw new Error('Fișierul generat nu are format PDF valid.');
-  return blob;
- }finally{cover.remove();wrap.remove();}
+ const renderRoot=document.createElement('div');
+ renderRoot.innerHTML=source.innerHTML;
+ renderRoot.style.cssText='box-sizing:border-box;display:block!important;visibility:visible!important;position:relative!important;width:794px!important;max-width:794px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;color:#171717!important;font-family:Arial,Helvetica,sans-serif!important;';
+ const sheets=Array.from(renderRoot.querySelectorAll('.pdf-sheet'));
+ if(!sheets.length)throw new Error('Oferta nu conține nicio secțiune pregătită pentru PDF.');
+ sheets.forEach(sheet=>{
+  sheet.style.setProperty('display','block','important');
+  sheet.style.setProperty('visibility','visible','important');
+  sheet.style.setProperty('position','relative','important');
+  sheet.style.setProperty('width','100%','important');
+  sheet.style.setProperty('height','auto','important');
+  sheet.style.setProperty('min-height','0','important');
+  sheet.style.setProperty('max-height','none','important');
+  sheet.style.setProperty('margin','0 0 12px','important');
+  sheet.style.setProperty('padding','0','important');
+  sheet.style.setProperty('overflow','visible','important');
+  sheet.style.setProperty('break-after','auto','important');
+  sheet.style.setProperty('page-break-after','auto','important');
+ });
+ const visibleText=String(renderRoot.textContent||'').replace(/\\s+/g,' ').trim();
+ const contentRows=renderRoot.querySelectorAll('.sumrow,table tr').length;
+ if(visibleText.length<80||contentRows<2)throw new Error('Oferta nu conține suficiente date vizibile. PDF-ul nu a fost generat sau arhivat.');
+ await window.VALMEX_PDF_WAIT_FOR_IMAGES(renderRoot);
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const pdfTitle='VALMEX-'+(state.clientName||'Oferta').replace(/[^a-z0-9 -]/gi,' ').trim();
+ const blob=await window.VALMEX_PDF_RENDER_ELEMENT(renderRoot,pdfTitle+'.pdf');
+ if(!blob||blob.size<5000)throw new Error('PDF-ul generat este prea mic. Documentul nu a fost arhivat.');
+ const header=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+ if(String.fromCharCode(...header)!=='%PDF-')throw new Error('Fișierul rezultat nu are format PDF valid.');
+ return blob;
 }
 async function openGeneratedPdf(blob,title){
  if(!blob||blob.size<1000)throw new Error('PDF-ul generat este gol sau incomplet.');
