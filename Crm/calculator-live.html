@@ -1109,37 +1109,40 @@ async function makeVisualPresentationPdfBlob(quotationCodeOverride){
    const projectAddress=String(state.clientAddress||'').trim();
    const modelCaption=profile.referenceOnly
     ?'Imagine orientativă de învelitoare metalică. Modelul exact se confirmă separat.'
-    :'Imagine de referință a profilului '+esc(profile.name)+'. Culoarea finală se confirmă separat.';
+    :'Fotografie de referință pentru profilul '+esc(profile.name)+'. Culoarea finală se confirmă separat.';
    sections.push(
     '<section class="pdf-sheet visual-presentation-sheet" data-visual-project="'+(i+1)+'" style="box-sizing:border-box;width:100%;padding:0;color:#20242a;font-family:Arial,Helvetica,sans-serif;background:#fff">'+
-     '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 12px;padding:0 0 10px;border-bottom:2px solid #e30613">'+
-      '<div><div style="font-size:10px;letter-spacing:2px;font-weight:800;color:#e30613">PREZENTARE VIZUALĂ VALMEX</div>'+
-      '<h1 style="margin:6px 0 0;font-size:25px;line-height:1.15;font-weight:800;color:#171717">Propunere pentru acoperiș</h1>'+
-      '<div style="margin-top:5px;font-size:11px;color:#68717c">Proiect '+(i+1)+' · '+esc(client)+'</div></div>'+
-      '<div style="text-align:right;white-space:nowrap;font-size:10px;color:#68717c">VALMEX.MD'+(presentationCode?'<br/>Oferta '+esc(presentationCode):'')+'<br/>'+esc(presentationDate)+'</div>'+
+     window.VALMEX_PDF_BRAND_HEADER()+
+     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 10px">'+
+      '<div><div style="font-size:9px;letter-spacing:1.5px;font-weight:800;color:#e30613">PREZENTARE VIZUALĂ</div>'+
+      '<h1 style="margin:3px 0 0;font-size:23px;line-height:1.15;font-weight:800;color:#171717">Propunere pentru acoperiș</h1>'+
+      '<div style="margin-top:4px;font-size:10px;color:#68717c">Beneficiar: <strong style="color:#30343a">'+esc(client)+'</strong></div></div>'+
+      '<div style="text-align:right;white-space:nowrap;font-size:9px;line-height:1.55;color:#68717c">PROIECT '+(i+1)+' / '+projects.length+'<br/>Oferta '+esc(presentationCode||'—')+'<br/>'+esc(presentationDate)+'</div>'+
      '</div>'+
-     '<div style="margin:0 0 6px;font-size:11px;color:#68717c;font-weight:700;letter-spacing:.8px">IMAGINE DE REFERINȚĂ · ACOPERIȘ DIN ȚIGLĂ METALICĂ</div>'+
-     '<div style="width:100%;height:275px;overflow:hidden;border-radius:10px;background:#f1f2f4;border:1px solid #e1e4e8">'+
-      '<img src="'+houseImage+'" alt="Imagine de referință cu o casă și acoperiș din țiglă metalică" style="display:block;width:100%;height:275px;object-fit:cover;object-position:center 52%"/>'+
+     '<div style="position:relative;width:100%;height:275px;overflow:hidden;border-radius:9px;background:#f1f2f4;border:1px solid #e1e4e8">'+
+      '<img src="'+houseImage+'" alt="Casă cu acoperiș din țiglă metalică – fotografie de referință VALMEX" style="display:block;width:100%;height:275px;object-fit:cover;object-position:center 52%"/>'+
      '</div>'+
-     '<div style="margin:6px 0 15px;font-size:9px;line-height:1.35;color:#777">Fotografie ilustrativă din biblioteca vizuală VALMEX. Nu reprezintă locuința beneficiarului și nu este o simulare exactă a acoperișului propus.</div>'+
-     '<div style="display:grid;grid-template-columns:250px 1fr;gap:17px;align-items:stretch;padding:13px;border:1px solid #e0e3e7;border-radius:10px;background:#fafafa">'+
-      '<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:155px;padding:8px;background:#fff;border:1px solid #e6e8eb;border-radius:8px">'+
-       '<img src="'+profile.image+'" alt="Profil de țiglă metalică '+esc(profile.name)+'" style="display:block;width:100%;height:145px;object-fit:contain"/>'+
-       '<div style="margin-top:5px;font-size:9px;color:#777;text-align:center">'+modelCaption+'</div>'+
+     '<div style="margin:5px 0 12px;font-size:8.5px;line-height:1.35;color:#777">Fotografie ilustrativă din portofoliul vizual VALMEX. Nu reprezintă locuința beneficiarului și nu este o simulare exactă a proiectului.</div>'+
+     '<div style="display:flex;gap:14px;align-items:stretch;padding:12px;border:1px solid #e0e3e7;border-radius:9px;background:#fafafa">'+
+      '<div style="box-sizing:border-box;flex:0 0 215px;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px;background:#fff;border:1px solid #e6e8eb;border-radius:7px">'+
+       '<img src="'+profile.image+'" alt="Profil de țiglă metalică '+esc(profile.name)+'" style="display:block;width:100%;height:130px;object-fit:contain"/>'+
+       '<div style="margin-top:5px;font-size:8px;line-height:1.3;color:#777;text-align:center">'+modelCaption+'</div>'+
       '</div>'+
-      '<div style="display:flex;flex-direction:column;justify-content:center;gap:5px">'+
-       '<div style="font-size:10px;letter-spacing:1.2px;color:#e30613;font-weight:800">MODELUL DE ÎNVELITOARE</div>'+
-       '<div style="font-size:22px;line-height:1.2;font-weight:800;color:#20242a">'+esc(profile.label)+'</div>'+
-       '<div class="sumrow" style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:11px"><span style="color:#68717c">Suprafață estimată</span><strong>'+fmt(c.A)+' m²</strong></div>'+
-       '<div class="sumrow" style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:11px"><span style="color:#68717c">Dimensiuni casă</span><strong>'+esc(dimensions)+'</strong></div>'+
-       '<div class="sumrow" style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:11px"><span style="color:#68717c">Configurație</span><strong>'+esc(configuration)+'</strong></div>'+
-       (projectAddress?'<div class="sumrow" style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:11px"><span style="color:#68717c">Obiectul lucrării</span><strong style="text-align:right">'+esc(projectAddress)+'</strong></div>':'')+
-       (note?'<div style="margin-top:4px;font-size:10px;line-height:1.35;color:#68717c">'+esc(note)+'</div>':'')+
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px">'+
+       '<div style="font-size:9px;letter-spacing:1.1px;color:#e30613;font-weight:800">MODELUL DE ÎNVELITOARE</div>'+
+       '<div style="font-size:21px;line-height:1.2;font-weight:800;color:#20242a">'+esc(profile.label)+'</div>'+
+       '<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:7px;margin-top:5px">'+
+        '<div style="padding-top:6px;border-top:1px solid #e2e5e9"><div style="font-size:8px;color:#78818b">Grosime / variantă</div><strong style="font-size:10px">'+esc(state.tile||'De confirmat')+'</strong></div>'+
+        '<div style="padding-top:6px;border-top:1px solid #e2e5e9"><div style="font-size:8px;color:#78818b">Suprafață estimată</div><strong style="font-size:10px">'+fmt(c.A)+' m²</strong></div>'+
+        '<div style="padding-top:6px;border-top:1px solid #e2e5e9"><div style="font-size:8px;color:#78818b">Dimensiuni casă</div><strong style="font-size:10px">'+esc(dimensions)+'</strong></div>'+
+        '<div style="padding-top:6px;border-top:1px solid #e2e5e9"><div style="font-size:8px;color:#78818b">Configurație</div><strong style="font-size:10px">'+esc(configuration)+'</strong></div>'+
+       '</div>'+
+       (projectAddress?'<div style="margin-top:5px;font-size:9px;color:#68717c"><strong>Obiect:</strong> '+esc(projectAddress)+'</div>':'')+
+       (note?'<div style="margin-top:4px;font-size:9px;line-height:1.35;color:#68717c">'+esc(note)+'</div>':'')+
       '</div>'+
      '</div>'+
-     '<div style="display:flex;justify-content:space-between;gap:14px;margin-top:13px;padding-top:9px;border-top:1px solid #e5e7eb;font-size:9px;line-height:1.35;color:#777">'+
-      '<span>Imaginea profilului este orientativă. Nuanța, acoperirea și varianta exactă se confirmă înainte de comandă.</span>'+
+     '<div style="margin-top:12px;padding:9px 0 0;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;gap:12px;font-size:8.5px;line-height:1.4;color:#777">'+
+      '<span>Imaginile au caracter orientativ. Modelul, nuanța și finisajul se confirmă înainte de comandă.</span>'+
       '<strong style="white-space:nowrap;color:#333">valmex.md · +373 780 26212</strong>'+
      '</div>'+
     '</section>'
@@ -1158,7 +1161,6 @@ async function makeVisualPresentationPdfBlob(quotationCodeOverride){
   printdoc.innerHTML=previous;
  }
 }
-
 async function validateGeneratedPdf(blob,label){
  if(!blob||Number(blob.size)<5000)throw new Error(label+' nu a fost arhivat: PDF-ul este gol sau incomplet (sub 5 KB).');
  const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());
