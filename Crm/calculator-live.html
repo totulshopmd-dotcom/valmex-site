@@ -2001,7 +2001,7 @@ function pricingSummaryAppendixHtml(kind){
   '<table><thead>'+tableHead+'</thead><tbody>'+rows+'</tbody></table>'+financialBox+
   '</section>';
 }
-async async function makePdf(kind,shouldPrint=true){
+async function makePdf(kind,shouldPrint=true){
  if(kind==='internal'&&!requireInternalCosts())return;
  if(!packageFinalized||!offerProjects.length)return makeSinglePdf(kind,shouldPrint);
  const original=JSON.parse(JSON.stringify(state)),sections=[];
