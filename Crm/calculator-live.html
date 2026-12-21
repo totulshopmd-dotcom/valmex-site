@@ -31,6 +31,19 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 .summary{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:10px 0 18px}
 .sumrow{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}.sumrow:last-child{border:0}.sumrow strong{text-align:right}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button{border:0;border-radius:11px;padding:16px 10px;font-weight:800;background:var(--red);color:#fff}.actions button.secondary{background:#222}
+.preflight-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.preflight-action{display:flex;align-items:center;gap:10px;min-width:0;min-height:66px;padding:12px 14px;border:1px solid #dce0e5;border-radius:11px;background:#fff;color:#20242a;text-align:left;font-weight:700;cursor:pointer}
+.preflight-action .action-copy{display:grid;gap:3px}
+.preflight-action .action-copy strong{font-size:13px;line-height:1.25}
+.preflight-action .action-copy small{font-size:11px;line-height:1.3;color:#68717d;font-weight:500}
+.preflight-action.add-project{background:#fff;border-color:#d6dbe2}
+.preflight-action.finalize{background:#e30613;color:#fff;border-color:#e30613}
+.preflight-action.finalize .action-copy small{color:#fff;opacity:.88}
+.preflight-action.new{background:#f3f4f6;border-color:#e4e7eb}
+.preflight-action.detail{background:#22252a;color:#fff;border-color:#22252a}
+.preflight-action.detail .action-copy small{color:#fff;opacity:.78}
+.preflight-action:focus-visible{outline:3px solid rgba(227,6,19,.2);outline-offset:2px}
+@media(max-width:520px){.preflight-actions{grid-template-columns:1fr;gap:8px}.preflight-action{min-height:60px}}
 .actions.pdf-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .pdf-actions .pdf-action{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:0;min-height:82px;padding:14px 16px;border:1px solid transparent;border-radius:12px;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}
 .pdf-actions .action-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.16)}
@@ -427,16 +440,18 @@ async function finalView(){
 ].filter(Boolean).join(''):'');
  $('result').innerHTML=`<div class="stepcount">OFERTARE FINALIZATĂ</div><h1>Oferta este pregătită.</h1>
  <div class="summary">${row('Suprafață estimată',fmt(c.A)+' m²')}${row('Valoare inițială ofertă',money(c.grossSale))}${c.totalDeductions>0?row('Deduceri cumulate',money(c.totalDeductions)):''}${exclusionRows}${promoClientRows(c)}${state.beam==='yes'?row('Centură beton armat',fmt(c.beamVol)+' m³ × '+fmt(settings.beamCostPerM3)+' lei = '+money(c.beamCost)):''}${row('TOTAL FINAL DE ACHITAT',money(c.clientTotal))}${state.payment==='installments'?row('Comision intermediere ('+commissions()+'%) achitat de '+(state.payer==='valmex'?'VALMEX':'client'),money(c.commission)):''}${state.payment==='installments'?row('Avans către VALMEX',money(c.firstPayment))+row('Sold finanțat',money(c.financedBalance))+row(state.months+' rate – estimare fără dobânda Microinvest',money(c.monthlyBase)+' / lună · ultima '+money(c.lastMonthly)):''}</div>
- <div class="actions">
-  <button onclick="makeSinglePdf('client')">Exportă oferta client · PDF</button>
-  <button class="secondary" id="internalToggle">Calcul intern</button>
- </div>
- <div class="actions" style="margin-top:10px"><button class="secondary" id="addProject" style="background:#222;color:#fff">Adaugă alt proiect</button><button id="finishPackage">Finalizează oferta comună</button></div><div class="actions" style="margin-top:10px"><button class="secondary" id="newOffer">Începe ofertă nouă</button></div><div id="internalPanel" class="panel hidden"></div>
- <p class="note">Poți adăuga mai multe case pentru același client. La final, PDF-ul comun va conține câte o fișă completă pentru fiecare proiect și o listă centralizată a materialelor, fără prețuri.</p>`;
+ <div class="preflight-actions" aria-label="Pregătirea și finalizarea ofertei">
+  <button type="button" class="preflight-action detail" id="internalToggle"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Vezi calculul intern</strong><small>Consultă costurile fără a genera un PDF</small></span></button>
+  <button type="button" class="preflight-action add-project" id="addProject"><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Adaugă alt proiect</strong><small>Adaugă o altă casă pentru același client</small></span></button>
+  <button type="button" class="preflight-action finalize" id="finishPackage"><span class="action-icon" aria-hidden="true">✓</span><span class="action-copy"><strong>Finalizează oferta</strong><small>Continuă către salvarea în CRM și documentele PDF</small></span></button>
+  <button type="button" class="preflight-action new" id="newOffer"><span class="action-icon" aria-hidden="true">＋</span><span class="action-copy"><strong>Începe altă ofertă</strong><small>Renunță la acest calcul și pornește unul nou</small></span></button>
+ </div><div id="internalPanel" class="panel hidden"></div>
+ <p class="note">PDF-urile oficiale se generează după salvarea ofertei în CRM și atribuirea codului VMX. Oferta clientului include necesarul de materiale fără prețuri interne.</p>`;
  $('internalToggle').onclick=()=>{
    const panel=$('internalPanel');
-   if(panel.classList.contains('hidden')){panel.innerHTML=internalHtml();panel.classList.remove('hidden');$('internalToggle').textContent='Ascunde calculul intern';$('exportInternalPdf').onclick=()=>makePdf('internal');}
-   else{panel.classList.add('hidden');$('internalToggle').textContent='Calcul intern';}
+   const label=$('internalToggle').querySelector('strong');
+   if(panel.classList.contains('hidden')){panel.innerHTML=internalHtml();panel.classList.remove('hidden');if(label)label.textContent='Ascunde calculul intern';}
+   else{panel.classList.add('hidden');if(label)label.textContent='Vezi calculul intern';}
  };
  const legacyArchiveSave=$('saveArchive');if(legacyArchiveSave)legacyArchiveSave.onclick=saveCurrentOffer;
  $('addProject').onclick=addAnotherProject;
@@ -489,7 +504,7 @@ function internalHtml(){
  }
  h+=promoInternalRows(c);
  h+=row('Cheltuieli cunoscute',money(c.known));if(crmAccess.internalProfit)h+=row('Diferență înainte de alte cheltuieli',money(c.remaining));
- h+='</div><p class="note">'+(Number(state.slopes)===1?'La 1 apă, panta se calculează pe lățimea casei, iar lungimea acoperișului urmează lungimea casei. Suprafața închiderii inferioare este estimată pe perimetrul casei și se confirmă la măsurători. ':Number(state.slopes)===3?'La 3 ape, calculul include două suprafețe laterale, o suprafață triunghiulară în spate și un fronton în față. Verificarea finală se face după măsurători. ':Number(state.slopes)===4?'La 4 ape, lemnul este estimat separat pentru căpriori comuni, căpriori de capăt și 4 căpriori diagonali. Verificarea finală se face după măsurători. ':'')+'Diferența nu este profit net. Include doar costurile introduse în calculator; transportul și eventualele cheltuieli suplimentare trebuie adăugate separat. Cantitățile de lemn sunt estimative. Sistemul pluvial este estimat din catalog pe baza cârligelor KR-70 și brățărilor BTP-87; varianta exactă și pozițiile de montaj se verifică la măsurători.</p><button class="plain-btn" id="exportInternalPdf">Exportă calculul intern · PDF</button>';
+ h+='</div><p class="note">'+(Number(state.slopes)===1?'La 1 apă, panta se calculează pe lățimea casei, iar lungimea acoperișului urmează lungimea casei. Suprafața închiderii inferioare este estimată pe perimetrul casei și se confirmă la măsurători. ':Number(state.slopes)===3?'La 3 ape, calculul include două suprafețe laterale, o suprafață triunghiulară în spate și un fronton în față. Verificarea finală se face după măsurători. ':Number(state.slopes)===4?'La 4 ape, lemnul este estimat separat pentru căpriori comuni, căpriori de capăt și 4 căpriori diagonali. Verificarea finală se face după măsurători. ':'')+'Diferența nu este profit net. Include doar costurile introduse în calculator; transportul și eventualele cheltuieli suplimentare trebuie adăugate separat. Cantitățile de lemn sunt estimative. Sistemul pluvial este estimat din catalog pe baza cârligelor KR-70 și brățărilor BTP-87; varianta exactă și pozițiile de montaj se verifică la măsurători.</p>';
  return h;
 }
 
