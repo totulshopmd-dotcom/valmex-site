@@ -927,8 +927,14 @@ async function makePrintdocBlob(){
  const renderRoot=document.createElement('div');
  renderRoot.innerHTML=source.innerHTML;
  renderRoot.style.cssText='box-sizing:border-box;display:block!important;visibility:visible!important;position:relative!important;width:794px!important;max-width:794px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;color:#171717!important;font-family:Arial,Helvetica,sans-serif!important;';
- const sheets=Array.from(renderRoot.querySelectorAll('.pdf-sheet'));
- if(!sheets.length)throw new Error('Oferta nu conține nicio secțiune pregătită pentru PDF.');
+ let sheets=Array.from(renderRoot.querySelectorAll('.pdf-sheet'));
+ if(!sheets.length){
+  const singleSheet=document.createElement('section');
+  singleSheet.className='pdf-sheet single-pdf-sheet';
+  singleSheet.innerHTML=renderRoot.innerHTML;
+  renderRoot.replaceChildren(singleSheet);
+  sheets=[singleSheet];
+ }
  sheets.forEach(sheet=>{
   sheet.style.setProperty('display','block','important');
   sheet.style.setProperty('visibility','visible','important');
