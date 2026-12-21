@@ -838,7 +838,7 @@
        article.style.minHeight="0";article.style.height="auto";article.style.maxHeight="none";article.style.paddingTop="0";article.style.overflow="visible";
       });
       target.style.minHeight="0";target.style.height="auto";target.style.maxHeight="none";target.style.overflow="visible";
-      const bodyLimit=Math.round(1123*253/297);
+      const bodyLimit=Math.round(1123*252/297);
       if(target.scrollHeight>bodyLimit&&target.scrollHeight<bodyLimit*1.12&&typeof window.VALMEX_PDF_COMPACT_CONTENT==="function"){
        window.VALMEX_PDF_COMPACT_CONTENT(target,bodyLimit);
       }
@@ -859,7 +859,7 @@
        else{slice.width=1;slice.height=1;}
       }
      }else{
-      pageParts=window.VALMEX_PDF_SPLIT_CANVAS(canvas,target,253).map(slice=>({canvas:slice,chrome:true})).filter(part=>{
+      pageParts=window.VALMEX_PDF_SPLIT_CANVAS(canvas,target,252).map(slice=>({canvas:slice,chrome:true})).filter(part=>{
        const visible=pdfCanvasHasContent(part.canvas);if(!visible){part.canvas.width=1;part.canvas.height=1;}return visible;
       });
      }
@@ -871,7 +871,7 @@
       const pageCanvas=part.canvas;
       if(part.chrome)window.VALMEX_PDF_DRAW_PAGE_CHROME(pdf,index+1,pageCount);
       const renderedHeight=pageCanvas.height*210/pageCanvas.width;
-      pdf.addImage(pageCanvas.toDataURL("image/jpeg",.98),"JPEG",0,part.chrome?30:0,210,Math.min(part.chrome?253:297,renderedHeight),undefined,"FAST");
+      pdf.addImage(pageCanvas.toDataURL("image/jpeg",.98),"JPEG",0,part.chrome?33:0,210,Math.min(part.chrome?252:297,renderedHeight),undefined,"FAST");
       pageCanvas.width=1;pageCanvas.height=1;
      });
      if(pdf.internal.getNumberOfPages()!==pageCount)throw Error("Numărul paginilor PDF nu corespunde randării.");
