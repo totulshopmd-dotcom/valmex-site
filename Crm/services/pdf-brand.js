@@ -194,7 +194,7 @@
         global.VALMEX_PDF_COMPACT_CONTENT(clone, bodyLimit);
       }
       const height = Math.max(120, Math.ceil(clone.scrollHeight || clone.getBoundingClientRect().height || 120));
-      const canvas = await global.html2canvas(clone, {
+      const canvas = await global.html2canvas(holder, {
         scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#fff", logging: false,
         width: 794, height: height + 4, windowWidth: 794, windowHeight: height + 4,
         scrollX: 0, scrollY: 0, imageTimeout: 15000
