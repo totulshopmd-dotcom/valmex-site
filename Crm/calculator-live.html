@@ -1716,7 +1716,7 @@ function packageProjectCardHtml(project,index){
   const type=state.type==='turnkey'?'Acoperiș la cheie':state.type==='install'?'Montare acoperiș':'Doar materiale';
   const config=(slopeNames[Number(state.slopes)]||'Configurație')+' · '+fmt(state.pitch)+'° · șandrama '+Math.round((Number(state.eave)||0)*100)+' cm';
   const promo=(c.promotionDetails||[]).map(item=>item.label||item.name).filter(Boolean);
-  return '<div class="sumrow"><span><strong>Proiect '+(index+1)+'</strong><br>'+esc(state.clientAddress||'Adresă necompletată')+'<br><small>'+esc(String(state.length)+' × '+String(state.width)+' m')+' · '+fmt(c.A)+' m² · '+esc(config)+'<br>'+esc(type)+' · '+esc(state.tile||'Învelitoare de confirmat')+(promo.length?'<br>Promoții: '+esc(promo.join(', ')):'')+'</small></span><strong>'+money(c.clientTotal)+'</strong></div>';
+  return '<div class="sumrow"><span><strong>Proiect '+(index+1)+'</strong><br>'+esc(state.clientAddress||'Adresă necompletată')+'<br><small>'+esc(String(state.length)+' × '+String(state.width)+' m')+' · '+fmt(c.A)+' m² · '+esc(config)+'<br>'+esc(type)+' · '+esc(state.tile||'Învelitoare de confirmat')+(promo.length?'<br>Promoții: '+esc(promo.join(', ')):'')+'</small></span><strong>'+money(c.sale)+'</strong></div>';
  }finally{Object.assign(state,stateDefaults(),original);}
 }
 function renderOfferPackage(){
