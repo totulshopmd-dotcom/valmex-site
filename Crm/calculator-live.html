@@ -1258,7 +1258,8 @@ async function addToCrm(){
    setPackageActionButton(button,'Ofertă salvată în CRM','Documentele sunt deja arhivate',true);refreshPackageActionState();return;
   }
   let combinedPdf=await makeClientPdfBlob();
-  const visualPresentationPdf=await makeVisualPresentationPdfBlob();
+  // Prezentarea vizuală este opțională și nu trebuie să blocheze salvarea ofertei în CRM.
+  let visualPresentationPdf=null;
   Object.assign(state,stateDefaults(),offerProjects[0]);
   crmProjectNumber=1;
   const payload=crmPayload();
@@ -1373,10 +1374,9 @@ async function addToCrm(){
   catch(pdfError){console.warn('VALMEX PDF with final quotation code could not be regenerated; preflight PDF retained:',pdfError);}
   await uploadClientPdf(result,combinedPdf);
   let finalVisualPresentationPdf=visualPresentationPdf;
-  try{finalVisualPresentationPdf=await makeVisualPresentationPdfBlob(result.quotation_code);}
-  catch(presentationRenderError){console.warn('VALMEX visual presentation could not be regenerated with the final offer code; preflight PDF retained:',presentationRenderError);}
   let visualPresentationUploaded=false,visualPresentationError='';
   try{
+   finalVisualPresentationPdf=await makeVisualPresentationPdfBlob(result.quotation_code);
    await uploadVisualPresentationPdf(result,finalVisualPresentationPdf,original.clientName);
    visualPresentationUploaded=true;
   }catch(presentationError){
