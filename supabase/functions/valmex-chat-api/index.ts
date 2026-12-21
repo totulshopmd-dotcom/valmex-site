@@ -910,7 +910,10 @@ Deno.serve(async (req) => {
       if (!isAdmin && intake.created_by !== staff.id && conversation?.assigned_to && conversation.assigned_to !== staff.id)
         return reply(403, { error: "Nu ai acces la această solicitare." });
       const { data: converted, error: convertError } = await admin.rpc("valmex_convert_chat_intake_to_offer", {
-        p_intake_id: intakeId, p_staff_id: staff.id
+        p_intake_id: intakeId,
+        p_staff_id: staff.id,
+        p_client_id: body.client_id ? String(body.client_id) : null,
+        p_create_new: body.create_new === true
       });
       if (convertError) throw convertError;
       let pdfAttached = false, pdfWarning = null;
