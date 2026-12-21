@@ -1552,7 +1552,7 @@ async function addToCrm(){
     console.error('VALMEX: arhivarea calculului intern a eșuat:',error);
    }
   }
-  if(!crmAccess.internalCosts)crmDocumentStatus.internal=true;
+  if(!crmAccess.internalCosts)crmDocumentStatus.internal=false;
   crmSaveResult={
    ...crmSaveResult,...result,success:true,
    documents:{...crmDocumentStatus},
