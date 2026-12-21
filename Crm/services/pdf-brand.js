@@ -68,6 +68,66 @@
     pdf.text("Pagina " + pageNumber + " / " + pageCount, right, 290, { align: "right" });
   };
 
+  /* Split long content into A4 body areas without slicing through table rows where possible.
+     When a page begins inside a table, the table's thead is repeated at the top. */
+  global.VALMEX_PDF_SPLIT_CANVAS = function (canvas, root, pageBodyHeightMm) {
+    if (!canvas || !root) throw new Error("Randarea PDF VALMEX nu este disponibilă.");
+    const pageHeight = Math.max(100, Math.ceil(canvas.width * (Number(pageBodyHeightMm) || 253) / 210));
+    const rect = root.getBoundingClientRect();
+    const scale = canvas.width / Math.max(1, rect.width || 794);
+    const breakpoints = [];
+    root.querySelectorAll("tr,[data-valmex-pdf-keep],h1,h2,h3,p,.signature,footer").forEach(function (node) {
+      const r = node.getBoundingClientRect();
+      const y = Math.round((r.bottom - rect.top) * scale);
+      if (y > 0 && y < canvas.height) breakpoints.push(y);
+    });
+    const tables = Array.from(root.querySelectorAll("table")).map(function (table) {
+      const tableRect = table.getBoundingClientRect();
+      const head = table.querySelector("thead");
+      if (!head) return null;
+      const headRect = head.getBoundingClientRect();
+      return {
+        top: Math.round((tableRect.top - rect.top) * scale),
+        bottom: Math.round((tableRect.bottom - rect.top) * scale),
+        left: Math.round((tableRect.left - rect.left) * scale),
+        width: Math.max(1, Math.round(tableRect.width * scale)),
+        headTop: Math.round((headRect.top - rect.top) * scale),
+        headHeight: Math.max(1, Math.round(headRect.height * scale))
+      };
+    }).filter(Boolean);
+    const pages = [];
+    let sourceY = 0, guard = 0;
+    while (sourceY < canvas.height - 2 && guard++ < 100) {
+      const activeTable = tables.find(function (table) {
+        return sourceY > table.headTop + table.headHeight * 0.75 && sourceY < table.bottom - 2;
+      });
+      const repeatedHeadHeight = activeTable ? Math.min(activeTable.headHeight, Math.floor(pageHeight * 0.18)) : 0;
+      const available = Math.max(100, pageHeight - repeatedHeadHeight);
+      const nominalEnd = Math.min(canvas.height, sourceY + available);
+      let endY = nominalEnd;
+      if (nominalEnd < canvas.height) {
+        const lowerBound = sourceY + available * 0.68;
+        const safe = breakpoints.filter(function (y) { return y >= lowerBound && y <= nominalEnd; });
+        if (safe.length) endY = Math.max.apply(null, safe);
+      }
+      if (endY <= sourceY + 2) endY = nominalEnd;
+      const bodyHeight = Math.max(1, endY - sourceY);
+      const page = document.createElement("canvas");
+      page.width = canvas.width; page.height = repeatedHeadHeight + bodyHeight;
+      const ctx = page.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, page.width, page.height);
+      if (activeTable && repeatedHeadHeight > 0) {
+        ctx.drawImage(canvas, activeTable.left, activeTable.headTop, activeTable.width, activeTable.headHeight,
+          activeTable.left, 0, activeTable.width, repeatedHeadHeight);
+      }
+      ctx.drawImage(canvas, 0, sourceY, canvas.width, bodyHeight, 0, repeatedHeadHeight, canvas.width, bodyHeight);
+      pages.push(page);
+      sourceY = endY;
+    }
+    if (guard >= 100) throw new Error("Paginarea PDF a depășit limita de siguranță.");
+    return pages;
+  };
+
   /* Progressive compaction preserves the A4 masthead; body copy never drops below 7.5 pt. */
   global.VALMEX_PDF_COMPACT_CONTENT = function (root, maximumHeight, options) {
     if (!root) throw new Error("Conținutul PDF VALMEX lipsește.");
