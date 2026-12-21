@@ -692,7 +692,7 @@ function showOfferArchiveChoice(q,stats){
  return new Promise(resolve=>{
   const overlay=document.createElement('div');overlay.className='offer-confirm-overlay';
   const panel=document.createElement('section');panel.className='offer-confirm-dialog';
-  const icon=document.createElement('div');icon.className='offer-confirm-symbol';icon.textContent='↗';
+  const icon=document.createElement('div');icon.className='offer-confirm-symbol';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 14h8M8 17h5"/></svg>';
   const kicker=document.createElement('div');kicker.className='offer-confirm-kicker';kicker.textContent='VALMEX · ARHIVARE';
   const title=document.createElement('h2');title.className='offer-confirm-title';title.textContent='Arhivează oferta '+(q.quotation_code||'');
   const message=document.createElement('p');message.className='offer-confirm-message';
