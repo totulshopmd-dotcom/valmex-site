@@ -80,7 +80,7 @@ input,select,textarea{width:100%;border:1px solid #dfe2e6;border-radius:9px;padd
 #printArea{display:none}
 </style>
 <meta name="crm-shell" content="standalone">
-<script src="services/pdf-brand.js?v=20261212-standard1"></script>
+<script src="services/pdf-brand.js?v=20261221-pages3"></script>
 </head>
 <body>
 <header class="top"><div class="brand">VAL<span>MEX</span> <small>BUSINESS SYSTEM</small></div><a href="dashboard.html" style="color:#fff;text-decoration:none">← Dashboard</a></header>
@@ -347,8 +347,12 @@ async function saveWarrantyPdfToProject(w,project,client){
  try{
   await window.VALMEX_PDF_WAIT_FOR_IMAGES(host);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  if(bilingual&&typeof window.VALMEX_PDF_COMPACT_CONTENT==="function"){
+   pages.forEach(page=>window.VALMEX_PDF_COMPACT_CONTENT(page,page.clientHeight-6));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  }
   const overflowing=pages.find(page=>page.scrollHeight>page.clientHeight+8);
-  if(bilingual&&overflowing)throw new Error("Conținutul paginii "+(pages.indexOf(overflowing)+1)+" depășește o foaie A4. Redu textul din formular.");
+  if(bilingual&&overflowing)throw new Error("Conținutul paginii "+(pages.indexOf(overflowing)+1)+" depășește limita lizibilă a foii A4 după compactare. Redu textul din formular.");
   const filename=existing?.file_name||w.warranty_code+".pdf";
   const path=existing?.storage_path||project.client_id+"/"+project.id+"/documente/"+filename;
   const pdfOptions=window.VALMEX_PDF_STANDARD_OPTIONS(filename);
