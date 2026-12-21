@@ -12,7 +12,7 @@ const icons={
 'pdf':'<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 16h2a1.5 1.5 0 0 0 0-3H8v5m5-5v5h1a2.5 2.5 0 0 0 0-5h-1"/>',
 'telefon':'<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.9L8.1 11a16 16 0 0 0 5 5l1.6-1.9a2 2 0 0 1 2-.6l2.8.5a2 2 0 0 1 1.5 1.9Z"/>',
 'reamintire':'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
-'refresh':'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/>',
+'refresh':'<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 18.8 6.2L20 7"/><path d="M18.4 15A7.5 7.5 0 0 1 5.2 17.8L4 17"/>',
 'client':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M17 14c2.5.7 4 2.5 4.5 5"/>',
 'file':'<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6m-6 4h6"/>',
 'payment':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/>',
@@ -42,6 +42,15 @@ function iconFor(label){
 function enhance(root=document){
  root.querySelectorAll('button,a.action,a.open-file,[role=button]').forEach(el=>{
   if(el.id==='dashboard-module-close'||el.matches('.close,.modal-close,[data-close],.vm-close,[aria-label*=close i],[aria-label*=închide i]'))return;
+  if(el.matches('button.vmx-refresh-button')){
+   // Butonul de actualizare folosește exclusiv pictograma oficială aleasă pentru VALMEX.
+   el.querySelectorAll('svg').forEach(node=>{if(!node.classList.contains('vmx-refresh-icon'))node.remove();});
+   let refreshIcon=el.querySelector('svg.vmx-refresh-icon');
+   if(!refreshIcon){refreshIcon=document.createElementNS('http://www.w3.org/2000/svg','svg');refreshIcon.classList.add('vmx-refresh-icon');el.prepend(refreshIcon);}
+   refreshIcon.setAttribute('viewBox','0 0 24 24');refreshIcon.setAttribute('aria-hidden','true');refreshIcon.setAttribute('focusable','false');refreshIcon.innerHTML=icons.refresh;
+   el.querySelectorAll('.vmx-action-icon').forEach(node=>node.remove());
+   el.dataset.vmxIconDone='1';return;
+  }
   if(el.dataset.vmxIconDone||el.classList.contains('offer-menu-item')||el.querySelector('img,svg,.offer-social-icon'))return;
   const label=(el.getAttribute('aria-label')||el.innerText||el.textContent||'').trim();
   if(!label)return;
