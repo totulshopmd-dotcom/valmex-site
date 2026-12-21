@@ -336,6 +336,22 @@ function drainageEstimate(){return VALMEX_CALC.drainageEstimate(state);}
 function drainageSystem(){return VALMEX_CALC.drainageSystem(state,settings);}
 
 function setFixedMonths(value){state.months=Number(value);render()}
+function shouldAutoSkipStep(step){
+ const key=step?.key;
+ return (state.type!=='turnkey'&&['eaveCladding','woodIncluded','promotions'].includes(key))
+  ||(['masonryType','masonryData'].includes(key)&&state.masonry!=='yes')
+  ||(key==='slabData'&&state.slab!=='yes')
+  ||(key==='fronton'&&![2,3].includes(Number(state.slopes)))
+  ||(key==='frontonMaterial'&&state.fronton!=='yes')
+  ||(key==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))
+  ||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(key))
+  ||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(key))
+  ||(key==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0));
+}
+function canSkipStep(step){
+ if(!step||step.key==='confirm'||shouldAutoSkipStep(step))return false;
+ return ['buildingLevel','drainHeight','frontonData','clientAddress','extras','promotions'].includes(step.key);
+}
 function render(){
  if(!Number.isInteger(index)||index<0||index>=steps.length)index=0;
  // Afișează zona înainte de a calcula opțiunile, astfel încât o eroare să nu lase ecranul gol.
@@ -408,8 +424,8 @@ ${state.payment==='installments'?row('Total achitat de client',money(c.clientTot
  }
  if(stepOptions) document.querySelectorAll('.option').forEach(b=>b.onclick=()=>choose(b.dataset.value));
  $('back').disabled=index===0;$('continue').classList.toggle('hidden',!s.fields&&!s.input&&s.key!=='extras'&&s.key!=='promotions'&&!s.customMonths);
- $('skipStep').classList.toggle('hidden',s.key==='confirm');
- $('skipStep').onclick=()=>{if(!confirm('Treci peste această etapă fără să salvezi valorile introduse aici?'))return;advance()};
+ $('skipStep').classList.toggle('hidden',!canSkipStep(s));
+ $('skipStep').onclick=()=>{if(!canSkipStep(s))return;if(!confirm('Omite această etapă opțională? Valorile implicite vor fi păstrate.'))return;advance()};
  $('continue').disabled=false;
  // Reatașează handlerul standard la fiecare pas. Pasul „custom” îl suprascrie
  // temporar; fără resetare, handlerul vechi rămânea activ și bloca pașii următori.
@@ -430,9 +446,9 @@ function choose(v){
  if(k==='slopes'&&v==='custom'){alert('Configurația personalizată nu este disponibilă încă. Selectează 1, 2, 3 sau 4 ape.');return;}else if(k==='tile'&&v==='other'){state.tile='Model și culoare la alegerea clientului';}else if(k==='price'){state.price=Number(v)}else if(k==='months'){state.months=Number(v)}else if(k==='payer'){state.payer=v}else if(k==='beam'){state.beam=v }else if(k==='eaveCladding'){setPromotionAwareScopeChoice('eaveCladding','eave_cladding',v)}else if(k==='woodIncluded'){setPromotionAwareScopeChoice('woodIncluded','wood',v)}else if(k==='drainageRequired'){state.drainageRequired=v}else if(k==='masonry'){state.masonry=v}else if(k==='masonryType'){state.masonryType=v}else if(k==='fronton'){state.fronton=v}else if(k==='frontonMaterial'){state.frontonMaterial=v}else if(k==='slab'){state.slab=v}else if(k==='firstPaymentChoice'){state.hasAdvance=v==='yes';state.firstPayment=0}else if(k==='payment'){state.payment=v}else if(k==='pitch'){state.pitch=Number(v)}else if(k==='eave'){state.eave=Number(v)}else if(k==='type'){state.type=v}else if(k==='slopes'){state.slopes=Number(v)}else if(k==='tile'){state.tile=v}
  advance();
 }
-function advance(){history.push(index);index++;while(index<steps.length){const k=steps[index].key;if((state.type!=='turnkey'&&['eaveCladding','woodIncluded','promotions'].includes(k))||(['masonryType','masonryData'].includes(k)&&state.masonry!=='yes')||(k==='slabData'&&state.slab!=='yes')||(k==='fronton'&&![2,3].includes(Number(state.slopes)))||(k==='frontonMaterial'&&state.fronton!=='yes')||(k==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(k))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(k))||(k==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))){index++;continue;}break;}if(index>=steps.length)index=steps.length-1;render()}
+function advance(){history.push(index);index++;while(index<steps.length&&shouldAutoSkipStep(steps[index]))index++;if(index>=steps.length)index=steps.length-1;render()}
 function handleContinue(){const s=steps[index];if(s.key==='promotions'){syncPromotionScope();state.promotionSnapshot=[];state.promotionSnapshotVersion=0;advance();return;}if(s.customMonths){const selected=Number(state.months);if(!Number.isInteger(selected)||!([6,10].includes(selected)||(selected>=12&&selected<=60)))return alert('Alege o durată între 6 și 60 luni.');advance();return;}if(s.key==='extras'){collectExtraItems();for(let i=0;i<state.extraItems.length;i++){const it=state.extraItems[i];const n=it.price===''?0:Number(it.price);if(!Number.isFinite(n)||n<0)return alert('Verifică prețul poziției suplimentare '+(i+1)+'.');if(it.description&&!it.description.trim())return alert('Completează descrierea poziției suplimentare '+(i+1)+'.');if(!it.description&&n>0)return alert('Adaugă descrierea pentru poziția suplimentară '+(i+1)+'.');}state.extraItems=state.extraItems.filter(x=>x.description&&Number(x.price)>0).map(x=>({description:x.description,price:Number(x.price)}));advance();return;}if(s.fields){if(s.key==='masonryData'){if(state.masonryType==='custom'){collectMasonrySegments();for(let i=0;i<state.masonrySegments.length;i++){const seg=state.masonrySegments[i],length=Number(seg.length),height=Number(seg.heightCm);if(!Number.isFinite(length)||length<=0||!Number.isFinite(height)||height<=0)return alert('Introdu lungimea și înălțimea corectă pentru suprafața '+(i+1)+'.');}}else state.masonryHeightCm=Number($('masonryHeightCm').value);}for(const [k,label,type,required=true] of s.fields){const raw=$('f_'+k).value;const v=raw===''?0:Number(raw);if(!Number.isFinite(v)||v<0||(required&&v<=0)||(k==='length'&&v>100)||(k==='width'&&v>100)||(k==='slabThickness'&&v>100)||(k==='openingsArea'&&v>Math.max(0,Number(costs().masonryGrossArea)||0))||(k==='frontonOpeningsArea'&&v>Math.max(0,Number(costs().frontonGrossArea)||0)))return alert('Verifică valoarea: '+label+'.');state[k]=v;}}else if(s.input){const v=$('singleInput').value.trim();if(s.key==='clientName'&&!v)return alert('Introdu numele clientului.');if(s.key==='clientPhone'&&!/^[0-9]{8}$/.test(v))return alert('Introdu exact 8 cifre după +373.');if(s.key==='firstPayment'){const amount=Number(v||0),c=costs();if(!Number.isFinite(amount)||amount<=0||amount>c.sale)return alert('Avansul trebuie să fie mai mare decât 0 și nu poate depăși valoarea totală a lucrărilor.');state.firstPayment=amount;}else state[s.key]=s.key==='clientPhone'?'+373'+v:v;}advance()}
-$('back').onclick=()=>{if(index>0){do{index--;}while(index>0&&((state.type!=='turnkey'&&['eaveCladding','woodProvided','drainageRequired'].includes(steps[index].key))||(['masonryType','masonryData'].includes(steps[index].key)&&state.masonry!=='yes')||(steps[index].key==='slabData'&&state.slab!=='yes')||(steps[index].key==='fronton'&&![2,3].includes(Number(state.slopes)))||(steps[index].key==='frontonMaterial'&&state.fronton!=='yes')||(steps[index].key==='frontonData'&&(state.fronton!=='yes'||state.frontonMaterial!=='masonry'))||(steps[index].key==='firstPayment'&&!state.hasAdvance&&!(Number(state.firstPayment)>0))||(state.payment==='cash'&&['months','payer','firstPaymentChoice','firstPayment'].includes(steps[index].key))||(offerProjects.length>0&&['clientName','clientPhone','clientAddress','payment','months','payer'].includes(steps[index].key))));render()}};
+$('back').onclick=()=>{if(index>0){do{index--;}while(index>0&&shouldAutoSkipStep(steps[index]));render()}};
 $('quit').onclick=()=>{if(confirm('Renunți la această ofertare? Datele introduse vor fi resetate.')){location.reload()}};
 async function finalView(){
  try{await loadCentralMaterialCatalog(true);}catch(error){alert('Nu am putut actualiza prețurile centrale: '+(error.message||error));return;}
@@ -851,7 +867,7 @@ let crmDb=null, crmSaveResult=null, crmPdfUploaded=false, crmSaveBusy=false, crm
 let crmDocumentStatus={client:false,presentation:false,internal:false};
 function crmStorage(){return localStorage.getItem(CRM_STORAGE_KEY)?localStorage:(sessionStorage.getItem(CRM_STORAGE_KEY)?sessionStorage:localStorage)}
 function crmClient(){const storage=crmStorage();if(!storage)return null;return window.supabase.createClient(CRM_SUPABASE_URL,CRM_SUPABASE_KEY,{auth:{storage,storageKey:CRM_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
-let crmAccess={admin:false,calculator:false,materials:false,internalCosts:false,internalProfit:false,ready:false};
+let crmAccess={admin:false,calculator:false,materials:false,documentsView:false,clientPdf:false,internalCosts:false,internalProfit:false,ready:false};
 async function initializeCrmAccess(){
  if(!crmDb)crmDb=crmClient();
  if(!crmDb)throw new Error('Sesiunea CRM nu a fost găsită. Autentifică-te pentru a utiliza calculatorul.');
@@ -860,13 +876,15 @@ async function initializeCrmAccess(){
  const {data:profile,error:profileError}=await crmDb.from('profiles').select('id,role,active').eq('id',session.user.id).maybeSingle();
  if(profileError||!profile||profile.active!==true)throw new Error('Contul CRM nu este activ.');
  crmAccess.admin=profile.role==='administrator';
- if(crmAccess.admin){crmAccess.calculator=true;crmAccess.materials=true;crmAccess.internalCosts=true;crmAccess.internalProfit=true;}
+ if(crmAccess.admin){crmAccess.calculator=true;crmAccess.materials=true;crmAccess.documentsView=true;crmAccess.clientPdf=true;crmAccess.internalCosts=true;crmAccess.internalProfit=true;}
  else{
   const {data:permissions,error:permissionError}=await crmDb.from('employee_permissions').select('permission_key').eq('employee_id',session.user.id).eq('granted',true);
   if(permissionError)throw new Error('Nu s-au putut verifica permisiunile contului.');
   const keys=new Set((permissions||[]).map(x=>x.permission_key));
   crmAccess.calculator=keys.has('calculator.access');
   crmAccess.materials=keys.has('materials.view');
+  crmAccess.documentsView=keys.has('documents.view')||keys.has('quotes.internal_costs');
+  crmAccess.clientPdf=keys.has('quotes.pdf_client');
   crmAccess.internalCosts=keys.has('quotes.internal_costs');
   crmAccess.internalProfit=keys.has('quotes.internal_profit');
  }
