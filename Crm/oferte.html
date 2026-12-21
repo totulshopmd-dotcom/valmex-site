@@ -455,7 +455,60 @@ async function printOfferDocument(q,kind){
   }
   const safeTitle=(kind==='internal'?'Calcul intern - CONFIDENTIAL':'Oferta client')+' - '+(q.quotation_code||'VALMEX');
   tab.document.open();
-  tab.document.write('<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title><style>html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif}#status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#333;font-size:15px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><div id="status">Se pregătește imprimarea…</div><iframe id="pdf" title="Document PDF"></iframe><script>const frame=document.getElementById("pdf");frame.onload=()=>{document.getElementById("status").style.display="none";setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){document.getElementById("status").style.display="flex";document.getElementById("status").textContent="PDF-ul este deschis. Folosește meniul browserului pentru Imprimare."}},900)};frame.src="__PDF_URL__";<\/script></body></html>'.replace('__PDF_URL__',url));
+  tab.document.write('<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title><style>html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif}#status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#333;font-size:15px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><div id="status">Se pregătește imprimarea…</div><iframe id="pdf" title="Document PDF"></iframe><script>const frame=document.getElementById("pdf");frame.onload=()=>{document.getElementById("status").style.display="none";setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){document.getElementById("status").style.display="flex";document.getElementById("status").textContent="PDF-ul este deschis. Folosește meniul browserului pentru Imprimare."}},900)};frame.src="__PDF_URL__";<\/script>
+<style id="offer-archive-actions-aligned">
+/* Arhivare ofertă: acțiuni verticale, egale și ordonate după importanță. */
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-auto-flow:row!important;
+ gap:9px!important;
+ width:100%!important;
+ margin-top:24px!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:48px!important;
+ margin:0!important;
+ padding:11px 16px!important;
+ box-sizing:border-box!important;
+ border-radius:11px!important;
+ font:700 14px/1.25 Arial,sans-serif!important;
+ white-space:normal!important;
+ text-align:center!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-continue{
+ order:1!important;
+ background:#e30613!important;
+ border:1px solid #e30613!important;
+ color:#fff!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-client{
+ order:2!important;
+ background:#fff5f5!important;
+ border:1px solid #efb8bd!important;
+ color:#b42318!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions .offer-confirm-cancel{
+ order:3!important;
+ background:#f3f5f8!important;
+ border:1px solid #e6e9ee!important;
+ color:#344054!important;
+}
+body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button:focus-visible{
+ outline:3px solid rgba(227,6,19,.22)!important;
+ outline-offset:2px!important;
+}
+@media(max-width:480px){
+ body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions{gap:8px!important;margin-top:20px!important}
+ body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button{min-height:46px!important;font-size:13px!important;padding:10px 12px!important}
+}
+</style>
+</body></html>'.replace('__PDF_URL__',url));
   tab.document.close();
   setTimeout(()=>URL.revokeObjectURL(url),180000);
  }catch(error){tab.close();alert(error.message||String(error));}
@@ -700,17 +753,19 @@ function showOfferArchiveChoice(q,stats){
   const note=document.createElement('div');note.className='offer-confirm-note';
   note.textContent='Alte oferte active: '+stats.otherOffers+' · Proiecte active: '+stats.projects+' · Documente asociate: '+stats.documents+' · Contracte: '+stats.contracts+' · Reamintiri: '+stats.reminders;
   const actions=document.createElement('div');actions.className='offer-confirm-actions';
-  const cancel=document.createElement('button');cancel.className='offer-confirm-cancel';cancel.textContent='Anulează';
-  const only=document.createElement('button');only.className='offer-confirm-continue';only.textContent='Arhivează doar oferta';
+  const only=document.createElement('button');only.type='button';only.className='offer-confirm-continue';only.textContent='Arhivează doar oferta';
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='offer-confirm-cancel';cancel.textContent='Anulează';
   const finish=value=>{overlay.remove();resolve(value)};
-  cancel.addEventListener('click',()=>finish(null));
   only.addEventListener('click',()=>finish('offer'));
-  actions.append(cancel,only);
   if(stats.otherOffers===0){
-   const both=document.createElement('button');both.className='offer-confirm-continue';both.style.background='#25292f';both.textContent='Arhivează și clientul + proiectele';
-   both.addEventListener('click',()=>finish('client'));actions.appendChild(both);
+   const both=document.createElement('button');both.type='button';both.className='offer-confirm-client';both.textContent='Arhivează clientul și proiectele';
+   both.addEventListener('click',()=>finish('client'));
+   actions.append(only,both,cancel);
    message.textContent+=' Nu există alte oferte active pentru acest client. Poți arhiva și clientul împreună cu proiectele sale active.';
+  }else{
+   actions.append(only,cancel);
   }
+  cancel.addEventListener('click',()=>finish(null));
   panel.append(icon,kicker,title,message,note,actions);overlay.appendChild(panel);
   overlay.addEventListener('click',e=>{if(e.target===overlay)finish(null)});
   document.body.appendChild(overlay);
