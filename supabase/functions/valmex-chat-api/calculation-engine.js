@@ -104,6 +104,138 @@
     return { rafters, counter, battens, total: rafters + counter + battens,
       rafterLengthTotal, counterLengthTotal, battenLengthTotal };
   }
+
+  // Suprafața închiderii metalice inferioare a șandramei.
+  // Lățimea șandramei rămâne măsurată orizontal, conform geometriei din calculator.
+  function eaveCladdingArea(state) {
+    // Formula de măsurare aprobată: adâncimea șandramei este proiecția orizontală,
+    // iar lungimile se raportează la dimensiunile casei, nu la amprenta extinsă a învelitorii.
+    const depth = Math.max(0, Number(state.eave) || 0);
+    const sideA = Math.max(0, Number(state.length) || 0);
+    const sideB = Math.max(0, Number(state.width) || 0);
+    const pitch = Number(state.pitch) * Math.PI / 180;
+    if (depth <= 0 || sideA <= 0 || sideB <= 0 ||
+        !Number.isFinite(pitch) || pitch < 0 || pitch >= Math.PI / 2) return 0;
+    const L = Math.max(sideA, sideB);
+    const W = Math.min(sideA, sideB);
+    const inclinedSide = (W / 2) / Math.cos(pitch);
+    const slopes = Number(state.slopes);
+    let edgeLength = 0;
+    if (slopes === 2) edgeLength = 2 * L + 4 * inclinedSide;
+    else if (slopes === 3) edgeLength = 2 * L + 2 * inclinedSide + W;
+    else if (slopes === 4 || slopes === 1) edgeLength = 2 * L + 2 * W;
+    return Math.max(0, depth * edgeLength);
+  }
+
+  function packCatalogLengths(length, availableLengths) {
+    const target = Math.max(0, Number(length) || 0);
+    if (target <= 0) return { counts: {}, pieces: 0, covered: 0 };
+    const sizes = [...availableLengths].sort((a, b) => b - a);
+    const maxCounts = sizes.map(size => Math.ceil(target / size) + 1);
+    let best = null;
+    function search(index, counts, covered, pieces) {
+      if (index === sizes.length) {
+        if (covered + 1e-8 < target) return;
+        const candidate = { counts: { ...counts }, pieces, covered };
+        const waste = covered - target;
+        if (!best || pieces < best.pieces ||
+            (pieces === best.pieces && waste < best.covered - target - 1e-8) ||
+            (pieces === best.pieces && Math.abs(waste - (best.covered - target)) < 1e-8 &&
+             (counts[sizes[0]] || 0) > (best.counts[sizes[0]] || 0))) best = candidate;
+        return;
+      }
+      const size = sizes[index];
+      for (let count = 0; count <= maxCounts[index]; count++) {
+        if (best && pieces + count > best.pieces) break;
+        counts[size] = count;
+        search(index + 1, counts, covered + count * size, pieces + count);
+      }
+    }
+    search(0, {}, 0, 0);
+    return best || { counts: {}, pieces: 0, covered: 0 };
+  }
+
+  function drainageEstimate(state) {
+    const g = roofGeometry(state);
+    if (!g) return { gutter: 0, gutterRuns: [], ridge: 0, downpipes: 0,
+      downpipeLength: 0, hooks: 0, collars: 0, corners: 0, endCaps: 0 };
+    const slopes = Number(state.slopes);
+    const gutterRuns = slopes === 4 ? [g.L, g.L, g.W, g.W] :
+      slopes === 3 ? [g.L, g.L, g.W] :
+      slopes === 1 ? [g.L] : [g.L, g.L];
+    const gutter = gutterRuns.reduce((sum, value) => sum + value, 0);
+    const ridge = slopes === 4 ? Math.max(0, g.L - g.W) :
+      slopes === 3 ? Math.max(0, g.L - g.W / 2) :
+      slopes === 1 ? 0 : g.ridgeLength;
+    const downpipes = Math.max(2, Math.ceil(gutter / 12));
+    const downpipeLength = downpipes * Math.max(0, Number(state.drainHeight) || 0);
+    return {
+      gutter, gutterRuns, ridge, downpipes, downpipeLength,
+      hooks: Math.ceil(gutter / 0.6),
+      collars: Math.ceil(downpipeLength / 2),
+      corners: slopes === 4 ? 4 : slopes === 3 ? 2 : 0,
+      endCaps: slopes === 4 ? 0 : slopes === 3 ? 2 : slopes === 2 ? 4 : 2
+    };
+  }
+
+  function drainageSystem(state, settings) {
+    const estimate = drainageEstimate(state);
+    const catalog = settings.materialCatalog || {};
+    const items = [];
+    const add = (key, quantity, detail) => {
+      const qty = Math.max(0, Number(quantity) || 0);
+      if (!qty) return;
+      const material = catalog[key] || {};
+      const clientUnitPrice = Math.max(0, Number(material.client_price) || 0);
+      const internalUnitPrice = Math.max(0, Number(material.internal_price) || 0);
+      items.push({
+        key, name: material.material_name || key, unit: material.unit || "buc",
+        quantity: qty, clientUnitPrice, internalUnitPrice,
+        clientTotal: qty * clientUnitPrice, internalTotal: qty * internalUnitPrice,
+        detail: detail || ""
+      });
+    };
+    const gutterPieces = { 2: 0, 3: 0, 4: 0 };
+    let gutterConnectors = 0;
+    for (const run of estimate.gutterRuns) {
+      const packed = packCatalogLengths(run, [4, 3, 2]);
+      gutterPieces[2] += packed.counts[2] || 0;
+      gutterPieces[3] += packed.counts[3] || 0;
+      gutterPieces[4] += packed.counts[4] || 0;
+      gutterConnectors += Math.max(0, packed.pieces - 1);
+    }
+    add("gutter_jb4000", gutterPieces[4], "Jgheab 4 m; repartizare estimativă pe fiecare latură");
+    add("gutter_jb3000", gutterPieces[3], "Jgheab 3 m; repartizare estimativă pe fiecare latură");
+    add("gutter_jb2000", gutterPieces[2], "Jgheab 2 m; repartizare estimativă pe fiecare latură");
+    add("gutter_cj", gutterConnectors, "Colier de îmbinare pentru fiecare legătură între segmentele de jgheab");
+    add("gutter_ke90", estimate.corners, "Colțuri exterioare de 90° estimate după configurația acoperișului");
+    add("gutter_ob", estimate.endCaps, "Capete libere ale liniilor de jgheab");
+    add("gutter_kr70", estimate.hooks, "Cârlig KR-70; pas estimativ de 60 cm");
+    add("gutter_gl", estimate.downpipes, "Guler / racord pentru fiecare burlan");
+    add("gutter_cs87", estimate.downpipes, "Cot superior pentru fiecare burlan");
+    add("gutter_ci87", estimate.downpipes, "Cot inferior pentru fiecare burlan");
+
+    const pipePieces = { 1: 0, 2: 0, 3: 0 };
+    let pipeConnectors = 0;
+    const pipeLength = Math.max(0, Number(state.drainHeight) || 0);
+    for (let i = 0; i < estimate.downpipes; i++) {
+      const packed = packCatalogLengths(pipeLength, [3, 2, 1]);
+      pipePieces[1] += packed.counts[1] || 0;
+      pipePieces[2] += packed.counts[2] || 0;
+      pipePieces[3] += packed.counts[3] || 0;
+      pipeConnectors += Math.max(0, packed.pieces - 1);
+    }
+    add("gutter_bu873000", pipePieces[3], "Burlan 3 m; tăiere la înălțimea necesară");
+    add("gutter_bu872000", pipePieces[2], "Burlan 2 m; tăiere la înălțimea necesară");
+    add("gutter_bu871000", pipePieces[1], "Burlan 1 m; completare până la înălțimea necesară");
+    add("gutter_ct87", pipeConnectors, "Cuplaje între segmentele de burlan");
+    add("gutter_btp87", estimate.collars, "Brățară de fixare la fiecare aproximativ 2 m");
+
+    const clientTotal = items.reduce((sum, item) => sum + item.clientTotal, 0);
+    const internalTotal = items.reduce((sum, item) => sum + item.internalTotal, 0);
+    return { ...estimate, items, clientTotal, internalTotal };
+  }
+
   function commissions(state, settings) {
     const months = Number(state.months) || 0;
     const key = months <= 6 ? 6 : months <= 10 ? 10 : 12;
@@ -117,6 +249,24 @@
     const labor = roofIncluded ? A * settings.laborCost : (state.type === "install" ? A * settings.laborCost : 0);
     const consumables = roofIncluded ? settings.consumables : 0;
     const woodCost = roofIncluded ? woodVol.total * settings.woodCostPerM3 : 0;
+    const scopeOptionsActive = Number(state.scopeOptionsVersion) >= 2;
+    const revisedScopeOptions = Number(state.scopeOptionsVersion) >= 3;
+    const woodExcluded = revisedScopeOptions ? state.woodIncluded === "no" : state.woodProvided === "yes";
+    // În versiunea nouă, deducerea șandramei include materialul la preț comercial
+    // din catalog și manopera client configurată central. Suprafața nu se adaugă la m² acoperiș.
+    const soffitMaterialClientPrice = Math.max(0, Number(settings.materialCatalog?.tile_cost?.client_price) || 0);
+    const soffitLaborClientPrice = Math.max(0, Number(settings.laborSalePerM2) || 0);
+    const soffitClientRate = soffitMaterialClientPrice + soffitLaborClientPrice;
+    const soffitArea = scopeOptionsActive && roofIncluded ? eaveCladdingArea(state) : 0;
+    const soffitIncluded = scopeOptionsActive && roofIncluded && state.eaveCladding === "yes";
+    const soffitMaterialCost = soffitIncluded ? soffitArea * Number(settings.tileCost || 0) : 0;
+    const soffitLaborCost = soffitIncluded ? soffitArea * Number(settings.laborCost || 0) : 0;
+    const soffitDeduction = scopeOptionsActive && roofIncluded && state.eaveCladding === "no"
+      ? soffitArea * (revisedScopeOptions ? soffitClientRate : Number(settings.tileCost || 0)) : 0;
+    const woodDeduction = scopeOptionsActive && roofIncluded && woodExcluded ? woodCost : 0;
+    const drainage = scopeOptionsActive && roofIncluded ? drainageSystem(state, settings) : { items: [], clientTotal: 0, internalTotal: 0 };
+    const drainageDeduction = scopeOptionsActive && roofIncluded && !revisedScopeOptions && state.drainageRequired === "no" ? drainage.clientTotal : 0;
+    const drainageInternalCost = scopeOptionsActive && roofIncluded && (revisedScopeOptions || state.drainageRequired === "yes") ? drainage.internalTotal : 0;
     const beamPerimeter = 2 * (Number(state.length) + Number(state.width));
     const beamVol = state.beam === "yes" ? beamPerimeter * state.beamWidth * state.beamHeight : 0;
     const beamCost = beamVol * settings.beamCostPerM3, roofSale = A * Number(state.price);
@@ -161,12 +311,15 @@
     const slabCost = state.slab === "yes" ? concreteCost + slabExtras : 0;
     const baseWorkSale = state.type === "turnkey" ? roofSale : (state.type === "install" ? A * Number(state.price || 0) : A * Number(state.price || 0));
     const extraTotal = (Array.isArray(state.extraItems) ? state.extraItems : []).reduce((sum, it) => sum + Math.max(0, Number(it.price) || 0), 0);
-    const sale = baseWorkSale + frontonSheetSale + frontonMasonryCost + beamCost + masonryCost + slabCost + extraTotal;
+    const grossSale = baseWorkSale + frontonSheetSale + frontonMasonryCost + beamCost + masonryCost + slabCost + extraTotal;
+    const totalDeductions = soffitDeduction + woodDeduction + drainageDeduction;
+    const sale = Math.max(0, grossSale - totalDeductions);
     const firstPayment = state.payment === "installments" ? Math.max(0, Number(state.firstPayment) || 0) : 0;
     const financedPrincipal = Math.max(0, sale - firstPayment);
     const commission = state.payment === "installments" ? financedPrincipal * commissions(state, settings) / 100 : 0;
+    const woodCostIncluded = roofIncluded && (!scopeOptionsActive || !woodExcluded) ? woodCost : 0;
     const known = tile + accessories + (roofIncluded ? labor : state.type === "install" ? A * settings.laborCost : 0) +
-      consumables + woodCost + beamCost + blockCost + masonryLaborCost + frontonSheetMaterialCost + frontonSheetAccessoriesCost + frontonSheetLaborCost + frontonBlockCost + frontonMasonryLaborCost + concreteCost + slabExtras +
+      consumables + woodCostIncluded + soffitMaterialCost + soffitLaborCost + drainageInternalCost + beamCost + blockCost + masonryLaborCost + frontonSheetMaterialCost + frontonSheetAccessoriesCost + frontonSheetLaborCost + frontonBlockCost + frontonMasonryLaborCost + concreteCost + slabExtras +
       (state.payer === "valmex" ? commission : 0);
     const clientTotal = sale + (state.payment === "installments" && state.payer === "client" ? commission : 0);
     const financedBalance = Math.max(0, clientTotal - firstPayment);
@@ -174,7 +327,9 @@
       Math.floor((financedBalance / Number(state.months)) * 100) / 100 : 0;
     const lastMonthly = state.payment === "installments" ?
       Math.round((financedBalance - monthlyBase * (Number(state.months) - 1)) * 100) / 100 : 0;
-    return { A, roofSale, sale, extraTotal, tile, accessories, labor, consumables, woodVol, woodCost,
+    return { A, roofSale, grossSale, sale, extraTotal, totalDeductions, tile, accessories, labor, consumables, woodVol, woodCost,
+      soffitArea, soffitMaterialCost, soffitLaborCost, soffitMaterialClientPrice, soffitLaborClientPrice, soffitClientRate,
+      soffitDeduction, woodDeduction, drainageDeduction, drainageInternalCost, drainage,
       beamVol, beamCost, commission, known, clientTotal, remaining: sale - known, beamPerimeter,
       masonryPerimeter, masonryGrossArea, masonryArea, masonryVolume, theoreticalBlocks, blockCount,
       blockCost, masonryLaborCost, masonryCost, frontonGrossArea, frontonArea, frontonSheetArea, frontonSheetSale,
@@ -183,5 +338,5 @@
       slabArea, slabVolume, concreteCost, slabExtras,
       slabCost, firstPayment, financedBalance, monthlyBase, lastMonthly };
   }
-  root.VALMEX_CALC = Object.freeze({ roofGeometry, geometricArea, area, wood, commissions, costs });
+  root.VALMEX_CALC = Object.freeze({ roofGeometry, geometricArea, area, wood, eaveCladdingArea, drainageEstimate, drainageSystem, commissions, costs });
 })(globalThis);
