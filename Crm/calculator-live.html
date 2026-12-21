@@ -960,8 +960,8 @@ async function makePrintdocBlob(){
    sheet.querySelectorAll('table').forEach(table=>{
     table.style.setProperty('width','100%','important');
     table.style.setProperty('table-layout','fixed','important');
-    table.style.setProperty('font-size','9.5px','important');
-    table.style.setProperty('line-height','1.15','important');
+    table.style.setProperty('font-size','9px','important');
+    table.style.setProperty('line-height','1.1','important');
     const oldCols=table.querySelector('colgroup');
     if(oldCols)oldCols.remove();
     const colgroup=document.createElement('colgroup');
@@ -972,8 +972,8 @@ async function makePrintdocBlob(){
     });
     table.insertBefore(colgroup,table.firstChild);
     table.querySelectorAll('th,td').forEach(cell=>{
-     cell.style.setProperty('padding','4px 5px','important');
-     cell.style.setProperty('line-height','1.15','important');
+     cell.style.setProperty('padding','2px 4px','important');
+     cell.style.setProperty('line-height','1.1','important');
      cell.style.setProperty('overflow-wrap','anywhere','important');
      cell.style.setProperty('vertical-align','top','important');
     });
@@ -983,9 +983,13 @@ async function makePrintdocBlob(){
     });
     const note=table.nextElementSibling;
     if(note&&note.tagName==='P'){
-     note.style.setProperty('font-size','9px','important');
+     note.style.setProperty('font-size','8.5px','important');
      note.style.setProperty('line-height','1.2','important');
-     note.style.setProperty('margin','7px 0 0','important');
+     note.style.setProperty('margin','5px 0 0','important');
+     note.style.setProperty('display','block','important');
+     note.style.setProperty('height','auto','important');
+     note.style.setProperty('max-height','none','important');
+     note.style.setProperty('overflow','visible','important');
      note.style.setProperty('overflow-wrap','anywhere','important');
     }
    });
@@ -1245,7 +1249,7 @@ function archivedInternalHtml(record,quote){
  cost('Cost planșeu',c.slabCost);cost('Comision finanțare',c.commission);cost('Cheltuieli cunoscute',c.known);
  if(crmAccess.internalProfit)cost('Diferență înainte de alte cheltuieli',c.remaining);
  const note='Document generat din valorile salvate în arhiva Calculatorului Live. Calculul nu a fost refăcut cu tarifele actuale.';
- return '<section class="pdf-sheet">'+window.VALMEX_PDF_BRAND_HEADER()+'<div style="display:flex;justify-content:flex-end;align-items:center;margin:0 0 4mm"><strong style="color:#e30613">DOCUMENT INTERN · CONFIDENȚIAL</strong></div><h1 style="text-align:center;margin:18px 0 8px">CALCUL INTERN VALMEX</h1><p><strong>Oferta CRM:</strong> '+esc(quote.quotation_code||'')+'</p><p><strong>Client:</strong> '+esc(s.clientName||'—')+' · '+esc(s.clientPhone||'—')+'</p><div class="summary">'+rows.join('')+'</div><h2>Structura costurilor salvate</h2><div class="summary">'+costs.join('')+'</div><p style="margin-top:18px;padding:10px;border-left:3px solid #e30613;background:#f7f7f7">'+note+'</p><p style="margin-top:24px"><strong>VALMEX</strong> · www.valmex.md · +373 780 26212</p></section>';
+ return '<section class="pdf-sheet">'+window.VALMEX_PDF_BRAND_HEADER()+'<div style="display:flex;justify-content:flex-end;align-items:center;margin:0 0 4mm"><strong style="color:#e30613">DOCUMENT INTERN · CONFIDENȚIAL</strong></div><h1 style="text-align:center;margin:18px 0 8px">CALCUL INTERN VALMEX</h1><p><strong>Oferta CRM:</strong> '+esc(quote.quotation_code||'')+'</p><p><strong>Client:</strong> '+esc(s.clientName||'—')+' · '+esc(s.clientPhone||'—')+'</p><div class="summary">'+rows.join('')+'</div><h2>Structura costurilor salvate</h2><div class="summary">'+costs.join('')+'</div><p style="margin-top:18px;padding:10px;border-left:3px solid #e30613;background:#f7f7f7">'+note+'</p></section>';
 }
 async function createArchivedInternalPdfBlob(record,quote){
  $('printdoc').innerHTML=archivedInternalHtml(record,quote);
@@ -1374,7 +1378,7 @@ async function makeSinglePdf(kind,shouldPrint=true){
    ].filter(Boolean);
    if(scopeNotes.length)body+='<div style="margin-top:12px;padding:10px 12px;border-left:3px solid #e30613;background:#f7f7f7"><strong>Lucrări și materiale stabilite cu beneficiarul</strong><ul style="margin:6px 0 0;padding-left:18px">'+scopeNotes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
   }
-  body+='<p style="margin-top:22px;padding-top:8px;border-top:1px solid #e5e7eb;font-size:10px;color:#686868">VALMEX · www.valmex.md · +373 780 26212 · Valmex.md@gmail.com</p>';
+  // Datele de contact sunt deja în antetul și subsolul comun VALMEX; nu le repetăm în corpul ofertei.
  $('printdoc').innerHTML=shouldPrint?'<section class="pdf-sheet single-pdf-sheet">'+body+'</section>':body;
  // Logo-ul folosește același reper A4 de 10 mm pe toate paginile.
  if(shouldPrint){
