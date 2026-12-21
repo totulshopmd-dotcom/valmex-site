@@ -167,6 +167,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 </footer>
 </div>
 <script src="../supabase/functions/valmex-chat-api/calculation-engine.js?v=20261221-promotional-gifts-pdf-fix1"></script>
+<script src="client-match.js?v=20261221-client-match1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const SETTINGS_KEY='valmex_live_settings_v2';
@@ -1324,6 +1325,14 @@ async function addToCrm(){
   }
   payload.p_items=allItems;
   if(!payload.p_items.length)throw new Error('Oferta comună nu conține poziții pentru CRM.');
+  if(!crmSaveResult?.success){
+   if(!window.VALMEX_CLIENT_MATCH)throw new Error('Verificarea clienților existenți nu este disponibilă. Reîncarcă Calculator LIVE.');
+   const clientMatch=await window.VALMEX_CLIENT_MATCH.resolve(crmDb,payload.p_client);
+   if(clientMatch.action==='error')throw clientMatch.error;
+   if(clientMatch.action==='cancel'){crmFeedback('Salvarea ofertei a fost anulată. Nu s-a creat nicio înregistrare.');return;}
+   if(clientMatch.action==='existing')payload.p_client.existing_client_id=clientMatch.client.id;
+   else if(clientMatch.forceNew)payload.p_client.force_create_new=true;
+  }
   const requestDraftKey=crmSaveDraftKey||crmLiveOfferFingerprint(session.user.id,payload);
   crmSaveDraftKey=requestDraftKey;
   crmCurrentUserId=session.user.id;
