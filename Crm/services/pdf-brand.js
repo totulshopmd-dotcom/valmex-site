@@ -173,7 +173,12 @@
     const holder = document.createElement("div");
     holder.style.cssText = "position:fixed;left:0;top:0;width:794px;max-width:794px;margin:0;padding:0;background:#fff;color:#202124;z-index:2147483646;pointer-events:none;overflow:visible";
     const clone = source.cloneNode(true);
+    clone.classList.add("pdf-sheet");
     clone.querySelectorAll("[data-valmex-pdf-brand],footer").forEach(function (node) { node.remove(); });
+    clone.querySelectorAll("article").forEach(function (article) {
+      article.style.minHeight = "0"; article.style.height = "auto"; article.style.maxHeight = "none";
+      article.style.paddingTop = "0"; article.style.overflow = "visible";
+    });
     clone.style.boxSizing = "border-box";
     clone.style.width = "794px"; clone.style.maxWidth = "794px";
     clone.style.height = "auto"; clone.style.minHeight = "0"; clone.style.maxHeight = "none";
