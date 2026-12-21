@@ -1088,10 +1088,12 @@ function visualRoofProfile(tile){
   referenceOnly:true
  };
 }
-async function makeVisualPresentationPdfBlob(){
+async function makeVisualPresentationPdfBlob(quotationCodeOverride){
  const original=JSON.parse(JSON.stringify(state));
  const projects=Array.isArray(offerProjects)&&offerProjects.length?offerProjects.map(x=>JSON.parse(JSON.stringify(x))):[original];
  const houseImage='/images/acoperisuri/Acoperis-finisat2.png';
+ const presentationCode=safePdfNamePart(quotationCodeOverride||currentQuotationCode());
+ const presentationDate=new Date().toLocaleDateString('ro-RO');
  const sections=[];
  try{
   for(let i=0;i<projects.length;i++){
@@ -1114,7 +1116,7 @@ async function makeVisualPresentationPdfBlob(){
       '<div><div style="font-size:10px;letter-spacing:2px;font-weight:800;color:#e30613">PREZENTARE VIZUALĂ VALMEX</div>'+
       '<h1 style="margin:6px 0 0;font-size:25px;line-height:1.15;font-weight:800;color:#171717">Propunere pentru acoperiș</h1>'+
       '<div style="margin-top:5px;font-size:11px;color:#68717c">Proiect '+(i+1)+' · '+esc(client)+'</div></div>'+
-      '<div style="text-align:right;white-space:nowrap;font-size:10px;color:#68717c">VALMEX.MD<br/>Acoperișuri · Fațade · Lucrări exterioare</div>'+
+      '<div style="text-align:right;white-space:nowrap;font-size:10px;color:#68717c">VALMEX.MD'+(presentationCode?'<br/>Oferta '+esc(presentationCode):'')+'<br/>'+esc(presentationDate)+'</div>'+
      '</div>'+
      '<div style="margin:0 0 6px;font-size:11px;color:#68717c;font-weight:700;letter-spacing:.8px">IMAGINE DE REFERINȚĂ · ACOPERIȘ DIN ȚIGLĂ METALICĂ</div>'+
      '<div style="width:100%;height:275px;overflow:hidden;border-radius:10px;background:#f1f2f4;border:1px solid #e1e4e8">'+
@@ -1368,9 +1370,12 @@ async function addToCrm(){
   try{combinedPdf=await makeClientPdfBlob();}
   catch(pdfError){console.warn('VALMEX PDF with final quotation code could not be regenerated; preflight PDF retained:',pdfError);}
   await uploadClientPdf(result,combinedPdf);
+  let finalVisualPresentationPdf=visualPresentationPdf;
+  try{finalVisualPresentationPdf=await makeVisualPresentationPdfBlob(result.quotation_code);}
+  catch(presentationRenderError){console.warn('VALMEX visual presentation could not be regenerated with the final offer code; preflight PDF retained:',presentationRenderError);}
   let visualPresentationUploaded=false,visualPresentationError='';
   try{
-   await uploadVisualPresentationPdf(result,visualPresentationPdf,original.clientName);
+   await uploadVisualPresentationPdf(result,finalVisualPresentationPdf,original.clientName);
    visualPresentationUploaded=true;
   }catch(presentationError){
    visualPresentationError=presentationError?.message||String(presentationError);
@@ -1394,7 +1399,7 @@ async function addToCrm(){
     retryPresentation.disabled=true;
     retryPresentation.textContent='Se generează prezentarea…';
     try{
-     const retryPdf=await makeVisualPresentationPdfBlob();
+     const retryPdf=await makeVisualPresentationPdfBlob(result.quotation_code);
      await uploadVisualPresentationPdf(result,retryPdf,original.clientName);
      crmSaveResult.visualPdfUploaded=true;crmSaveResult.visualPdfError='';
      retryPresentation.textContent='Prezentare vizuală arhivată';
