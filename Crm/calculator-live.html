@@ -1068,6 +1068,93 @@ async function makePdfBlob(kind='client'){
  return makePrintdocBlob();
 }
 async function makeClientPdfBlob(){return makePdfBlob('client');}
+const VALMEX_VISUAL_ROOF_PROFILES=[
+ {match:/kvadro/i,name:'Kvadro',image:'/images/acoperisuri/Kvadro_7024.png'},
+ {match:/dakia/i,name:'Dakia',image:'/images/acoperisuri/Dakia_7024_0.png'},
+ {match:/melano/i,name:'Melano',image:'/images/acoperisuri/Melano_7024.png'},
+ {match:/lider/i,name:'Lider',image:'/images/acoperisuri/Lider_7024_0.png'},
+ {match:/florentia|floren.tia/i,name:'Florenția',image:'/images/acoperisuri/Florentia_7024_0.png'},
+ {match:/karelia/i,name:'Karelia',image:'/images/acoperisuri/Karelia_7024_0.png'}
+];
+function visualRoofProfile(tile){
+ const value=String(tile||'').trim();
+ const found=VALMEX_VISUAL_ROOF_PROFILES.find(profile=>profile.match.test(value));
+ if(found)return {...found,label:value,referenceOnly:false};
+ return {
+  name:value&&value.toLowerCase()!=='other'?value:'Modelul urmează să fie confirmat',
+  label:value&&value.toLowerCase()!=='other'?value:'Modelul urmează să fie confirmat',
+  image:'/images/acoperisuri/Germania-Simetric-Plus-Detalii-5.jpg',
+  referenceOnly:true
+ };
+}
+async function makeVisualPresentationPdfBlob(){
+ const original=JSON.parse(JSON.stringify(state));
+ const projects=Array.isArray(offerProjects)&&offerProjects.length?offerProjects.map(x=>JSON.parse(JSON.stringify(x))):[original];
+ const houseImage='/images/acoperisuri/Acoperis-finisat2.png';
+ const sections=[];
+ try{
+  for(let i=0;i<projects.length;i++){
+   Object.assign(state,stateDefaults(),projects[i]);
+   const profile=visualRoofProfile(state.tile);
+   const c=costs();
+   const client=safePdfNamePart(state.clientName)||'Beneficiar';
+   const dimensions=(Number(state.length)||0)+' × '+(Number(state.width)||0)+' m';
+   const slopeNames={1:'1 apă',2:'2 ape',3:'3 ape',4:'4 ape'};
+   const configuration=(slopeNames[Number(state.slopes)]||'Configurație')+' · '+fmt(state.pitch)+'° · șandrama '+Math.round((Number(state.eave)||0)*100)+' cm';
+   const note=String(state.tileNote||'').trim();
+   const projectAddress=String(state.clientAddress||'').trim();
+   const modelCaption=profile.referenceOnly
+    ?'Imagine orientativă de învelitoare metalică. Modelul exact se confirmă separat.'
+    :'Imagine de referință a profilului '+esc(profile.name)+'. Culoarea finală se confirmă separat.';
+   sections.push(
+    '<section class="pdf-sheet visual-presentation-sheet" data-visual-project="'+(i+1)+'" style="box-sizing:border-box;width:100%;padding:0;color:#20242a;font-family:Arial,Helvetica,sans-serif;background:#fff">'+
+     '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 12px;padding:0 0 10px;border-bottom:2px solid #e30613">'+
+      '<div><div style="font-size:10px;letter-spacing:2px;font-weight:800;color:#e30613">PREZENTARE VIZUALĂ VALMEX</div>'+
+      '<h1 style="margin:6px 0 0;font-size:25px;line-height:1.15;font-weight:800;color:#171717">Propunere pentru acoperiș</h1>'+
+      '<div style="margin-top:5px;font-size:11px;color:#68717c">Proiect '+(i+1)+' · '+esc(client)+'</div></div>'+
+      '<div style="text-align:right;white-space:nowrap;font-size:10px;color:#68717c">VALMEX.MD<br/>Acoperișuri · Fațade · Lucrări exterioare</div>'+
+     '</div>'+
+     '<div style="margin:0 0 6px;font-size:11px;color:#68717c;font-weight:700;letter-spacing:.8px">IMAGINE DE REFERINȚĂ · ACOPERIȘ DIN ȚIGLĂ METALICĂ</div>'+
+     '<div style="width:100%;height:275px;overflow:hidden;border-radius:10px;background:#f1f2f4;border:1px solid #e1e4e8">'+
+      '<img src="'+houseImage+'" alt="Imagine de referință cu o casă și acoperiș din țiglă metalică" style="display:block;width:100%;height:275px;object-fit:cover;object-position:center 52%"/>'+
+     '</div>'+
+     '<div style="margin:6px 0 15px;font-size:9px;line-height:1.35;color:#777">Fotografie ilustrativă din biblioteca vizuală VALMEX. Nu reprezintă locuința beneficiarului și nu este o simulare exactă a acoperișului propus.</div>'+
+     '<div style="display:grid;grid-template-columns:250px 1fr;gap:17px;align-items:stretch;padding:13px;border:1px solid #e0e3e7;border-radius:10px;background:#fafafa">'+
+      '<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:155px;padding:8px;background:#fff;border:1px solid #e6e8eb;border-radius:8px">'+
+       '<img src="'+profile.image+'" alt="Profil de țiglă metalică '+esc(profile.name)+'" style="display:block;width:100%;height:145px;object-fit:contain"/>'+
+       '<div style="margin-top:5px;font-size:9px;color:#777;text-align:center">'+modelCaption+'</div>'+
+      '</div>'+
+      '<div style="display:flex;flex-direction:column;justify-content:center;gap:5px">'+
+       '<div style="font-size:10px;letter-spacing:1.2px;color:#e30613;font-weight:800">MODELUL DE ÎNVELITOARE</div>'+
+       '<div style="font-size:22px;line-height:1.2;font-weight:800;color:#20242a">'+esc(profile.label)+'</div>'+
+       '<div class="sumrow" style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:11px"><span style="color:#68717c">Suprafață estimată</span><strong>'+fmt(c.A)+' m²</strong></div>'+
+       '<div class="sumrow" style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:11px"><span style="color:#68717c">Dimensiuni casă</span><strong>'+esc(dimensions)+'</strong></div>'+
+       '<div class="sumrow" style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:11px"><span style="color:#68717c">Configurație</span><strong>'+esc(configuration)+'</strong></div>'+
+       (projectAddress?'<div class="sumrow" style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:11px"><span style="color:#68717c">Obiectul lucrării</span><strong style="text-align:right">'+esc(projectAddress)+'</strong></div>':'')+
+       (note?'<div style="margin-top:4px;font-size:10px;line-height:1.35;color:#68717c">'+esc(note)+'</div>':'')+
+      '</div>'+
+     '</div>'+
+     '<div style="display:flex;justify-content:space-between;gap:14px;margin-top:13px;padding-top:9px;border-top:1px solid #e5e7eb;font-size:9px;line-height:1.35;color:#777">'+
+      '<span>Imaginea profilului este orientativă. Nuanța, acoperirea și varianta exactă se confirmă înainte de comandă.</span>'+
+      '<strong style="white-space:nowrap;color:#333">valmex.md · +373 780 26212</strong>'+
+     '</div>'+
+    '</section>'
+   );
+  }
+ }finally{
+  Object.assign(state,stateDefaults(),original);
+ }
+ const printdoc=$('printdoc');
+ if(!printdoc)throw new Error('Zona de pregătire PDF nu este disponibilă.');
+ const previous=printdoc.innerHTML;
+ try{
+  printdoc.innerHTML=sections.join('');
+  return await makePrintdocBlob();
+ }finally{
+  printdoc.innerHTML=previous;
+ }
+}
+
 async function validateGeneratedPdf(blob,label){
  if(!blob||Number(blob.size)<5000)throw new Error(label+' nu a fost arhivat: PDF-ul este gol sau incomplet (sub 5 KB).');
  const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());
@@ -1100,6 +1187,27 @@ async function uploadClientPdf(result,combinedPdf){
   if(docError)throw new Error('PDF-ul a fost încărcat, dar înregistrarea documentului a eșuat: '+docError.message);
  }
  crmPdfUploaded=true;
+}
+async function uploadVisualPresentationPdf(result,presentationPdf,clientNameOverride){
+ const {data:{user},error:userError}=await crmDb.auth.getUser();
+ if(userError||!user)throw new Error('Sesiunea CRM a expirat. Autentifică-te din nou.');
+ await validateGeneratedPdf(presentationPdf,'Prezentarea vizuală VALMEX');
+ const fileName=buildOfferPdfFilename('presentation',result.quotation_code,clientNameOverride);
+ const path=\`clients/\${result.client_id}/projects/\${result.project_id}/\${result.quotation_code}-prezentare-valmex.pdf\`;
+ const {error:uploadError}=await crmDb.storage.from('valmex-clienti').upload(path,presentationPdf,{contentType:'application/pdf',upsert:true});
+ if(uploadError)throw new Error('Prezentarea vizuală nu a putut fi încărcată: '+uploadError.message);
+ await verifyStoredPdf('valmex-clienti',path,'Prezentarea vizuală VALMEX');
+ const {data:existingDoc,error:lookupError}=await crmDb.from('documents').select('id').eq('storage_path',path).eq('category','prezentare_oferta').limit(1);
+ if(lookupError)throw new Error('Prezentarea a fost încărcată, dar verificarea registrului a eșuat: '+lookupError.message);
+ const metadata={document_type:'visual_offer_presentation',quotation_code:result.quotation_code,generated_by:'Calculator LIVE'};
+ if(existingDoc?.length){
+  const {error:renameError}=await crmDb.from('documents').update({file_name:fileName,metadata}).eq('id',existingDoc[0].id);
+  if(renameError)throw new Error('Prezentarea a fost încărcată, dar denumirea din arhivă nu a putut fi actualizată: '+renameError.message);
+ }else{
+  const {error:docError}=await crmDb.from('documents').insert({client_id:result.client_id,project_id:result.project_id,file_name:fileName,storage_path:path,category:'prezentare_oferta',metadata,uploaded_by:user.id});
+  if(docError)throw new Error('Prezentarea a fost încărcată, dar înregistrarea documentului a eșuat: '+docError.message);
+ }
+ return true;
 }
 async function uploadInternalPdf(result,internalPdf,clientNameOverride){
  const {data:{user},error:userError}=await crmDb.auth.getUser();
@@ -1141,6 +1249,7 @@ async function addToCrm(){
    setPackageActionButton(button,'Ofertă salvată în CRM','Documentele sunt deja arhivate',true);refreshPackageActionState();return;
   }
   let combinedPdf=await makeClientPdfBlob();
+  const visualPresentationPdf=await makeVisualPresentationPdfBlob();
   Object.assign(state,stateDefaults(),offerProjects[0]);
   crmProjectNumber=1;
   const payload=crmPayload();
@@ -1254,14 +1363,22 @@ async function addToCrm(){
   try{combinedPdf=await makeClientPdfBlob();}
   catch(pdfError){console.warn('VALMEX PDF with final quotation code could not be regenerated; preflight PDF retained:',pdfError);}
   await uploadClientPdf(result,combinedPdf);
+  let visualPresentationUploaded=false,visualPresentationError='';
+  try{
+   await uploadVisualPresentationPdf(result,visualPresentationPdf,original.clientName);
+   visualPresentationUploaded=true;
+  }catch(presentationError){
+   visualPresentationError=presentationError?.message||String(presentationError);
+   console.error('VALMEX: prezentarea vizuală nu a putut fi arhivată:',presentationError);
+  }
   if(crmAccess.internalCosts){
    const internalPdf=await makePdfBlob('internal');
    await uploadInternalPdf(result,internalPdf);
   }
   crmOfferNumber=null;
-  crmSaveResult={...result,success:true,pdfUploaded:true,internalPdfUploaded:!!crmAccess.internalCosts};
+  crmSaveResult={...result,success:true,pdfUploaded:true,visualPdfUploaded:visualPresentationUploaded,visualPdfError:visualPresentationError,internalPdfUploaded:!!crmAccess.internalCosts};
   crmSaveResults=[crmSaveResult];
-  crmFeedback('Oferta comună a fost salvată o singură dată în CRM pentru '+offerProjects.length+' proiecte. Un singur cod de ofertă: '+result.quotation_code+'. PDF-ul comun este atașat în arhivă.');
+  crmFeedback('Oferta comună a fost salvată o singură dată în CRM pentru '+offerProjects.length+' proiecte. Cod: '+result.quotation_code+'. PDF-ul ofertei '+(visualPresentationUploaded?'și prezentarea vizuală VALMEX au fost atașate în arhivă.': 'este atașat. Prezentarea vizuală nu a putut fi arhivată: '+visualPresentationError));
   setPackageActionButton(button,'Ofertă salvată în CRM','Documentele au fost atașate în arhiva CRM',true);
   refreshPackageActionState();
   const first=offerProjects[0]||{},link=document.createElement('a');
@@ -1354,7 +1471,7 @@ function buildOfferPdfFilename(kind,codeOverride,clientNameOverride){
  const client=safePdfNamePart(clientNameOverride||offerProjects[0]?.clientName||state.clientName)||'Client';
  const code=safePdfNamePart(codeOverride||currentQuotationCode());
  if(!code)throw new Error('Salvează oferta în CRM pentru atribuirea codului VMX înainte de generarea PDF-ului.');
- const label=kind==='internal'?'Calcul intern VALMEX':'Oferta VALMEX';
+ const label=kind==='internal'?'Calcul intern VALMEX':kind==='presentation'?'Prezentare VALMEX':'Oferta VALMEX';
  return client+'-'+code+'-'+label+'.pdf';
 }
 function setPackageActionButton(button,title,hint,disabled){
