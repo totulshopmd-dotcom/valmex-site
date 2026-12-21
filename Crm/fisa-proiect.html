@@ -324,7 +324,7 @@ async function deleteRecord(type,id){
 async function loadQuotations(){
  const {data:quotes,error}=await db.from("quotations")
   .select("id,quotation_code,version,title,status,issue_date,valid_until,discount_percent,created_at,is_current")
-  .eq("project_id",pid).order("created_at",{ascending:false});
+  .eq("project_id",pid).is("deleted_at",null).order("created_at",{ascending:false});
  if(error)throw new Error("Ofertele asociate nu pot fi încărcate: "+error.message);
  const rows=quotes||[];
  const root=$("quotationRows");
