@@ -75,6 +75,32 @@
  #mainHeader nav.valmex-language-switch a{flex-basis:27px!important;width:27px!important;min-width:27px!important;height:23px!important}
 }
 </style>
+<style id="valmex-header-typography-index">
+/* Echilibrare tipografică header – meniul și contul să aibă prezență egală cu selectorul */
+@media(min-width:901px){
+ #mainHeader nav:not(.valmex-language-switch){
+  gap:clamp(9px,.92vw,16px)!important;
+  font-size:clamp(12px,.94vw,14px)!important;
+  font-weight:650!important;
+  letter-spacing:.32px!important;
+  line-height:1.2!important;
+ }
+ #mainHeader nav:not(.valmex-language-switch)>a,
+ #mainHeader nav:not(.valmex-language-switch) .dd>.dd-t{
+  font-size:inherit!important;font-weight:700!important;letter-spacing:inherit!important;
+ }
+ #mainHeader .valmex-account{margin-left:5px!important}
+ #mainHeader .valmex-account-trigger{
+  min-height:38px!important;padding:6px 8px!important;gap:8px!important;
+  font-size:14px!important;font-weight:600!important;letter-spacing:0!important;
+ }
+ #mainHeader .valmex-account-trigger svg{width:18px!important;height:18px!important;flex-basis:18px!important}
+}
+@media(min-width:901px) and (max-width:1250px){
+ #mainHeader nav:not(.valmex-language-switch){font-size:12px!important;letter-spacing:.2px!important;gap:8px!important}
+ #mainHeader .valmex-account-trigger{font-size:13px!important}
+}
+</style>
 </head>
 <body>
 <div class="progress"><span id="progressBar"></span></div>
