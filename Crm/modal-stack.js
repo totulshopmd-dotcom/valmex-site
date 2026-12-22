@@ -87,6 +87,30 @@
     const style=doc.createElement('style');style.id='dashboard-popup-content-only';
     style.textContent='html,body{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{margin-left:0!important;padding-left:0!important}#vm-globalbar,#vm-nav-mobile-trigger,#vm-nav-shade,#vmSidebar,#vmShade,.vm-side,.vm-shade,.vm-top{display:none!important}main.wrap{display:block!important;width:100%!important;max-width:1300px!important;min-width:0!important;margin:0 auto!important;padding-left:clamp(12px,2.2vw,24px)!important;padding-right:clamp(12px,2.2vw,24px)!important}#valmexApp .vm-app{grid-template-columns:minmax(0,1fr)!important}#valmexApp .vm-main{width:100%!important;min-width:0!important;margin-left:0!important}#valmexApp .vm-content{width:100%!important;max-width:none!important;min-width:0!important;padding:24px!important}';
     const file=new URL(f.src).pathname.split('/').pop().toLowerCase();
+    if(file==='clienti.html'){
+     // Lățimea iframe-ului poate rămâne de desktop chiar când CRM-ul este deschis pe telefon.
+     // Folosim lățimea ferestrei părinte și activăm explicit afișarea tip card.
+     const syncClientViewport=()=>doc.documentElement.classList.toggle('vmx-client-mobile',window.innerWidth<=1000);
+     syncClientViewport();
+     window.addEventListener('resize',syncClientViewport,{passive:true});
+     style.textContent+=`
+      .vmx-client-mobile .tablebox{overflow:hidden!important}
+      .vmx-client-mobile .table-scroll{width:100%!important;max-width:100%!important;overflow:visible!important}
+      .vmx-client-mobile .table-scroll table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+      .vmx-client-mobile .table-scroll thead{display:none!important}
+      .vmx-client-mobile .table-scroll tbody{display:block!important;width:100%!important;max-width:100%!important}
+      .vmx-client-mobile .table-scroll tbody tr{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:10px 13px!important;margin:0!important;border-bottom:1px solid #e9ebef!important;background:#fff!important}
+      .vmx-client-mobile .table-scroll tbody td{display:grid!important;grid-template-columns:minmax(92px,34%) minmax(0,1fr)!important;gap:9px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:8px 0!important;border:0!important;border-bottom:1px solid #f0f1f3!important;font-size:13px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important}
+      .vmx-client-mobile .table-scroll tbody td::before{content:attr(data-label)!important;display:block!important;font-size:10px!important;font-weight:700!important;letter-spacing:.35px!important;text-transform:uppercase!important;color:#7b818b!important}
+      .vmx-client-mobile .table-scroll tbody td.client-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding-top:11px!important}
+      .vmx-client-mobile .table-scroll tbody td.client-actions::before{grid-column:1/-1!important}
+      .vmx-client-mobile .table-scroll tbody td.client-actions .action{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;min-height:40px!important;padding:9px 7px!important;font-size:12px!important;white-space:normal!important}
+      .vmx-client-mobile .table-scroll tbody td.client-actions .action[style*="border-color"]{grid-column:1/-1!important}
+      .vmx-client-mobile .table-scroll tbody td.empty{display:block!important;padding:22px 10px!important;text-align:center!important}
+      .vmx-client-mobile .table-scroll tbody td.empty::before{content:none!important}
+      @media(max-width:380px){.vmx-client-mobile .table-scroll tbody tr{padding:9px 10px!important}.vmx-client-mobile .table-scroll tbody td{grid-template-columns:minmax(80px,32%) minmax(0,1fr)!important;gap:7px!important;font-size:12px!important}}
+     `;
+    }
     if(file==='oferte.html')style.textContent+='header.top{display:none!important}';
     if(file==='fisa-proiect.html')style.textContent+='html,html body,body{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;transform:none!important;left:0!important;overflow-x:hidden!important}main.wrap{position:relative!important;left:0!important;float:none!important;display:block!important;width:100%!important;min-width:0!important;max-width:1300px!important;margin:0 auto!important;padding-left:clamp(12px,2.2vw,24px)!important;padding-right:clamp(12px,2.2vw,24px)!important}';
     if(file==='index.html')style.textContent+='.phone-app .workspace{grid-template-columns:minmax(0,1fr)!important}.phone-app .sidebar{display:none!important}.phone-app .content{max-width:none!important;padding:22px 26px!important}.phone-app .topbar{padding:0 22px!important}';
