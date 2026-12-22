@@ -42,8 +42,9 @@
  // Avoid exposing a dead Russian link for a page that has no translated counterpart.
  var header=document.getElementById('mainHeader');
  if(header && !header.querySelector('.valmex-language-switch')){
-  var wrap=document.createElement('nav');
+  var wrap=document.createElement('div');
   wrap.className='valmex-language-switch';
+  wrap.setAttribute('role','group');
   wrap.setAttribute('aria-label',isRu?'Выбор языка':'Selectarea limbii');
   wrap.innerHTML='<a href="'+roUrl+'"'+(!isRu?' aria-current="page"':'')+'>RO</a><a href="'+ruUrl+'"'+(isRu?' aria-current="page"':'')+' '+(!hasRu&&!isRu?'aria-disabled="true"':'')+'>RU</a>';
   // Keep the language switch immediately after the main navigation and before the account control.
