@@ -32,7 +32,40 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Valmex.md","url":"https://valmex.md/","potentialAction":{"@type":"SearchAction","target":"https://valmex.md/?s={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Acasă","item":"https://valmex.md/"}]}</script>
 
-<link rel="alternate" hreflang="ro-MD" href="https://valmex.md/"><link rel="alternate" hreflang="ru-MD" href="https://valmex.md/ru/"><link rel="alternate" hreflang="x-default" href="https://valmex.md/"></head>
+<link rel="alternate" hreflang="ro-MD" href="https://valmex.md/"><link rel="alternate" hreflang="ru-MD" href="https://valmex.md/ru/"><link rel="alternate" hreflang="x-default" href="https://valmex.md/">
+<style id="valmex-language-switch-index">
+/* Selector RO/RU – varianta compactă pentru pagina principală */
+#mainHeader .valmex-language-switch{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;gap:3px!important;margin:0 0 0 12px!important;
+  padding:3px!important;width:auto!important;min-width:0!important;
+  border:1px solid #e1e4e8!important;border-radius:9px!important;
+  background:#f4f5f7!important;box-shadow:none!important;white-space:nowrap!important;
+}
+#mainHeader .valmex-language-switch a{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;min-width:35px!important;width:35px!important;height:29px!important;
+  margin:0!important;padding:0 7px!important;border:0!important;border-radius:6px!important;
+  background:transparent!important;color:#4b515b!important;
+  font:700 11px/1 Arial,sans-serif!important;letter-spacing:.04em!important;
+  text-decoration:none!important;transition:background .18s ease,color .18s ease!important;
+}
+#mainHeader .valmex-language-switch a:hover:not([aria-current="page"]){background:#e8eaee!important;color:#17191d!important}
+#mainHeader .valmex-language-switch a[aria-current="page"]{
+  background:#e30613!important;color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important;
+}
+#mainHeader .valmex-language-switch a[aria-disabled="true"]{opacity:.42!important;pointer-events:none!important}
+#mainHeader .valmex-language-switch a:focus-visible{outline:2px solid #e30613!important;outline-offset:2px!important}
+@media(max-width:900px){
+  #mainHeader .valmex-language-switch{margin-left:auto!important;margin-right:10px!important}
+  #mainHeader .valmex-language-switch a{min-width:34px!important;width:34px!important;height:29px!important}
+}
+@media(max-width:360px){
+  #mainHeader .valmex-language-switch{margin-right:7px!important;padding:2px!important}
+  #mainHeader .valmex-language-switch a{min-width:31px!important;width:31px!important;height:28px!important}
+}
+</style>
+</head>
 <body>
 <div class="progress"><span id="progressBar"></span></div>
 <header id="mainHeader">
