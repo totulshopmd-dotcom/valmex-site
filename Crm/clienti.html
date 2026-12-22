@@ -75,6 +75,32 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
 .action{transition:background .15s,border-color .15s,color .15s}
 .action:hover{border-color:#e30613;color:#e30613;background:#fffafa}
 @media(max-width:760px){.toolbar,.tools{gap:8px}.tablebox,.quote,.modal{border-radius:12px}.formactions,.confirm-actions{flex-wrap:wrap}.formactions button,.confirm-actions button{min-height:42px}}
+/* Mobile: registrul Clienți devine o listă de carduri, fără scroll orizontal. */
+@media(max-width:600px){
+  .tablebox{overflow:hidden}
+  .table-scroll{overflow:visible!important;width:100%}
+  .table-scroll table{display:block;width:100%!important;min-width:0!important;table-layout:fixed}
+  .table-scroll thead{display:none}
+  .table-scroll tbody{display:block;width:100%}
+  .table-scroll tbody tr{display:block;width:100%;box-sizing:border-box;padding:10px 13px;margin:0;border-bottom:1px solid #e9ebef;background:#fff}
+  .table-scroll tbody tr:last-child{border-bottom:0}
+  .table-scroll tbody td{display:grid;grid-template-columns:minmax(94px,34%) minmax(0,1fr);align-items:start;gap:10px;width:100%;box-sizing:border-box;padding:8px 0;border:0;border-bottom:1px solid #f0f1f3;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+  .table-scroll tbody td:last-child{border-bottom:0}
+  .table-scroll tbody td::before{content:attr(data-label);font-size:10px;font-weight:700;letter-spacing:.35px;text-transform:uppercase;color:#7b818b}
+  .table-scroll tbody td[data-label="Client"] .name{font-size:14px}
+  .table-scroll tbody td[data-label="Client"] .small{grid-column:2;margin-top:2px}
+  .table-scroll tbody td.client-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:11px}
+  .table-scroll tbody td.client-actions::before{grid-column:1/-1}
+  .table-scroll tbody td.client-actions .action{width:100%;min-width:0;min-height:40px;padding:9px 7px;font-size:12px;white-space:normal}
+  .table-scroll tbody td.client-actions .action[style*="border-color"]{grid-column:1/-1}
+  .table-scroll tbody td.empty{display:block;padding:22px 10px;text-align:center}
+  .table-scroll tbody td.empty::before{content:none}
+}
+@media(max-width:360px){
+  .table-scroll tbody tr{padding:9px 10px}
+  .table-scroll tbody td{grid-template-columns:minmax(82px,32%) minmax(0,1fr);gap:7px;font-size:12px}
+  .table-scroll tbody td.client-actions .action{font-size:11px;padding:8px 5px}
+}
 </style>
 <style id="client-modal-over-sidebar">
 /* Fereastra clientului trebuie să fie deasupra navigării laterale persistente. */
@@ -311,14 +337,14 @@ function renderClients() {
     const responsible = profiles.find(p => p.id === c.assigned_to);
     const canEdit = ["administrator","vanzari"].includes(currentProfile.role);
     return `<tr>
-      <td class="code">${escapeHtml(c.client_code)}</td>
-      <td><div class="name">${escapeHtml(c.first_name)} ${escapeHtml(c.last_name)}</div><div class="small">${escapeHtml(c.email || "")}</div></td>
-      <td>${escapeHtml(c.phone)}</td>
-      <td>${escapeHtml(c.locality || "—")}</td>
-      <td>${escapeHtml(c.work_type || "—")}</td>
-      <td><span class="status ${escapeHtml(c.status)}">${escapeHtml(statusNames[c.status] || c.status)}</span></td>
-      <td>${escapeHtml(responsible?.full_name || "—")}</td>
-      <td>
+      <td class="code" data-label="Cod client">${escapeHtml(c.client_code)}</td>
+      <td data-label="Client"><div class="name">${escapeHtml(c.first_name)} ${escapeHtml(c.last_name)}</div><div class="small">${escapeHtml(c.email || "")}</div></td>
+      <td data-label="Telefon">${escapeHtml(c.phone)}</td>
+      <td data-label="Localitate">${escapeHtml(c.locality || "—")}</td>
+      <td data-label="Serviciu">${escapeHtml(c.work_type || "—")}</td>
+      <td data-label="Status"><span class="status ${escapeHtml(c.status)}">${escapeHtml(statusNames[c.status] || c.status)}</span></td>
+      <td data-label="Responsabil">${escapeHtml(responsible?.full_name || "—")}</td>
+      <td class="client-actions" data-label="Acțiuni">
         <button class="action" type="button" data-vmx-reminder data-entity-type="client" data-source-type="client" data-entity-id="${escapeHtml(c.id)}" data-client-id="${escapeHtml(c.id)}" data-target-url="https://valmex.md/Crm/clienti.html?client=${encodeURIComponent(c.id)}" data-entity-label="Client" data-record-label="${escapeHtml(c.first_name+" "+c.last_name+" · "+c.client_code)}">Reamintire</button>
         ${canEdit ? `<button class="action" data-edit="${escapeHtml(c.id)}">Editează</button>` : ""}
         ${currentProfile.role === "administrator" ? `<button class="action" data-delete="${escapeHtml(c.id)}" style="border-color:#e30613;color:#b0000b">Șterge</button>` : ""}
