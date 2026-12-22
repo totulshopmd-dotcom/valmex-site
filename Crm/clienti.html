@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-<link rel="stylesheet" href="components/operational-ui.css?v=20261221-refresh4">
+<link rel="stylesheet" href="components/operational-ui.css?v=20261222-refresh2">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111111">
@@ -135,7 +135,7 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
       <option value="finalizat">Finalizat</option>
       <option value="pierdut">Pierdut</option>
     </select>
-    <button class="btn secondary vmx-refresh-button" id="refreshBtn" type="button" aria-label="Actualizează registrul de clienți"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 18.8 6.2L20 7"/><path d="M18.4 15A7.5 7.5 0 0 1 5.2 17.8L4 17"/></svg><span>Actualizează</span></button>
+    <button class="btn secondary vmx-refresh-button" id="refreshBtn" type="button" aria-label="Actualizează registrul de clienți"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button>
   </div>
 
   <div class="tablebox">
@@ -535,7 +535,7 @@ async function setupClientLiveSync(){
 if(storage){initialize().then(setupClientLiveSync).catch(error=>feedback("Inițializarea sincronizării a eșuat: "+error.message));}
 </script>
 <script src="components/persistent-nav.js?v=20261220-module-badges1"></script>
-<script src="action-icons.js?v=20261221-refresh-icon2" defer></script>
+<script src="action-icons.js?v=20261222-refresh-icon2" defer></script>
 <link rel="stylesheet" href="ui-components.css?v=20261206-3">
 </body>
 </html>
