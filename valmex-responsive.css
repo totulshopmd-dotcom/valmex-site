@@ -1197,3 +1197,52 @@ html:not(.dk) #ratePanel .cmp{margin-top:clamp(22px,3vw,34px)}
   }
   #mainHeader nav .dd-m a{position:relative;z-index:1}
 }
+
+
+/* VALMEX — animație controlată pentru dropdown-urile desktop/tabletă */
+@media (min-width:901px) and (prefers-reduced-motion:no-preference){
+  #mainHeader nav .dd{isolation:isolate}
+  #mainHeader nav .dd-m{
+    display:block!important;
+    visibility:hidden!important;
+    opacity:0!important;
+    pointer-events:none!important;
+    transform:translate3d(0,10px,0) scale(.985)!important;
+    transform-origin:top left!important;
+    transition:
+      opacity .22s ease,
+      transform .28s cubic-bezier(.2,.75,.25,1),
+      visibility 0s linear .28s!important;
+    will-change:opacity,transform;
+  }
+  #mainHeader nav .dd:hover>.dd-m,
+  #mainHeader nav .dd:focus-within>.dd-m,
+  #mainHeader nav .dd.open>.dd-m{
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+    transform:translate3d(0,0,0) scale(1)!important;
+    transition:
+      opacity .22s ease,
+      transform .28s cubic-bezier(.2,.75,.25,1),
+      visibility 0s!important;
+  }
+  #mainHeader nav .dd-m a{
+    opacity:0;
+    transform:translate3d(0,-5px,0);
+    transition:
+      opacity .18s ease,
+      transform .22s cubic-bezier(.2,.75,.25,1),
+      background-color .18s ease,
+      color .18s ease!important;
+  }
+  #mainHeader nav .dd:hover>.dd-m a,
+  #mainHeader nav .dd:focus-within>.dd-m a,
+  #mainHeader nav .dd.open>.dd-m a{
+    opacity:1;
+    transform:translate3d(0,0,0);
+  }
+  #mainHeader nav .dd-m a:nth-child(1){transition-delay:.035s}
+  #mainHeader nav .dd-m a:nth-child(2){transition-delay:.075s}
+  #mainHeader nav .dd-m a:nth-child(3){transition-delay:.115s}
+}
