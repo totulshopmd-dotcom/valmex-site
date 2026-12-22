@@ -64,8 +64,14 @@
       send('VALMEX_MODAL_OPEN',{url:u.href,label:(a.querySelector('b')?.textContent||a.textContent||'').replace(/\s+/g,' ').trim()});
      },true);
      document.addEventListener('submit',e=>{
-      const form=e.target;if(!(form instanceof HTMLFormElement)||!form.action)return;
-      let u;try{u=new URL(form.action,location.href)}catch{return}
+      const form=e.target;
+      if(!(form instanceof HTMLFormElement))return;
+      // Formularele CRM gestionate prin JavaScript (fără action explicit) trebuie
+      // să ajungă la handlerul lor de submit; nu sunt navigări între module.
+      const actionAttr=form.getAttribute('action');
+      if(!actionAttr||actionAttr.trim()==='#')return;
+      let u;try{u=new URL(actionAttr,location.href)}catch{return}
+      if(u.href===location.href)return;
       if(u.origin===location.origin&&u.pathname.toLowerCase().includes('/crm/')&&u.pathname.toLowerCase().endsWith('.html')){
        e.preventDefault();e.stopImmediatePropagation();send('VALMEX_MODAL_OPEN',{url:u.href,label:form.dataset.moduleTitle||'Modul VALMEX'});
       }
