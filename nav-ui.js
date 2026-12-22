@@ -46,8 +46,14 @@
   wrap.className='valmex-language-switch';
   wrap.setAttribute('aria-label',isRu?'Выбор языка':'Selectarea limbii');
   wrap.innerHTML='<a href="'+roUrl+'"'+(!isRu?' aria-current="page"':'')+'>RO</a><a href="'+ruUrl+'"'+(isRu?' aria-current="page"':'')+' '+(!hasRu&&!isRu?'aria-disabled="true"':'')+'>RU</a>';
+  // Keep the language switch immediately after the main navigation and before the account control.
+  // site-auth.js inserts the account before .header-cta, so use that stable anchor when available.
+  var account=header.querySelector('.valmex-account,[data-valmex-account]');
+  var cta=header.querySelector('.header-cta');
   var menu=header.querySelector('#menu,.menu');
-  if(menu) header.insertBefore(wrap,menu); else header.appendChild(wrap);
+  var anchor=account||cta||menu;
+  if(anchor && anchor.parentNode===header) header.insertBefore(wrap,anchor);
+  else header.appendChild(wrap);
  }
  if(hasRu){
   [['ro-MD',roUrl],['ru-MD',ruUrl],['x-default',roUrl]].forEach(function(item){
