@@ -37,6 +37,13 @@ tr:last-child td{border-bottom:0}
 .status.nou{background:#fff1f1;color:#b0000b}.status.contactat{background:#eef5ff;color:#245a9b}.status.in_lucru{background:#fff5df;color:#875900}.status.finalizat{background:#e9f7ed;color:#26743c}
 .action{border:1px solid #ddd;background:#fff;border-radius:7px;padding:7px 10px;font-size:12px}
 #feedback{min-height:22px;margin:12px 2px;color:#555;font-size:13px}
+#clientSaveToast{position:fixed;left:50%;bottom:24px;z-index:2147483647;display:flex;align-items:center;gap:11px;width:max-content;max-width:calc(100vw - 28px);padding:13px 17px;border:1px solid #d9e7dd;border-radius:12px;background:#fff;color:#1d3425;box-shadow:0 12px 34px rgba(15,23,42,.2);font-size:14px;font-weight:700;line-height:1.4;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s ease,transform .2s ease,visibility .2s}
+#clientSaveToast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#clientSaveToast.error{border-color:#f1c9cc;color:#8d1019}
+#clientSaveToast .toast-icon{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border-radius:50%;background:#e8f5ec;color:#24723d}
+#clientSaveToast.error .toast-icon{background:#fff0f0;color:#b4232d}
+#clientSaveToast svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:480px){#clientSaveToast{bottom:16px;width:calc(100vw - 28px);font-size:13px}}
 .empty{padding:35px;text-align:center;color:#777;font-size:14px}
 .overlay{display:none;position:fixed;inset:0;background:#0008;z-index:20;padding:16px;overflow:auto}
 .overlay.show{display:flex;align-items:center;justify-content:center}
@@ -181,6 +188,7 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
     </form>
   </section>
 </div>
+<div id="clientSaveToast" role="status" aria-live="polite" aria-atomic="true"><span class="toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span id="clientSaveToastText"></span></div>
 <div class="overlay" id="deleteConfirmOverlay"><section class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle"><div class="modalhead"><h2 id="deleteConfirmTitle">Confirmare ștergere</h2></div><p id="deleteConfirmText">Doriți să ștergeți acest client?</p><div class="confirm-actions"><button type="button" class="btn secondary" id="deleteCancelBtn">Anulează</button><button type="button" class="btn danger" id="deleteYesBtn">Da, șterge</button></div></section></div>
 
 <script src="client-match.js?v=20261221-client-match1"></script>
@@ -204,6 +212,16 @@ let profiles = [];
 
 const $ = id => document.getElementById(id);
 const feedback = text => $("feedback").textContent = text;
+let clientSaveToastTimer=null;
+function showClientSaveToast(message,type="success"){
+ const toast=$("clientSaveToast"),label=$("clientSaveToastText");
+ if(!toast||!label)return;
+ if(clientSaveToastTimer)clearTimeout(clientSaveToastTimer);
+ label.textContent=message;
+ toast.classList.toggle("error",type==="error");
+ toast.classList.add("show");
+ clientSaveToastTimer=setTimeout(()=>toast.classList.remove("show"),4500);
+}
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
   ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const statusNames = {nou:"Nou",contactat:"Contactat",in_lucru:"În lucru",finalizat:"Finalizat",pierdut:"Pierdut"};
@@ -477,9 +495,14 @@ $("clientForm").addEventListener("submit", async event => {
   $("saveBtn").textContent = "Se salvează...";
   try {
     if (id) {
-      const { error } = await db.from("clients").update(payload).eq("id",id);
+      const { data: updatedClient, error } = await db.from("clients")
+        .update(payload).eq("id",id).select("id").maybeSingle();
       if (error) throw error;
+      if (!updatedClient?.id) {
+        throw new Error("Modificările nu au fost înregistrate. Înregistrarea nu a fost găsită sau nu ai permisiunea de modificare.");
+      }
       feedback("Datele clientului au fost actualizate.");
+      showClientSaveToast("Modificările clientului au fost salvate cu succes.");
     } else {
       let saved = false;
       let lastError = null;
@@ -496,11 +519,14 @@ $("clientForm").addEventListener("submit", async event => {
       }
       if (!saved) throw lastError || new Error("Nu s-a putut atribui codul clientului.");
       feedback("Clientul a fost înregistrat cu succes.");
+      showClientSaveToast("Clientul a fost înregistrat cu succes.");
     }
     closeModal();
     await loadClients();
   } catch (error) {
-    feedback("Eroare la salvare: " + (error.message || "verifică datele și permisiunile."));
+    const message = "Eroare la salvare: " + (error.message || "verifică datele și permisiunile.");
+    feedback(message);
+    showClientSaveToast(message,"error");
   } finally {
     $("saveBtn").disabled = false;
     $("saveBtn").textContent = id ? "Salvează modificările" : "Salvează clientul";
