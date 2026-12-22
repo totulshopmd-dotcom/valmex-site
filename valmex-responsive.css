@@ -1175,3 +1175,25 @@ html:not(.dk) #ratePanel .cmp{margin-top:clamp(22px,3vw,34px)}
   #mainHeader nav .dd-m{min-width:270px!important}
   #mainHeader nav .dd-m a{min-height:48px!important;font-size:11px!important}
 }
+
+
+/* VALMEX DESKTOP DROPDOWN — invisible hover bridge */
+@media(min-width:901px){
+  /* Keep the hover state alive while the pointer crosses the visual gap. */
+  #mainHeader nav .dd{position:relative!important}
+  #mainHeader nav .dd-m{
+    --valmex-dropdown-bridge:14px;
+  }
+  #mainHeader nav .dd-m:before{
+    content:""!important;
+    position:absolute!important;
+    top:calc(-1 * var(--valmex-dropdown-bridge))!important;
+    left:0!important;
+    right:0!important;
+    height:var(--valmex-dropdown-bridge)!important;
+    display:block!important;
+    background:transparent!important;
+    pointer-events:auto!important;
+  }
+  #mainHeader nav .dd-m a{position:relative;z-index:1}
+}
