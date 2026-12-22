@@ -56,15 +56,19 @@ button.vmx-refresh-button>.vmx-refresh-icon{display:block!important}
 button.vmx-refresh-button>.vmx-refresh-label{display:inline-block!important}
 button.vmx-refresh-button .vmx-refresh-icon{
   display:block!important;
-  width:19px!important;
-  height:19px!important;
-  flex:0 0 19px!important;
+  width:21px!important;
+  height:21px!important;
+  flex:0 0 21px!important;
   fill:none!important;
   stroke:#E30613!important;
-  stroke-width:2!important;
+  stroke-width:2.2!important;
   stroke-linecap:round!important;
   stroke-linejoin:round!important;
   overflow:visible!important;
+}
+button.vmx-refresh-button .vmx-refresh-icon .vmx-refresh-head{
+  fill:#E30613!important;
+  stroke:none!important;
 }
 button.vmx-refresh-button:hover{
   background:#FFF8F8!important;
