@@ -132,12 +132,12 @@ main.wrap{display:block;width:100%;max-width:1300px;margin:0 auto;padding-left:c
 <style>
 #documentCenterOverlay{position:fixed;inset:0;z-index:1200;background:#11182799;display:flex;flex-direction:column;padding:10px}#documentCenterOverlay[hidden]{display:none!important}#documentCenterOverlay .dc-shell{width:100%;height:100%;min-height:0;background:#f4f5f7;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}#documentCenterOverlay .dc-bar{height:42px;flex:0 0 42px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700}#documentCenterOverlay .dc-bar button{border:1px solid #ffffff44;background:#ffffff12;color:#fff;border-radius:7px;padding:6px 12px}#documentCenterHost{display:block;flex:1;min-height:0;overflow:hidden}@media(max-width:600px){#documentCenterOverlay{padding:0}#documentCenterOverlay .dc-shell{border-radius:0}#documentCenterOverlay .dc-bar{padding-top:env(safe-area-inset-top);height:auto;min-height:48px;flex-basis:48px}}
 </style>
-<link rel="stylesheet" href="components/operational-ui.css?v=20261221-refresh4">
+<link rel="stylesheet" href="components/operational-ui.css?v=20261222-refresh2">
 </head>
 <body>
 
 <main class="wrap">
- <div class="heading"><div><h1>Fișa proiectului</h1><div class="muted">Dosar tehnic și administrativ individual</div></div><button class="btn light vmx-refresh-button" id="reload" type="button" aria-label="Actualizează datele proiectului"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 18.8 6.2L20 7"/><path d="M18.4 15A7.5 7.5 0 0 1 5.2 17.8L4 17"/></svg><span>Actualizează</span></button></div>
+ <div class="heading"><div><h1>Fișa proiectului</h1><div class="muted">Dosar tehnic și administrativ individual</div></div><button class="btn light vmx-refresh-button" id="reload" type="button" aria-label="Actualizează datele proiectului"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div>
  <div id="feedback">Se verifică autentificarea...</div>
  <section class="panel" id="projectHeader" hidden>
   <div class="heading"><div><b class="filelink" id="projectCode"></b><h2 id="projectTitle" style="margin:7px 0"></h2><div class="muted" id="clientLabel"></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="status" id="projectStatus"></span><button class="btn red" type="button" id="projectReminderBtn">＋ Reamintire</button></div></div>
@@ -566,5 +566,5 @@ initialize().then(setupProjectSheetLiveSync).catch(error=>say("Sincronizarea fi�
 </script>
 <script src="components/persistent-nav.js?v=20261220-module-badges1"></script>
 <script src="components/document-center.js?v=20261221-visual-presentation1"></script>
-<script src="action-icons.js?v=20261221-refresh-icon2" defer></script>
+<script src="action-icons.js?v=20261222-refresh-icon2" defer></script>
 </body></html>
