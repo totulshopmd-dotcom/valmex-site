@@ -32,7 +32,7 @@
 <meta content="#e30613" name="theme-color"/>
 <link rel="stylesheet" href="../valmex-v3.css?v=20261120-cta">
 <link rel="stylesheet" href="../valmex-compat.css?v=20261120-footer">
-<link rel="stylesheet" href="../valmex-responsive.css?v=20261222-dropdown-motion">
+<link rel="stylesheet" href="../valmex-responsive.css?v=20261222-unified-header">
 
 
 
@@ -151,7 +151,7 @@
 var b=document.getElementById("progressBar");function p(){var h=document.documentElement.scrollHeight-innerHeight;if(b)b.style.width=(h>0?scrollY/h*100:0)+"%"}addEventListener("scroll",p,{passive:true});p();
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target)}})},{threshold:.12});document.querySelectorAll(".reveal").forEach(function(e){io.observe(e)});
 document.querySelectorAll("img").forEach(function(i){i.addEventListener("error",function(){i.style.opacity="0"});i.addEventListener("load",function(){i.style.opacity=""})})})();</script>
-<script src="../nav-ui.js" defer></script>
+<script src="../nav-ui.js?v=20261222-global-header" defer></script>
 <script src="../chat-widget.js" defer></script>
 <script src="/valmex-notifications.js?v=20261203-consent4" defer></script>
 <script src="../images-loader.js" defer></script>
