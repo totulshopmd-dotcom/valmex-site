@@ -1061,11 +1061,13 @@ html:not(.dk) #ratePanel .cmp{margin-top:clamp(22px,3vw,34px)}
     width:25px!important;
     height:25px!important;
     margin:0!important;
-    border-radius:0!important;
-    background-color:#e30613!important;
+    box-sizing:border-box!important;
+    border:1px solid #f1c6cb!important;
+    border-radius:8px!important;
+    background-color:#fff0f1!important;
     background-repeat:no-repeat!important;
     background-position:center!important;
-    background-size:contain!important;
+    background-size:21px 21px!important;
   }
   /* Servicii */
   #mainHeader nav.open .dd-m a[href*="acoperis.html"]:before{
