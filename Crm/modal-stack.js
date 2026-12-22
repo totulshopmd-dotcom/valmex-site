@@ -98,8 +98,10 @@
       .vmx-client-mobile .table-scroll{width:100%!important;max-width:100%!important;overflow:visible!important}
       .vmx-client-mobile .table-scroll table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
       .vmx-client-mobile .table-scroll thead{display:none!important}
-      .vmx-client-mobile .table-scroll tbody{display:block!important;width:100%!important;max-width:100%!important}
-      .vmx-client-mobile .table-scroll tbody tr{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:10px 13px!important;margin:0!important;border-bottom:1px solid #e9ebef!important;background:#fff!important}
+      .vmx-client-mobile .table-scroll tbody{display:flex!important;flex-direction:column!important;gap:14px!important;width:100%!important;max-width:100%!important;padding:12px!important;box-sizing:border-box!important}
+      .vmx-client-mobile .table-scroll tbody tr{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:10px 13px!important;margin:0!important;border:1px solid #d7dee8!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 8px rgba(25,35,50,.07)!important;overflow:hidden!important}
+      .vmx-client-mobile .table-scroll tbody tr + tr{margin-top:0!important}
+      .vmx-client-mobile .table-scroll tbody tr:last-child{border-bottom:1px solid #d7dee8!important}
       .vmx-client-mobile .table-scroll tbody td{display:grid!important;grid-template-columns:minmax(92px,34%) minmax(0,1fr)!important;gap:9px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:8px 0!important;border:0!important;border-bottom:1px solid #f0f1f3!important;font-size:13px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important}
       .vmx-client-mobile .table-scroll tbody td::before{content:attr(data-label)!important;display:block!important;font-size:10px!important;font-weight:700!important;letter-spacing:.35px!important;text-transform:uppercase!important;color:#7b818b!important}
       .vmx-client-mobile .table-scroll tbody td.client-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding-top:11px!important}
