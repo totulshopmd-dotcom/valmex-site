@@ -569,7 +569,7 @@ input[type="range"]::-moz-range-thumb{ width: 22px; height: 22px; border-radius:
 <!-- Top Bar -->
 <!-- Header -->
 <header id="mainHeader">
-  <a class="brand" href="/ru/" aria-label="VALMEX"><img class="brand-logo" src="/images/logo/valmex-logo-transparent.png" alt="VALMEX" width="2204" height="750" fetchpriority="high" decoding="async"></a>
+  <a class="brand" href="/ru/" aria-label="VALMEX"><img class="brand-logo" src="/images/logo/valmex-logo-transparent.png" alt="VALMEX" width="190" height="65" style="display:block;width:190px;max-width:100%;height:auto;max-height:65px;object-fit:contain" fetchpriority="high" decoding="async"></a>
   <nav id="nav" aria-label="Meniu principal">
     <div class="dd"><a href="/ru/#servicii" class="dd-t">Servicii</a><div class="dd-m"><a href="/ru/acoperis.html">Acoperișuri</a><a href="/ru/fatade.html">Fațade</a><a href="/ru/amk.html">Fațade AMK</a></div></div>
     <a href="/ru/rate.html">Rate 0%</a>
@@ -1837,7 +1837,45 @@ function lastCfgOrDefault() { return lastCfg; }
       ["Preț estimativ", document.getElementById("resPrice").textContent]
     ];
     var esc = function(v){return String(v == null ? "" : v).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch];});};
-    w.document.write("<!doctype html><html lang='ro'><head><meta charset='utf-8'><title>Ofertă VALMEX – Acoperiș</title><script src='/Crm/services/pdf-brand.js?v=20261212-standard1'><\/script><style>@page{size:A4;margin:0}body{font:15px Arial,sans-serif;color:#222;box-sizing:border-box;width:210mm;min-height:297mm;padding:10mm;margin:0 auto}h1{color:#e30613}table{width:100%;border-collapse:collapse;margin:24px 0}td{padding:12px;border-bottom:1px solid #ddd}td:first-child{font-weight:bold;width:40%}.note{margin-top:28px;color:#555;font-size:13px}.brand{font-weight:bold;font-size:24px}</style><link rel="stylesheet" href="/valmex-responsive.css?v=20261222-unified-header">
+    w.document.write("<!doctype html><html lang='ro'><head><meta charset='utf-8'><title>Ofertă VALMEX – Acoperiș</title><script src='/Crm/services/pdf-brand.js?v=20261212-standard1'><\/script><style>@page{size:A4;margin:0}body{font:15px Arial,sans-serif;color:#222;box-sizing:border-box;width:210mm;min-height:297mm;padding:10mm;margin:0 auto}h1{color:#e30613}table{width:100%;border-collapse:collapse;margin:24px 0}td{padding:12px;border-bottom:1px solid #ddd}td:first-child{font-weight:bold;width:40%}.note{margin-top:28px;color:#555;font-size:13px}.brand{font-weight:bold;font-size:24px}</style><link rel="stylesheet" href="/valmex-responsive.css?v=20261223-roofcalc-header-fix">
+<style id="valmex-roof-calculator-header-logo-fix">
+/* Calculator acoperiș: dimensiuni sigure pentru logo și antet, independente de cache */
+#mainHeader{
+  box-sizing:border-box!important;
+  height:82px!important;
+  min-height:82px!important;
+}
+#mainHeader .brand{
+  display:flex!important;
+  align-items:center!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:190px!important;
+  max-height:65px!important;
+  margin:0!important;
+  line-height:0!important;
+  transform:none!important;
+  overflow:hidden!important;
+}
+#mainHeader .brand-logo{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:190px!important;
+  max-width:190px!important;
+  height:auto!important;
+  max-height:65px!important;
+  object-fit:contain!important;
+}
+@media(max-width:900px){
+  #mainHeader{height:72px!important;min-height:72px!important;padding:8px 4%!important}
+  #mainHeader .brand{max-width:160px!important;max-height:55px!important}
+  #mainHeader .brand-logo{width:160px!important;max-width:160px!important;max-height:55px!important}
+}
+@media(max-width:380px){
+  #mainHeader .brand{max-width:145px!important;max-height:50px!important}
+  #mainHeader .brand-logo{width:145px!important;max-width:145px!important;max-height:50px!important}
+}
+</style>
 </head><body><div id='valmexPdfHeader'></div><h1>Ofertă estimativă – Acoperiș</h1><p>Rezumatul configurației și estimării solicitate.</p><table>"+rows.map(function(r){return "<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>";}).join("")+"</table><p class='note'>Estimare orientativă, calculată pe baza datelor introduse. Oferta finală se confirmă după evaluarea tehnică a proiectului. VALMEX.md · +373 780 26212 · Valmex.md@gmail.com</p><script>window.onload=function(){var slot=document.getElementById('valmexPdfHeader');if(!slot||!window.VALMEX_PDF_BRAND_HEADER||!window.VALMEX_PDF_WAIT_FOR_IMAGES){document.body.textContent='Antetul PDF VALMEX nu s-a încărcat.';return;}slot.outerHTML=window.VALMEX_PDF_BRAND_HEADER();window.VALMEX_PDF_WAIT_FOR_IMAGES(document.body).then(function(){window.print();}).catch(function(e){document.body.insertAdjacentText('afterbegin','PDF-ul nu a fost imprimat: '+(e.message||'logo indisponibil'));});};<\/script></body></html>");
     w.document.close();
   }
