@@ -290,9 +290,9 @@ const records=quotations.filter(q=>clients.has(q.client_id)&&(linkedProjectsByQu
  return{...q,client:clients.get(q.client_id),project,linkedProjects,items:it,total};
 });
 const offerCommentsByQuote=new Map();
-const {data:initialOfferComments,error:offerCommentsLoadError}=await db.from('quotation_comments').select('id,quotation_id,body,created_at,created_by').in('quotation_id',records.map(q=>q.id)).order('created_at',{ascending:true});
-if(offerCommentsLoadError)throw new Error('Comentariile ofertelor nu au putut fi încărcate: '+offerCommentsLoadError.message);
-(initialOfferComments||[]).forEach(comment=>{if(!offerCommentsByQuote.has(comment.quotation_id))offerCommentsByQuote.set(comment.quotation_id,[]);offerCommentsByQuote.get(comment.quotation_id).push(comment);});
+const initialOfferComments=await fetchByIds('quotation_comments','id,quotation_id,body,created_at,created_by','quotation_id',records.map(q=>q.id));
+initialOfferComments.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+initialOfferComments.forEach(comment=>{if(!offerCommentsByQuote.has(comment.quotation_id))offerCommentsByQuote.set(comment.quotation_id,[]);offerCommentsByQuote.get(comment.quotation_id).push(comment);});
 const missingOfferPdfIds=new Set();
 await Promise.all(records.map(async q=>{
  try{
