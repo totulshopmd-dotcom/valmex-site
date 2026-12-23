@@ -1937,7 +1937,7 @@ function showLiveStartupError(err){
 window.addEventListener('error',event=>{if(event.error)showLiveStartupError(event.error);});
 window.addEventListener('unhandledrejection',event=>showLiveStartupError(event.reason));
 try{render();}catch(renderError){showLiveStartupError(renderError);}
-initializeCrmAccess().then(async()=>{try{if(restoreCrmLiveDraft(crmCurrentUserId))renderOfferPackage();else render();}catch(renderError){showLiveStartupError(renderError);}try{await handleInternalArchiveAttach();}catch(attachError){alert(attachError.message||String(attachError));}}).catch(showLiveStartupError);
+initializeCrmAccess().then(async()=>{try{clearCrmLiveDraft(crmCurrentUserId);crmSaveResult=null;crmSaveResults=[];crmSaveStateKey=null;crmDocumentStatus={client:false,internal:false};crmPdfUploaded=false;crmOfferNumber=null;offerProjects=[];packageFinalized=false;index=0;manualMode=false;Object.assign(state,stateDefaults());render();}catch(renderError){showLiveStartupError(renderError);}try{await handleInternalArchiveAttach();}catch(attachError){alert(attachError.message||String(attachError));}}).catch(showLiveStartupError);
 
 </script>
 <script src="components/persistent-nav.js?v=20261220-module-badges1"></script>
