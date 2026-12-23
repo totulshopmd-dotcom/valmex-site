@@ -57,5 +57,14 @@ function resolve(db,details,options){
   }catch(error){resolvePromise({action:'error',error});}
  });
 }
-window.VALMEX_CLIENT_MATCH={resolve,normalizeName:cleanName,normalizePhone:cleanPhone};
+async function suggest(db,field,query){
+  const q=cleanName(query);if(!db||q.length<1)return [];
+  const column=field==='last_name'?'last_name':'first_name';
+  const {data,error}=await db.from('clients').select('first_name,last_name').is('deleted_at',null).order('created_at',{ascending:false}).limit(1000);
+  if(error)throw error;
+  const seen=new Set(),values=[];
+  (data||[]).forEach(client=>{const value=String(client[column]||'').trim(),key=cleanName(value);if(value&&key.includes(q)&&!seen.has(key)){seen.add(key);values.push(value);}});
+  return values.sort((a,b)=>a.localeCompare(b,'ro')).slice(0,12);
+ }
+ window.VALMEX_CLIENT_MATCH={resolve,suggest,normalizeName:cleanName,normalizePhone:cleanPhone};
 })();
