@@ -2,10 +2,24 @@
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151515"><title>VALMEX CRM – Coșul de gunoi</title><link rel="stylesheet" href="components/operational-ui.css?v=20261222-refresh3"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--red:#e30613;--ink:#202631;--muted:#77808e;--line:#e8ebf0;--bg:#f4f6f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,Arial,sans-serif}.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}.brand{font-weight:900;font-size:22px}.brand span{color:var(--red)}.wrap{max-width:1320px;margin:auto;padding:28px 22px}.head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}h1{margin:0 0 6px;font-size:26px}.muted{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab,.refresh,.restore{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 14px;font-weight:700;color:#303743;cursor:pointer}.tab.active{background:#202631;color:#fff;border-color:#202631}.tab span{margin-left:7px;color:inherit;opacity:.7}.toolbar{display:flex;gap:10px;background:#fff;border:1px solid var(--line);padding:12px;border-radius:12px;margin-bottom:14px}.toolbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:11px}.tablebox{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:14px 13px;border-bottom:1px solid #eee;font-size:13px}th{font-size:11px;text-transform:uppercase;color:#69717d;background:#fafbfc}tr:last-child td{border:0}.code{color:var(--red);font-weight:800}.restore{border-color:#b8dfc4;color:#176b37}.restore:hover{background:#eef9f1}.empty{padding:40px;text-align:center;color:var(--muted)}#feedback{padding:12px 2px;color:#555;min-height:24px}.note{margin-top:14px;padding:13px 15px;border:1px solid #e8eaf0;background:#fff;border-radius:10px;color:#657080;font-size:12px;line-height:1.5}@media(max-width:650px){.top{padding:0 14px}.wrap{padding:20px 12px}.head{align-items:flex-start;flex-direction:column}.toolbar{flex-direction:column}.toolbar input{width:100%}.tab{flex:1}}
+</style><style>
+.bulkbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;margin:-2px 0 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.bulkbar[hidden]{display:none!important}
+.bulkbar label{display:flex;align-items:center;gap:9px;font-weight:700;color:#303743;cursor:pointer}
+.bulkbar input[type=checkbox],.selectcell input{width:18px;height:18px;accent-color:var(--red);cursor:pointer}
+.bulkbar .selected-count{color:var(--muted);font-size:13px;font-weight:700}
+.bulkbar .spacer{flex:1}
+.permanent{border:1px solid #b91c1c;background:#b91c1c;color:#fff;border-radius:9px;padding:10px 15px;font-weight:800;cursor:pointer}
+.permanent:hover:not(:disabled){background:#991b1b;border-color:#991b1b}
+.permanent:disabled{opacity:.45;cursor:not-allowed}
+.selectcell{width:52px;text-align:center}
+.selectcell input{display:block;margin:auto}
+@media(max-width:650px){.bulkbar{align-items:flex-start;gap:12px}.bulkbar .spacer{display:none}.bulkbar .permanent{width:100%}}
 </style></head><body><header class="top"><div class="brand">VAL<span>MEX</span> <small style="font-size:10px;color:#89919e;letter-spacing:1px"> / COȘUL DE GUNOI</small></div><a href="dashboard.html" style="text-decoration:none;color:#222;font-weight:700">Dashboard</a></header>
 <main class="wrap"><div class="head"><div><h1>Coșul de gunoi</h1><div class="muted">Înregistrări arhivate. Restaurarea păstrează identificatorii și legăturile existente.</div></div><button class="refresh vmx-refresh-button" id="refresh" type="button" aria-label="Actualizează coșul"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div>
 <div class="tabs" role="tablist"><button class="tab active" data-type="client">Clienți <span id="count-client">—</span></button><button class="tab" data-type="project">Proiecte <span id="count-project">—</span></button><button class="tab" data-type="offer">Oferte <span id="count-offer">—</span></button></div>
 <div class="toolbar"><input id="search" type="search" placeholder="Caută după cod, nume sau denumire..."></div>
+<div id="clientBulkBar" class="bulkbar" hidden><label><input id="selectAllVisible" type="checkbox">Selectează tot</label><span id="selectedCount" class="selected-count">0 selectați</span><span class="spacer"></span><button id="deleteSelected" class="permanent" type="button" disabled>Șterge definitiv</button></div>
 <div class="tablebox"><div id="rows" class="empty">Se încarcă înregistrările arhivate…</div></div><div id="feedback" role="status" aria-live="polite"></div>
 <div class="note">Restaurarea unui client readuce proiectele arhivate împreună cu acesta. Restaurarea unei oferte readuce toate versiunile aceleiași oferte. Pozițiile, documentele, contractele, reamintirile și legăturile cu proiectele sunt păstrate în baza de date și rămân asociate acelorași identificatori. După restaurarea clientului și a proiectelor, aceste înregistrări devin din nou accesibile în modulele lor. Fișierele din Storage nu sunt copiate sau reîncărcate.</div></main>
 <script>
@@ -13,14 +27,103 @@ const SUPABASE_URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",SUPABASE_KEY="sb_p
 const storage=localStorage.getItem(STORAGE_KEY)?localStorage:(sessionStorage.getItem(STORAGE_KEY)?sessionStorage:null);if(!storage)location.replace("index.html");
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage,storageKey:STORAGE_KEY,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let currentType="client",records={client:[],project:[],offer:[]},permissions=new Set(),isAdmin=false;
+let currentType="client",records={client:[],project:[],offer:[]},permissions=new Set(),isAdmin=false;const selectedClients=new Set();let deleteBusy=false;
 function msg(s){$("feedback").textContent=s}
 async function pages(table,fields){let out=[];for(let start=0;;start+=500){const {data,error}=await db.from(table).select(fields).not("deleted_at","is",null).order("deleted_at",{ascending:false}).range(start,start+499);if(error)throw error;out.push(...(data||[]));if(!data||data.length<500)break;}return out}
 async function load(){ $("rows").textContent="Se încarcă…";try{const [clients,projects,offers]=await Promise.all([pages("clients","id,client_code,first_name,last_name,deleted_at"),pages("projects","id,project_code,title,client_id,deleted_at"),pages("quotations","id,quotation_code,version,title,client_id,project_id,status,deleted_at")]);records={client:clients,project:projects,offer:offers};$("count-client").textContent=clients.length;$("count-project").textContent=projects.length;$("count-offer").textContent=offers.length;render();}catch(e){$("rows").textContent="Nu s-a putut încărca Coșul: "+e.message;}}
-function render(){const q=$("search").value.trim().toLocaleLowerCase("ro");const arr=records[currentType].filter(x=>(currentType==="client"?[x.client_code,x.first_name,x.last_name]:currentType==="project"?[x.project_code,x.title]:[x.quotation_code,x.title,x.status]).join(" ").toLocaleLowerCase("ro").includes(q));if(!arr.length){$("rows").innerHTML='<div class="empty">Nu există înregistrări în acest compartiment.</div>';return;}
-const rows=arr.map(x=>{const label=currentType==="client"?(x.first_name+" "+x.last_name):currentType==="project"?(x.title||"Proiect fără denumire"):(x.title||"Ofertă comercială");const code=currentType==="client"?x.client_code:currentType==="project"?x.project_code:x.quotation_code;const version=currentType==="offer"&&x.version?' · v'+x.version:'';return '<tr><td class="code">'+esc(code||"—")+version+'</td><td><b>'+esc(label)+'</b></td><td>'+new Date(x.deleted_at).toLocaleString("ro-RO")+'</td><td><button class="restore" data-id="'+x.id+'">Restaurează</button></td></tr>'}).join("");
-$("rows").innerHTML='<table><thead><tr><th>Cod</th><th>Înregistrare</th><th>Data arhivării</th><th>Acțiune</th></tr></thead><tbody>'+rows+'</tbody></table>';
-$("rows").querySelectorAll("[data-id]").forEach(btn=>btn.addEventListener("click",async()=>{if(!permissions.has("trash.restore")&&!isAdmin){msg("Contul nu are permisiunea de restaurare.");return;}if(!confirm("Confirmi restaurarea acestei înregistrări?"))return;btn.disabled=true;btn.textContent="Se restaurează…";const {data,error}=currentType==="offer"?await db.rpc("restore_crm_offer",{p_quotation_id:btn.dataset.id}):await db.rpc("restore_crm_record",{p_type:currentType,p_id:btn.dataset.id});if(error){btn.disabled=false;btn.textContent="Restaurează";msg("Restaurarea a eșuat: "+error.message);return;}const restored=data?.preserved_records||{};const details=[["poziții ofertă",restored.quotation_items],["măsurători",restored.measurements],["documente",restored.documents],["contracte",restored.contracts],["plăți",restored.payments],["garanții",restored.warranties],["fotografii",restored.photos],["materiale",restored.materials],["oferte",restored.quotations],["sarcini",restored.tasks],["intervenții",restored.interventions],["reminder",restored.reminders],["activități",restored.activities],["conversații chat",restored.chat_conversations],["rapoarte AI",restored.chat_ai_reports],["situații financiare",restored.financial_summaries],["legături oferte",restored.quotation_links],["pontaje",restored.work_sessions],["totaluri pontaj",restored.work_session_totals]].filter(([,n])=>Number(n)>0).map(([label,n])=>n+" "+label);const prefix=currentType==="client"?"Clientul, "+Number(data?.restored_projects||0)+" proiect(e) și "+Number(data?.restored_offers||0)+" ofert(e) arhivate împreună au fost restaurate.":currentType==="offer"?"Oferta "+(data?.quotation_code||"")+", cu "+Number(data?.restored_versions||0)+" versiuni, a fost restaurată.":"Proiectul a fost restaurat.";msg(prefix+(details.length?" Înregistrări asociate păstrate și disponibile: "+details.join(", ")+".":" Nu au fost găsite înregistrări asociate."));await load();}));}
+function updateBulkBar(visibleRows=[]){
+ const bar=$("clientBulkBar");
+ if(!bar)return;
+ bar.hidden=currentType!=="client"||!isAdmin;
+ if(bar.hidden)return;
+ const ids=visibleRows.map(x=>String(x.id));
+ const selectedVisible=ids.filter(id=>selectedClients.has(id)).length;
+ $("selectedCount").textContent=selectedClients.size+" selectat"+(selectedClients.size===1?"":"i");
+ $("deleteSelected").disabled=deleteBusy||selectedClients.size===0;
+ const all=$("selectAllVisible");
+ all.disabled=deleteBusy||ids.length===0;
+ all.checked=ids.length>0&&selectedVisible===ids.length;
+ all.indeterminate=selectedVisible>0&&selectedVisible<ids.length;
+}
+function render(){
+ const q=$("search").value.trim().toLocaleLowerCase("ro");
+ const arr=records[currentType].filter(x=>(currentType==="client"?[x.client_code,x.first_name,x.last_name]:currentType==="project"?[x.project_code,x.title]:[x.quotation_code,x.title,x.status]).join(" ").toLocaleLowerCase("ro").includes(q));
+ for(const id of [...selectedClients])if(!records.client.some(c=>String(c.id)===id))selectedClients.delete(id);
+ updateBulkBar(arr);
+ if(!arr.length){$("rows").innerHTML='<div class="empty">Nu există înregistrări în acest compartiment.</div>';return;}
+ const canSelect=currentType==="client"&&isAdmin;
+ const rows=arr.map(x=>{
+  const label=currentType==="client"?(x.first_name+" "+x.last_name):currentType==="project"?(x.title||"Proiect fără denumire"):(x.title||"Ofertă comercială");
+  const code=currentType==="client"?x.client_code:currentType==="project"?x.project_code:x.quotation_code;
+  const version=currentType==="offer"&&x.version?" · v"+x.version:"";
+  const selector=canSelect?'<td class="selectcell"><input type="checkbox" data-client-select="'+esc(x.id)+'" aria-label="Selectează clientul '+esc(label)+'" '+(selectedClients.has(String(x.id))?'checked':'')+'></td>':"";
+  return '<tr>'+selector+'<td class="code">'+esc(code||"—")+version+'</td><td><b>'+esc(label)+'</b></td><td>'+new Date(x.deleted_at).toLocaleString("ro-RO")+'</td><td><button class="restore" data-id="'+esc(x.id)+'">Restaurează</button></td></tr>';
+ }).join("");
+ const selectionHead=canSelect?'<th class="selectcell" aria-label="Selectare"></th>':"";
+ $("rows").innerHTML='<table><thead><tr>'+selectionHead+'<th>Cod</th><th>Înregistrare</th><th>Data arhivării</th><th>Acțiune</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ $("rows").querySelectorAll("[data-client-select]").forEach(cb=>cb.addEventListener("change",()=>{
+  const id=String(cb.dataset.clientSelect);
+  if(cb.checked)selectedClients.add(id);else selectedClients.delete(id);
+  updateBulkBar(arr);
+ }));
+ $("rows").querySelectorAll("[data-id]").forEach(btn=>btn.addEventListener("click",async()=>{
+  if(!permissions.has("trash.restore")&&!isAdmin){msg("Contul nu are permisiunea de restaurare.");return;}
+  if(!confirm("Confirmi restaurarea acestei înregistrări?"))return;
+  btn.disabled=true;btn.textContent="Se restaurează…";
+  const {data,error}=currentType==="offer"?await db.rpc("restore_crm_offer",{p_quotation_id:btn.dataset.id}):await db.rpc("restore_crm_record",{p_type:currentType,p_id:btn.dataset.id});
+  if(error){btn.disabled=false;btn.textContent="Restaurează";msg("Restaurarea a eșuat: "+error.message);return;}
+  const restored=data?.preserved_records||{};
+  const details=[["poziții ofertă",restored.quotation_items],["măsurători",restored.measurements],["documente",restored.documents],["contracte",restored.contracts],["plăți",restored.payments],["garanții",restored.warranties],["fotografii",restored.photos],["materiale",restored.materials],["oferte",restored.quotations],["sarcini",restored.tasks],["intervenții",restored.interventions],["reminder",restored.reminders],["activități",restored.activities],["conversații chat",restored.chat_conversations],["rapoarte AI",restored.chat_ai_reports],["situații financiare",restored.financial_summaries],["legături oferte",restored.quotation_links],["pontaje",restored.work_sessions],["totaluri pontaj",restored.work_session_totals]].filter(([,n])=>Number(n)>0).map(([label,n])=>n+" "+label);
+  const prefix=currentType==="client"?"Clientul, "+Number(data?.restored_projects||0)+" proiect(e) și "+Number(data?.restored_offers||0)+" ofert(e) arhivate împreună au fost restaurate.":currentType==="offer"?"Oferta "+(data?.quotation_code||"")+", cu "+Number(data?.restored_versions||0)+" versiuni, a fost restaurată.":"Proiectul a fost restaurat.";
+  msg(prefix+(details.length?" Înregistrări asociate păstrate și disponibile: "+details.join(", ")+".":" Nu au fost găsite înregistrări asociate."));
+  await load();
+ }));
+}
+async function permanentlyDeleteSelected(){
+ if(!isAdmin||deleteBusy)return;
+ const ids=[...selectedClients];
+ if(!ids.length)return;
+ const names=ids.map(id=>{const c=records.client.find(x=>String(x.id)===id);return c?((c.first_name||"")+" "+(c.last_name||"")).trim():id;});
+ const shown=names.slice(0,4).join("\n")+(names.length>4?"\nși încă "+(names.length-4)+" client(i)":"");
+ const confirmed=confirm("ȘTERGERE DEFINITIVĂ\n\n"+shown+"\n\nVor fi eliminate definitiv clientul selectat și toate proiectele, ofertele și înregistrările asociate acestuia care aparțin clientului arhivat, inclusiv documentele și fișierele sale. Înregistrările active nu sunt șterse. Acțiunea nu poate fi anulată.\n\nContinui?");
+ if(!confirmed)return;
+ deleteBusy=true;updateBulkBar(records.client);
+ let deleted=0,deletedProjects=0,deletedOffers=0,filesRemoved=0;
+ const errors=[],storageErrors=[];
+ for(const id of ids){
+  const client=records.client.find(x=>String(x.id)===id);
+  const label=client?((client.first_name||"")+" "+(client.last_name||"")).trim():id;
+  const {data,error}=await db.rpc("purge_crm_client",{p_client_id:id});
+  if(error){errors.push(label+": "+error.message);continue;}
+  if(!data?.success){errors.push(label+": operația nu a fost confirmată de server.");continue;}
+  deleted++;deletedProjects+=Number(data.deleted_projects||0);deletedOffers+=Number(data.deleted_offers||0);selectedClients.delete(id);
+  const grouped={};
+  for(const file of (Array.isArray(data.storage_files)?data.storage_files:[])){
+   if(!file?.bucket||!file?.path)continue;
+   if(!grouped[file.bucket])grouped[file.bucket]=new Set();
+   grouped[file.bucket].add(file.path);
+  }
+  for(const [bucket,set] of Object.entries(grouped)){
+   const paths=[...set];
+   for(let i=0;i<paths.length;i+=100){
+    const batch=paths.slice(i,i+100);
+    const {data:removed,error:storageError}=await db.storage.from(bucket).remove(batch);
+    if(storageError)storageErrors.push(bucket+": "+storageError.message);
+    else filesRemoved+=(removed||[]).length||batch.length;
+   }
+  }
+ }
+ deleteBusy=false;
+ await load();
+ let summary="Ștergere definitivă: "+deleted+" din "+ids.length+" client(i). Au fost eliminate și "+deletedProjects+" proiect(e), respectiv "+deletedOffers+" ofert(e) arhivate.";
+ if(filesRemoved)summary+=" Fișiere șterse din Storage: "+filesRemoved+".";
+ if(storageErrors.length)summary+=" Unele fișiere Storage au rămas și necesită verificare: "+[...new Set(storageErrors)].join("; ")+".";
+ if(errors.length)summary+=" Nu au fost șterși "+errors.length+" client(i): "+errors.join(" | ")+".";
+ msg(summary);
+ updateBulkBar(records.client);
+}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{currentType=b.dataset.type;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render()}));$("search").addEventListener("input",render);$("refresh").addEventListener("click",load);
+$("selectAllVisible").addEventListener("change",()=>{if(currentType!=="client"||!isAdmin)return;const q=$("search").value.trim().toLocaleLowerCase("ro");const visible=records.client.filter(x=>[x.client_code,x.first_name,x.last_name].join(" ").toLocaleLowerCase("ro").includes(q));for(const c of visible){const id=String(c.id);if($("selectAllVisible").checked)selectedClients.add(id);else selectedClients.delete(id);}render();});
+$("deleteSelected").addEventListener("click",permanentlyDeleteSelected);
 (async()=>{const {data:{session}}=await db.auth.getSession();if(!session){location.replace("index.html");return;}const {data:p,error}=await db.from("profiles").select("id,role,active").eq("id",session.user.id).maybeSingle();if(error||!p||p.active!==true){location.replace("index.html");return;}isAdmin=["admin","administrator"].includes(String(p.role).toLowerCase());if(!isAdmin){const {data,error:pe}=await db.from("employee_permissions").select("permission_key").eq("employee_id",session.user.id).eq("granted",true);if(pe){msg("Nu s-au putut verifica permisiunile.");return;}permissions=new Set((data||[]).map(x=>x.permission_key));}if(!isAdmin&&!permissions.has("trash.view")){document.querySelector("main").innerHTML='<h1>Acces restricționat</h1><p>Nu ai permisiunea de vizualizare a Coșului.</p>';return;}await load();})();
 </script><script src="components/persistent-nav.js?v=20261208-trash1"></script><script src="action-icons.js?v=20261222-refresh-icon2" defer></script><link rel="stylesheet" href="ui-components.css?v=20261206-3"></body></html>
