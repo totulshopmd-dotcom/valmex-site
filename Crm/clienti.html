@@ -361,7 +361,7 @@ function renderClients() {
 
 async function confirmClientDeletion(client, fullName) {
   const {data:projectRows,error:projectError}=await db.from("projects")
-    .select("id").eq("client_id",client.id).is("deleted_at",null);
+    .select("id").eq("client_id",client.id);
   if(projectError){feedback("Nu s-au putut verifica proiectele clientului. Arhivarea a fost anulată: "+projectError.message);return false;}
   const projectIds=(projectRows||[]).map(x=>x.id);
   const projectFilters=projectIds.length;
@@ -398,7 +398,7 @@ async function confirmClientDeletion(client, fullName) {
   const panel=overlay.querySelector("section");
   panel.className="client-archive-dialog";
   panel.innerHTML='<div class="client-archive-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="client-archive-kicker">VALMEX · ARHIVARE</div><h2 class="client-archive-title" id="deleteConfirmTitle">Arhivează clientul, proiectele și ofertele?</h2><p class="client-archive-message" id="deleteConfirmText"></p><div class="client-archive-note" id="clientArchiveStats"></div><div class="client-archive-actions"><button type="button" class="client-archive-cancel" id="deleteCancelBtn">Anulează</button><button type="button" class="client-archive-confirm" id="deleteYesBtn">Mută în Coș</button></div>';
-  $("deleteConfirmText").textContent="Client: "+(client.client_code||"")+" – "+fullName+". Vor fi mutate în Coș fișa clientului, "+projectIds.length+" proiect(e) active și toate cele "+quoteCount+" înregistrări de ofertă/versiuni asociate. Documentele și celelalte înregistrări legate vor fi păstrate pentru restaurare.";
+  $("deleteConfirmText").textContent="Client: "+(client.client_code||"")+" – "+fullName+". Vor fi mutate în Coș fișa clientului, "+projectIds.length+" proiect(e) asociate și toate cele "+quoteCount+" înregistrări de ofertă/versiuni asociate. Documentele și celelalte înregistrări legate vor fi păstrate pentru restaurare.";
   $("clientArchiveStats").textContent="Documente: "+docCount+" · Oferte și versiuni asociate: "+quoteCount+" · Măsurători: "+measurementCount+" · Contracte: "+contractCount+" · Plăți: "+paymentCount+" · Garanții: "+warrantyCount+" · Fotografii: "+photoCount+" · Materiale: "+materialCount+" · Sarcini: "+taskCount+" · Intervenții: "+interventionCount+" · Reamintiri: "+reminderCount+" · Activități: "+activityCount+" · Conversații: "+chatCount+" · Pontaje: "+sessionCount+". Fișierele din arhivarea privată nu sunt șterse.";
   return new Promise(resolve => {
     const yes=$("deleteYesBtn"),no=$("deleteCancelBtn");
