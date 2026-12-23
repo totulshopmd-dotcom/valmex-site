@@ -692,27 +692,34 @@ function showOfferArchiveChoice(q,stats){
  return new Promise(resolve=>{
   const overlay=document.createElement('div');overlay.className='offer-confirm-overlay';
   const panel=document.createElement('section');panel.className='offer-confirm-dialog';
-  const icon=document.createElement('div');icon.className='offer-confirm-symbol';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 14h8M8 17h5"/></svg>';
+  const onlyOffer=stats.otherOffers>0;
+  const icon=document.createElement('div');icon.className='offer-confirm-symbol';icon.setAttribute('aria-hidden','true');
+  icon.innerHTML=onlyOffer
+   ?'<svg viewBox="0 0 24 24"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 14h8M8 17h5"/></svg>'
+   :'<svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>';
   const kicker=document.createElement('div');kicker.className='offer-confirm-kicker';kicker.textContent='VALMEX · ARHIVARE';
-  const title=document.createElement('h2');title.className='offer-confirm-title';title.textContent='Arhivează oferta '+(q.quotation_code||'');
+  const title=document.createElement('h2');title.className='offer-confirm-title';
   const message=document.createElement('p');message.className='offer-confirm-message';
-  message.textContent='Oferta și toate versiunile ei vor fi mutate în Coș. Pozițiile, PDF-urile și legăturile cu celelalte înregistrări rămân păstrate.';
   const note=document.createElement('div');note.className='offer-confirm-note';
   note.textContent='Alte oferte active: '+stats.otherOffers+' · Proiecte active: '+stats.projects+' · Documente asociate: '+stats.documents+' · Contracte: '+stats.contracts+' · Reamintiri: '+stats.reminders;
   const actions=document.createElement('div');actions.className='offer-confirm-actions';
-  const only=document.createElement('button');only.type='button';only.className='offer-confirm-continue';only.textContent='Arhivează doar oferta';
   const cancel=document.createElement('button');cancel.type='button';cancel.className='offer-confirm-cancel';cancel.textContent='Anulează';
   const finish=value=>{overlay.remove();resolve(value)};
-  only.addEventListener('click',()=>finish('offer'));
-  if(stats.otherOffers===0){
-   const both=document.createElement('button');both.type='button';both.className='offer-confirm-client';both.textContent='Arhivează clientul și proiectele';
-   both.addEventListener('click',()=>finish('client'));
-   actions.append(only,both,cancel);
-   message.textContent+=' Nu există alte oferte active pentru acest client. Poți arhiva și clientul împreună cu proiectele sale active.';
+  cancel.addEventListener('click',()=>finish(null));
+  if(onlyOffer){
+   title.textContent='Atenție: aceasta este singura ofertă a clientului';
+   message.textContent='Dacă continui, nu va fi arhivată doar oferta '+(q.quotation_code||'')+'. Vor fi mutate în Coș și fișa clientului, toate proiectele active, toate ofertele și înregistrările asociate. Documentele, contractele și fișierele vor fi păstrate pentru restaurare. Clientul nu va mai apărea în lista activă.';
+   const confirm=document.createElement('button');confirm.type='button';confirm.className='offer-confirm-client';confirm.textContent='Confirmă arhivarea clientului și a tuturor datelor';
+   confirm.addEventListener('click',()=>finish('client'));
+   actions.append(confirm,cancel);
+   panel.style.borderTop='5px solid #d97706';
   }else{
+   title.textContent='Arhivează oferta '+(q.quotation_code||'');
+   message.textContent='Oferta și toate versiunile ei vor fi mutate în Coș. Clientul, celelalte oferte și proiectele rămân active. Pozițiile, PDF-urile și legăturile ofertei rămân păstrate.';
+   const only=document.createElement('button');only.type='button';only.className='offer-confirm-continue';only.textContent='Arhivează doar oferta';
+   only.addEventListener('click',()=>finish('offer'));
    actions.append(only,cancel);
   }
-  cancel.addEventListener('click',()=>finish(null));
   panel.append(icon,kicker,title,message,note,actions);overlay.appendChild(panel);
   overlay.addEventListener('click',e=>{if(e.target===overlay)finish(null)});
   document.body.appendChild(overlay);
