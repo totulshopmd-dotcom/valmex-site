@@ -425,6 +425,19 @@ ${state.payment==='installments'?row('Total achitat de client',money(c.clientTot
   </div><button class="option" id="finishOffer" style="background:#e30613;color:white;text-align:center;border:0;margin-bottom:90px">Vezi rezumatul ofertei</button>`;
  }
  $('screen').innerHTML=(offerProjects.length?'<div class="panel" style="margin:0 0 14px"><strong>Ofertă cu mai multe obiecte</strong><p class="note" style="margin:5px 0 0">Proiecte finalizate: '+offerProjects.length+'. Acum completezi proiectul '+(offerProjects.length+1)+'.</p></div>':'')+html;
+
+ if(s.key==='clientFirstName'||s.key==='clientLastName'){
+  const input=$('singleInput'),list=document.createElement('datalist');
+  list.id='valmexClientNameSuggestions';input.setAttribute('list',list.id);input.parentNode.appendChild(list);
+  input.addEventListener('input',async()=>{
+   const query=input.value.trim();if(!query||!crmDb||!window.VALMEX_CLIENT_MATCH?.suggest){list.replaceChildren();return;}
+   try{
+    const values=await window.VALMEX_CLIENT_MATCH.suggest(crmDb,s.key==='clientFirstName'?'first_name':'last_name',query);
+    if(input.value.trim()!==query)return;
+    list.replaceChildren(...values.map(value=>{const option=document.createElement('option');option.value=value;return option;}));
+   }catch(error){console.warn('Sugestiile de nume nu sunt disponibile:',error);}
+  });
+ }
  if(s.key==='promotions'){
   document.querySelectorAll('[data-promo-gift]').forEach(input=>input.addEventListener('change',()=>togglePromotionGift(input.dataset.promoGift,input.checked)));
  }
