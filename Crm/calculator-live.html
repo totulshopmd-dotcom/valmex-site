@@ -43,6 +43,10 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 24px;letter-spacin
 .preflight-action.add-project{background:#fff;border-color:#d6dbe2}
 .preflight-action.finalize{grid-column:1/-1;min-height:82px;background:#e30613;color:#fff;border-color:#e30613;box-shadow:0 4px 12px rgba(227,6,19,.12)}
 .preflight-action.finalize:hover:not(:disabled){background:#cc0611;border-color:#cc0611}
+.preflight-action.finalize.complete{background:#eaf5ed;color:#205b34;border-color:#c9e4d0;box-shadow:0 4px 12px rgba(32,91,52,.08)}
+.preflight-action.finalize.complete .action-icon{background:#d4ead9;color:#205b34}
+.preflight-action.finalize.complete .action-copy small{color:#386b49;opacity:1}
+.preflight-action.finalize.complete:hover:not(:disabled){background:#dff0e4;border-color:#b8dcc2}
 .preflight-action.finalize .action-icon{background:rgba(255,255,255,.16);color:#fff}
 .preflight-action.finalize .action-copy small{color:#fff;opacity:.9}
 .preflight-action.new{background:#f6f7f8;border-color:#e4e7eb}
@@ -1562,7 +1566,7 @@ function refreshPackageActionState(){
  const internalButton=$('generateInternalPdf');
  if(saveButton){
   if(complete){
-   setPackageActionButton(saveButton,'Ofertă salvată în CRM','Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate',true);
+   setPackageActionButton(saveButton,'Verifică oferta','Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate',false);
    saveButton.classList.add('complete');
   }else if(crmSaveResult?.success){
    setPackageActionButton(saveButton,'Reîncearcă arhivarea documentelor','Oferta există deja. Se reiau numai fișierele lipsă.',crmSaveBusy||crmDocumentBusy);
@@ -1767,7 +1771,7 @@ function renderOfferPackage(){
  const saveTitle=complete?'Ofertă salvată în CRM':crmSaveResult?.success?'Reîncearcă arhivarea documentelor':'Adaugă la Oferte';
  const saveHint=complete?'Cod '+crmSaveResult.quotation_code+' · documentele sunt arhivate':crmSaveResult?.success?'Oferta există deja. Se reiau numai fișierele lipsă.':'Înregistrează oferta o singură dată și arhivează documentele';
  let actions='<div class="preflight-actions" aria-label="Acțiuni ofertă VALMEX">';
- actions+='<button type="button" id="saveToCrm" class="preflight-action finalize" '+(complete||crmSaveBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></svg></span><span class="action-copy"><strong>'+saveTitle+'</strong><small>'+saveHint+'</small></span></button>';
+ actions+='<button type="button" id="saveToCrm" class="preflight-action finalize '+(complete?'complete':'')+'" '+(crmSaveBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></svg></span><span class="action-copy"><strong>'+(complete?'Verifică oferta':saveTitle)+'</strong><small>'+(complete?'Deschide oferta arhivată în registrul CRM':saveHint)+'</small></span></button>';
  actions+='<button type="button" class="preflight-action add-project" id="addProject" '+(packageFinalized?'hidden disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><path d="M3 3h18v18H3z" opacity=".0"/></svg></span><span class="action-copy"><strong>Adaugă alt proiect</strong><small>Adaugă o altă casă pentru același client</small></span></button>';
  actions+='<button type="button" id="newOffer" class="preflight-action new" '+(crmSaveBusy||crmDocumentBusy?'disabled':'')+'><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M13 3v5h5M16 3l5 5M16 14h6M19 11v6"/></svg></span><span class="action-copy"><strong>Creează ofertă nouă</strong><small>Începe un calcul separat</small></span></button>';
  if(internalAllowed)actions+='<button type="button" class="preflight-action detail" id="internalToggle"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="action-copy"><strong>Vezi calculul intern</strong><small>Costuri și rezultat estimativ · acces autorizat</small></span></button>';
@@ -1781,7 +1785,15 @@ function renderOfferPackage(){
  '<div class="panel" id="crmPanel" style="margin-top:14px"><h3 style="margin:0 0 8px">Registru Oferte VALMEX</h3><p class="note">Oferta se înregistrează o singură dată. PDF-ul comercial are 3 pagini: ofertă, necesar de materiale și prezentare vizuală. Calculul intern se arhivează separat și este disponibil numai utilizatorilor autorizați.</p><div id="crmFeedback" class="note" role="status" aria-live="polite">'+(crmSaveResult?.success?'Cod ofertă: '+esc(crmSaveResult.quotation_code):'Apasă „Adaugă la Oferte” pentru înregistrarea ofertei în CRM.')+'</div><div id="crmDocumentStatus" class="crm-doc-status" aria-live="polite" '+(crmSaveResult?.success?'':'hidden')+'></div></div>'+
  documentActions;
  const saveButton=$('saveToCrm');
- if(saveButton)saveButton.onclick=addToCrm;
+ if(saveButton)saveButton.onclick=()=>{
+  if(crmSaveResult?.success&&crmOfferDocumentsComplete()){
+   const target=new URL('oferte.html',location.href);
+   try{if(window.parent!==window)window.parent.postMessage({type:'VALMEX_MODAL_REPLACE',url:target.href},location.origin);else location.href=target.href;}
+   catch(error){location.href=target.href;}
+   return;
+  }
+  addToCrm();
+ };
  const addButton=$('addProject');
  if(addButton)addButton.onclick=addAnotherProject;
  const newButton=$('newOffer');
