@@ -2,6 +2,14 @@
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151515"><title>VALMEX CRM – Coșul de gunoi</title><link rel="stylesheet" href="components/operational-ui.css?v=20261222-refresh3"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--red:#e30613;--ink:#202631;--muted:#77808e;--line:#e8ebf0;--bg:#f4f6f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,Arial,sans-serif}.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}.brand{font-weight:900;font-size:22px}.brand span{color:var(--red)}.wrap{max-width:1320px;margin:auto;padding:28px 22px}.head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}h1{margin:0 0 6px;font-size:26px}.muted{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab,.refresh,.restore{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 14px;font-weight:700;color:#303743;cursor:pointer}.tab.active{background:#202631;color:#fff;border-color:#202631}.tab span{margin-left:7px;color:inherit;opacity:.7}.toolbar{display:flex;gap:10px;background:#fff;border:1px solid var(--line);padding:12px;border-radius:12px;margin-bottom:14px}.toolbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:11px}.tablebox{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:14px 13px;border-bottom:1px solid #eee;font-size:13px}th{font-size:11px;text-transform:uppercase;color:#69717d;background:#fafbfc}tr:last-child td{border:0}.code{color:var(--red);font-weight:800}.restore{border-color:#b8dfc4;color:#176b37}.restore:hover{background:#eef9f1}.empty{padding:40px;text-align:center;color:var(--muted)}#feedback{padding:12px 2px;color:#555;min-height:24px}.note{margin-top:14px;padding:13px 15px;border:1px solid #e8eaf0;background:#fff;border-radius:10px;color:#657080;font-size:12px;line-height:1.5}@media(max-width:650px){.top{padding:0 14px}.wrap{padding:20px 12px}.head{align-items:flex-start;flex-direction:column}.toolbar{flex-direction:column}.toolbar input{width:100%}.tab{flex:1}}
+#feedback{padding:0;min-height:0;margin:14px 0 4px}
+.feedback-card{display:flex;gap:13px;align-items:flex-start;padding:16px 18px;border:1px solid #d7e8dc;border-left:5px solid #168044;border-radius:12px;background:#f0faf3;color:#174d2e;box-shadow:0 3px 12px #172b1b0a}
+.feedback-card.error{border-color:#f0d1d1;border-left-color:#bd2525;background:#fff4f4;color:#7e2020}
+.feedback-card.warning{border-color:#eadbb9;border-left-color:#b7791f;background:#fff9ed;color:#754b13}
+.feedback-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:#d8f1df;font-weight:900;font-size:18px}
+.feedback-card.error .feedback-icon{background:#f8dddd}
+.feedback-card.warning .feedback-icon{background:#f6e8c9}
+.feedback-copy{min-width:0}.feedback-title{font-weight:850;font-size:15px;margin:1px 0 5px}.feedback-text{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 </style><style>
 .bulkbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;margin:-2px 0 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .bulkbar[hidden]{display:none!important}
@@ -28,7 +36,17 @@ const storage=localStorage.getItem(STORAGE_KEY)?localStorage:(sessionStorage.get
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage,storageKey:STORAGE_KEY,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let currentType="client",records={client:[],project:[],offer:[]},permissions=new Set(),isAdmin=false;const selectedClients=new Set();let deleteBusy=false;
-function msg(s){$("feedback").textContent=s}
+function msg(s,kind="info"){
+ const box=$("feedback");const title=kind==="success"?"Ștergere finalizată":kind==="error"?"Ștergerea nu a fost efectuată":kind==="warning"?"Ștergere parțială":"Informare";
+ const symbol=kind==="success"?"✓":kind==="error"?"!":kind==="warning"?"!":"i";
+ box.innerHTML="";const card=document.createElement("div");card.className="feedback-card"+(kind==="error"?" error":kind==="warning"?" warning":"");
+ const icon=document.createElement("div");icon.className="feedback-icon";icon.textContent=symbol;
+ const copy=document.createElement("div");copy.className="feedback-copy";
+ const heading=document.createElement("div");heading.className="feedback-title";heading.textContent=title;
+ const body=document.createElement("div");body.className="feedback-text";body.textContent=s;
+ copy.append(heading,body);card.append(icon,copy);box.append(card);
+ box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
 async function pages(table,fields){let out=[];for(let start=0;;start+=500){const {data,error}=await db.from(table).select(fields).not("deleted_at","is",null).order("deleted_at",{ascending:false}).range(start,start+499);if(error)throw error;out.push(...(data||[]));if(!data||data.length<500)break;}return out}
 async function load(){ $("rows").textContent="Se încarcă…";try{const [clients,projects,offers]=await Promise.all([pages("clients","id,client_code,first_name,last_name,deleted_at"),pages("projects","id,project_code,title,client_id,deleted_at"),pages("quotations","id,quotation_code,version,title,client_id,project_id,status,deleted_at")]);records={client:clients,project:projects,offer:offers};$("count-client").textContent=clients.length;$("count-project").textContent=projects.length;$("count-offer").textContent=offers.length;render();}catch(e){$("rows").textContent="Nu s-a putut încărca Coșul: "+e.message;}}
 function updateBulkBar(visibleRows=[]){
@@ -90,6 +108,7 @@ async function permanentlyDeleteSelected(){
  deleteBusy=true;updateBulkBar(records.client);
  let deleted=0,deletedProjects=0,deletedOffers=0,filesRemoved=0;
  const errors=[],storageErrors=[];
+ msg("Ștergerea a început. Nu închide pagina până la confirmarea rezultatului.","info");
  for(const id of ids){
   const client=records.client.find(x=>String(x.id)===id);
   const label=client?((client.first_name||"")+" "+(client.last_name||"")).trim():id;
@@ -119,8 +138,9 @@ async function permanentlyDeleteSelected(){
  if(filesRemoved)summary+=" Fișiere șterse din Storage: "+filesRemoved+".";
  if(storageErrors.length)summary+=" Unele fișiere Storage au rămas și necesită verificare: "+[...new Set(storageErrors)].join("; ")+".";
  if(errors.length)summary+=" Nu au fost șterși "+errors.length+" client(i): "+errors.join(" | ")+".";
- msg(summary);
+ msg(summary,errors.length||storageErrors.length?(deleted>0?"warning":"error"):"success");
  updateBulkBar(records.client);
+ $("selectAllVisible").checked=false;
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{currentType=b.dataset.type;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render()}));$("search").addEventListener("input",render);$("refresh").addEventListener("click",load);
 $("selectAllVisible").addEventListener("change",()=>{if(currentType!=="client"||!isAdmin)return;const q=$("search").value.trim().toLocaleLowerCase("ro");const visible=records.client.filter(x=>[x.client_code,x.first_name,x.last_name].join(" ").toLocaleLowerCase("ro").includes(q));for(const c of visible){const id=String(c.id);if($("selectAllVisible").checked)selectedClients.add(id);else selectedClients.delete(id);}render();});
