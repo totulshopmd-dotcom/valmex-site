@@ -707,7 +707,7 @@ function showOfferArchiveChoice(q,stats){
   const finish=value=>{overlay.remove();resolve(value)};
   cancel.addEventListener('click',()=>finish(null));
   if(onlyOffer){
-   title.textContent='Atenție: aceasta este singura ofertă a clientului';
+   title.textContent='Atenție: aceasta este singura ofertă activă a clientului';
    message.textContent='Dacă continui, nu va fi arhivată doar oferta '+(q.quotation_code||'')+'. Vor fi mutate în Coș și fișa clientului, toate proiectele asociate, toate ofertele și înregistrările asociate. Documentele, contractele și fișierele vor fi păstrate pentru restaurare. Clientul nu va mai apărea în lista activă.';
    const confirm=document.createElement('button');confirm.type='button';confirm.className='offer-confirm-client';confirm.textContent='Confirmă arhivarea clientului și a tuturor datelor';
    confirm.addEventListener('click',()=>finish('client'));
