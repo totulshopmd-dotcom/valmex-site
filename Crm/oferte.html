@@ -667,7 +667,7 @@ async function archiveOfferWithChoice(q,button){
  try{
   const [otherOffers,projectRows,documentRows,contractRows,reminderRows]=await Promise.all([
    db.from('quotations').select('id',{count:'exact',head:true}).eq('client_id',q.client_id).is('deleted_at',null).neq('quotation_code',q.quotation_code),
-   db.from('projects').select('id',{count:'exact',head:true}).eq('client_id',q.client_id).is('deleted_at',null),
+   db.from('projects').select('id',{count:'exact',head:true}).eq('client_id',q.client_id),
    db.from('documents').select('id,file_name,metadata').eq('client_id',q.client_id).limit(1000),
    db.from('contracts').select('id',{count:'exact',head:true}).in('quotation_id',chainIds),
    db.from('crm_reminders').select('id',{count:'exact',head:true}).in('quotation_id',chainIds)
@@ -701,14 +701,14 @@ function showOfferArchiveChoice(q,stats){
   const title=document.createElement('h2');title.className='offer-confirm-title';
   const message=document.createElement('p');message.className='offer-confirm-message';
   const note=document.createElement('div');note.className='offer-confirm-note';
-  note.textContent='Alte oferte active: '+stats.otherOffers+' · Proiecte active: '+stats.projects+' · Documente asociate: '+stats.documents+' · Contracte: '+stats.contracts+' · Reamintiri: '+stats.reminders;
+  note.textContent='Alte oferte active: '+stats.otherOffers+' · Proiecte asociate: '+stats.projects+' · Documente asociate: '+stats.documents+' · Contracte: '+stats.contracts+' · Reamintiri: '+stats.reminders;
   const actions=document.createElement('div');actions.className='offer-confirm-actions';
   const cancel=document.createElement('button');cancel.type='button';cancel.className='offer-confirm-cancel';cancel.textContent='Anulează';
   const finish=value=>{overlay.remove();resolve(value)};
   cancel.addEventListener('click',()=>finish(null));
   if(onlyOffer){
    title.textContent='Atenție: aceasta este singura ofertă a clientului';
-   message.textContent='Dacă continui, nu va fi arhivată doar oferta '+(q.quotation_code||'')+'. Vor fi mutate în Coș și fișa clientului, toate proiectele active, toate ofertele și înregistrările asociate. Documentele, contractele și fișierele vor fi păstrate pentru restaurare. Clientul nu va mai apărea în lista activă.';
+   message.textContent='Dacă continui, nu va fi arhivată doar oferta '+(q.quotation_code||'')+'. Vor fi mutate în Coș și fișa clientului, toate proiectele asociate, toate ofertele și înregistrările asociate. Documentele, contractele și fișierele vor fi păstrate pentru restaurare. Clientul nu va mai apărea în lista activă.';
    const confirm=document.createElement('button');confirm.type='button';confirm.className='offer-confirm-client';confirm.textContent='Confirmă arhivarea clientului și a tuturor datelor';
    confirm.addEventListener('click',()=>finish('client'));
    actions.append(confirm,cancel);
