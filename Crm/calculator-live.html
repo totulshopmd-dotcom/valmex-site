@@ -1588,7 +1588,7 @@ function refreshPackageActionState(){
  const addProjectButton=$('addProject');
  if(addProjectButton){addProjectButton.hidden=packageFinalized||crmSaveBusy||crmDocumentBusy;addProjectButton.disabled=packageFinalized||crmSaveBusy||crmDocumentBusy;}
  const newButton=$('newOffer');
- if(newButton)newButton.disabled=crmSaveBusy||crmDocumentBusy||(packageFinalized&&(!crmSaveResult?.success||!crmOfferDocumentsComplete()));
+ if(newButton)newButton.disabled=crmSaveBusy||crmDocumentBusy;
  renderCrmDocumentStatus();
 }
 async function makeSinglePdf(kind,shouldPrint=true){
@@ -1787,10 +1787,19 @@ function renderOfferPackage(){
  const newButton=$('newOffer');
  if(newButton)newButton.onclick=()=>{
   if(crmSaveBusy||crmDocumentBusy)return;
-  if(packageFinalized&&(!crmSaveResult?.success||!crmOfferDocumentsComplete()))return alert('Reia salvarea și arhivarea documentelor ofertei curente înainte de a începe o ofertă nouă.');
   const saved=!!crmSaveResult?.success;
-  const message=saved?'Oferta '+crmSaveResult.quotation_code+' este salvată. Începi o ofertă nouă?':'Datele calculului curent vor fi resetate. Începi o ofertă nouă?';
-  if(confirm(message)){clearCrmLiveOfferState(crmSaveStateKey);clearCrmLiveDraft();location.reload();}
+  if(saved&&!crmOfferDocumentsComplete())return alert('Oferta '+crmSaveResult.quotation_code+' există deja în CRM. Reia arhivarea documentelor înainte de a începe o ofertă nouă.');
+  const blocked=packageFinalized&&!saved;
+  const message=blocked
+   ?'Salvarea ofertei curente a eșuat. Poți începe o ofertă nouă; se va elimina doar schița locală blocată. Nu se șterge niciun client sau document din CRM. Continui?'
+   :saved?'Oferta '+crmSaveResult.quotation_code+' este salvată. Începi o ofertă nouă?':'Datele calculului curent vor fi resetate. Începi o ofertă nouă?';
+  if(!confirm(message))return;
+  clearCrmLiveOfferState(crmSaveStateKey);
+  clearCrmLiveDraft(crmCurrentUserId);
+  crmSaveResult=null;crmSaveResults=[];crmSaveStateKey=null;crmDocumentStatus={client:false,internal:false};crmPdfUploaded=false;crmOfferNumber=null;
+  offerProjects=[];packageFinalized=false;index=0;manualMode=false;
+  Object.assign(state,stateDefaults());
+  render();
  };
  const internalButton=$('internalToggle');
  if(internalButton)internalButton.onclick=()=>{
