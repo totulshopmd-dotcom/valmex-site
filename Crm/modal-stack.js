@@ -193,6 +193,18 @@
   const entry=stack.find(x=>x.frame.contentWindow===event.source);if(!entry)return;
   const d=event.data||{};
   if(d.type==='VALMEX_MODAL_OPEN'&&d.url){try{openModule(new URL(d.url),d.label)}catch(e){}}
+  else if(d.type==='VALMEX_MODAL_REPLACE'&&d.url&&entry===stack[stack.length-1]){
+   try{
+    const target=new URL(d.url,location.href);if(!isCrmUrl(target))return;
+    const file=target.pathname.split('/').pop().toLowerCase();
+    entry.label=moduleNames[file]||'Modul VALMEX';entry.dirty=false;entry.routeKey=routeKey(target);
+    title.textContent=entry.label;loading.hidden=false;
+    target.searchParams.set('popup','1');if(file==='oferte.html')target.searchParams.set('ui_version','20261206-offer-unaccept-1');
+    target.searchParams.set('document_center','20261213-flow17');
+    entry.frame.onload=()=>{loading.hidden=false;decorateFrame(entry);loading.hidden=true};
+    entry.frame.src=target.href;
+   }catch(e){console.error('VALMEX modal replace:',e)}
+  }
   else if(d.type==='VALMEX_MODAL_CLOSE'){if(entry===stack[stack.length-1])closeTop(false)}
   else if(d.type==='VALMEX_MODAL_DIRTY'){entry.dirty=!!d.dirty}
   else if(d.type==='VALMEX_OPEN_PHONE'&&d.action==='dial'){
