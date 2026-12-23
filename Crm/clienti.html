@@ -427,8 +427,8 @@ async function deleteClient(id) {
     return;
   }
 
-  feedback("Clientul, "+Number(data?.archived_projects||0)+" proiect(e) și "+Number(data?.archived_offers||0)+" înregistrări de ofertă/versiuni au fost mutate în Coș. Restaurarea clientului va readuce toate aceste înregistrări.");
   await loadClients();
+  feedback("Clientul, "+Number(data?.archived_projects||0)+" proiect(e) și "+Number(data?.archived_offers||0)+" înregistrări de ofertă/versiuni au fost mutate în Coș. Restaurarea clientului va readuce toate aceste înregistrări.");
 }
 
 function openModal(client=null) {
