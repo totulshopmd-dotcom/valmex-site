@@ -17,6 +17,7 @@
     documents:{all:['documents.view','clients.view','projects.view']},
     contracts:'documents.manage',
     materials:['materials.view','materials.manage'],
+    auto:'auto.view',
     warranties:'warranty.view',
     interventions:'warranty.view',
     employees:'employees.view',
