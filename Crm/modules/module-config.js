@@ -39,7 +39,7 @@
       .vs-hero-mark{width:58px;height:58px;display:grid;place-items:center;flex:none;border-radius:15px;background:#e30613;color:#fff}
       .vs-hero-mark svg{width:32px;height:32px}.vs-hero h2{font-size:17px;margin:0 0 5px}.vs-hero p{font-size:11px;color:#c6cbd3;line-height:1.6;margin:0;max-width:680px}
       .vs-state{margin-left:auto;white-space:nowrap;padding:7px 11px;border-radius:30px;background:#fff4df;color:#946200;font-size:10px;font-weight:800}
-      .vs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+      .vs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
       .vs-card{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:16px;min-width:0}
       .vs-card-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
       .vs-ico{width:36px;height:36px;display:grid;place-items:center;background:#fff0f0;color:#e30613;border-radius:10px;flex:none}
