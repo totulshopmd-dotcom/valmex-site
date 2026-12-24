@@ -26,7 +26,8 @@
     audit:'audit.view',
     trash:'trash.view',
     settings:'settings.manage',
-    cms:'cms.manage'
+    cms:'cms.manage',
+    'video-studio':'cms.manage'
   });
   function isAdmin(profile) { return ADMIN_ROLES.includes(String(profile?.role || '').toLowerCase()); }
   function canSeeModule(moduleId, profile) {
