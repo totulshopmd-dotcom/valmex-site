@@ -145,3 +145,46 @@ Rezultatul pentru fiecare mașină: fișă de compatibilitate cu PIDs disponibil
 - Espressif ESP-IDF TWAI driver: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/twai.html
 
 Documentul este un plan de proiectare și testare, nu o declarație că parametrii sunt disponibili pe toate vehiculele.
+
+
+## 11. Automobil pilot identificat — Renault Kangoo Maxi
+
+Date furnizate din anunțul fotografiat de utilizator:
+- Marcă/model: Renault Kangoo Maxi.
+- An: 2019.
+- Motor: diesel 1.5 L, 110 CP (aprox. 81 kW).
+- Cutie: automată.
+- Tracțiune: față.
+- Caroserie: camionetă, 2 locuri, 5 uși.
+- Kilometraj afișat în anunț: 185.000 km.
+- Culoare: alb.
+
+### Capacitatea rezervorului
+
+Documentația tehnică Renault Kangoo Maxi pentru configurațiile dCi 110 / dCi 110 Auto EDC indică rezervor de 60 L. Fișa tehnică pentru Kangoo Express Maxi 1.5 dCi 110 EDC confirmă, de asemenea, 60 L. Se folosește provizoriu C = 60 L în calculele demonstrative, dar capacitatea și configurația exactă trebuie confirmate după VIN înainte de calibrare.
+
+Exemplu: o creștere stabilizată de la 25% la 75% ar corespunde estimativ la 30 L (50% × 60 L). Aceasta este o estimare din indicatorul de nivel, nu măsurare directă a volumului.
+
+### Ce trebuie confirmat înainte de configurarea firmware-ului
+
+- VIN-ul și codul exact al motorului/ECU.
+- Varianta exactă a transmisiei automate (broșura indică EDC pentru dCi 110 Auto).
+- Protocolul OBD și PIDs efectiv disponibile pe vehicul.
+- Dacă nivelul combustibilului este expus prin OBD și cât de des se actualizează.
+- Dacă ECU oferă kilometraj real printr-un PID/serviciu OEM accesibil; nu presupunem disponibilitatea.
+- Comportamentul nivelului de motorină după alimentare, la pornire și în mers.
+
+### Procedura primului test
+
+1. Conectare OBD în mod exclusiv de citire.
+2. Citire VIN, identificare ECU și inventariere PIDs.
+3. Comparare viteză OBD cu GPS și verificare RPM.
+4. Înregistrare nivel combustibil pe loc, cu motorul oprit/pornit și după stabilizare.
+5. Efectuarea mai multor alimentări documentate și compararea nivelului înainte/după cu litrii de pe bon.
+6. Calibrarea toleranței specifice automobilului înainte de emiterea alertelor administrative.
+
+Sursa tehnică pentru rezervor și configurație:
+- Broșură Renault Kangoo 2019: https://autocatalogarchive.com/wp-content/uploads/2019/04/Renault-Kangoo-2019-UK.pdf
+- Fișă tehnică Kangoo Express Maxi 1.5 dCi 110 EDC: https://www.largus.fr/fiche-technique/Renault/Kangoo%2BExpress/II%2BF61/2019/Fourgonnette%2B3%2BPortes/Maxi%2B15%2BdCi%2B110ch%2BGrand%2BVolume%2BExtra%2BR-Link%2BEDC%2BEuro6-1698105.html
+
+Identificarea din anunț nu înlocuiește confirmarea VIN și diagnoza automobilului real.
