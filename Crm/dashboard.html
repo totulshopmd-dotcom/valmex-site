@@ -1199,7 +1199,8 @@ function scheduleDashboardRealtimeRefresh(){
     countRows("tasks","tasksCount"),countRows("contracts","contractsCount"),
     loadRecentActivity(),loadProjectPipeline(),loadTodayItems(),loadDashboardChatAlerts()
    ];
-   if(!$("analyticsSection")?.hidden)tasks.push(loadDashboardAnalytics(),loadMonthlyKpis(),loadActiveDeals());
+   if($("revenueChart")?.isConnected)tasks.push(loadDashboardAnalytics());
+   if(!$("analyticsSection")?.hidden)tasks.push(loadMonthlyKpis(),loadActiveDeals());
    if(!$("quoteSummarySection")?.hidden)tasks.push(loadQuoteSummary());
    if(isAdmin)tasks.push(loadTrash());
    await Promise.all(tasks);
