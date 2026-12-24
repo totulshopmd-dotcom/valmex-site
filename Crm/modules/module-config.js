@@ -63,23 +63,23 @@
     </style>
     <section class="vs-hero">
       <div class="vs-hero-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM3 7l4-4 4 4 4-4 4 4 2-4"/></svg></div>
-      <div><h2>VALMEX VIDEO STUDIO</h2><p>Centru de lucru pentru importul proiectelor HTML, organizarea resurselor și pregătirea prezentărilor video VALMEX. Fișierele aplicației vor fi păstrate într-un director separat al CRM-ului.</p></div>
-      <span class="vs-state">SPAȚIU PREGĂTIT</span>
+      <div><h2>VALMEX VIDEO STUDIO</h2><p>Aplicația VALMEX VIDEO STUDIO este încărcată. Poți importa proiecte HTML/ZIP, organiza materiale și verifica proiecte într-o previzualizare izolată.</p></div>
+      <span class="vs-state">APLICAȚIE ÎNCĂRCATĂ</span>
     </section>
     <section class="vs-grid">
-      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5V3h8v2M8 9h8M8 13h5"/></svg></span><b>Proiect principal</b></div><p>index.html – aplicația Video Studio. Se adaugă când fișierul final este pregătit.</p></article>
-      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/></svg></span><b>Resurse grafice</b></div><p>assets/ – logo-uri, favicon, imagini, fonturi, audio și alte materiale utilizate de studio.</p></article>
-      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/></svg></span><b>Exemple și ghid</b></div><p>exemple/ și CITESTE.md – proiecte demonstrative și instrucțiunile de utilizare.</p></article>
+      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5V3h8v2M8 9h8M8 13h5"/></svg></span><b>Proiect principal</b></div><p>index.html – aplicația principală este încărcată și referă resursele assets/app.js și assets/app.css.</p></article>
+      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/></svg></span><b>Resurse grafice</b></div><p>assets/ – app.js și app.css sunt încărcate. Director pregătit pentru resurse suplimentare.</p></article>
+      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/></svg></span><b>Exemple și ghid</b></div><p>exemple/ – proiectul demonstrativ valmex_film_v2.html este încărcat. CITESTE.md conține ghidul.</p></article>
     </section>
     <section class="vs-files">
-      <div class="vs-files-head"><div><h3>Structura directorului</h3><p>Locul în care vor fi încărcate fișierele primite de la Claude.</p></div><span class="vs-state">NEÎNCĂRCATE</span></div>
-      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5V3h8v2"/></svg></span><div class="vs-file-info"><b>index.html</b><small>Aplicația principală VALMEX VIDEO STUDIO</small></div><span class="vs-file-state">De adăugat</span></div>
-      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 7l4-4 4 4 4-4 4 4 2-4"/></svg></span><div class="vs-file-info"><b>assets/</b><small>Resurse grafice și fișiere auxiliare</small></div><span class="vs-file-state">Pregătit</span></div>
-      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/></svg></span><div class="vs-file-info"><b>exemple/</b><small>Proiecte demonstrative și mostre</small></div><span class="vs-file-state">Pregătit</span></div>
-      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg></span><div class="vs-file-info"><b>CITESTE.md</b><small>Instrucțiuni de instalare, utilizare și import</small></div><span class="vs-file-state">De adăugat</span></div>
+      <div class="vs-files-head"><div><h3>Fișiere detectate în GitHub</h3><p>Structura aplicației și proiectul demonstrativ au fost găsite pe ramura main.</p></div><span class="vs-state">DETECTATE</span></div>
+      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5V3h8v2"/></svg></span><div class="vs-file-info"><b>index.html</b><small>Aplicația principală VALMEX VIDEO STUDIO</small></div><span class="vs-file-state">Încărcat</span></div>
+      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 7l4-4 4 4 4-4 4 4 2-4"/></svg></span><div class="vs-file-info"><b>assets/</b><small>app.js · app.css</small></div><span class="vs-file-state">Încărcat</span></div>
+      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/></svg></span><div class="vs-file-info"><b>exemple/</b><small>valmex_film_v2.html</small></div><span class="vs-file-state">Încărcat</span></div>
+      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg></span><div class="vs-file-info"><b>CITESTE.md</b><small>Instrucțiuni de instalare și utilizare</small></div><span class="vs-file-state">Încărcat</span></div>
     </section>
     <div class="vs-path"><span>Crm/video-studio/</span><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('Crm/video-studio/').then(()=>this.textContent='Copiat')">Copiază calea</button></div>
-    <p class="vs-note">Directorul este pregătit în GitHub. Încarcă structura primită de la Claude în această cale, păstrând numele index.html, assets, exemple și CITESTE.md. Nu încărca fișierele în rădăcina CRM.</p>
+    <p class="vs-note">Structura aplicației este prezentă în GitHub. Pentru proiecte noi, păstrează fișierele și căile relative în Crm/video-studio/. Nu încărca fișiere în rădăcina CRM.</p>
     <div class="vs-actions"><a class="vs-btn primary" href="https://github.com/totulshopmd-dotcom/valmex-site/tree/main/Crm/video-studio/" target="_blank" rel="noopener">Deschide directorul în GitHub ↗</a><a class="vs-btn primary" href="video-studio/index.html" target="_blank" rel="noopener">Deschide Video Studio ↗</a></div>
   `},
   'setari':{id:'settings',title:'Configurări',group:'ADMINISTRARE',description:'Configurările generale ale platformei VALMEX.',sections:[{title:'Configurări generale',description:'Preferințe comune ale aplicației.'},{title:'Utilizatori și acces',description:'Legături către administrarea conturilor și permisiunilor.'},{title:'Integrări',description:'Starea conexiunilor externe, fără afișarea secretelor.'}]},
