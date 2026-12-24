@@ -285,6 +285,6 @@ setInterval(()=>{if(active){updateClock();renderMain()}},1000);
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.replace("index.html")});
 refresh().catch(e=>{console.error(e);say("Eroare la încărcarea pontajului: "+e.message)});
 </script>
-<script src="components/persistent-nav.js?v=20261225-video-studio2"></script>
+<script src="components/persistent-nav.js?v=20261225-video-studio3"></script>
 <script src="action-icons.js?v=20261222-refresh-icon2" defer></script>
 </body></html>
