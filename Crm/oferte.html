@@ -875,7 +875,7 @@ document.getElementById('list').addEventListener('click',async ev=>{const b=ev.t
   .subscribe();
  const quoteParam=new URLSearchParams(location.search).get('quote');if(quoteParam){const target=document.querySelector('[data-quote-id="'+quoteParam+'"]');if(target){await markOfferViewed(quoteParam);target.scrollIntoView({behavior:'smooth',block:'start'});target.style.borderColor='#e30613';target.style.boxShadow='0 0 0 3px rgba(227,6,19,.12)';}}
 }catch(e){root.innerHTML='<div class="wrap err" style="padding:28px"><strong>Registrul nu a putut fi încărcat.</strong><p>'+esc(e.message||e)+'</p><button type="button" id="retryOffers" class="btn vmx-refresh-button" aria-label="Actualizează registrul de oferte"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div>';document.getElementById('retryOffers')?.addEventListener('click',()=>location.reload())}})();
-</script><script src="components/persistent-nav.js?v=20261225-video-studio2"></script>
+</script><script src="components/persistent-nav.js?v=20261225-video-studio3"></script>
 <script src="action-icons.js?v=20261222-refresh-icon2" defer></script>
 <link rel="stylesheet" href="ui-components.css?v=20261206-2">
 
