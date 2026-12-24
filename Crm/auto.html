@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>VALMEX CRM – Auto</title>
+<link rel="stylesheet" href="components/sidebar-theme.css?v=20261224-auto">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="services/supabase.js" defer></script>
+<script src="services/auth.js" defer></script>
+<script src="services/permissions.js?v=20261224-auto" defer></script>
+<script src="modules/module-registry.js?v=20261224-auto" defer></script>
+<script src="components/app-shell.js?v=20261224-auto" defer></script>
+<script src="modules/module-config.js?v=20261224-auto" defer></script>
+<link rel="stylesheet" href="components/operational-ui.css?v=20261222-refresh3">
+<style>
+.auto-intro{display:flex;align-items:center;gap:16px;padding:20px;background:linear-gradient(115deg,#171a22,#262b36);border-radius:14px;color:#fff;margin:4px 0 18px;box-shadow:0 8px 24px #1112}
+.auto-mark{width:58px;height:58px;display:grid;place-items:center;flex:none;border-radius:15px;background:#e30613;color:#fff}
+.auto-mark svg{width:34px;height:34px}.auto-intro strong{display:block;font-size:15px;margin-bottom:5px}.auto-intro p{margin:0;color:#c6cbd3;font-size:11px;line-height:1.6}
+.auto-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.auto-kpi{background:#fff;border:1px solid #e8e8e8;border-radius:11px;padding:15px;min-width:0}
+.auto-kpi small{display:block;color:#777;font-size:10px;margin-bottom:8px}.auto-kpi b{display:block;font-size:22px;color:#202020}.auto-kpi span{display:block;color:#999;font-size:10px;margin-top:5px}
+.auto-placeholder{background:#fff;border:1px dashed #d5d8de;border-radius:12px;padding:24px;display:flex;align-items:center;gap:14px;margin-top:14px}
+.auto-placeholder-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#fff0f0;color:#e30613;flex:none}
+.auto-placeholder-icon svg{width:22px;height:22px}.auto-placeholder strong{display:block;font-size:13px;margin-bottom:5px}.auto-placeholder p{margin:0;color:#777;font-size:11px;line-height:1.6}
+.auto-state{display:inline-flex;align-items:center;gap:7px;border-radius:30px;background:#fff4df;color:#946200;padding:7px 11px;font-size:10px;font-weight:800;white-space:nowrap}
+.auto-state i{width:7px;height:7px;border-radius:50%;background:#d99a22}
+@media(max-width:900px){.auto-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.auto-intro{align-items:flex-start;padding:15px}.auto-mark{width:46px;height:46px}.auto-kpis{gap:8px}.auto-kpi{padding:12px}.auto-kpi b{font-size:19px}.auto-placeholder{align-items:flex-start;padding:16px}}
+</style>
+</head>
+<body>
+<div id="valmexApp"><div style="padding:30px;color:#777">Se încarcă modulul VALMEX…</div></div>
+<script>
+window.addEventListener("error",function(e){var root=document.getElementById("valmexApp");if(root)root.textContent="Eroare JavaScript: "+String(e.message||"script")+" ("+String(e.filename||"")+")";});
+setTimeout(function(){var root=document.getElementById("valmexApp");if(root&&root.textContent.indexOf("Se încarcă modulul VALMEX")!==-1){root.innerHTML="<div style=\"padding:24px;background:#fff;color:#b00020;font:14px Arial\"><b>Loader blocat.</b><p>Nu a fost afișat rezultatul autentificării sau montarea modulului.</p></div>";}},15000);
+</script>
+</body>
+</html>
