@@ -30,6 +30,7 @@
     // MARKETING
     { id:'auto-tracker', title:'Auto Lead Tracker', href:'auto-lead-tracker.html', group:'Marketing', desc:'Segmentare și remarketing Web Push.' },
     { id:'native-push', title:'Notificări website', href:'native-push-admin.html', group:'Marketing', desc:'Expedierea manuală a notificărilor către abonații website-ului.' },
+    { id:'video-studio', title:'Video Studio', href:'video-studio.html', group:'Marketing', desc:'Import și pregătire proiecte video VALMEX.' },
 
     // MANAGEMENT
     { id:'finance', title:'Financiar', href:'financiar.html', group:'Management', desc:'Încasări, costuri și rezultate.' },
@@ -64,6 +65,7 @@
     calculator: '<rect x="5" y="2.8" width="14" height="18.4" rx="2"/><path d="M8.2 6.3h7.6"/><path d="M8.3 10.4h.1M12 10.4h.1M15.7 10.4h.1M8.3 14.1h.1M12 14.1h.1M15.7 14.1h.1M8.3 17.8h.1M12 17.8h3.8"/>',
     'auto-tracker': '<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="4.8"/><path d="M12 1.8v3M22.2 12h-3M12 22.2v-3M1.8 12h3"/><path d="m12 12 5.4-5.4"/>',
     'native-push': '<path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7.5-2.5 9h17C20.5 16.5 18 16 18 9Z"/><path d="M10 21h4"/>',
+    'video-studio': '<path d="M4 5.5h16v13H4z"/><path d="m4 5.5 4 4 4-4 4 4 4-4M9 18.5l3-4 3 4"/><path d="M8 12h.1M16 12h.1"/>',
     projects: '<path d="M3 7.5h7l2 2H21v9.7a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 19.2Z"/><path d="M3 7.5V5.8A1.8 1.8 0 0 1 4.8 4h4.7l2 2H19a2 2 0 0 1 2 2v1.5"/>',
     'project-file': '<path d="M6 2.8h8l4.5 4.5v13.9H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 2.8v4.8h4.5M8 12h8M8 15.7h8M8 19.2h5"/>',
     'quotations': '<path d="M6 2.8h8l4.5 4.5v13.9H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 2.8v4.8h4.5M8 12h6M8 16l2.2 2.2L15.5 13"/>',
