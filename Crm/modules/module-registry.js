@@ -20,6 +20,7 @@
     { id:'project-file', title:'Fișa proiectului', href:'fisa-proiect.html', group:'Operațiuni', desc:'Detalii, documente și cronologia lucrării.' },
     { id:'tasks', title:'Sarcini', href:'sarcini.html', group:'Operațiuni', desc:'Responsabili, termene și stări.' },
     { id:'materials', title:'Materiale', href:'materiale.html', group:'Operațiuni', desc:'Catalog, aprovizionare și consum.' },
+    { id:'auto', title:'Auto', href:'auto.html', group:'Operațiuni', desc:'Parc auto, curse, combustibil și monitorizare.' },
     { id:'timesheet', title:'Pontaj', href:'pontaj.html', group:'Operațiuni', desc:'Sesiuni de lucru și corectări.' },
 
     // SERVICE
@@ -75,6 +76,7 @@
     documents: '<path d="M7 3h8l4 4v13.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20.5v-16A1.5 1.5 0 0 1 7.5 3Z"/><path d="M15 3v4h4M9 11h6M9 14.5h6M9 18h4"/>',
     contracts: '<path d="M6.5 3h8l4 4v8"/><path d="M14.5 3v4h4M6.5 3A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h6"/><path d="m14.5 18.5 5.2-5.2 2 2-5.2 5.2-2.8.8Z"/>',
     materials: '<path d="m12 2.8 8.5 4.5v9.4L12 21.2l-8.5-4.5V7.3Z"/><path d="m3.8 7.5 8.2 4.4 8.2-4.4M12 12v9M8 5l8.2 4.4"/>',
+    auto: '<path d="M5 11.5 6.8 6.8A2.8 2.8 0 0 1 9.4 5h5.2a2.8 2.8 0 0 1 2.6 1.8l1.8 4.7"/><path d="M3.5 11.5h17v6a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M6.5 19v1.5M17.5 19v1.5M6.5 14.5h.1M17.5 14.5h.1"/><path d="M5 11.5 3.5 14M19 11.5l1.5 2"/>',
     finance: '<rect x="3" y="5.5" width="18" height="14" rx="2"/><path d="M3.5 9.5h17M15 14.5h3.5M6.5 3.5h11"/>',
     warranties: '<path d="m12 2.5 8 3v5.7c0 5.1-3.4 8.5-8 10.3-4.6-1.8-8-5.2-8-10.3V5.5Z"/><path d="m8.5 12.2 2.3 2.3 4.8-5"/>',
     interventions: '<path d="M14.2 6.1a5 5 0 0 0-6.4 6.4L3 17.3a2.1 2.1 0 0 0 3 3l4.8-4.8a5 5 0 0 0 6.4-6.4l-3 3-3.1-3.1Z"/><path d="m16.8 4.1 3.1 3.1"/>',
