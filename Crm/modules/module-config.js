@@ -33,6 +33,55 @@
   'garantii':{id:'warranties',title:'Garanții',group:'SERVICE',description:'Registrul garanțiilor și obligațiilor după finalizarea lucrărilor.',sections:[{title:'Garanții active',description:'Garanții asociate proiectelor finalizate.'},{title:'Termene și notificări',description:'Urmărirea termenelor și a obligațiilor.'},{title:'Istoric',description:'Evenimente și documente de garanție.'}]},
   'interventii':{id:'interventions',title:'Intervenții',group:'SERVICE',description:'Gestionarea solicitărilor de intervenție și service.',sections:[{title:'Solicitări noi',description:'Cereri de intervenție asociate clienților.'},{title:'Programare',description:'Responsabili, date și starea intervenției.'},{title:'Istoric intervenții',description:'Lucrări efectuate și documente.'}]},
   'rapoarte':{id:'reports',title:'Rapoarte și analiză',group:'MANAGEMENT',description:'Imagine de ansamblu asupra activității comerciale și operaționale.',sections:[{title:'Activitate comercială',description:'Solicitări, oferte și proiecte.'},{title:'Operațiuni',description:'Sarcini, pontaj și progresul lucrărilor.'},{title:'Financiar',description:'Indicatori financiari în limitele permisiunilor.'}]},
+  'video-studio':{id:'video-studio',title:'VALMEX Video Studio',group:'MARKETING',description:'Spațiu de lucru pentru proiecte HTML și materiale de producție video.',contentHtml:`
+    <style>
+      .vs-hero{display:flex;align-items:center;gap:18px;padding:22px;background:linear-gradient(115deg,#171a22,#292d37);border-radius:14px;color:#fff;margin:4px 0 18px;box-shadow:0 8px 24px #1112}
+      .vs-hero-mark{width:58px;height:58px;display:grid;place-items:center;flex:none;border-radius:15px;background:#e30613;color:#fff}
+      .vs-hero-mark svg{width:32px;height:32px}.vs-hero h2{font-size:17px;margin:0 0 5px}.vs-hero p{font-size:11px;color:#c6cbd3;line-height:1.6;margin:0;max-width:680px}
+      .vs-state{margin-left:auto;white-space:nowrap;padding:7px 11px;border-radius:30px;background:#fff4df;color:#946200;font-size:10px;font-weight:800}
+      .vs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+      .vs-card{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:16px;min-width:0}
+      .vs-card-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+      .vs-ico{width:36px;height:36px;display:grid;place-items:center;background:#fff0f0;color:#e30613;border-radius:10px;flex:none}
+      .vs-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .vs-card b{font-size:12px}.vs-card p{font-size:10px;color:#777;line-height:1.55;margin:0}
+      .vs-files{background:#fff;border:1px solid #e8e8e8;border-radius:12px;overflow:hidden;margin-bottom:16px}
+      .vs-files-head{padding:15px 17px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px;align-items:center}
+      .vs-files-head h3{font-size:13px;margin:0 0 4px}.vs-files-head p{font-size:10px;color:#888;margin:0}
+      .vs-file{display:flex;align-items:center;gap:12px;padding:12px 17px;border-bottom:1px solid #f0f0f0}
+      .vs-file:last-child{border-bottom:0}.vs-file-icon{width:32px;height:32px;border-radius:8px;background:#f2f4f7;color:#475467;display:grid;place-items:center;flex:none}
+      .vs-file-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+      .vs-file-info{min-width:0;flex:1}.vs-file-info b{display:block;font-size:11px}.vs-file-info small{display:block;font-size:10px;color:#888;margin-top:3px}
+      .vs-file-state{font-size:9px;color:#946200;background:#fff4df;padding:5px 8px;border-radius:20px;white-space:nowrap}
+      .vs-path{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 14px;border:1px dashed #d6d9df;border-radius:10px;background:#fafbfc;font:11px ui-monospace,monospace;color:#333;overflow-wrap:anywhere}
+      .vs-path button{border:1px solid #ddd;background:#fff;border-radius:7px;padding:7px 9px;font:inherit;cursor:pointer}
+      .vs-note{font-size:10px;line-height:1.6;color:#777;margin:10px 0 0}
+      .vs-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.vs-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#333;text-decoration:none;font-size:11px;font-weight:700}
+      .vs-btn.primary{background:#e30613;border-color:#e30613;color:#fff}.vs-btn.disabled{opacity:.48;pointer-events:none}
+      @media(max-width:900px){.vs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:560px){.vs-hero{align-items:flex-start;flex-wrap:wrap;padding:16px}.vs-state{margin-left:0}.vs-grid{grid-template-columns:1fr}.vs-file{padding:11px 12px}.vs-files-head{align-items:flex-start;flex-direction:column}}
+    </style>
+    <section class="vs-hero">
+      <div class="vs-hero-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM3 7l4-4 4 4 4-4 4 4 2-4"/></svg></div>
+      <div><h2>VALMEX VIDEO STUDIO</h2><p>Centru de lucru pentru importul proiectelor HTML, organizarea resurselor și pregătirea prezentărilor video VALMEX. Fișierele aplicației vor fi păstrate într-un director separat al CRM-ului.</p></div>
+      <span class="vs-state">SPAȚIU PREGĂTIT</span>
+    </section>
+    <section class="vs-grid">
+      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5V3h8v2M8 9h8M8 13h5"/></svg></span><b>Proiect principal</b></div><p>index.html – aplicația Video Studio. Se adaugă când fișierul final este pregătit.</p></article>
+      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/></svg></span><b>Resurse grafice</b></div><p>assets/ – logo-uri, favicon, imagini, fonturi, audio și alte materiale utilizate de studio.</p></article>
+      <article class="vs-card"><div class="vs-card-head"><span class="vs-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/></svg></span><b>Exemple și ghid</b></div><p>exemple/ și CITESTE.md – proiecte demonstrative și instrucțiunile de utilizare.</p></article>
+    </section>
+    <section class="vs-files">
+      <div class="vs-files-head"><div><h3>Structura directorului</h3><p>Locul în care vor fi încărcate fișierele primite de la Claude.</p></div><span class="vs-state">NEÎNCĂRCATE</span></div>
+      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5V3h8v2"/></svg></span><div class="vs-file-info"><b>index.html</b><small>Aplicația principală VALMEX VIDEO STUDIO</small></div><span class="vs-file-state">De adăugat</span></div>
+      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 7l4-4 4 4 4-4 4 4 2-4"/></svg></span><div class="vs-file-info"><b>assets/</b><small>Resurse grafice și fișiere auxiliare</small></div><span class="vs-file-state">Pregătit</span></div>
+      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/></svg></span><div class="vs-file-info"><b>exemple/</b><small>Proiecte demonstrative și mostre</small></div><span class="vs-file-state">Pregătit</span></div>
+      <div class="vs-file"><span class="vs-file-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg></span><div class="vs-file-info"><b>CITESTE.md</b><small>Instrucțiuni de instalare, utilizare și import</small></div><span class="vs-file-state">De adăugat</span></div>
+    </section>
+    <div class="vs-path"><span>Crm/video-studio/</span><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('Crm/video-studio/').then(()=>this.textContent='Copiat')">Copiază calea</button></div>
+    <p class="vs-note">Directorul este pregătit în GitHub. Încarcă structura primită de la Claude în această cale, păstrând numele index.html, assets, exemple și CITESTE.md. Nu încărca fișierele în rădăcina CRM.</p>
+    <div class="vs-actions"><a class="vs-btn primary" href="https://github.com/totulshopmd-dotcom/valmex-site/tree/main/Crm/video-studio/" target="_blank" rel="noopener">Deschide directorul în GitHub ↗</a><a class="vs-btn disabled" href="video-studio/index.html" aria-disabled="true" tabindex="-1">Deschide Video Studio · după încărcare</a></div>
+  `},
   'setari':{id:'settings',title:'Configurări',group:'ADMINISTRARE',description:'Configurările generale ale platformei VALMEX.',sections:[{title:'Configurări generale',description:'Preferințe comune ale aplicației.'},{title:'Utilizatori și acces',description:'Legături către administrarea conturilor și permisiunilor.'},{title:'Integrări',description:'Starea conexiunilor externe, fără afișarea secretelor.'}]},
   'audit':{id:'audit',title:'Jurnal de audit',group:'ADMINISTRARE',description:'Trasabilitatea operațiunilor importante din platformă.',sections:[{title:'Acțiuni recente',description:'Cine, ce și când a modificat.'},{title:'Evenimente de securitate',description:'Autentificări și schimbări de acces.'},{title:'Export audit',description:'Export controlat în funcție de permisiuni.'}]}
  };
