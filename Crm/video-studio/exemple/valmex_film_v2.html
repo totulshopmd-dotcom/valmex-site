@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VALMEX – Un acoperiș nu este doar ceea ce se vede</title>
+<link rel="icon" href="https://valmex.md/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000;color:#fff;font:14px Montserrat,Arial,sans-serif;text-align:center}
+canvas{display:block;margin:auto;max-width:100%;max-height:78vh}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px}
+button{background:#E30613;color:#fff;border:0;padding:10px 14px;font:inherit}
+#t{width:90%}
+</style></head><body>
+<canvas id="c"></canvas><input id="t" type="range" min="0" max="35" step=".05" value="0" aria-label="Timp">
+<nav><button id="play">▶ Redă</button><button id="rec">● Salvează video</button>
+<select id="fmt"><option value="1920">9:16</option><option value="1350">4:5</option></select>
+<label><input id="txt" type="checkbox" checked> texte</label><label>Logo: <input id="file" type="file" accept="image/*"></label><label>Favicon: <input id="file2" type="file" accept="image/*,.ico"></label></nav>
+<div id="msg"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z),Y=V(0,1,0);
+const cv=$('c'),g=cv.getContext('2d');let W=1080,H=1920;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene();S.fog=new THREE.Fog('#18233a',55,110);
+const cam=new THREE.PerspectiveCamera(40,W/H,.05,200);
+S.add(new THREE.HemisphereLight('#9fb6e0','#2a2118',.75));
+function sun(c,i,x,y,z,sh){const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);
+ if(sh){l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0004;Object.assign(l.shadow.camera,{left:-18,right:18,top:18,bottom:-18,far:80})}S.add(l)}
+sun('#ffc58a',1.05,14,18,12,true);sun('#7f9cff',.6,-15,10,-12);
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+function canvasTex(w,h,paint,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const noise=(base,amp,n,sx=2,sy=2)=>(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){x.fillStyle=`rgba(${rnd()<.5?'0,0,0':'255,255,255'},${rnd()*amp})`;x.fillRect(rnd()*w,rnd()*h,sx*(.5+rnd()),sy*(.5+rnd()))}};
+const M=(c,r=.7,m=0,e,map)=>{const q=new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:r,metalness:m,side:2,emissive:new THREE.Color(e||'#000').convertSRGBToLinear()});
+ if(map){q.map=map;q.bumpMap=map;q.bumpScale=.015}return q};
+const grain=(base)=>canvasTex(512,64,noise(base,.18,1400,70,1.2));
+const wood=M('#fff',.7,0,0,grain('#b98552')),wood2=M('#fff',.7,0,0,grain('#8f8a55')),wood3=M('#fff',.65,0,0,grain('#d3a86c')),
+ clad=M('#fff',.6,0,0,canvasTex(512,512,(x,w,h)=>{for(let i=0;i<16;i++){x.fillStyle=`hsl(26,38%,${24+rnd()*12}%)`;x.fillRect(i*32,0,30,h);x.fillStyle='#1c120b';x.fillRect(i*32+30,0,2,h)}noise('transparent',.12,1500,1,40)(x,w,h)},1,1)),
+ tile=M('#3d434b',.28,.75),trim=M('#262a30',.25,.8),
+ memb=M('#fff',.55,.15,0,canvasTex(512,512,(x,w,h)=>{noise('#7f8b95',.08,6000)(x,w,h);x.fillStyle='#d9dde0';x.font='bold 22px Arial';for(let y=60;y<h;y+=128){x.fillText('MEMBRANĂ DE PROTECȚIE',40,y);x.fillRect(0,y+40,w,3)}},3,2)),
+ wall=M('#fff',.9,0,0,canvasTex(512,512,noise('#ddd8ce',.09,14000),3,2)),dark=M('#2c2d30',.5,.3),
+ glass=M('#202a38',.04,.9,'#000'),grass=M('#fff',1,0,0,canvasTex(512,512,noise('#34482a',.3,16000,2,5),24,24)),
+ stone=M('#fff',.75,0,0,canvasTex(256,256,(x,w,h)=>{noise('#8b867e',.15,4000)(x,w,h);x.strokeStyle='#4a4742';x.lineWidth=4;for(let i=0;i<4;i++)for(let j=0;j<4;j++)x.strokeRect(i*64,j*64,64,64)},2,3)),
+ leaf=M('#35542f',.9),bark=M('#4a3626',1),lamp=M('#ffd9a0',.5,0,'#ffc070'),
+ room=M('#ffffff',.1,.3,'#ffffff');
+room.emissiveMap=canvasTex(256,256,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#c98a45');q.addColorStop(1,'#3a2414');x.fillStyle=q;x.fillRect(0,0,w,h);x.fillStyle='rgba(255,230,190,.35)';for(let i=0;i<50;i+=14){x.fillRect(i,0,8,h);x.fillRect(w-i-8,0,8,h)}});room.color.set('#111111');
+const sky=canvasTex(512,256,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);[[0,'#0e1a36'],[.3,'#3c5585'],[.46,'#c9908a'],[.5,'#f0b078'],[.54,'#2b2a28'],[1,'#141412']].forEach(a=>q.addColorStop(...a));x.fillStyle=q;x.fillRect(0,0,w,h)});
+sky.mapping=THREE.EquirectangularReflectionMapping;S.background=sky;S.environment=new THREE.PMREMGenerator(R).fromEquirectangular(sky).texture;
+function add(mesh,p=S){mesh.castShadow=mesh.receiveShadow=true;p.add(mesh);return mesh}
+const cube=new THREE.BoxGeometry(1,1,1);
+function box(x,y,z,w,h,d,m){const o=add(new THREE.Mesh(cube,m));o.position.set(x,y,z);o.scale.set(w,h,d)}
+function beam(a,b,w,h,m,p,up=Y){const d=b.clone().sub(a),len=d.length();d.normalize();
+ const z=d.clone().cross(up).normalize(),y=z.clone().cross(d),o=add(new THREE.Mesh(cube,m),p);
+ o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d,y,z));o.scale.set(len,h,w)}
+
+// casa
+const tube=(a,b,r,m,p=S,arc=Math.PI*2,r2=r)=>{const d=b.clone().sub(a),o=add(new THREE.Mesh(new THREE.CylinderGeometry(r2,r,d.length(),16,1,true,0,arc),m),p);
+ o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(Y,d.normalize());return o};
+box(0,3.1,0,12,6.2,8,wall);box(0,.3,0,12.12,.6,8.12,stone);box(0,3.15,0,12.14,.18,8.14,dark);
+box(0,1.95,4.03,3,2.7,.06,clad);box(0,4.75,4.03,1.5,2.9,.06,clad);
+function win(x,y,z,w,h,ry){const q=new THREE.Group();q.position.set(x,y,z);q.rotation.y=ry;S.add(q);
+ const b=(x,y,z,w,h,d,m)=>{const o=add(new THREE.Mesh(cube,m),q);o.position.set(x,y,z);o.scale.set(w,h,d)};
+ b(0,0,.02,w,h,.02,room);for(const k of[-1,1]){b(k*(w/2+.05),0,.08,.1,h+.2,.18,dark);b(0,k*(h/2+.05),.08,w+.2,.1,.18,dark)}
+ for(let i=1;i<Math.round(w);i++)b(-w/2+i*w/Math.round(w),0,.06,.06,h,.06,dark);b(0,-h/2-.14,.14,w+.34,.08,.3,stone)}
+for(const[x,y,w,h]of[[-3.8,1.7,3,2.2],[3.8,1.7,3,2.2],[-3.8,4.6,2.6,1.7],[3.8,4.6,2.6,1.7]])win(x,y,4,w,h,0);
+win(0,4.6,4.07,1,1.9,0);
+for(const x of[-1,1])for(const z of[-1.9,1.9])for(const y of[1.7,4.6])win(x*6,y,z,1.5,1.5,x*Math.PI/2);
+box(0,1.35,4.09,1.3,2.5,.08,dark);box(.45,1.35,4.16,.05,.8,.05,trim);box(0,2.95,4.6,3.4,.14,1.3,dark);box(0,2.86,4.7,.5,.03,.3,lamp);
+box(0,-.1,0,90,.2,90,grass);box(0,.02,9,2.4,.05,9,stone);box(0,.08,5.2,9,.16,2.4,stone);box(0,.04,6.6,3,.08,.5,stone);
+for(const x of[-1.5,1.5])for(const z of[7,9,11,13]){box(x,.25,z,.08,.5,.08,dark);box(x,.54,z,.16,.08,.16,lamp)}
+for(let x=-13;x<=13;x+=.28)box(x,.7,-9,.18,1.4,.05,clad);
+for(const x of[-13,13])for(let z=-9;z<=9;z+=.28)box(x,.7,z,.05,1.4,.18,clad);
+function bush(x,y,z,r,n){for(let i=0;i<n;i++){const o=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r*(.35+rnd()*.3),2),leaf));o.position.set(x+(rnd()-.5)*r*1.5,y+(rnd()-.5)*r,z+(rnd()-.5)*r*1.5)}}
+for(const[x,z]of[[-5.2,5],[-4.4,5.1],[4.4,5.1],[5.2,5],[-7,3],[7,3]])bush(x,.4,z,.6,14);
+for(const[x,z]of[[-10,-4],[10,-5],[-10.5,6]]){tube(V(x,0,z),V(x,3,z),.18,bark);bush(x,3.8,z,1.7,45)}
+for(const[x,z]of[[-4,6.5],[4,6.5]]){const l=new THREE.PointLight('#ffb46a',.9,7,2);l.position.set(x,1,z);S.add(l)}
+
+// acoperiș: fiecare strat are grup propriu pe fiecare apă
+const A=6.5,B=4.5,E=6.2,P=Math.PI/6,SL=B/Math.cos(P),TOP=E+B*Math.tan(P);
+const L={rafter:[],memb:[],counter:[],batten:[],tile:[],acc:[]};
+const group=(k,n)=>{const q=new THREE.Group();S.add(q);L[k].push([q,n]);return q};
+const F=[[V(0,0,1),A,A-B,B],[V(0,0,-1),A,A-B,B],[V(1,0,0),B,0,A],[V(-1,0,0),B,0,A]].map(([out,h,top,dist])=>{
+ const o=out.clone().multiplyScalar(dist).setY(E),u=Y.clone().cross(out),
+ s=out.clone().multiplyScalar(-Math.cos(P)).setY(Math.sin(P)),n=out.clone().multiplyScalar(Math.sin(P)).setY(Math.cos(P));
+ return{o,u,s,n,h,top,at:(a,v,d)=>o.clone().addScaledVector(u,a).addScaledVector(s,v).addScaledVector(n,d)}});
+for(const f of F){const{h,top,n,at}=f,G={};for(const k in L)G[k]=group(k,n);
+ const hw=v=>Math.max(0,h-(h-top)*v/SL);
+ for(let a=-h+.2;a<h;a+=.7){const vm=Math.abs(a)<=top?SL:SL*(h-Math.abs(a))/(h-top);if(vm<.15)continue;
+  beam(at(a,0,-.09),at(a,vm,-.09),.08,.18,wood,G.rafter,n);beam(at(a,0,.03),at(a,vm,.03),.06,.045,wood2,G.counter,n)}
+ for(let v=.08;v<SL-.1;v+=.35)beam(at(-hw(v),v,.07),at(hw(v),v,.07),.09,.035,wood3,G.batten,n);
+ const mesh=(rows,nu,z,m,p)=>{const pos=[],idx=[],q=nu+1;
+  for(const[v,fr]of rows)for(let c=0;c<=nu;c++){const a=Math.max(-hw(v),Math.min(hw(v),-h+2*h*c/nu)),pt=at(a,v,z(a,fr));pos.push(pt.x,pt.y,pt.z)}
+  for(let r=0;r<rows.length-1;r++)for(let c=0;c<nu;c++){const i=r*q+c;idx.push(i,i+1,i+q+1,i,i+q+1,i+q)}
+  const uv=[];for(const[v]of rows)for(let c=0;c<=nu;c++)uv.push(c/nu,v/SL);const ge=new THREE.BufferGeometry();ge.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ge.setIndex(idx);ge.computeVertexNormals();add(new THREE.Mesh(ge,m),p)};
+ mesh([[0,0],[SL,0]],40,()=>0,memb,G.memb);
+ const rows=[];for(let k=0;k*.35<SL;k++)for(const fr of[0,.06,.14,.5,.9,.975])if((k+fr)*.35<SL)rows.push([(k+fr)*.35,fr]);rows.push([SL,.5]);
+ mesh(rows,Math.round(2*h/.026),(a,fr)=>.1+.032*Math.pow(.5+.5*Math.sin(a*34.3),2.5)+.03*(1-fr)-(fr<.03?.012:0),tile,G.tile);
+ beam(at(-h,0,.1),at(h,0,.1),.14,.05,trim,G.acc,n);
+ beam(at(-h,-.02,-.08),at(h,-.02,-.08),.05,.24,trim,S,n);
+ const g0=at(-h,-.1,-.08),g1=at(h,-.1,-.08);tube(g0,g1,.11,trim);
+ for(let a=-h+.3;a<h;a+=.8)beam(at(a,-.19,-.04),at(a,0,0),.03,.02,dark,S);
+ const out=f.n.clone().setY(0).normalize(),mid=o=>o.clone().addScaledVector(out,-.26).setY(6.12);
+ const so=mid(f.o);beam(so.clone().addScaledVector(f.u,-h+.05),so.clone().addScaledVector(f.u,h-.05),.5,.04,clad,S)}
+const ridge=[V(-(A-B),TOP,0),V(A-B,TOP,0)],lift=V(0,.16,0),low=V(0,-.15,0),acc=group('acc',Y),fr=group('rafter',Y);
+beam(ridge[0].clone().add(low),ridge[1].clone().add(low),.12,.18,wood,fr);const cap=(a,b)=>{const d=b.clone().sub(a),n=Math.ceil(d.length()/.45);for(let i=0;i<n;i++)tube(a.clone().addScaledVector(d,i/n),a.clone().addScaledVector(d,Math.min(1,(i+1.08)/n)),.17,trim,acc,Math.PI*2,.145)};
+cap(ridge[0].clone().add(lift),ridge[1].clone().add(lift));
+for(const x of[-1,1])for(const z of[-1,1]){const c=V(x*A,E,z*B),r=ridge[x>0?1:0];
+ beam(c.clone().add(low),r.clone().add(low),.09,.18,wood,fr);cap(c.clone().add(lift),r.clone().add(lift));
+ const q=V(x*6.1,5.8,z*4.1);tube(V(x*6.45,E-.2,z*4.45),q,.07,trim);tube(q,V(x*6.1,.35,z*4.1),.07,trim);tube(V(x*6.1,.35,z*4.1),V(x*6.35,.12,z*4.35),.07,trim)}
+
+// animație
+const sm=(t,a,b)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*k*(k*(k*6-15)+10)},mix=(a,b,k)=>a+(b-a)*k;
+const MOVE={rafter:[0,0,1,0,1],memb:[11,14,.8,25,25.8],counter:[10.7,14,1.6,25.5,26.4],batten:[10.3,14,2.4,26,26.9],tile:[5.5,14,3.3,26.6,27.8],acc:[5,14,4.2,27.4,28.6]};
+const macro=t=>t>=20&&t<25?Math.min(2,Math.floor((t-20)*.6)):-1;
+function off(k,t){const i=macro(t);if(i==0)return MOVE[k][2];if(i==1)return{memb:0,counter:.3,batten:.6}[k]||0;if(i==2)return 0;const[a,b,d,c,e]=MOVE[k],part=k=='tile'||k=='acc'?.3:0;return d*(part*sm(t,a,10)+(1-part)*sm(t,Math.max(a,10),b))*(1-sm(t,c,e))}
+function view(t){
+ const i=macro(t);if(i>=0){const k=sm((t-20)*.6-i,0,1),f=F[0];
+  const tg=i==0?f.at(-.8+k,1.8,3.45):i==1?f.at(.2+.8*k,1.4,.45):f.at(A-1.5,.5,.2);
+  const p=tg.clone().addScaledVector(f.n,i==2?2.6:1.7).addScaledVector(f.s,i==2?-1.4:-1.2).addScaledVector(f.u,i==2?1-.3*k:.7);return[p,tg]}
+ let az,el,r,y,k;
+ if(t<5){k=sm(t,0,5);az=mix(48,38,k);el=mix(27,23,k);r=mix(52,40,k);y=4.8}
+ else if(t<10){k=sm(t,5,10);az=mix(38,30,k);el=mix(23,28,k);r=mix(40,34,k);y=mix(4.8,7,k)}
+ else if(t<20){k=sm(t,10,14);az=mix(30,-32,sm(t,10,20));el=mix(28,16,sm(t,10,20));r=mix(34,48,k);y=mix(7,8.6,k)}
+ else{k=sm(t,25,30);az=mix(-32,35,k);el=mix(18,24,k);r=mix(46,44,k);y=mix(8.6,5,k)}
+ az*=Math.PI/180;el*=Math.PI/180;const tg=V(0,y,0);
+ return[V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(r).add(tg),tg]}
+
+// grafică
+let logo=null,fav=null;
+function img(src,ok){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{ok(i);draw()};
+ i.onerror=()=>{if(src.includes('logo'))$('msg').textContent='Logo-ul nu s-a putut încărca automat: descărcați-l de pe valmex.md și alegeți-l la „Logo”.'};i.src=src}
+img('https://valmex.md/images/logo/valmex-logo-transparent.png',i=>logo=i);
+img('https://valmex.md/favicon.ico',i=>fav=i);
+$('file2').onchange=e=>{if(e.target.files[0])img(URL.createObjectURL(e.target.files[0]),i=>fav=i)};
+$('file').onchange=e=>{if(e.target.files[0]){img(URL.createObjectURL(e.target.files[0]),i=>logo=i);$('msg').textContent=''}};
+const al=(t,a,b)=>Math.max(0,Math.min(1,(t-a)*2.5,(b-t)*2.5));
+function write(s,x,y,size,col,a,al_='center'){if(!a||!$('txt').checked)return;g.globalAlpha=a;g.fillStyle=col;g.textAlign=al_;g.font=`700 ${size}px Montserrat,Arial`;g.shadowColor='#000';g.shadowBlur=12;g.fillText(s,x,y);g.shadowBlur=0;g.globalAlpha=1}
+const NAMES=[['acc','02  Accesorii metalice',10.5],['tile','01  Țiglă metalică',10],['batten','03  Șipci',13],['counter','04  Contrașipci',14.3],['memb','05  Membrană',15.6],['rafter','06  Structura din lemn',17]];
+function draw(){const t=+$('t').value;
+ const m=macro(t),HIDE=[['acc'],['tile','acc','memb'],[]][m]||[];
+ for(const k in L)for(const[q,n]of L[k]){q.visible=!HIDE.includes(k);q.position.copy(n).multiplyScalar(off(k,t))}
+ const[p,tg]=view(t);cam.position.copy(p);cam.lookAt(tg);cam.updateMatrixWorld();R.render(S,cam);g.drawImage(R.domElement,0,0);
+ for(const[k,name,start]of NAMES){const a=al(t,start,20);if(!a||!$('txt').checked)continue;
+  const pt=(k=='acc'?V(-1,TOP+.2,0):F[0].at(-.8,1.8,0)).addScaledVector(k=='acc'?Y:F[0].n,off(k,t)).project(cam),x=(pt.x+1)*W/2,y=(1-pt.y)*H/2;
+  g.globalAlpha=a;g.strokeStyle='#E30613';g.lineWidth=3;g.beginPath();g.moveTo(45,y);g.lineTo(x,y);g.stroke();g.fillStyle='#E30613';g.fillRect(x-6,y-6,12,12);g.globalAlpha=1;
+  write(name,45,y-16,34,'#fff',a,'left')}
+ const c=W/2,h=al(t,1,5);
+ write('UN ACOPERIȘ NU ESTE',c,H*.8,62,'#fff',h);write('DOAR CEEA CE SE',c,H*.8+78,62,'#fff',h);write('VEDE.',c,H*.8+180,100,'#E30613',h);
+ write('Dedesubt: o construcție întreagă.',c,H*.89,44,'#fff',al(t,6.5,10));
+ if(fav&&t<20){g.globalAlpha=.85*al(t,.5,20);g.drawImage(fav,W-130,50,80,80);g.globalAlpha=1}
+ const k=sm(t,30,30.6);if(k){g.fillStyle=`rgba(0,0,0,${k})`;g.fillRect(0,0,W,H);
+  if(logo){const w=700,lh=w*logo.height/logo.width;g.globalAlpha=k;g.drawImage(logo,c-w/2,H*.27-lh/2,w,lh);g.globalAlpha=1}
+  const a=sm(t,30.6,31.4);['ACOPERIȘUL SE VEDE.','CALITATEA CONSTRUCȚIEI','FACE DIFERENȚA.'].forEach((s,i)=>write(s,c,H*.47+i*72,54,'#fff',a));
+  write('VALMEX.md',c,H*.66,76,'#E30613',a);write('ACOPERIȘURI | FAȚADE | GARDURI',c,H*.73,40,'#fff',a);write('+373 780 26212',c,H*.8,72,'#fff',a)}}
+function size(){H=+$('fmt').value;cv.width=W;cv.height=H;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();draw()}
+
+// sunet original sintetizat
+let ac,out;
+function sound(){if(ac)ac.close();ac=new AudioContext();out=ac.createGain();out.connect(ac.destination);const n=ac.currentTime;
+ const tone=(f,at,dur,vol,att)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(0,n+at);v.gain.linearRampToValueAtTime(vol,n+at+att);v.gain.exponentialRampToValueAtTime(.001,n+at+dur);o.connect(v).connect(out);o.start(n+at);o.stop(n+at+dur)};
+ [[55,110,164.8],[43.7,130.8,174.6],[65.4,130.8,196],[49,147,196],[55,164.8,220]].forEach((ch,i)=>ch.forEach(f=>tone(f,i*7,7.5,[.05,.08,.11,.08,.09][i],2)));
+ [5.5,10.3,11,11.7,12.4].forEach(s=>[1870,2793].forEach(f=>tone(f,s,.6,.03,.01)));
+ [26.2,27.1,28,28.8,29.7].forEach(s=>tone(640,s,.2,.12,.005));[41,55,82].forEach(f=>tone(f,30.3,3.5,.2,.05))}
+
+let raf,rec;
+function stop(){cancelAnimationFrame(raf);if(rec){rec.stop();rec=null}if(ac){ac.close();ac=null}$('play').textContent='▶ Redă'}
+function run(save){stop();sound();$('t').value=0;draw();$('play').textContent='■ Stop';
+ if(save){try{const dest=ac.createMediaStreamDestination();out.connect(dest);
+   const stream=cv.captureStream(30);stream.addTrack(dest.stream.getAudioTracks()[0]);
+   const type=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),parts=[];
+   rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12e6});rec.ondataavailable=e=>parts.push(e.data);
+   rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='valmex_film.'+(type.includes('mp4')?'mp4':'webm');a.click()};
+   rec.start()}catch(e){$('msg').textContent='Acest browser nu poate salva video. Încercați Chrome pe calculator.'}}
+ const t0=performance.now();(function step(){const t=(performance.now()-t0)/1000;$('t').value=Math.min(35,t);draw();if(t<35)raf=requestAnimationFrame(step);else stop()})()}
+$('play').onclick=()=>$('play').textContent[0]=='■'?stop():run(false);$('rec').onclick=()=>run(true);
+$('t').oninput=()=>{stop();draw()};$('fmt').onchange=()=>{stop();size()};$('txt').onchange=draw;
+size();document.fonts.ready.then(draw);
+</script></body></html>
