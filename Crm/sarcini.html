@@ -135,6 +135,34 @@
  .calendar-day-event{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.calendar-day,.task-view-switch button,.calendar-controls button{transition:none}}
+</style><style id="vmx-task-collaboration-style">
+.task-detail-overlay{z-index:110;overflow:auto}.task-detail-modal{max-width:760px;max-height:92dvh;overflow:auto}
+.task-detail-kicker{color:#aeb5bf;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.task-detail-title{margin:4px 0 0;font-size:21px;line-height:1.25;font-weight:850;color:#222c39;overflow-wrap:anywhere}
+.task-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.task-detail-field{padding:11px;border:1px solid #e9edf2;border-radius:10px;background:#fafbfc;min-width:0}
+.task-detail-field small{display:block;margin-bottom:5px;color:#87909c;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.035em}
+.task-detail-field b{display:block;color:#303c4a;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.task-detail-description{padding:13px;border:1px solid #e9edf2;border-radius:10px;color:#4e5968;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.task-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.task-comments-overlay{z-index:120;overflow:auto}.task-comments-modal{max-width:760px;max-height:92dvh;overflow:auto}
+.task-comments-title{font-size:19px;font-weight:850;color:#202938}.task-comments-subtitle{margin-top:4px;color:#84909d;font-size:11px}
+.task-comment-list{display:grid;gap:10px;margin:15px 0}.task-comment-empty{padding:25px 14px;border:1px dashed #d9dee5;border-radius:11px;text-align:center;color:#818b98;font-size:12px}
+.task-comment{padding:12px;border:1px solid #e7ebf0;border-radius:11px;background:#fff}
+.task-comment-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.task-comment-author{font-size:11px;font-weight:800;color:#303b49}.task-comment-date{font-size:10px;color:#8a94a0}
+.task-comment-content{font-size:12px;line-height:1.55;color:#475467;white-space:pre-wrap;overflow-wrap:anywhere}
+.task-comment-files{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.task-comment-file{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 9px;border:1px solid #e7ebf0;border-radius:8px;background:#fafbfc;color:#394657;font-size:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.task-comment-file img{width:34px;height:34px;object-fit:cover;border-radius:5px}
+.task-comment-delete{border:0;background:transparent;color:#b42330;font-size:10px;font-weight:750;cursor:pointer}
+.task-comment-form{display:grid;gap:9px;padding:13px;border:1px solid #e5e9ef;border-radius:12px;background:#fafbfc}
+.task-comment-form textarea{min-height:90px;resize:vertical}
+.task-comment-file-input{width:100%;padding:8px;border:1px dashed #cbd2db;border-radius:9px;background:#fff;font-size:11px}
+.task-comment-submit{justify-self:end;min-height:40px;padding:0 16px;border:1px solid #e30613;border-radius:9px;background:#e30613;color:#fff;font-size:12px;font-weight:800}
+.task-comment-submit:disabled{opacity:.6;cursor:wait}.task-comment-selected-files{color:#778291;font-size:10px;line-height:1.4}
+.task-comments-readonly{padding:10px 12px;border-radius:9px;background:#f5f6f8;color:#7b8490;font-size:11px;line-height:1.45}
+@media(max-width:600px){.task-detail-overlay,.task-comments-overlay{padding:8px;align-items:flex-end}.task-detail-modal,.task-comments-modal{max-width:none;max-height:94dvh;padding:15px;border-radius:15px}.task-detail-title,.task-comments-title{font-size:17px}.task-detail-grid{gap:7px}.task-detail-field{padding:9px}.task-comment-head{align-items:flex-start;flex-direction:column}.task-comment-submit{width:100%}}
 </style></head><body>
 <main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add" hidden>＋ Sarcină nouă</button></div>
 <div class="cards"><div class="card"><div class="muted">Toate vizibile</div><div class="num" id="countAll">0</div></div><div class="card"><div class="muted">De făcut</div><div class="num" id="countNew">0</div></div><div class="card"><div class="muted">În lucru</div><div class="num" id="countWork">0</div></div><div class="card"><div class="muted">Întârziate</div><div class="num" id="countLate">0</div></div><div class="card"><div class="muted">Fără termen</div><div class="num" id="countNoDeadline">0</div></div></div>
@@ -169,7 +197,7 @@ const URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",KEY="sb_publishable_xbF3ggF
 const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getItem(SK))location.replace("index.html");
 const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],reminders=[],manager=false,canManageTasks=false,canViewAllTasks=false;
+let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],reminders=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
 let activeView="list",calendarMode="month",selectedCalendarDate=new Date();
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
 function msg(s){$("feedback").textContent=s}
@@ -274,6 +302,7 @@ async function init(){
    if(!Number.isNaN(parsed.getTime()))selectedCalendarDate=parsed;
   }
   setView(activeView);
+  await loadTaskCommentCounts();
   render();
   $("feedback").textContent=tasks.length
    ?("Au fost încărcate "+tasks.length+" sarcini.")
@@ -362,6 +391,15 @@ function reminderContext(r){
 function reminderButton(r){
  return '<button type="button" class="action task-reminder-action" data-vmx-reminder data-entity-type="'+esc(r.entity_type||"general")+'" data-source-type="'+esc(r.source_type||r.entity_type||"general")+'" data-entity-id="'+esc(r.entity_id||"")+'" data-client-id="'+esc(r.client_id||"")+'" data-project-id="'+esc(r.project_id||"")+'" data-quotation-id="'+esc(r.quotation_id||"")+'" data-assigned-to="'+esc(r.assigned_to||"")+'" data-entity-label="Sarcină" data-record-label="'+esc(r.title||"")+'">Reamintire</button>';
 }
+async function loadTaskCommentCounts(){
+ taskCommentCounts=new Map();
+ const ids=tasks.map(t=>t.id);if(!ids.length)return;
+ try{
+  const {data,error}=await withTimeout(db.from("task_comments").select("id,task_id").in("task_id",ids),"Încărcarea numărului de comentarii",10000);
+  if(error)throw error;
+  (data||[]).forEach(row=>taskCommentCounts.set(row.task_id,(taskCommentCounts.get(row.task_id)||0)+1));
+ }catch(error){console.warn("Numărul comentariilor nu a putut fi încărcat:",error);}
+}
 function renderTaskList(list){
  if(!list.length){
   const emptyTitle=tasks.length===0?"Nu există încă sarcini înregistrate.":"Nu există sarcini în filtrele selectate.";
@@ -374,21 +412,24 @@ function renderTaskList(list){
  }
  $("rows").innerHTML=list.map(t=>{
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
-  const late=t.due_at&&new Date(t.due_at)<new Date()&&!isClosedTask(t),canEdit=canEditTask(t);
+  const late=t.due_at&&new Date(t.due_at)<new Date()&&!isClosedTask(t),canEdit=canEditTask(t),commentCount=taskCommentCounts.get(t.id)||0;
   const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):(t.project_id?"Proiect arhivat sau fără acces":"—"));
   const due=t.due_at?calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
-  return '<tr><td><b>'+esc(t.title)+'</b><div class="muted" style="margin-top:4px">'+esc(t.description||"")+'</div></td><td>'+esc(relation)+'</td><td>'+esc(a?.full_name||"Neatribuit")+'</td><td>'+esc(due)+(late?' <span class="badge b-urgenta">Întârziată</span>':"")+'</td><td><span class="badge '+(t.priority==="urgenta"?"b-urgenta":"")+'">'+esc(prior[t.priority]||t.priority)+'</span></td><td><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></td><td><div class="actions">'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title})+'</div></td></tr>';
+  return '<tr><td><b>'+esc(t.title)+'</b><div class="muted" style="margin-top:4px">'+esc(t.description||"")+'</div></td><td>'+esc(relation)+'</td><td>'+esc(a?.full_name||"Neatribuit")+'</td><td>'+esc(due)+(late?' <span class="badge b-urgenta">Întârziată</span>':"")+'</td><td><span class="badge '+(t.priority==="urgenta"?"b-urgenta":"")+'">'+esc(prior[t.priority]||t.priority)+'</span></td><td><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></td><td><div class="actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title})+'</div></td></tr>';
  }).join("");
  $("taskCards").innerHTML=list.map(t=>{
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
   const late=t.due_at&&new Date(t.due_at)<new Date()&&!isClosedTask(t),canEdit=canEditTask(t);
   const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):"—");
-  return '<article class="task-card"><div class="task-card-top"><div><div class="task-card-title">'+esc(t.title)+'</div>'+(t.description?'<div class="task-card-desc">'+esc(t.description)+'</div>':"")+'</div><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></div><div class="task-card-meta"><div><small>Proiect / client</small><b>'+esc(relation)+'</b></div><div><small>Responsabil</small><b>'+esc(a?.full_name||"Neatribuit")+'</b></div><div><small>Termen</small><b>'+(t.due_at?esc(calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})):"Fără termen")+(late?' · <span style="color:#b0000b">Întârziată</span>':"")+'</b></div><div><small>Prioritate</small><b>'+esc(prior[t.priority]||t.priority)+'</b></div></div><div class="task-card-actions">'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title})+'</div></article>';
+  return '<article class="task-card"><div class="task-card-top"><div><div class="task-card-title">'+esc(t.title)+'</div>'+(t.description?'<div class="task-card-desc">'+esc(t.description)+'</div>':"")+'</div><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></div><div class="task-card-meta"><div><small>Proiect / client</small><b>'+esc(relation)+'</b></div><div><small>Responsabil</small><b>'+esc(a?.full_name||"Neatribuit")+'</b></div><div><small>Termen</small><b>'+(t.due_at?esc(calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})):"Fără termen")+(late?' · <span style="color:#b0000b">Întârziată</span>':"")+'</b></div><div><small>Prioritate</small><b>'+esc(prior[t.priority]||t.priority)+'</b></div></div><div class="task-card-actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title})+'</div></article>';
  }).join("");
- $("taskCards").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openTask(tasks.find(t=>t.id===b.dataset.edit)));
- $("taskCards").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeTask(b.dataset.del));
- $("rows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openTask(tasks.find(t=>t.id===b.dataset.edit)));
- $("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeTask(b.dataset.del));
+ ["taskCards","rows"].forEach(hostId=>{
+  const host=$(hostId);
+  host.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{const task=tasks.find(t=>t.id===b.dataset.view);if(task)openTaskDetails(task)});
+  host.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openTask(tasks.find(t=>t.id===b.dataset.edit)));
+  host.querySelectorAll("[data-comments]").forEach(b=>b.onclick=()=>{const task=tasks.find(t=>t.id===b.dataset.comments);if(task)openTaskComments(task)});
+  host.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeTask(b.dataset.del));
+ });
 }
 function calendarEvents(taskList,reminderList){
  const taskEvents=taskList.filter(t=>t.due_at).map(t=>({kind:"task",id:t.id,title:t.title||"Sarcină",date:new Date(t.due_at),status:t.status,priority:t.priority,task:t,context:reminderContext({entity_type:"task",project_id:t.project_id,client_id:t.client_id})}));
@@ -460,6 +501,111 @@ $("calendarPrev").addEventListener("click",()=>{selectedCalendarDate=calendarMod
 $("calendarNext").addEventListener("click",()=>{selectedCalendarDate=calendarMode==="month"?new Date(selectedCalendarDate.getFullYear(),selectedCalendarDate.getMonth()+1,1):addCalendarDays(selectedCalendarDate,7);renderCalendar(filteredTasks(),visibleReminders())});
 $("calendarGrid").addEventListener("click",event=>{const day=event.target.closest("[data-calendar-date]");if(!day)return;selectedCalendarDate=parseDateKey(day.dataset.calendarDate);renderCalendar(filteredTasks(),visibleReminders())});
 $("calendarAgendaList").addEventListener("click",event=>{const taskBtn=event.target.closest("[data-calendar-task]"),reminderBtn=event.target.closest("[data-calendar-reminder]");if(taskBtn){const task=tasks.find(t=>t.id===taskBtn.dataset.calendarTask);if(task)openTask(task)}else if(reminderBtn)openReminder(reminderBtn.dataset.calendarReminder)});
+function canCommentTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id||task.created_by===user?.id)}
+function taskProjectLabel(task){
+ const project=projects.find(x=>x.id===task.project_id),client=clients.find(x=>x.id===task.client_id);
+ return project?(project.project_code+" · "+project.title):client?[client.first_name,client.last_name].filter(Boolean).join(" "):"Fără proiect asociat";
+}
+function taskDateLabel(value){
+ if(!value)return "Fără termen stabilit";
+ const date=new Date(value);return Number.isNaN(date.getTime())?"Dată invalidă":calendarText(date,{day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function openTaskDetails(task){
+ const assigned=profiles.find(p=>p.id===task.assigned_to),creator=profiles.find(p=>p.id===task.created_by),canEdit=canEditTask(task);
+ const overlay=document.createElement("div");overlay.className="overlay show task-detail-overlay";
+ overlay.innerHTML='<section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · FIȘĂ SARCINĂ</div><h2 class="task-detail-title" id="taskDetailTitle">'+esc(task.title)+'</h2></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-detail-grid"><div class="task-detail-field"><small>Proiect / client</small><b>'+esc(taskProjectLabel(task))+'</b></div><div class="task-detail-field"><small>Responsabil</small><b>'+esc(assigned?.full_name||"Neatribuit")+'</b></div><div class="task-detail-field"><small>Termen</small><b>'+esc(taskDateLabel(task.due_at))+'</b></div><div class="task-detail-field"><small>Prioritate</small><b>'+esc(prior[task.priority]||task.priority)+'</b></div><div class="task-detail-field"><small>Status</small><b>'+esc(names[task.status]||task.status)+'</b></div><div class="task-detail-field"><small>Creată de</small><b>'+esc(creator?.full_name||"Utilizator CRM")+'</b></div></div><div class="task-detail-kicker" style="margin:0 0 7px">Descriere</div><div class="task-detail-description">'+(task.description?esc(task.description):'<span class="muted">Nu a fost adăugată o descriere.</span>')+'</div><div class="task-detail-actions"><button type="button" class="btn" data-detail-comments>Comentarii ('+(taskCommentCounts.get(task.id)||0)+')</button>'+(canEdit?'<button type="button" class="btn primary" data-detail-edit>Editează sarcina</button>':'')+'</div></section>';
+ document.body.appendChild(overlay);
+ const close=()=>overlay.remove();
+ overlay.querySelector(".modal-close").addEventListener("click",close);
+ overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
+ overlay.querySelector("[data-detail-comments]").addEventListener("click",()=>{close();openTaskComments(task)});
+ overlay.querySelector("[data-detail-edit]")?.addEventListener("click",()=>{close();openTask(task)});
+}
+function safeTaskFileName(name){
+ return String(name||"atasament").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(-90)||"atasament";
+}
+async function openTaskComments(task){
+ const overlay=document.createElement("div");overlay.className="overlay show task-comments-overlay";
+ overlay.innerHTML='<section class="modal task-comments-modal" role="dialog" aria-modal="true" aria-labelledby="taskCommentsTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · COLABORARE</div><div class="task-comments-title" id="taskCommentsTitle">Comentarii sarcină</div><div class="task-comments-subtitle">'+esc(task.title)+'</div></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-comment-list" aria-live="polite"><div class="task-comment-empty">Se încarcă comentariile…</div></div>'+(canCommentTask(task)?'<form class="task-comment-form"><label for="taskCommentText"><b>Adaugă un comentariu</b></label><textarea id="taskCommentText" maxlength="5000" placeholder="Scrie o observație despre lucrare, termen, materiale sau progres..." required></textarea><label for="taskCommentFiles"><b>Fotografii și documente (opțional)</b></label><input id="taskCommentFiles" class="task-comment-file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" multiple><div class="task-comment-selected-files">JPG, PNG, WEBP sau PDF · maximum 10 MB per fișier · maximum 10 fișiere.</div><button type="submit" class="task-comment-submit">Publică comentariul</button><div class="feedback task-comment-feedback" role="status"></div></form>':'<div class="task-comments-readonly">Ai acces la vizualizarea acestei sarcini. Pentru a adăuga comentarii, trebuie să fii responsabilul sarcinii sau să ai permisiunea de gestionare.</div>')+'</section>';
+ document.body.appendChild(overlay);
+ const list=overlay.querySelector(".task-comment-list"),form=overlay.querySelector(".task-comment-form");
+ const close=()=>overlay.remove();
+ overlay.querySelector(".modal-close").addEventListener("click",close);
+ overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
+ const selectedFiles=form?form.querySelector("#taskCommentFiles"):null;
+ let pendingFiles=[];
+ if(selectedFiles){
+  selectedFiles.addEventListener("change",()=>{
+   const files=Array.from(selectedFiles.files||[]),feedback=form.querySelector(".task-comment-feedback");
+   const invalid=files.find(file=>!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)||file.size>10*1024*1024);
+   if(invalid){feedback.textContent=invalid.size>10*1024*1024?"Fișierul "+invalid.name+" depășește 10 MB.":"Format neacceptat: "+invalid.name;selectedFiles.value="";return}
+   if(pendingFiles.length+files.length>10){feedback.textContent="Poți atașa maximum 10 fișiere la un comentariu.";selectedFiles.value="";return}
+   pendingFiles=pendingFiles.concat(files);selectedFiles.value="";
+   form.querySelector(".task-comment-selected-files").textContent=pendingFiles.length?pendingFiles.map(x=>x.name).join(" · "):"Nu sunt fișiere selectate.";
+  });
+ }
+ async function loadComments(){
+  list.innerHTML='<div class="task-comment-empty">Se încarcă comentariile…</div>';
+  const {data,error}=await withTimeout(db.from("task_comments").select("id,task_id,content,attachments,created_by,created_at,updated_at").eq("task_id",task.id).order("created_at",{ascending:true}),"Încărcarea comentariilor",12000);
+  if(error)throw error;
+  const rows=data||[];
+  if(!rows.length){list.innerHTML='<div class="task-comment-empty">Nu există comentarii pentru această sarcină. Adaugă prima observație.</div>';return}
+  const blocks=await Promise.all(rows.map(async comment=>{
+   const author=profiles.find(p=>p.id===comment.created_by),files=Array.isArray(comment.attachments)?comment.attachments:[];
+   const links=await Promise.all(files.map(async file=>{
+    const {data:signed,error:signedError}=await db.storage.from("valmex-task-comments").createSignedUrl(file.path,3600);
+    if(signedError||!signed?.signedUrl)return '<span class="task-comment-file">'+esc(file.name||"Fișier indisponibil")+' · indisponibil</span>';
+    return '<a class="task-comment-file" href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener">'+(String(file.mime||"").startsWith("image/")?'<img src="'+esc(signed.signedUrl)+'" alt="">':"PDF")+'<span>'+esc(file.name||"Deschide fișierul")+'</span></a>';
+   }));
+   const canDelete=comment.created_by===user.id||canManageTasks;
+   return '<article class="task-comment"><div class="task-comment-head"><div><span class="task-comment-author">'+esc(author?.full_name||"Utilizator CRM")+'</span> <span class="task-comment-date">· '+esc(taskDateLabel(comment.created_at))+'</span></div>'+(canDelete?'<button type="button" class="task-comment-delete" data-delete-comment="'+esc(comment.id)+'">Șterge</button>':'')+'</div><div class="task-comment-content">'+esc(comment.content)+'</div>'+(links.length?'<div class="task-comment-files">'+links.join("")+'</div>':'')+'</article>';
+  }));
+  list.innerHTML=blocks.join("");
+  list.querySelectorAll("[data-delete-comment]").forEach(button=>button.addEventListener("click",()=>deleteComment(rows.find(x=>x.id===button.dataset.deleteComment))));
+ }
+ async function deleteComment(comment){
+  if(!comment||!(comment.created_by===user.id||canManageTasks))return;
+  if(!confirm("Ștergi definitiv acest comentariu și atașamentele sale?"))return;
+  const feedback=form?.querySelector(".task-comment-feedback");
+  try{
+   const paths=(Array.isArray(comment.attachments)?comment.attachments:[]).map(x=>x.path).filter(Boolean);
+   if(paths.length){const {error}=await db.storage.from("valmex-task-comments").remove(paths);if(error)throw error}
+   const {error}=await db.from("task_comments").delete().eq("id",comment.id);
+   if(error)throw error;
+   await loadComments();await loadTaskCommentCounts();render();
+  }catch(error){if(feedback)feedback.textContent="Comentariul nu a putut fi șters: "+(error.message||String(error))}
+ }
+ if(form)form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const textValue=form.querySelector("#taskCommentText").value.trim(),submit=form.querySelector(".task-comment-submit"),feedback=form.querySelector(".task-comment-feedback");
+  if(!textValue){feedback.textContent="Scrie un comentariu înainte de publicare.";return}
+  submit.disabled=true;submit.textContent="Se publică…";feedback.textContent="";
+  let commentId=null,uploaded=[];
+  try{
+   const {data:created,error:createError}=await db.from("task_comments").insert({task_id:task.id,content:textValue,created_by:user.id,attachments:[]}).select("id").single();
+   if(createError)throw createError;
+   commentId=created.id;
+   const attachments=[];
+   for(const file of pendingFiles){
+    const objectPath=task.id+"/"+commentId+"/"+crypto.randomUUID()+"-"+safeTaskFileName(file.name);
+    const {error:uploadError}=await db.storage.from("valmex-task-comments").upload(objectPath,file,{contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
+    uploaded.push(objectPath);attachments.push({path:objectPath,name:file.name,mime:file.type,size:file.size});
+   }
+   if(attachments.length){
+    const {error:updateError}=await db.from("task_comments").update({attachments,updated_at:new Date().toISOString()}).eq("id",commentId);
+    if(updateError)throw updateError;
+   }
+   pendingFiles=[];form.querySelector("#taskCommentText").value="";form.querySelector(".task-comment-selected-files").textContent="Nu sunt fișiere selectate.";
+   await loadComments();await loadTaskCommentCounts();render();
+  }catch(error){
+   if(uploaded.length)await db.storage.from("valmex-task-comments").remove(uploaded);
+   if(commentId)await db.from("task_comments").delete().eq("id",commentId);
+   feedback.textContent="Comentariul nu a putut fi publicat: "+(error.message||String(error));
+  }finally{submit.disabled=false;submit.textContent="Publică comentariul"}
+ });
+ try{await loadComments()}catch(error){list.innerHTML='<div class="task-comment-empty">Comentariile nu au putut fi încărcate: '+esc(error.message||error)+'</div>'}
+}
 function openTask(t=null){if(!canManageTasks&&!t){msg("Contul nu are permisiune de creare a sarcinilor.");return}if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return} $("form").reset();$("taskId").value=t?.id||"";$("formTitle").textContent=t?"Editează sarcina":"Sarcină nouă";$("title").value=t?.title||"";$("desc").value=t?.description||"";$("project").value=t?.project_id||"";$("assigned").value=t?.assigned_to||"";$("due").value=t?.due_at?localDateTimeInput(t.due_at):"";$("priority").value=t?.priority||"normala";$("status").value=t?.status||"nou";$("assigned").disabled=!canManageTasks;$("project").disabled=!canManageTasks;$("overlay").classList.add("show")}
 function close(){ $("overlay").classList.remove("show")}
 async function saveTask(e){e.preventDefault();const id=$("taskId").value,t=tasks.find(x=>x.id===id);if(!canManageTasks&&!t){msg("Permisiune insuficientă.");return}if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return}const payload={title:$("title").value.trim(),description:$("desc").value.trim()||null,priority:$("priority").value,status:$("status").value,due_at:$("due").value?new Date($("due").value).toISOString():null};
@@ -481,6 +627,7 @@ async function setupTaskLiveSync(){
   .on("postgres_changes",{event:"*",schema:"public",table:"projects"},scheduleTaskLiveRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"clients"},scheduleTaskLiveRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"crm_reminders"},scheduleTaskLiveRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"task_comments"},scheduleTaskLiveRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"quotations"},scheduleTaskLiveRefresh)
   .subscribe();
 }
