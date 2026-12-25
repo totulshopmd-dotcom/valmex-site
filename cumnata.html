@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dosarul Cumnata — ediție specială</title>
+<style>
+:root{--bg:#0b0d12;--panel:#151923;--line:#2b3342;--red:#e30613;--muted:#aab2c0;--white:#f6f7fa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#25202a 0,transparent 32%),var(--bg);color:var(--white);font:16px/1.5 Arial,sans-serif}
+header{border-bottom:1px solid var(--line);padding:22px max(20px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{font-weight:900;letter-spacing:2px}.brand span{color:var(--red)}.tag{font-size:11px;color:#fff;background:var(--red);padding:5px 9px;border-radius:4px;font-weight:800;letter-spacing:1px}
+main{max-width:1080px;margin:auto;padding:34px 20px 70px}.notice{border:1px solid #7b3037;background:#2a151a;color:#ffdce0;border-radius:10px;padding:12px 15px;font-size:13px;margin-bottom:22px}
+.hero{padding:30px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,#1b202b,#11151d);margin-bottom:22px}
+.kicker{color:#ff5962;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(30px,6vw,54px);line-height:1.04;margin:12px 0}.sub{color:var(--muted);max-width:700px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;min-width:0}
+.card h2{font-size:19px;margin:0 0 12px}.photo{height:240px;border-radius:10px;background:#0d1118;border:1px dashed #596274;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#9da7b8;text-align:center;padding:12px}
+.photo img{width:100%;height:100%;object-fit:cover}.caption{font-size:12px;color:var(--muted);margin-top:9px}
+.role{display:inline-block;color:#ff7a82;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:800;margin-bottom:7px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.btn{border:0;border-radius:8px;padding:11px 14px;background:var(--red);color:white;font-weight:800;cursor:pointer}.btn.alt{background:#293243;border:1px solid #465167}.btn:active{transform:scale(.98)}
+.result{margin-top:12px;padding:12px;border-radius:9px;background:#10151e;border:1px solid var(--line);color:#dce3ef;min-height:48px;font-size:14px}
+.feed{margin-top:18px}.feed ul{padding-left:19px;color:#d7deea}.feed li{margin:7px 0}
+footer{max-width:1080px;margin:auto;padding:0 20px 28px;color:#778194;font-size:12px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.photo{height:220px}header{align-items:flex-start;flex-direction:column}.hero{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand">VALMEX<span>.</span> / DOSAR SPECIAL</div><div class="tag">EDIȚIE DE FAMILIE</div></header>
+<main>
+<div class="notice"><strong>SCENARIU UMORISTIC FICTIV.</strong> Această pagină este o farsă privată, nu reprezintă știri reale, o bancă sau o instituție. Nicio plată și nicio solicitare financiară reală nu se efectuează aici.</div>
+<section class="hero">
+<div class="kicker">Buletin extraordinar • Dosarul nr. 001</div>
+<h1>Operațiunea „Cumnata”</h1>
+<p class="sub">Natalia a deschis un dosar special, Vicu a ajuns personajul principal al unei știri inventate, iar Mihaela a fost desemnată responsabilă cu aprobarea cererilor. Orice asemănare cu evenimente reale este doar parte din glumă.</p>
+</section>
+<div class="grid">
+<section class="card">
+<span class="role">Rol: solicitantă</span><h2>Natalia — biroul de cereri</h2>
+<div class="photo"><img src="images/cumnata/natalia-miri.jpg" alt="Fotografia Nataliei la nuntă" onerror="this.remove();this.parentElement.textContent='LOC PENTRU POZA NATALIEI CU VICU — încarcă natalia-miri.jpg în images/cumnata/'"></div>
+<p class="caption">Fotografie de nuntă — imagine furnizată ulterior.</p>
+<div class="actions"><button class="btn" onclick="request('Natalia a trimis Mihaelei o cerere simbolică de 100 lei.')">Trimite cerere 100 lei</button><button class="btn alt" onclick="request('Natalia a solicitat un ajutor simbolic pentru luna de miere.')">Ajutor pentru luna de miere</button></div>
+</section>
+<section class="card">
+<span class="role">Rol: subiectul buletinului</span><h2>Vicu Ciumac — știre fictivă</h2>
+<div class="photo"><img src="images/cumnata/vicu-puscarie.jpg" alt="Imagine-parodie cu Vicu" onerror="this.remove();this.parentElement.textContent='LOC PENTRU POZA-PARODIE CU VICU — încarcă vicu-puscarie.jpg în images/cumnata/'"></div>
+<p class="caption">Imagine-parodie. Nu indică o arestare sau o faptă reală.</p>
+<div class="result">ULTIMA ORĂ: Vicu este „reținut” în dosarul fictiv al cheltuielilor de nuntă. Ancheta glumeață continuă până la aprobarea bugetului de familie.</div>
+</section>
+<section class="card">
+<span class="role">Rol: responsabilă de aprobare</span><h2>Mihaela — controlul bugetului</h2>
+<p>Toate cererile simbolice ajung aici. Mihaela poate aproba sau respinge solicitările în cadrul acestei simulări.</p>
+<div class="actions"><button class="btn" onclick="request('Mihaela a aprobat simbolic cererea. Bugetul imaginar este în siguranță.')">Aprobă cererea</button><button class="btn alt" onclick="request('Mihaela a respins cererea. Natalia trebuie să depună o explicație oficială.')">Respinge cererea</button></div>
+<div id="result" class="result" aria-live="polite">Aici vor apărea notificările din simulare.</div>
+</section>
+<section class="card feed">
+<span class="role">Registru de activitate</span><h2>Jurnalul cererilor</h2>
+<ul id="feed"><li>Dosarul fictiv a fost deschis.</li><li>Așteptăm prima cerere simbolică.</li></ul>
+</section>
+</div>
+</main>
+<footer>Material privat de divertisment. Nu colectează date, nu solicită parole, carduri sau transferuri. Pagina nu este conectată la servicii bancare.</footer>
+<script>
+function request(message){
+ const out=document.getElementById('result');out.textContent=message;
+ const item=document.createElement('li');item.textContent=new Date().toLocaleTimeString('ro-RO')+' — '+message;
+ document.getElementById('feed').prepend(item);
+}
+</script>
+</body></html>
