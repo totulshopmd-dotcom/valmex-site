@@ -5,308 +5,205 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#101827">
-<title>Dosarul Familiei — Ediție specială</title>
-<meta name="description" content="O ediție specială, în cheie de umor, despre Natalia, Vicu și bugetul imaginar de după nuntă. Proiect privat de divertisment.">
-<meta property="og:title" content="Dosarul Familiei — Ediție specială">
-<meta property="og:description" content="Un reportaj fictiv despre viața de după nuntă, prezentat în cheie de umor.">
-<meta property="og:type" content="website">
+<title>Jurnalul Familiei — Ediție specială</title>
+<meta name="description" content="Ediție parodică de familie: dosarul nunții, martorii și Banca Familiei.">
 <style>
-:root{--navy:#101827;--navy2:#182438;--red:#d71920;--red2:#ef2934;--ink:#172033;--muted:#687386;--line:#dce1e8;--paper:#f2f4f7;--white:#fff;--gold:#ffcf58}
+:root{--navy:#101b2b;--navy2:#18283d;--red:#c91f2d;--red2:#e13b48;--ink:#172234;--muted:#68778b;--paper:#f2f4f7;--line:#dfe4eb;--white:#fff;--gold:#f4d98d}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Arial,Helvetica,sans-serif}
 a{color:inherit;text-decoration:none}
 button{font:inherit}
-.parody-strip{background:#fff3cd;color:#4c3b08;border-bottom:1px solid #e8d99e;text-align:center;padding:9px 14px;font-size:12px;font-weight:800;letter-spacing:.4px}
-.site-header{background:var(--navy);color:#fff}
-.header-inner{max-width:1160px;margin:auto;padding:17px 22px 14px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-mark{width:44px;height:44px;background:var(--red);display:grid;place-items:center;border-radius:5px;font-size:21px;font-weight:900;letter-spacing:-1px;box-shadow:0 4px 12px #0004}
-.brand-name{font-size:22px;font-weight:900;letter-spacing:-.7px;line-height:1.05}
-.brand-name small{display:block;font-size:10px;letter-spacing:2.1px;color:#c1cada;margin-top:5px}
-.header-live{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:1px;color:#fff}
-.live-dot{width:8px;height:8px;border-radius:50%;background:#ff3542;box-shadow:0 0 0 4px #ff354233;animation:pulse 1.7s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px #ff354200}}
-.nav{border-top:1px solid #ffffff1b;background:#0c1421}
-.nav-inner{max-width:1160px;margin:auto;padding:0 22px;display:flex;gap:25px;overflow:auto;white-space:nowrap}
-.nav a{display:block;padding:13px 0;color:#d9e0ea;font-size:12px;font-weight:800;letter-spacing:.5px}
-.nav a:first-child{color:#fff;border-bottom:3px solid var(--red)}
-.container{max-width:1160px;margin:0 auto;padding:25px 22px 65px}
-.breaking{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #15223a0a;margin-bottom:22px;overflow:hidden}
-.breaking-label{background:var(--red);color:#fff;padding:10px 14px;display:flex;align-items:center;font-size:11px;font-weight:900;letter-spacing:1px;white-space:nowrap}
-.breaking-text{padding:10px 14px;font-weight:700;font-size:13px;display:flex;align-items:center}
-.section-kicker{font-size:11px;color:var(--red);font-weight:900;letter-spacing:1.7px;text-transform:uppercase}
-.lead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.85fr);gap:22px;margin-bottom:22px}
-.lead-main{background:#fff;border:1px solid var(--line);box-shadow:0 5px 20px #15223a0b;min-width:0}
-.lead-image{height:390px;background:#172337;position:relative;overflow:hidden}
-.lead-image img{width:100%;height:100%;object-fit:cover;display:block}
-.image-fallback{height:100%;min-height:220px;display:grid;place-items:center;text-align:center;padding:24px;color:#d9e1ed;background:linear-gradient(135deg,#1b2c45,#0c1421)}
-.image-fallback strong{display:block;font-size:18px;margin-bottom:7px}
-.image-fallback span{font-size:12px;color:#aebbd0}
-.image-label{position:absolute;left:15px;bottom:15px;background:var(--red);color:white;font-size:10px;letter-spacing:1px;font-weight:900;padding:7px 10px}
-.lead-copy{padding:23px 25px 25px}
-h1{font-size:clamp(28px,4.2vw,47px);line-height:1.08;letter-spacing:-1.3px;margin:10px 0 12px;color:#111a29}
-.lead-copy p{color:#586477;font-size:15px;margin:0;max-width:760px}
-.meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;color:#8791a1;font-size:11px;font-weight:700}
-.side-stack{display:flex;flex-direction:column;gap:16px}
-.side-card{background:#fff;border:1px solid var(--line);padding:19px 20px;box-shadow:0 5px 20px #15223a0a}
-.side-card h2{font-size:19px;line-height:1.2;margin:8px 0 9px}
-.side-card p{font-size:13px;color:#637084;margin:0}
-.side-number{font-size:36px;font-weight:900;color:var(--red);line-height:1}
-.content-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.8fr);gap:22px;align-items:start}
-.section-title{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--navy);padding:0 0 10px;margin-bottom:14px}
-.section-title h2{font-size:20px;margin:0;letter-spacing:-.3px}
-.section-title span{font-size:10px;color:var(--red);font-weight:900;letter-spacing:1px}
-.story-card{background:#fff;border:1px solid var(--line);padding:20px;margin-bottom:15px}
-.story-card h3{font-size:20px;line-height:1.25;margin:8px 0}
-.story-card p{color:#5e6a7c;margin:8px 0;font-size:14px}
-.quote{border-left:4px solid var(--red);background:#f5f6f8;padding:13px 15px;margin:14px 0;color:#354155;font-weight:700}
-.small-note{font-size:11px!important;color:#7d8796!important}
-.photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.photo-card{background:#111d2d;min-width:0}
-.photo-card .photo{height:220px;position:relative;overflow:hidden;background:#18263a}
-.photo-card img{width:100%;height:100%;object-fit:cover;display:block}
-.photo-card .photo-caption{padding:11px 12px;color:#fff;font-size:12px;font-weight:800}
-.tag{display:inline-block;background:#fce8e9;color:#b5141b;padding:4px 7px;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
-.bank-panel{background:#fff;border:1px solid var(--line);box-shadow:0 5px 20px #15223a0b;margin-bottom:15px}
-.bank-head{background:var(--navy2);padding:17px 19px;color:#fff}
-.bank-head small{color:#aab8cb;font-size:10px;font-weight:800;letter-spacing:1.2px}
-.bank-head h2{margin:3px 0 0;font-size:20px}
-.bank-body{padding:18px}
-.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:15px}
-.role-tab{border:1px solid var(--line);background:#f5f6f8;color:#435066;padding:10px 8px;border-radius:4px;font-size:11px;font-weight:900;cursor:pointer}
-.role-tab.active{background:var(--red);border-color:var(--red);color:#fff}
+.parody{background:#fff4d8;color:#614813;text-align:center;padding:8px 14px;font-size:10px;font-weight:900;letter-spacing:1px;border-bottom:1px solid #ead9ab}
+.topline{background:#0b1421;color:#d9e1eb;font-size:10px;letter-spacing:1.2px}
+.topline-inner{max-width:1200px;margin:auto;padding:8px 22px;display:flex;justify-content:space-between;gap:15px}
+.masthead{background:linear-gradient(110deg,#111d2e,#1b2d45);color:white}
+.masthead-inner{max-width:1200px;margin:auto;padding:21px 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:7px;background:linear-gradient(145deg,#e23b47,#a91725);font-size:18px;font-weight:900;box-shadow:0 5px 14px #0004}
+.brand-name{font-size:25px;font-weight:900;letter-spacing:-.8px;line-height:1}
+.brand-name small{display:block;margin-top:6px;font-size:9px;color:#bac6d5;letter-spacing:2.2px}
+.edition{border:1px solid #ffffff30;border-radius:4px;padding:8px 12px;color:#f2d6d8;font-size:9px;font-weight:900;letter-spacing:1.2px;white-space:nowrap}
+.nav{background:#0d1725;color:#e8edf4}
+.nav-inner{max-width:1200px;margin:auto;padding:0 22px;display:flex;gap:27px;overflow-x:auto;white-space:nowrap}
+.nav a{padding:13px 0 12px;display:block;font-size:10px;font-weight:900;letter-spacing:1px;color:#c7d0dc;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:first-child{color:white;border-color:var(--red2)}
+.container{max-width:1200px;margin:auto;padding:24px 22px 58px}
+.ticker{display:flex;background:#fff;border:1px solid var(--line);margin-bottom:20px;min-height:43px}
+.ticker-label{background:var(--red);color:#fff;padding:11px 15px;font-size:9px;font-weight:900;letter-spacing:1.1px;display:flex;align-items:center}
+.ticker-text{padding:9px 14px;display:flex;align-items:center;font-size:12px;font-weight:700;color:#344256}
+.lead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(255px,.8fr);gap:18px;margin-bottom:20px}
+.lead-main,.brief-card,.section-card,.bank{background:#fff;border:1px solid var(--line);box-shadow:0 5px 18px #19283b0a}
+.lead-main{min-width:0}
+.lead-photo{height:365px;position:relative;overflow:hidden;background:#16243a}
+.lead-photo img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+.photo-tag{position:absolute;left:15px;bottom:15px;background:var(--red);color:#fff;padding:7px 10px;font-size:9px;font-weight:900;letter-spacing:1px}
+.lead-copy{padding:21px 23px 23px}
+.kicker{font-size:9px;color:var(--red);font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(29px,4vw,46px);line-height:1.04;letter-spacing:-1.4px;margin:9px 0 11px;color:#111a28}
+.lead-copy p{margin:0;color:#5d6b7e;font-size:14px;line-height:1.65}
+.byline{margin-top:14px;color:#8692a2;font-size:9px;font-weight:800;letter-spacing:.6px;display:flex;gap:13px;flex-wrap:wrap}
+.briefs{display:grid;gap:12px}
+.brief-card{padding:17px 18px;border-left:3px solid var(--red)}
+.brief-card .num{font-size:28px;color:var(--red);font-weight:900;line-height:1}
+.brief-card h2{font-size:17px;line-height:1.2;margin:8px 0 6px}
+.brief-card p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:18px;align-items:start}
+.section-card{padding:21px 22px;margin-bottom:16px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--navy);padding-bottom:10px;margin-bottom:14px}
+.section-head h2{margin:0;font-size:19px;line-height:1.2;letter-spacing:-.3px}
+.section-label{background:#fbe9eb;color:#ad1c29;padding:5px 7px;font-size:8px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
+.section-card h3{font-size:19px;line-height:1.25;margin:8px 0}
+.section-card p{font-size:13px;color:#58677a;line-height:1.7;margin:8px 0}
+.case-line{border-left:3px solid var(--red);background:#f5f7fa;padding:12px 14px;margin:14px 0;font-size:13px;color:#344257;font-weight:700}
+.witness-photo{margin:14px 0 9px;background:#17263a;position:relative}
+.witness-photo img{display:block;width:100%;max-height:340px;object-fit:cover}
+.witness-caption{padding:10px 12px;background:#17263a;color:#fff;font-size:10px;line-height:1.5}
+.photo-credit{font-size:9px!important;color:#8994a3!important}
+.mock-stamp{display:inline-block;border:2px solid #bb2935;color:#b2222d;padding:5px 9px;font-size:9px;font-weight:900;letter-spacing:1px;transform:rotate(-2deg);margin:2px 0 7px}
+.timeline{list-style:none;padding:0;margin:0}
+.timeline li{position:relative;border-left:2px solid #dfe4eb;padding:0 0 14px 16px;margin-left:4px;color:#5a687b;font-size:11px}
+.timeline li:before{content:"";position:absolute;left:-5px;top:3px;width:8px;height:8px;background:var(--red);border-radius:50%}
+.timeline b{display:block;color:#1b283b;font-size:12px;margin-bottom:2px}
+.bank{margin-bottom:16px}
+.bank-head{background:linear-gradient(120deg,#16253a,#243c58);color:#fff;padding:17px 19px}
+.bank-head small{font-size:8px;letter-spacing:1.2px;color:#c1ccda;font-weight:900}
+.bank-head h2{font-size:22px;margin:4px 0 0;letter-spacing:-.5px}
+.bank-body{padding:17px}
+.bank-note{font-size:10px!important;color:#728095!important;margin:0 0 13px!important}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#eef1f5;padding:4px;margin-bottom:14px}
+.role-tab{border:0;background:transparent;color:#435269;padding:10px 6px;font-size:10px;font-weight:900;letter-spacing:.8px;cursor:pointer}
+.role-tab.active{background:#fff;color:var(--red);box-shadow:0 2px 7px #17263a16}
 .role-view{display:none}.role-view.active{display:block}
-.bank-body h3{margin:0 0 7px;font-size:16px}
-.bank-body p{font-size:12px;color:#6b7688;margin:0 0 13px}
-.request-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.request-btn,.decision-btn{border:0;background:var(--red);color:#fff;padding:11px 7px;font-size:12px;font-weight:900;border-radius:4px;cursor:pointer}
-.request-btn:hover,.decision-btn:hover{background:#b70f18}
-.request-btn small{display:block;font-size:9px;opacity:.8;margin-top:3px}
-.request-btn.secondary{background:#293a53}
-.request-btn.secondary:hover{background:#1d2b40}
-.inbox{margin-top:14px;border:1px solid var(--line);background:#f7f8fa;padding:12px}
-.inbox-title{font-size:10px;font-weight:900;letter-spacing:1px;color:#667286;margin-bottom:8px}
-.request-item{background:#fff;border:1px solid #e0e4ea;padding:10px;margin-top:8px}
-.request-item strong{display:block;font-size:12px}
-.request-item span{font-size:11px;color:#6d7888}
-.request-actions{display:flex;gap:7px;margin-top:9px}
-.decision-btn{padding:7px 10px;font-size:10px}
-.decision-btn.reject{background:#566174}
-.status{margin-top:12px;min-height:42px;background:#f1f3f6;border-left:3px solid var(--red);padding:10px 11px;color:#364255;font-size:11px}
-.timeline{list-style:none;margin:0;padding:0}
-.timeline li{position:relative;border-left:2px solid #dce1e8;padding:0 0 16px 17px;margin-left:5px;font-size:12px;color:#546174}
-.timeline li:before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
-.timeline b{display:block;color:#1a2536;font-size:13px;margin-bottom:3px}
-.footer{background:var(--navy);color:#c3ccda;padding:22px;text-align:center;font-size:11px}
-.footer strong{color:#fff}
-.persistent-disclaimer{position:sticky;bottom:0;z-index:20;background:#fff4d6;border-top:1px solid #e6d39a;color:#4d3d11;padding:9px 14px;text-align:center;font-size:10px;font-weight:800}
-@media(max-width:850px){.lead,.content-grid{grid-template-columns:1fr}.lead-image{height:330px}.side-stack{display:grid;grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.header-inner{padding:14px 15px}.container{padding:17px 13px 45px}.nav-inner{padding:0 15px;gap:20px}.brand-name{font-size:19px}.lead-image{height:260px}.lead-copy{padding:18px}.side-stack{grid-template-columns:1fr}.photo-pair{grid-template-columns:1fr}.photo-card .photo{height:260px}.request-grid{grid-template-columns:1fr 1fr}.breaking-label{padding:9px;font-size:9px}.breaking-text{font-size:11px;padding:9px}}
-
-/* VISUAL REFINEMENT — DOSARUL FAMILIEI */
-:root{--navy:#111b2b;--navy2:#17263a;--red:#c92532;--red2:#e13a46;--ink:#172234;--muted:#667489;--line:#e2e7ee;--paper:#f4f6f9;--white:#fff;--gold:#f6d67a}
-body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.62;background:linear-gradient(180deg,#f0f3f7 0,#f7f8fa 420px,#f4f6f9 100%);color:var(--ink)}
-.parody-strip{position:relative;background:#fff8e7;color:#6c4b0b;border-bottom:1px solid #eddcaf;padding:10px 18px;font-size:10px;letter-spacing:1.05px;font-weight:850}
-.site-header{background:linear-gradient(118deg,#111b2b 0%,#17263a 62%,#1b2d43 100%);box-shadow:0 9px 28px #17233818}
-.header-inner{max-width:1260px;padding:21px 28px 18px}
-.brand{gap:14px}
-.brand-mark{width:48px;height:48px;border-radius:12px;background:linear-gradient(145deg,#d83a45,#a91825);font-size:20px;box-shadow:0 7px 16px #060d1838,inset 0 1px 0 #ffffff48}
-.brand-name{font-size:23px;letter-spacing:-.8px}
-.brand-name small{font-size:9px;letter-spacing:2.25px;margin-top:7px;color:#b9c6d7}
-.header-live{padding:9px 13px;border:1px solid #ffffff20;border-radius:30px;background:#ffffff0b;font-size:9px;letter-spacing:1.35px;color:#dce5ef}
-.edition-mark{color:#ef6b70;font-size:10px;text-shadow:0 0 12px #ef6b7080}
-.live-dot{display:none}
-.nav{background:#0d1726;border-top:1px solid #ffffff13}
-.nav-inner{max-width:1260px;padding:0 28px;gap:31px}
-.nav a{font-size:10px;letter-spacing:1.15px;padding:15px 0;color:#bac6d5;transition:color .2s,border-color .2s}
-.nav a:hover{color:#fff}
-.nav a:first-child{color:#fff;border-bottom:2px solid #e34a55}
-.container{max-width:1260px;padding:30px 28px 74px}
-.breaking{border:1px solid #e8dce0;border-radius:10px;box-shadow:0 7px 22px #13223a08;margin-bottom:25px}
-.breaking-label{background:linear-gradient(135deg,#c92532,#a91b27);padding:12px 17px;font-size:9px;letter-spacing:1.25px}
-.breaking-text{padding:12px 17px;font-size:13px;font-weight:650;color:#354255}
-.section-kicker{font-size:9px;letter-spacing:1.55px}
-.lead{grid-template-columns:minmax(0,1.58fr) minmax(280px,.78fr);gap:20px;margin-bottom:25px}
-.lead-main,.side-card,.story-card,.bank-panel{border-radius:12px;overflow:hidden;box-shadow:0 10px 30px #16243a0a;border:1px solid #e4e8ee}
-.lead-image{height:clamp(300px,34vw,440px);background:#142238}
-.lead-image img{object-position:center 38%}
-.image-label{left:18px;bottom:18px;border-radius:4px;padding:8px 11px;font-size:9px;letter-spacing:1.2px;box-shadow:0 4px 12px #0003}
-.lead-copy{padding:28px 30px 30px}
-h1{font-size:clamp(32px,4.1vw,53px);line-height:1.04;letter-spacing:-1.9px;margin:12px 0 15px;max-width:850px}
-.lead-copy p{font-size:15px;line-height:1.7;color:#5e6b7e}
-.meta{gap:9px 17px;margin-top:21px;font-size:9px;letter-spacing:.65px;color:#7d8999}
-.meta span{display:inline-flex;align-items:center;gap:6px}
-.meta span:before{content:"";width:4px;height:4px;border-radius:50%;background:#c92532}
-.side-stack{gap:15px}
-.side-card{padding:22px 23px}
-.side-card h2{font-size:19px;line-height:1.24;letter-spacing:-.45px;margin:10px 0}
-.side-card p{font-size:12px;line-height:1.65;color:#68768a}
-.side-number{font-size:39px;letter-spacing:-2px;color:#c92532}
-.content-grid{grid-template-columns:minmax(0,1.45fr) minmax(310px,.82fr);gap:20px}
-.story-card{padding:25px 26px;margin-bottom:17px}
-.section-title{border-bottom:1px solid #e5e9ef;padding-bottom:13px;margin-bottom:18px;gap:10px}
-.section-title h2{font-size:18px;font-weight:800;letter-spacing:-.4px}
-.section-title span{font-size:8px;letter-spacing:1.1px;background:#f8e9eb;color:#b3212d;padding:5px 8px;border-radius:4px;white-space:nowrap}
-.story-card h3{font-size:22px;line-height:1.22;letter-spacing:-.7px;margin:13px 0 10px}
-.story-card p{font-size:13px;line-height:1.75;color:#59677a}
-.tag{border-radius:4px;background:#f7e9eb;color:#a91d29;padding:5px 8px;font-size:8px;letter-spacing:1.1px}
-.photo-pair{gap:13px;margin-top:19px}
-.photo-card{border-radius:9px;overflow:hidden;background:#142238}
-.photo-card .photo{height:clamp(165px,19vw,230px)}
-.photo-card img{object-position:center 35%}
-.photo-card .photo-caption{padding:12px 13px;font-size:10px;line-height:1.45;color:#e9eef5}
-.quote{border-left:3px solid #c92532;border-radius:0 8px 8px 0;background:#f5f7fa;padding:16px 18px;margin:19px 0;color:#2e3b4e;font-size:14px;line-height:1.6}
-.quote span{display:block;color:#8390a1;font-size:10px;font-weight:700;margin-top:8px;letter-spacing:.45px}
-.small-note{background:#f8f9fb;border:1px solid #e9edf2;border-radius:7px;padding:10px 12px;font-size:10px!important;line-height:1.55!important}
-.timeline li{font-size:11px;line-height:1.55;padding:0 0 17px 18px;color:#627086}
-.timeline b{font-size:12px;letter-spacing:-.1px}
-.bank-panel{overflow:hidden}
-.bank-head{position:relative;background:linear-gradient(125deg,#16243a,#233a56);padding:21px 22px}
-.bank-head:after{content:"";position:absolute;right:-24px;top:-50px;width:150px;height:150px;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 20px #ffffff08,0 0 0 40px #ffffff05}
-.bank-head small{font-size:8px;letter-spacing:1.3px;color:#b7c5d7}
-.bank-head h2{font-size:22px;letter-spacing:-.5px;margin:5px 0 0}
-.bank-body{padding:20px}
-.role-tabs{background:#f0f3f7;padding:4px;border-radius:8px;gap:4px}
-.role-tab{border:0;border-radius:6px;padding:11px 8px;font-size:10px;letter-spacing:.8px;background:transparent;transition:background .18s,color .18s,box-shadow .18s}
-.role-tab.active{background:#fff;color:#a91e2a;box-shadow:0 2px 8px #14223814}
-.bank-body h3{font-size:16px;letter-spacing:-.3px}
-.bank-body p{font-size:11px;line-height:1.65;color:#68768a}
-.request-grid{gap:8px}
-.request-btn,.decision-btn{border-radius:7px;padding:13px 8px;background:linear-gradient(135deg,#c92532,#aa1c28);box-shadow:0 4px 9px #a91e2a20;transition:transform .16s,box-shadow .16s,filter .16s}
-.request-btn:hover,.decision-btn:hover{background:linear-gradient(135deg,#de3d48,#b61e2b);transform:translateY(-1px);box-shadow:0 7px 13px #a91e2a25}
-.request-btn small{font-size:9px;letter-spacing:.15px}
-.inbox{border:1px solid #e4e9ef;border-radius:8px;background:#f8f9fb;padding:13px}
-.inbox-title{font-size:9px;letter-spacing:1.2px}
-.request-item{border:1px solid #e6eaf0;border-radius:7px;padding:12px}
-.request-item strong{font-size:12px}
-.request-item span{display:block;margin-top:3px;font-size:10px}
-.request-actions{gap:8px}
-.decision-btn{padding:8px 12px;font-size:9px;box-shadow:none}
-.decision-btn.reject{background:#59687c}
-.status{border-left:3px solid #c92532;border-radius:0 7px 7px 0;background:#f5f7fa;padding:12px 13px;font-size:10px;line-height:1.55;color:#49576a}
-.footer{padding:27px 20px;background:#111b2b;font-size:10px;line-height:1.65;color:#b8c4d4}
-.footer strong{letter-spacing:1px}
-.persistent-disclaimer{position:sticky;bottom:0;background:#fff8e7;border-top:1px solid #eddcaf;color:#705313;padding:10px 14px;font-size:9px;letter-spacing:.65px;box-shadow:0 -5px 18px #1723380a}
-button:focus-visible,a:focus-visible{outline:3px solid #e56a72;outline-offset:3px}
-@media(max-width:900px){.container{padding-left:20px;padding-right:20px}.header-inner,.nav-inner{padding-left:20px;padding-right:20px}.lead,.content-grid{grid-template-columns:1fr}.lead-image{height:clamp(280px,48vw,430px)}.side-stack{display:grid;grid-template-columns:1fr 1fr}.content-grid>aside{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px}.bank-panel{grid-row:span 2}}
-@media(max-width:600px){.parody-strip{font-size:8px;line-height:1.45;padding:9px 12px}.header-inner{padding:15px 15px 14px}.brand{gap:10px}.brand-mark{width:40px;height:40px;border-radius:10px;font-size:17px}.brand-name{font-size:17px;letter-spacing:-.4px}.brand-name small{font-size:7px;letter-spacing:1.35px}.header-live{padding:7px 9px;font-size:7px;letter-spacing:.8px}.nav-inner{padding:0 15px;gap:20px}.nav a{font-size:8px;padding:12px 0;letter-spacing:.8px}.container{padding:17px 13px 42px}.breaking{display:block;border-radius:8px}.breaking-label{display:block;padding:8px 11px;font-size:8px}.breaking-text{padding:10px 12px;font-size:11px;line-height:1.5}.lead{gap:13px;margin-bottom:15px}.lead-image{height:255px}.image-label{left:11px;bottom:11px;font-size:8px}.lead-copy{padding:19px 17px 20px}h1{font-size:32px;letter-spacing:-1.25px;line-height:1.04}.lead-copy p{font-size:13px;line-height:1.65}.meta{font-size:8px;gap:7px 12px;margin-top:15px}.side-stack{grid-template-columns:1fr;gap:11px}.side-card{padding:17px 18px}.side-number{font-size:32px}.content-grid{gap:13px}.content-grid>aside{display:flex;flex-direction:column;gap:13px}.story-card{padding:19px 17px;margin-bottom:13px;border-radius:10px}.section-title{align-items:flex-start;margin-bottom:15px}.section-title h2{font-size:16px}.section-title span{font-size:7px;padding:5px 6px}.story-card h3{font-size:19px}.story-card p{font-size:12px}.photo-pair{grid-template-columns:1fr;gap:10px}.photo-card .photo{height:250px}.photo-card .photo-caption{font-size:10px}.bank-head{padding:18px}.bank-head h2{font-size:20px}.bank-body{padding:15px}.request-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.request-btn{font-size:10px;padding:12px 4px}.request-btn small{font-size:8px}.persistent-disclaimer{font-size:8px;line-height:1.4;padding:8px 10px}.footer{font-size:9px;padding:22px 16px}}
-@media(max-width:360px){h1{font-size:28px}.request-grid{grid-template-columns:1fr}.header-live{display:none}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
+.role-view h3{font-size:15px;margin:0 0 6px}
+.role-view p{font-size:11px;line-height:1.6;color:#69778b;margin:0 0 12px}
+.request-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.request-btn,.decision-btn{border:0;background:var(--red);color:white;padding:11px 5px;font-size:11px;font-weight:900;cursor:pointer}
+.request-btn small{display:block;font-size:8px;font-weight:700;opacity:.85;margin-top:3px}
+.request-btn:hover,.decision-btn:hover{background:#a91825}
+.inbox{margin-top:12px;border:1px solid var(--line);padding:11px;background:#f8f9fb}
+.inbox-title{font-size:9px;font-weight:900;letter-spacing:1px;color:#647287}
+.request-item{margin-top:8px;background:white;border:1px solid #e2e7ee;padding:10px}
+.request-item strong{display:block;font-size:11px}
+.request-item span{display:block;font-size:9px;color:#748196;margin-top:3px}
+.request-actions{display:flex;gap:6px;margin-top:8px}
+.decision-btn{font-size:9px;padding:7px 10px}
+.decision-btn.reject{background:#59677b}
+.status{margin-top:11px;padding:10px 11px;background:#f3f5f8;border-left:3px solid var(--red);font-size:10px;line-height:1.5;color:#425168;min-height:40px}
+.footer{background:#101b2b;color:#c5cfdb;text-align:center;padding:23px 18px;font-size:10px;line-height:1.7}
+.footer strong{color:white;letter-spacing:1px}
+.bottom-disclaimer{background:#fff4d8;color:#624a17;border-top:1px solid #ead9ab;text-align:center;padding:8px 12px;font-size:9px;font-weight:900;letter-spacing:.7px}
+button:focus-visible,a:focus-visible{outline:3px solid #ea727a;outline-offset:3px}
+@media(max-width:850px){.lead,.columns{grid-template-columns:1fr}.briefs{grid-template-columns:1fr 1fr}.lead-photo{height:340px}.columns>aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bank{grid-row:span 2}}
+@media(max-width:560px){.topline-inner{padding:7px 13px;font-size:8px}.masthead-inner{padding:15px 13px}.brand-mark{width:40px;height:40px;font-size:15px}.brand-name{font-size:19px}.brand-name small{font-size:7px;letter-spacing:1.5px}.edition{font-size:7px;padding:7px}.nav-inner{padding:0 13px;gap:19px}.nav a{font-size:8px}.container{padding:15px 12px 35px}.ticker{display:block}.ticker-label{padding:7px 10px;font-size:8px}.ticker-text{font-size:10px;padding:9px 10px}.lead{gap:11px}.lead-photo{height:245px}.lead-copy{padding:17px 15px}h1{font-size:30px;letter-spacing:-1px}.lead-copy p{font-size:12px}.byline{font-size:8px;gap:7px 10px}.briefs{grid-template-columns:1fr 1fr;gap:8px}.brief-card{padding:13px 12px}.brief-card .num{font-size:23px}.brief-card h2{font-size:14px}.brief-card p{font-size:10px}.columns{gap:10px}.columns>aside{display:flex;flex-direction:column;gap:0}.section-card{padding:17px 15px;margin-bottom:11px}.section-head h2{font-size:16px}.section-label{font-size:7px;padding:4px 6px}.section-card h3{font-size:17px}.section-card p{font-size:12px}.witness-photo img{max-height:260px}.bank-head{padding:15px}.bank-head h2{font-size:20px}.bank-body{padding:14px}.request-grid{gap:5px}.request-btn{font-size:10px}.footer{font-size:9px;padding:19px 14px}}
+@media(max-width:360px){.edition{display:none}.request-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="parody-strip">PROIECT PRIVAT DE DIVERTISMENT · PARODIE FICTIVĂ · NU ESTE UN SITE DE ȘTIRI ȘI NU REPREZINTĂ O REDACȚIE REALĂ</div>
-<header class="site-header">
-  <div class="header-inner">
-    <div class="brand">
-      <div class="brand-mark">DF</div>
-      <div class="brand-name">DOSARUL FAMILIEI<small>REPORTAJ SPECIAL · PARODIE</small></div>
-    </div>
-    <div class="header-live"><span class="edition-mark">●</span><span>EDIȚIE SPECIALĂ</span></div>
+<div class="parody">EDIȚIE PARODICĂ · PUBLICAȚIE FICTIVĂ · EVENIMENTELE SUNT INVENTATE</div>
+<div class="topline"><div class="topline-inner"><span>JURNALUL FAMILIEI</span><span>EDIȚIE SPECIALĂ · DOSARUL NUNȚII</span></div></div>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand"><div class="brand-mark">JF</div><div class="brand-name">JURNALUL FAMILIEI<small>REPORTAJ · INVESTIGAȚIE · UMOR</small></div></div>
+    <div class="edition">EDIȚIE SPECIALĂ</div>
   </div>
-  <nav class="nav"><div class="nav-inner">
-    <a href="#top">PREZENTARE</a><a href="#stirea-principala">SUBIECTUL EDIȚIEI</a><a href="#dosar">REPORTAJ</a><a href="#banca">BANCA FAMILIEI</a><a href="#cronologie">CRONOLOGIE</a>
-  </div></nav>
 </header>
+<nav class="nav"><div class="nav-inner">
+  <a href="#top">PRINCIPAL</a><a href="#dosar">DOSARUL NUNȚII</a><a href="#martori">MARTORII</a><a href="#banca">BANCA FAMILIEI</a><a href="#cronologie">CRONOLOGIE</a>
+</div></nav>
 <main id="top" class="container">
-  <div class="breaking"><div class="breaking-label">DOSAR SPECIAL</div><div class="breaking-text">După nuntă, începe o nouă etapă: planurile, cheltuielile și negocierile amuzante ale tinerei familii.</div></div>
-  <section class="lead" id="stirea-principala">
+  <div class="ticker"><div class="ticker-label">SUBIECTUL ZILEI</div><div class="ticker-text">Nunta s-a încheiat, dar dosarul cheltuielilor abia începe. Martorii au fost chemați la declarații în scenariul nostru imaginar.</div></div>
+  <section class="lead">
     <article class="lead-main">
-      <div class="lead-image">
-        <img src="https://raw.githubusercontent.com/totulshopmd-dotcom/valmex-site/prank/cumnata/natalia-miri.jpg" alt="Natalia și Vicu la nuntă" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-        <div class="image-fallback" style="display:none"><div><strong>Fotografia mirilor va apărea aici</strong><span>Fișier așteptat: natalia-miri.jpg</span></div></div>
-        <div class="image-label">REPORTAJ SPECIAL • FICTIV</div>
+      <div class="lead-photo">
+        <img src="https://raw.githubusercontent.com/totulshopmd-dotcom/valmex-site/prank/cumnata/natalia-miri.jpg" alt="Fotografie de la nunta Nataliei și a lui Vicu" onerror="this.style.display='none'">
+        <div class="photo-tag">REPORTAJ SPECIAL · FICȚIUNE</div>
       </div>
       <div class="lead-copy">
-        <div class="section-kicker">Ediția de familie · Subiect principal</div>
-        <h1>Nunta s-a încheiat. Acum începe marea aventură a bugetului!</h1>
-        <p>Natalia și Vicu pornesc la drum în doi, iar lista de planuri pare să crească mai repede decât economiile. În această ediție imaginară, Mihaela primește rolul de arbitru al solicitărilor și al negocierilor de familie.</p>
-        <div class="meta"><span>RUBRICĂ: VIAȚA DE FAMILIE</span><span>FORMAT: PARODIE</span><span>EDIȚIE: SPECIALĂ</span></div>
+        <div class="kicker">Dosarul familiei Ciumac</div>
+        <h1>Nunta s-a terminat. Cine răspunde pentru buget?</h1>
+        <p>Natalia și Vicu au început o viață nouă. Între timp, comisia imaginară a familiei verifică cheltuielile, declarațiile martorilor și misterul ultimului platou de sarmale.</p>
+        <div class="byline"><span>JURNALUL FAMILIEI</span><span>REPORTAJ FICTIV</span><span>EDIȚIE SPECIALĂ</span></div>
       </div>
     </article>
-    <aside class="side-stack">
-      <article class="side-card"><div class="section-kicker">În această ediție</div><div class="side-number">01</div><h2>Două surori. Un buget imaginar. Multe negocieri.</h2><p>Mihaela devine, în glumă, persoana care analizează fiecare solicitare și decide dacă merită aprobată.</p></article>
-      <article class="side-card"><div class="section-kicker">Personajul ediției</div><h2>Vicu, invitat la un audit amical</h2><p>Se verifică, în spirit de glumă, bugetul tortului, lista invitaților și numărul porțiilor de sarmale.</p></article>
+    <aside class="briefs">
+      <article class="brief-card"><div class="num">01</div><div class="kicker">Dosarul nunții</div><h2>Bugetul, sub semnul întrebării</h2><p>O verificare amicală a cheltuielilor de după petrecere.</p></article>
+      <article class="brief-card"><div class="num">02</div><div class="kicker">Martorii</div><h2>Declarații la Poliția Nunții</h2><p>Doi martori apar în dosarul complet inventat al petrecerii.</p></article>
     </aside>
   </section>
-  <div class="content-grid">
+
+  <div class="columns">
     <div>
-      <section id="dosar" class="story-card">
-        <div class="section-title"><h2>Reportajul ediției</h2><span>SCENARIU FICTIV</span></div>
-        <span class="tag">Dosar de familie nr. 001</span>
-        <h3>Auditul de după nuntă: cine a consumat bugetul pentru desert?</h3>
-        <p>Potrivit scenariului nostru fictiv, Vicu a fost invitat la o ședință de familie cu un singur obiectiv: să explice cum au dispărut atât de repede fondurile rezervate pentru deserturi, vizite și mesele festive. Ancheta este una strict gastronomică și nu are nicio legătură cu autoritățile sau cu fapte reale.</p>
-        <div class="photo-pair">
-          <div class="photo-card"><div class="photo">
-            <img src="https://raw.githubusercontent.com/totulshopmd-dotcom/valmex-site/prank/cumnata/natalia-miri.jpg" alt="Natalia și Vicu la nuntă" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-            <div class="image-fallback" style="display:none"><div><strong>Natalia și Vicu</strong><span>Fotografia de la nuntă</span></div></div>
-          </div><div class="photo-caption">Natalia și Vicu • fotografia de nuntă</div></div>
-          <div class="photo-card"><div class="photo">
-            <img src="https://raw.githubusercontent.com/totulshopmd-dotcom/valmex-site/prank/cumnata/vicu-puscarie.png" alt="Fotomontaj umoristic cu Vicu" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-            <div class="image-fallback" style="display:none"><div><strong>Fotomontajul lui Vicu</strong><span>Fișier așteptat: vicu-puscarie.png</span></div></div>
-          </div><div class="photo-caption">Fotomontaj de umor • Vicu în „arestul” imaginar al bonurilor</div></div>
-        </div>
-        <div class="quote">„Nu căutăm vinovați. Vrem doar să știm cine a comandat încă o tavă de desert.” <span>— Comisia imaginară a familiei</span></div>
-        <p class="small-note">Notă editorială: fotografia cu gratii este folosită exclusiv ca fotomontaj de umor. Vicu nu este prezentat ca fiind arestat, condamnat sau implicat într-o faptă reală.</p>
+      <section id="dosar" class="section-card">
+        <div class="section-head"><h2>Dosarul nunții</h2><span class="section-label">INVESTIGAȚIE FICTIVĂ</span></div>
+        <h3>Vicu, întrebat despre dispariția deserturilor</h3>
+        <p>Comisia imaginară vrea să afle cine a aprobat cheltuielile suplimentare și de ce deserturile au dispărut înainte de fotografia oficială. Vicu este invitat să ofere explicații în fața familiei.</p>
+        <div class="case-line">„Nu căutăm vinovați. Vrem doar să știm cine a comandat încă o tavă de desert.” — Comisia imaginară a nunții</div>
+        <p class="photo-credit">Fotomontajul lui Vicu este folosit exclusiv în scop umoristic. Nu indică o arestare sau o faptă reală.</p>
       </section>
-      <section class="story-card">
-        <div class="section-title"><h2>Planurile Nataliei</h2><span>DETALIILE POVEȘTII</span></div>
-        <h3>Fondul pentru primele planuri în doi</h3>
-        <p>În povestea noastră, Natalia pregătește o serie de solicitări simbolice pentru cumpărături, mici surprize și alte priorități de după nuntă. Fiecare cerere ajunge la Mihaela, care o analizează cu seriozitatea unui adevărat director financiar de familie.</p>
-        <p class="small-note">Toate sumele și cererile de mai jos sunt fictive. Butoanele modifică numai această pagină și nu transferă sau solicită bani în realitate.</p>
+
+      <section id="martori" class="section-card">
+        <div class="section-head"><h2>Martorii nunții</h2><span class="section-label">DECLARAȚII FICTIVE</span></div>
+        <span class="mock-stamp">POLIȚIA NUNȚII · DOSAR IMAGINAR</span>
+        <h3>Doi martori, un denunț și prea multe sarmale</h3>
+        <p>În povestea noastră, martorii au depus un denunț la Poliția Nunții. Ei reclamă că tortul a fost tăiat prea devreme, iar ultimul platou de sarmale a dispărut fără urmă.</p>
+        <figure class="witness-photo">
+          <img src="https://3.bp.blogspot.com/-YfbA-dWR29g/WWwxxOhl29I/AAAAAAAAAJY/rGEMRLU703wr07A0BsZkoWsCRYjRWbO9QCLcBGAs/s1600/x108-Witness-signing-the-register-London-wedding.jpg.pagespeed.ic.HreNVZp28l.jpg" alt="Fotografie ilustrativă cu doi martori semnând registrul de căsătorie" onerror="this.parentElement.style.display='none'">
+          <figcaption class="witness-caption">Imagine ilustrativă cu martori la o ceremonie civilă. Persoanele din fotografie nu sunt martorii reali ai nunții.</figcaption>
+        </figure>
+        <p class="photo-credit">Fotografie: <a href="https://trinbagoweddings.blogspot.com/2017/07/choosing-a-witness-for-your-marriage.html" target="_blank" rel="noopener">Trinbago Weddings</a>.</p>
+        <p class="photo-credit">Poliția Nunții și denunțul sunt elemente fictive ale acestei parodii. Nu există plângere la poliția reală.</p>
       </section>
-      <section id="cronologie" class="story-card">
-        <div class="section-title"><h2>Cronologia evenimentelor</h2><span>JURNAL SIMULAT</span></div>
-        <ul class="timeline" id="timeline">
-          <li><b>Evenimentul 1 — Nunta</b>Natalia și Vicu sărbătoresc începutul unei noi etape.</li>
-          <li><b>Evenimentul 2 — Bugetul</b>Se constată, în glumă, că bugetul de după nuntă are nevoie de susținere.</li>
-          <li><b>Evenimentul 3 — Solicitarea</b>Natalia se adresează Mihaelei prin Banca Familiei.</li>
-          <li><b>Evenimentul 4 — Decizia</b>Mihaela hotărăște soarta cererii în simulator.</li>
+
+      <section id="cronologie" class="section-card">
+        <div class="section-head"><h2>Cronologia cazului</h2><span class="section-label">PE SCURT</span></div>
+        <ul class="timeline">
+          <li><b>Evenimentul 1 · Nunta</b>Natalia și Vicu sărbătoresc împreună cu invitații.</li>
+          <li><b>Evenimentul 2 · Sesizarea</b>Martorii depun reclamația imaginară despre deserturi și sarmale.</li>
+          <li><b>Evenimentul 3 · Verificarea</b>Comisia familiei analizează bugetul și declarațiile.</li>
         </ul>
       </section>
     </div>
+
     <aside>
-      <section id="banca" class="bank-panel">
-        <div class="bank-head"><small>INSTRUMENT INTERACTIV • FĂRĂ TRANZACȚII</small><h2>Banca Familiei</h2></div>
+      <section id="banca" class="bank">
+        <div class="bank-head"><small>SIMULATOR · FĂRĂ BANI REALI</small><h2>Banca Familiei</h2></div>
         <div class="bank-body">
+          <p class="bank-note">Natalia trimite solicitări simbolice. Mihaela decide dacă le aprobă sau le respinge. Totul funcționează doar în această pagină.</p>
           <div class="role-tabs">
             <button class="role-tab active" data-role="natalia" type="button">NATALIA</button>
             <button class="role-tab" data-role="mihaela" type="button">MIHAELA</button>
           </div>
           <div id="role-natalia" class="role-view active">
-            <h3>Biroul de solicitări</h3>
-            <p>Natalia poate trimite o cerere simbolică. Aceasta va apărea în căsuța Mihaelei doar în această simulare, pe același dispozitiv.</p>
+            <h3>Trimite o solicitare</h3>
+            <p>Alege suma pentru cererea imaginară.</p>
             <div class="request-grid">
-              <button class="request-btn" data-amount="100">100 lei<small>Urgență mică</small></button>
-              <button class="request-btn" data-amount="250">250 lei<small>Ajutor de familie</small></button>
-              <button class="request-btn" data-amount="500">500 lei<small>Fond special</small></button>
+              <button class="request-btn" data-amount="100">100 lei<small>Ajutor mic</small></button>
+              <button class="request-btn" data-amount="250">250 lei<small>Fond de familie</small></button>
+              <button class="request-btn" data-amount="500">500 lei<small>Urgență</small></button>
             </div>
-            <div class="status" id="natalia-status" aria-live="polite">Alege suma pentru a pregăti o cerere fictivă.</div>
+            <div class="status" id="natalia-status" aria-live="polite">Așteptăm prima solicitare.</div>
           </div>
           <div id="role-mihaela" class="role-view">
-            <h3>Panoul de aprobare</h3>
-            <p>Mihaela verifică cererile și decide dacă le aprobă sau le respinge în poveste.</p>
-            <div class="inbox"><div class="inbox-title">CERERI PRIMITE</div><div id="inbox-list"><p style="margin:0">Nu există cereri deocamdată.</p></div></div>
+            <h3>Cererile primite</h3>
+            <p>Analizează și decide asupra fiecărei solicitări.</p>
+            <div class="inbox"><div class="inbox-title">REGISTRUL CERERILOR</div><div id="inbox-list"><p>Nu există cereri.</p></div></div>
             <div class="status" id="mihaela-status" aria-live="polite">Așteptăm solicitarea Nataliei.</div>
           </div>
         </div>
       </section>
-      <section class="story-card">
-        <div class="section-title"><h2>Jurnalul solicitărilor</h2><span>ACTIVITATE SIMULATĂ</span></div>
-        <p style="font-size:13px;color:#5e6a7c;margin-top:0">Aici apar deciziile și solicitările înregistrate în simulatorul acestei pagini.</p>
-        <ul class="timeline" id="activity"><li><b>Dosarul a fost deschis</b>Redacția de familie a început transmisia parodică.</li></ul>
+      <section class="section-card">
+        <div class="section-head"><h2>Notă editorială</h2><span class="section-label">IMPORTANT</span></div>
+        <p>Acest site este o parodie privată. „Poliția Nunții”, denunțul, dosarul și toate declarațiile sunt inventate. Fotografia martorilor este doar ilustrativă.</p>
       </section>
     </aside>
   </div>
 </main>
-<footer class="footer"><strong>DOSARUL FAMILIEI</strong> — proiect privat de divertisment. Nu este afiliat cu vreo televiziune, bancă, poliție sau instituție publică. Personajele și situațiile sunt prezentate într-un scenariu fictiv.</footer>
-<div class="persistent-disclaimer">PARODIE FICTIVĂ · TOATE EVENIMENTELE ȘI SUMELE SUNT INVENTATE · NU EXISTĂ TRANZACȚII REALE</div>
+<footer class="footer"><strong>JURNALUL FAMILIEI</strong><br>Proiect privat de divertisment. Nu este o televiziune, instituție publică sau bancă reală. Personajele și evenimentele sunt prezentate într-un scenariu fictiv.</footer>
+<div class="bottom-disclaimer">PARODIE FICTIVĂ · NU EXISTĂ DENUNȚ REAL, DOSAR DE POLIȚIE SAU TRANZACȚII BANCARE</div>
 <script>
 (function(){
-  const requests=[];
-  let nextId=1;
+  const requests=[];let nextId=1;
   const roleButtons=[...document.querySelectorAll('.role-tab')];
   function setRole(role){
     roleButtons.forEach(b=>b.classList.toggle('active',b.dataset.role===role));
@@ -314,28 +211,21 @@ button:focus-visible,a:focus-visible{outline:3px solid #e56a72;outline-offset:3p
     document.getElementById('role-'+role).classList.add('active');
   }
   roleButtons.forEach(b=>b.addEventListener('click',()=>setRole(b.dataset.role)));
-  function logActivity(title,detail){
-    const li=document.createElement('li');
-    const strong=document.createElement('b');strong.textContent=title;
-    li.appendChild(strong);li.appendChild(document.createTextNode(detail));
-    document.getElementById('activity').prepend(li);
-  }
   function renderInbox(){
-    const box=document.getElementById('inbox-list');
-    box.replaceChildren();
-    if(!requests.length){const p=document.createElement('p');p.textContent='Nu există cereri deocamdată.';box.appendChild(p);return;}
+    const box=document.getElementById('inbox-list');box.replaceChildren();
+    if(!requests.length){const p=document.createElement('p');p.textContent='Nu există cereri.';box.appendChild(p);return;}
     requests.slice().reverse().forEach(req=>{
       const item=document.createElement('div');item.className='request-item';
       const title=document.createElement('strong');title.textContent='Natalia solicită '+req.amount+' lei';
-      const desc=document.createElement('span');desc.textContent=req.status==='În așteptare'?'Cerere în așteptare':req.status+' • simulare';
-      item.append(title,desc);
+      const state=document.createElement('span');state.textContent=req.status;
+      item.append(title,state);
       if(req.status==='În așteptare'){
         const actions=document.createElement('div');actions.className='request-actions';
-        const yes=document.createElement('button');yes.className='decision-btn';yes.textContent='APROBĂ';
-        yes.addEventListener('click',()=>decide(req.id,'Aprobată'));
-        const no=document.createElement('button');no.className='decision-btn reject';no.textContent='RESPINGE';
-        no.addEventListener('click',()=>decide(req.id,'Respinsă'));
-        actions.append(yes,no);item.appendChild(actions);
+        const approve=document.createElement('button');approve.className='decision-btn';approve.textContent='APROBĂ';
+        approve.addEventListener('click',()=>decide(req.id,'Aprobată'));
+        const reject=document.createElement('button');reject.className='decision-btn reject';reject.textContent='RESPINGE';
+        reject.addEventListener('click',()=>decide(req.id,'Respinsă'));
+        actions.append(approve,reject);item.appendChild(actions);
       }
       box.appendChild(item);
     });
@@ -343,19 +233,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #e56a72;outline-offset:3p
   function decide(id,status){
     const req=requests.find(r=>r.id===id);if(!req||req.status!=='În așteptare')return;
     req.status=status;
-    const message='Mihaela a '+(status==='Aprobată'?'aprobat':'respins')+' cererea simbolică de '+req.amount+' lei.';
-    document.getElementById('mihaela-status').textContent=message+' Nicio plată nu a fost efectuată.';
-    document.getElementById('natalia-status').textContent='Răspunsul Mihaelei: '+status.toLowerCase()+'. Cererea a fost închisă în simulator.';
-    logActivity('Decizie înregistrată',message);
+    const message='Cererea simbolică de '+req.amount+' lei a fost '+status.toLowerCase()+'. Nicio plată nu a fost efectuată.';
+    document.getElementById('mihaela-status').textContent=message;
+    document.getElementById('natalia-status').textContent='Răspunsul Mihaelei: '+status.toLowerCase()+'.';
     renderInbox();
   }
   document.querySelectorAll('.request-btn').forEach(btn=>btn.addEventListener('click',()=>{
     const amount=Number(btn.dataset.amount);
-    const req={id:nextId++,amount,status:'În așteptare'};
-    requests.push(req);
-    document.getElementById('natalia-status').textContent='Cererea simbolică de '+amount+' lei a fost înregistrată în această pagină. Deschide fila MIHAELA pentru decizie.';
+    requests.push({id:nextId++,amount,status:'În așteptare'});
+    document.getElementById('natalia-status').textContent='Solicitarea de '+amount+' lei a fost înregistrată. Deschide fila MIHAELA.';
     document.getElementById('mihaela-status').textContent='A sosit o solicitare nouă de la Natalia.';
-    logActivity('Solicitare nouă','Natalia a înregistrat o cerere imaginară de '+amount+' lei.');
     renderInbox();
   }));
 })();
