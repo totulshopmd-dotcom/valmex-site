@@ -61,9 +61,11 @@
   if(!button||button.tagName!=='BUTTON'||button.disabled)return false;
   if(button.classList.contains('vmx-no-close-motion')||button.closest('[data-vmx-no-close-motion]'))return false;
   if(button.matches(explicitSelector))return true;
-  if(!button.hasAttribute('data-close'))return false;
-  const label=(button.getAttribute('aria-label')||button.textContent||'').replace(/\s+/g,' ').trim();
-  return closeGlyph.test(label.replace(/\s/g,''))||closeWord.test(label);
+  const visible=(button.textContent||'').replace(/\s+/g,' ').trim();
+  const label=(button.getAttribute('aria-label')||button.getAttribute('title')||visible).replace(/\s+/g,' ').trim();
+  if(closeGlyph.test(visible.replace(/\s/g,''))||closeWord.test(visible))return true;
+  if(closeGlyph.test(label.replace(/\s/g,''))||closeWord.test(label))return true;
+  return false;
  }
  function mark(button){
   if(isCloseButton(button))button.classList.add('vmx-close-motion');
