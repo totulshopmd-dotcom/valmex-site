@@ -136,7 +136,7 @@
 }
 @media(prefers-reduced-motion:reduce){.calendar-day,.task-view-switch button,.calendar-controls button{transition:none}}
 </style></head><body>
-<main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add">＋ Sarcină nouă</button></div>
+<main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add" hidden>＋ Sarcină nouă</button></div>
 <div class="cards"><div class="card"><div class="muted">Toate vizibile</div><div class="num" id="countAll">0</div></div><div class="card"><div class="muted">De făcut</div><div class="num" id="countNew">0</div></div><div class="card"><div class="muted">În lucru</div><div class="num" id="countWork">0</div></div><div class="card"><div class="muted">Întârziate</div><div class="num" id="countLate">0</div></div><div class="card"><div class="muted">Fără termen</div><div class="num" id="countNoDeadline">0</div></div></div>
 <div class="toolbar"><input type="search" id="search" placeholder="Caută sarcină, proiect, persoană..."><select id="filter"><option value="">Toate statusurile</option><option value="nou">Nouă</option><option value="in_lucru">În lucru</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select><select id="scope"><option value="mine">Sarcinile mele</option><option value="visible">Toate vizibile</option></select><button class="btn vmx-refresh-button" id="reload" type="button" aria-label="Actualizează lista de sarcini"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div>
 <div class="task-viewbar"><div class="task-viewbar-copy"><strong>Mod de vizualizare</strong><span>Registrul sarcinilor și calendarul termenelor folosesc aceleași înregistrări CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewList" class="active" data-view="list" aria-pressed="true">Listă</button><button type="button" id="viewCalendar" data-view="calendar" aria-pressed="false"><span aria-hidden="true">▦</span> Calendar</button></div></div>
@@ -364,8 +364,12 @@ function reminderButton(r){
 }
 function renderTaskList(list){
  if(!list.length){
-  $("rows").innerHTML='<tr><td colspan="7" class="empty">Nu există sarcini în acest filtru. Când este creată sau atribuită o sarcină, aceasta va apărea aici.</td></tr>';
-  $("taskCards").innerHTML='<div class="task-card-empty">Nu există sarcini pentru filtrele selectate.</div>';
+  const emptyTitle=tasks.length===0?"Nu există încă sarcini înregistrate.":"Nu există sarcini în filtrele selectate.";
+  const emptyDetail=tasks.length===0
+   ?(canManageTasks?"Poți crea prima sarcină din butonul „Sarcină nouă”.":"Registrul este pregătit. Un utilizator cu drept de gestionare poate crea și atribui prima sarcină.")
+   :"Schimbă filtrul de statut sau modul de vizualizare pentru a vedea alte înregistrări.";
+  $("rows").innerHTML='<tr><td colspan="7" class="empty"><b>'+esc(emptyTitle)+'</b><div class="muted" style="margin-top:6px">'+esc(emptyDetail)+'</div></td></tr>';
+  $("taskCards").innerHTML='<div class="task-card-empty"><b>'+esc(emptyTitle)+'</b><div style="margin-top:6px">'+esc(emptyDetail)+'</div></div>';
   return;
  }
  $("rows").innerHTML=list.map(t=>{
@@ -420,7 +424,7 @@ function renderCalendar(taskList,reminderList){
    const typeClass=event.kind==="reminder"?"calendar-event-type--reminder":"";
    const detail=[event.context,event.kind==="task"?(prior[event.priority]||event.priority||"Prioritate nespecificată"):(event.message||"")].filter(Boolean).join(" · ");
    const action=event.kind==="task"?
-    ((manager||event.task.assigned_to===user.id)?'<button type="button" data-calendar-task="'+esc(event.id)+'">Deschide sarcina</button>':"")+
+    ((canEditTask(event.task))?'<button type="button" data-calendar-task="'+esc(event.id)+'">Deschide sarcina</button>':"")+
     reminderButton({entity_type:"task",entity_id:event.task.id,source_type:"task",client_id:event.task.client_id,project_id:event.task.project_id,assigned_to:event.task.assigned_to,title:event.task.title}):
     '<button type="button" data-calendar-reminder="'+esc(event.id)+'">Deschide reamintirea</button>';
    return '<article class="calendar-event-card"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+typeLabel+'</span><time class="calendar-event-time">'+time+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail)+'</div>'+(action?'<div class="calendar-event-actions">'+action+'</div>':"")+'</article>';
