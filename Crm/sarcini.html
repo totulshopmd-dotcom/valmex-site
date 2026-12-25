@@ -155,7 +155,7 @@
 .task-comment-files{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .task-comment-file{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 9px;border:1px solid #e7ebf0;border-radius:8px;background:#fafbfc;color:#394657;font-size:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 .task-comment-file img{width:34px;height:34px;object-fit:cover;border-radius:5px}
-.task-comment-delete{border:0;background:transparent;color:#b42330;font-size:10px;font-weight:750;cursor:pointer}
+.task-comment-confirm{position:fixed;inset:0;z-index:2147483005;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(3px)}.task-comment-confirm-card{width:min(420px,100%);padding:23px;border:1px solid #e7eaf0;border-radius:17px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.24)}.task-comment-confirm-icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-bottom:13px;border-radius:13px;background:#fff1f1;color:#e30613}.task-comment-confirm-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.task-comment-confirm-card h3{margin:0 0 8px;color:#202938;font-size:18px}.task-comment-confirm-card p{margin:0;color:#667085;font-size:13px;line-height:1.55}.task-comment-confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.task-comment-confirm-actions button{min-height:40px;padding:0 14px;border:1px solid #dfe3e8;border-radius:9px;background:#fff;color:#344054;font-size:12px;font-weight:800}.task-comment-confirm-actions .danger{border-color:#e30613;background:#e30613;color:#fff}.task-comment-confirm-actions button:disabled{opacity:.6;cursor:wait}.task-comment-delete{border:0;background:transparent;color:#b42330;font-size:10px;font-weight:750;cursor:pointer}
 .task-comment-form{display:grid;gap:9px;padding:13px;border:1px solid #e5e9ef;border-radius:12px;background:#fafbfc}
 .task-comment-form textarea{min-height:90px;resize:vertical}
 .task-comment-file-input{width:100%;padding:8px;border:1px dashed #cbd2db;border-radius:9px;background:#fff;font-size:11px}
@@ -515,7 +515,8 @@ function openTaskDetails(task){
  const overlay=document.createElement("div");overlay.className="overlay show task-detail-overlay";
  overlay.innerHTML='<section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · FIȘĂ SARCINĂ</div><h2 class="task-detail-title" id="taskDetailTitle">'+esc(task.title)+'</h2></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-detail-grid"><div class="task-detail-field"><small>Proiect / client</small><b>'+esc(taskProjectLabel(task))+'</b></div><div class="task-detail-field"><small>Responsabil</small><b>'+esc(assigned?.full_name||"Neatribuit")+'</b></div><div class="task-detail-field"><small>Termen</small><b>'+esc(taskDateLabel(task.due_at))+'</b></div><div class="task-detail-field"><small>Prioritate</small><b>'+esc(prior[task.priority]||task.priority)+'</b></div><div class="task-detail-field"><small>Status</small><b>'+esc(names[task.status]||task.status)+'</b></div><div class="task-detail-field"><small>Creată de</small><b>'+esc(creator?.full_name||"Utilizator CRM")+'</b></div></div><div class="task-detail-kicker" style="margin:0 0 7px">Descriere</div><div class="task-detail-description">'+(task.description?esc(task.description):'<span class="muted">Nu a fost adăugată o descriere.</span>')+'</div><div class="task-detail-actions"><button type="button" class="btn" data-detail-comments>Comentarii ('+(taskCommentCounts.get(task.id)||0)+')</button>'+(canEdit?'<button type="button" class="btn primary" data-detail-edit>Editează sarcina</button>':'')+'</div></section>';
  document.body.appendChild(overlay);
- const close=()=>overlay.remove();
+ let commentsLiveChannel=null;
+ const close=()=>{if(commentsLiveChannel){db.removeChannel(commentsLiveChannel);commentsLiveChannel=null;}overlay.remove();};
  overlay.querySelector(".modal-close").addEventListener("click",close);
  overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
  overlay.querySelector("[data-detail-comments]").addEventListener("click",()=>{close();openTaskComments(task)});
@@ -565,7 +566,16 @@ async function openTaskComments(task){
  }
  async function deleteComment(comment){
   if(!comment||!(comment.created_by===user.id||canManageTasks))return;
-  if(!confirm("Ștergi definitiv acest comentariu și atașamentele sale?"))return;
+  const confirmed=await new Promise(resolve=>{
+   const dialog=document.createElement("div");dialog.className="task-comment-confirm";
+   dialog.innerHTML='<section class="task-comment-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="taskCommentDeleteTitle" aria-describedby="taskCommentDeleteText"><div class="task-comment-confirm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div><h3 id="taskCommentDeleteTitle">Ștergere definitivă</h3><p id="taskCommentDeleteText">Comentariul și toate fotografiile sau documentele atașate vor fi șterse definitiv. Nu vor putea fi recuperate din Coș. Confirmi ștergerea?</p><div class="task-comment-confirm-actions"><button type="button" data-cancel>Renunță</button><button type="button" class="danger" data-approve>Șterge definitiv</button></div></section>';
+   document.body.appendChild(dialog);const finish=value=>{dialog.remove();resolve(value);};
+   dialog.querySelector("[data-cancel]").addEventListener("click",()=>finish(false));
+   dialog.querySelector("[data-approve]").addEventListener("click",()=>finish(true));
+   dialog.addEventListener("click",event=>{if(event.target===dialog)finish(false);});
+   dialog.querySelector("[data-cancel]").focus();
+  });
+  if(!confirmed)return;
   const feedback=form?.querySelector(".task-comment-feedback");
   try{
    const paths=(Array.isArray(comment.attachments)?comment.attachments:[]).map(x=>x.path).filter(Boolean);
@@ -605,6 +615,9 @@ async function openTaskComments(task){
   }finally{submit.disabled=false;submit.textContent="Publică comentariul"}
  });
  try{await loadComments()}catch(error){list.innerHTML='<div class="task-comment-empty">Comentariile nu au putut fi încărcate: '+esc(error.message||error)+'</div>'}
+ commentsLiveChannel=db.channel("valmex-task-comments-modal-"+task.id+"-"+Date.now())
+  .on("postgres_changes",{event:"*",schema:"public",table:"task_comments",filter:"task_id=eq."+task.id},async()=>{if(!overlay.isConnected)return;try{await loadComments();await loadTaskCommentCounts();render();}catch(error){list.innerHTML='<div class="task-comment-empty">Actualizarea comentariilor a eșuat: '+esc(error.message||error)+'</div>'}})
+  .subscribe();
 }
 function openTask(t=null){if(!canManageTasks&&!t){msg("Contul nu are permisiune de creare a sarcinilor.");return}if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return} $("form").reset();$("taskId").value=t?.id||"";$("formTitle").textContent=t?"Editează sarcina":"Sarcină nouă";$("title").value=t?.title||"";$("desc").value=t?.description||"";$("project").value=t?.project_id||"";$("assigned").value=t?.assigned_to||"";$("due").value=t?.due_at?localDateTimeInput(t.due_at):"";$("priority").value=t?.priority||"normala";$("status").value=t?.status||"nou";$("assigned").disabled=!canManageTasks;$("project").disabled=!canManageTasks;$("overlay").classList.add("show")}
 function close(){ $("overlay").classList.remove("show")}
@@ -612,7 +625,23 @@ async function saveTask(e){e.preventDefault();const id=$("taskId").value,t=tasks
 try{$("save").disabled=true;if(canManageTasks){payload.project_id=$("project").value||null;payload.client_id=payload.project_id?(projects.find(p=>p.id===payload.project_id)?.client_id||null):null;payload.assigned_to=$("assigned").value||null}
 if(id){let upd=db.from("tasks").update(payload).eq("id",id);const {error}=await upd;if(error)throw error}else{payload.created_by=user.id;if(!canManageTasks)throw Error("Contul nu are permisiune de creare a sarcinilor.");payload.project_id=$("project").value||null;payload.client_id=payload.project_id?(projects.find(p=>p.id===payload.project_id)?.client_id||null):null;payload.assigned_to=$("assigned").value||null;const {error}=await db.from("tasks").insert(payload);if(error)throw error}
 close();msg("Sarcina a fost salvată.");await init()}catch(err){msg("Salvare eșuată: "+err.message)}finally{$("save").disabled=false}}
-async function removeTask(id){if(!manager)return;if(!confirm("Ștergi definitiv această sarcină?"))return;const {error}=await db.from("tasks").delete().eq("id",id);if(error)msg("Ștergere eșuată: "+error.message);else{msg("Sarcina a fost ștearsă.");await init()}}
+async function removeTask(id){
+ if(!manager)return;
+ if(!confirm("Ștergi definitiv această sarcină, comentariile și atașamentele asociate? Acțiunea nu poate fi anulată."))return;
+ try{
+  const {data:commentRows,error:commentsError}=await db.from("task_comments").select("attachments").eq("task_id",id);
+  if(commentsError)throw new Error("Comentariile nu au putut fi verificate. Sarcina nu a fost ștearsă: "+commentsError.message);
+  const paths=[...new Set((commentRows||[]).flatMap(row=>(Array.isArray(row.attachments)?row.attachments:[]).map(file=>file.path).filter(Boolean)))];
+  if(paths.length){
+   const {error:storageError}=await db.storage.from("valmex-task-comments").remove(paths);
+   if(storageError)throw new Error("Atașamentele nu au putut fi eliminate. Sarcina nu a fost ștearsă: "+storageError.message);
+  }
+  const {error}=await db.from("tasks").delete().eq("id",id);
+  if(error)throw error;
+  msg("Sarcina, comentariile și atașamentele asociate au fost șterse definitiv.");
+  await init();
+ }catch(error){msg("Ștergere eșuată: "+(error.message||String(error)));}
+}
 $("add").onclick=()=>openTask();$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=init;$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=render;document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
 let taskLiveChannel=null,taskLiveTimer=null;
 function scheduleTaskLiveRefresh(){
