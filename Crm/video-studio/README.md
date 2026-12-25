@@ -1,21 +1,13 @@
-# VALMEX VIDEO STUDIO — directorul aplicației
+# VALMEX Video Studio
 
-Acesta este directorul permanent pentru aplicația Video Studio și proiectele sale.
+Video Studio este un modul al CRM-ului VALMEX, nu o aplicație separată.
 
-Structura așteptată:
+## Acces
+Deschide din meniul CRM: **Marketing → Video Studio**.
 
-```
-Crm/video-studio/
-├── index.html
-├── CITESTE.md
-├── assets/
-│   └── ...
-└── exemple/
-    └── ...
-```
+Toate instrumentele sunt afișate în pagina CRM existentă. Fișierele din acest director sunt resurse tehnice ale modulului:
+- `assets/app.js` — funcțiile de lucru;
+- `assets/app.css` — stilurile modulului;
+- `exemple/` — proiecte demonstrative.
 
-Încarcă aici fișierele livrate de Claude. Păstrează căile relative și numele directoarelor. Nu muta resursele în rădăcina `Crm/`.
-
-Pagina CRM este disponibilă la `Crm/video-studio.html`. După încărcarea și verificarea aplicației, butonul „Deschide Video Studio” va putea fi activat pentru `video-studio/index.html`.
-
-Nu încărca secrete, chei API private, parole sau fișiere .env în repository.
+Nu deschide și nu publica un dashboard separat pentru acest modul. Nu șterge și nu muta fișierele fără verificarea dependențelor.
