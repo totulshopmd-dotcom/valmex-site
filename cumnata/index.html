@@ -59,7 +59,7 @@ h1{font-size:clamp(30px,4vw,47px);line-height:1.04;letter-spacing:-1.5px;margin:
 .case-quote{border-left:3px solid var(--red);background:#f3f5f8;padding:11px 13px;margin:13px 0;font-weight:700;font-size:12px;color:#344256}
 .police-stamp{display:inline-block;border:2px solid #bd2633;color:#b41d2b;font-size:9px;letter-spacing:1px;font-weight:900;padding:5px 8px;transform:rotate(-2deg);margin:0 0 8px}
 .photo-frame{margin:12px 0 6px;background:#142238}
-.photo-frame img{display:block;width:100%;max-height:360px;object-fit:cover;object-position:center 32%}
+.photo-frame img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:#101a29}
 .photo-caption{padding:9px 11px;color:#fff;font-size:10px;line-height:1.5}
 .note{font-size:9px!important;line-height:1.55!important;color:#8994a3!important}
 .vicu-photo{width:100%;display:block;max-height:380px;object-fit:cover;object-position:center 30%;margin:12px 0 5px}
@@ -95,6 +95,30 @@ h1{font-size:clamp(30px,4vw,47px);line-height:1.04;letter-spacing:-1.5px;margin:
 footer{background:var(--night);color:#c3cedb;text-align:center;padding:20px 15px;font-size:9px;line-height:1.6}
 footer b{color:white;letter-spacing:1px}
 .bottom-note{background:#fff2d1;border-top:1px solid #ead9ae;color:#664d17;text-align:center;padding:8px 12px;font-size:9px;font-weight:900;letter-spacing:.7px}
+.news-live-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 11px;color:#6a7789;font-size:9px;font-weight:900;letter-spacing:.8px}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:#fbe8ea;color:#b21b29;padding:5px 8px;border-radius:2px}
+.live-badge i{width:7px;height:7px;border-radius:50%;background:#dc2634;display:inline-block;animation:livePulse 1.6s infinite}
+.typed-news{color:#243349;font-size:10px;font-weight:900;letter-spacing:.65px;min-height:15px}
+.typing-caret{display:inline-block;width:2px;height:12px;background:var(--red);vertical-align:-2px;margin-left:-5px;animation:caretBlink .75s steps(1) infinite}
+.story-update{display:flex;gap:11px;align-items:flex-start;background:#fff8f0;border:1px solid #f0dfcc;border-left:4px solid var(--red);padding:12px 13px;margin:13px 0 14px;animation:updateGlow 3.8s ease-in-out infinite}
+.story-update-label{flex:0 0 auto;background:var(--red);color:#fff;padding:5px 7px;font-size:8px;font-weight:900;letter-spacing:.8px}
+.story-update strong{display:block;color:#26344a;font-size:12px;line-height:1.4;margin-bottom:3px}
+.story-update p{font-size:10px!important;line-height:1.55!important;margin:0!important;color:#6a7687!important}
+.lead,.headline-card,.story,.bank{animation:newsEnter .65s ease both}
+.headline-card:nth-child(2){animation-delay:.12s}
+.content-grid>div .story:nth-child(2){animation-delay:.12s}
+.content-grid>div .story:nth-child(3){animation-delay:.2s}
+.headline-card,.story,.bank{transition:transform .22s ease,box-shadow .22s ease}
+.headline-card:hover,.story:hover,.bank:hover{transform:translateY(-2px);box-shadow:0 9px 24px #14223813}
+.photo-frame{overflow:hidden}
+.photo-frame img{transition:transform .35s ease}
+.photo-frame:hover img{transform:scale(1.012)}
+@keyframes newsEnter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 #dc263455}50%{box-shadow:0 0 0 6px #dc263400}}
+@keyframes caretBlink{50%{opacity:0}}
+@keyframes updateGlow{0%,100%{box-shadow:0 0 0 #d7192000}50%{box-shadow:0 3px 13px #d7192010}}
+@media(max-width:580px){.news-live-line{gap:7px;margin-bottom:9px}.typed-news{font-size:9px}.story-update{gap:8px;padding:10px}.story-update strong{font-size:11px}.story-update p{font-size:9px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lead,.headline-card,.story,.bank,.story-update,.live-badge i,.typing-caret{animation:none!important;transition:none!important}.headline-card:hover,.story:hover,.bank:hover,.photo-frame:hover img{transform:none!important}}
 button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3px}
 @media(max-width:850px){.lead-layout,.content-grid{grid-template-columns:1fr}.headline-stack{grid-template-columns:1fr 1fr}.lead-photo{height:340px}.content-grid>aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bank{grid-row:span 2}}
 @media(max-width:580px){.network-inner{padding:6px 12px;font-size:8px}.header-inner{min-height:70px;padding:12px}.brand-icon{width:41px;height:41px;font-size:16px}.brand-title{font-size:19px}.brand-title small{font-size:7px;letter-spacing:1.35px}.edition{font-size:7px;padding:7px}.nav-inner{padding:0 12px;gap:18px}.nav a{font-size:8px}.nav a{padding:11px 0 9px}main{padding:13px 11px 30px}.ticker{display:block}.ticker strong{padding:7px 10px;font-size:8px}.ticker span{padding:8px 10px;font-size:10px}.lead-layout{gap:10px}.lead-photo{height:245px}.lead-copy{padding:16px 14px}h1{font-size:30px;letter-spacing:-1px}.lead-copy p{font-size:12px}.meta{font-size:8px;gap:7px 10px}.headline-stack{grid-template-columns:1fr 1fr;gap:7px}.headline-card{padding:11px 10px}.headline-card .number{font-size:23px}.headline-card h2{font-size:13px}.headline-card p{font-size:9px}.content-grid{gap:10px}.content-grid>aside{display:flex;flex-direction:column;gap:0}.story{padding:16px 14px;margin-bottom:10px}.story-heading h2{font-size:16px}.story-heading span{font-size:7px;padding:4px 5px}.story h3{font-size:16px}.story p{font-size:11px}.photo-frame img{max-height:260px}.vicu-photo{max-height:290px}.bank-head{padding:14px}.bank-head h2{font-size:19px}.bank-body{padding:13px}.amounts{gap:5px}.amount{font-size:10px;padding:10px 3px}.amount small{font-size:7px}.bottom-note{font-size:8px;line-height:1.4}}
@@ -124,6 +148,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
    </div>
    <div class="lead-copy">
     <div class="kicker">Dosarul familiei Ciumac</div>
+    <div class="news-live-line"><span class="live-badge"><i></i> UPDATE</span><span id="typed-news" class="typed-news" aria-live="polite">MARTORII AU DEPUS DENUNȚUL — ÎN SCENARIUL NOSTRU FICTIV</span><span class="typing-caret" aria-hidden="true"></span></div>
     <h1>Nunta s-a încheiat. Martorii au făcut denunțul!</h1>
     <p>După petrecere, doi martori au mers la „Poliția Nunții” cu o sesizare neașteptată. Subiectul: dispariția deserturilor și cheltuielile misterioase.</p>
     <div class="meta"><span>JURNALUL FAMILIEI</span><span>EDIȚIE PARODICĂ</span><span>REPORTAJ SPECIAL</span></div>
@@ -151,6 +176,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
     <div class="police-stamp">POLIȚIA NUNȚII · DOSAR NR. 001</div>
     <h3>Doi martori au depus denunțul</h3>
     <p>În scenariul nostru, cei doi martori au sesizat „Poliția Nunții” și cer verificarea dispariției tortului și a ultimului platou de sarmale.</p>
+    <div class="story-update"><span class="story-update-label">UPDATE</span><div><strong>Declarația martorilor a intrat în dosarul imaginar</strong><p>Potrivit poveștii, martorii susțin că platoul a dispărut înainte de încheierea petrecerii. Comisia familiei cere acum explicații despre tort și deserturi.</p></div></div>
     <figure class="photo-frame">
      <img src="assets/martori-nunta.jpg" alt="Fotografia celor doi martori ai nunții">
      <figcaption class="photo-caption">Cei doi martori ai nunții · fotografia originală din fișierele proiectului.</figcaption>
@@ -205,6 +231,29 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
 <script>
 (function(){
  const requests=[];let nextId=1;
+
+ // Titlu care se tastează succesiv; dezactivat pentru utilizatorii care reduc animațiile.
+ const typedNode=document.getElementById('typed-news');
+ const typedLines=[
+  'MARTORII AU DEPUS DENUNȚUL — ÎN SCENARIUL NOSTRU FICTIV',
+  'DISPARIȚIA TORTULUI A AJUNS SUBIECTUL ZILEI',
+  'ULTIMUL PLATOU DE SARMALE, ÎNCĂ NELOCALIZAT',
+  'DOSARUL NUNȚII CONTINUĂ CU NOI DECLARAȚII IMAGINARE'
+ ];
+ const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(typedNode&&!reduceMotion){
+  let line=0,position=0,deleting=false;
+  function typeHeadline(){
+   const phrase=typedLines[line];
+   position+=deleting?-1:1;
+   typedNode.textContent=phrase.slice(0,Math.max(0,position));
+   let delay=deleting?24:42;
+   if(!deleting&&position>=phrase.length){deleting=true;delay=1900;}
+   else if(deleting&&position<=0){deleting=false;line=(line+1)%typedLines.length;delay=350;}
+   window.setTimeout(typeHeadline,delay);
+  }
+  window.setTimeout(typeHeadline,500);
+ }
  const tabs=[...document.querySelectorAll('.tab')];
  function setRole(role){
   tabs.forEach(t=>t.classList.toggle('active',t.dataset.role===role));
