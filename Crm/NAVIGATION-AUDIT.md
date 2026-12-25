@@ -638,3 +638,15 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - În `components/persistent-nav.js`, dropdown-ul de navigare pentru paginile legacy a fost înlocuit cu sidebar întunecat, fix, cu grupurile și modulele din registry, badge-uri existente și comportament mobil de tip drawer.
 - Commit: `3e27d04e864fd96501406f0b796310dc1e975ee6`.
 - Dashboard și paginile care folosesc App Shell rămân pe implementările lor existente; verificarea vizuală în browser și unificarea lor completă nu sunt încă validate.
+
+
+
+## 2026-12-25 — Modul Sarcini: acces, registru, calendar și colaborare
+- Diagnosticul Supabase a confirmat 0 rânduri în `tasks`; cele 9 rânduri `crm_reminders` pending sunt follow-up-uri / reamintiri și nu sunt convertite automat în sarcini. Registrul afișează stare goală explicită, în loc să rămână la „Se încarcă…”.
+- Corectat RLS pentru permisiunea existentă `tasks.view_all`: angajații care o au pot citi toate sarcinile, fără să primească implicit `tasks.manage`. Rolul `responsabil_santier` este tratat consecvent ca manager pentru creare/editare și colaborare; ștergerea rămâne doar pentru rolurile manager prevăzute de RLS.
+- Separată încărcarea registrului de contextul opțional al calendarului; interogările principale au timeout și erorile sunt afișate explicit. Păstrată filtrarea legăturilor către proiecte/clienți arhivați.
+- Păstrate vizualizările listă și calendar lunar/săptămânal; din calendar se poate deschide fișa unei sarcini și pentru conturile cu acces de citire.
+- Adăugate detalii de sarcină, comentarii și atașamente foto/PDF într-o tabelă proprie `task_comments` și bucket privat `valmex-task-comments`; RLS limitează comentarea la creator, responsabil sau utilizator cu drept de gestionare, iar atașamentele folosesc linkuri semnate.
+- `task_comments` adăugat în publicația Realtime. Verificat SQL live: RLS permite contului cu `tasks.view_all` să vadă o sarcină neatribuită, dar respinge comentarea fără atribuire/creare/permisiune de gestionare. Testele au folosit tranzacții rollback; nu au rămas înregistrări de probă.
+- Validare statică: scriptul inline din `sarcini.html` compilează. Quality Gate de repository rămâne blocat de trei erori independente: sintaxă JS inline în calculatoarele RO/RU și destinația lipsă Video Studio. Test vizual direct în browser și test multi-device nu au fost efectuate.
+- Commits: task view page `c17ad5ac`, empty state `b1941de`, calendar read-only details `abd1c718`; RLS view-all `450e7dd`; task comments `8b37da4e`; RLS/realtime alignment `ac85c075`.
