@@ -146,3 +146,14 @@ using (
     where q.id::text=(storage.foldername(objects.name))[1] and q.deleted_at is null
   )
 );
+
+do $$ begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime'
+      and schemaname='public'
+      and tablename='quotation_refusals'
+  ) then
+    alter publication supabase_realtime add table public.quotation_refusals;
+  end if;
+end $$;
