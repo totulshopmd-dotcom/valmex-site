@@ -636,7 +636,10 @@ async function openOfferRefusal(q,existing){
     const {error:removeError}=await db.storage.from("valmex-offer-refusals").remove(removed);
     if(removeError)console.warn("Unele atașamente eliminate din istoric nu au putut fi șterse din stocare:",removeError);
    }
+   const previousOfferStatus=q.status;
    q.status="refuzata";q.refusal=saved;refusalByQuote.set(q.id,saved);
+   const statusFilter=document.getElementById("status");
+   if(statusFilter.value===previousOfferStatus)statusFilter.value="refuzata";
    close();render();
   }catch(error){
    if(quotationWasUpdated){
