@@ -73,3 +73,12 @@ body:has(#vs-embedded){display:block;min-height:0;background:transparent;color:v
 #vs-embedded .stage{min-height:340px}
 @media(max-width:900px){#vs-embedded{padding:13px}#vs-embedded .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#vs-embedded .preview-layout{grid-template-columns:1fr}}
 @media(max-width:560px){#vs-embedded{padding:10px;border-radius:10px}#vs-embedded #nav{align-items:flex-start;flex-wrap:wrap;gap:8px}#vs-embedded .vs-nav-label{width:100%}#vs-embedded .vs-nav-items{width:100%}#vs-embedded .vs-nav-tools{margin-left:0}#vs-embedded #nav button{min-height:34px;padding:7px 9px;font-size:10px}#vs-embedded .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#vs-embedded .page-head{flex-direction:column}#vs-embedded .preview-layout{grid-template-columns:1fr}#vs-embedded .stage{min-height:260px;height:48vh}}
+
+/* Embedded workspace refinements */
+#vs-embedded{position:relative}
+#vs-embedded .vs-storage-indicator{position:absolute;right:17px;top:17px;font-size:9px;color:#777;max-width:45%;text-align:right;pointer-events:none}
+#vs-embedded #nav{padding-right:180px}
+#vs-embedded #view .page-head{margin-top:3px}
+#vs-embedded #view .toolbar{background:#151518;border:1px solid #29292e;border-radius:10px;padding:10px}
+#vs-embedded #view .toolbar input,#vs-embedded #view .toolbar select{background:#101012;color:#eee;border-color:#36363c}
+@media(max-width:700px){#vs-embedded .vs-storage-indicator{position:static;max-width:none;text-align:left;margin:-5px 0 12px}#vs-embedded #nav{padding-right:0}}
