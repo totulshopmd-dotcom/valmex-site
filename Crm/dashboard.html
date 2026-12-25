@@ -1013,6 +1013,16 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 #dashboard-reference-main .vmx-donut-legend li[data-project-status]:focus-visible{outline:3px solid #e3061340;outline-offset:2px}
 #dashboard-reference-main .vmx-donut-segment:focus-visible{outline:none;filter:drop-shadow(0 0 3px #e3061370)}
 </style>
+<style id="vmx-dashboard-deadline-widget-style">
+#dashboard-reference-main #todayItems .today-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
+#dashboard-reference-main #todayItems .today-summary-item{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:7px 8px;border:1px solid #e8ebf0;border-radius:8px;background:#fafbfc}
+#dashboard-reference-main #todayItems .today-summary-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#727d8b;font-size:9px;font-weight:650}
+#dashboard-reference-main #todayItems .today-summary-item b{color:#273244;font-size:12px;font-variant-numeric:tabular-nums}
+#dashboard-reference-main #todayItems .today-summary-item.is-overdue{background:#fff5f5;border-color:#f2d9dc}
+#dashboard-reference-main #todayItems .today-summary-item.is-overdue b{color:#b42330}
+#dashboard-reference-main #todayItems .recent-row .recent-main small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:500px){#dashboard-reference-main #todayItems .today-summary{gap:4px}#dashboard-reference-main #todayItems .today-summary-item{padding:6px 5px}#dashboard-reference-main #todayItems .today-summary-item span{font-size:8px}}
+</style>
 </head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
@@ -1064,7 +1074,7 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 <a class="module" href="../index.html" target="_blank" rel="noopener"><span class="module-ico">↗</span><span class="module-copy"><b>Website VALMEX</b><span>Deschide noul redesign public.</span></span></a>
 </div></section>
 <section class="section" id="dashboardChatAlerts"><div class="section-head"><div><h2>Chat website · alerte</h2><p>Conversații cu mesaje noi sau care necesită preluare</p></div><button class="btn vmx-refresh-button" id="refreshChatAlerts" type="button" aria-label="Actualizează alertele chat"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div><div class="recent-panel"><div id="chatAlertsList" class="recent-list"><div class="recent-empty">Se verifică mesajele...</div></div></div></section>
-<section class="section" id="todaySection"><div class="section-head"><div><h2>Astăzi și termene apropiate</h2><p>Sarcini scadente și proiecte cu date de lucru apropiate</p></div><button class="btn vmx-refresh-button" id="refreshToday" type="button" aria-label="Actualizează activitatea de azi"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div><div class="overview-grid" style="grid-template-columns:1fr"><div class="recent-panel"><div id="todayItems" class="recent-list"><div class="recent-empty">Se încarcă termenele...</div></div></div></div></section>
+<section class="section" id="todaySection"><div class="section-head"><div><h2>Astăzi și termene apropiate</h2><p>Sarcini scadente și proiecte cu date de lucru apropiate</p></div><a class="btn" id="openTaskCalendar" href="sarcini.html?view=calendar">Calendar sarcini <span aria-hidden="true">→</span></a></div><div class="overview-grid" style="grid-template-columns:1fr"><div class="recent-panel"><div id="todayItems" class="recent-list"><div class="recent-empty">Se încarcă termenele...</div></div></div></div></section>
 <section class="section" id="trashSection" hidden><div class="section-head"><div><h2>Coș de recuperare</h2><p>Înregistrările șterse din module sunt păstrate aici și pot fi restaurate.</p></div><button class="btn vmx-refresh-button" id="refreshTrash" type="button" aria-label="Actualizează coșul"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div><div class="panel" style="padding:16px;overflow:auto"><div id="trashContent" class="muted">Se încarcă înregistrările arhivate...</div></div></section>
 <div class="notice"><b>Notă de funcționare:</b> CMS Website este panoul de administrare al conținutului public. Salvările CMS sunt direcționate către ramura izolată <code>cms-staging</code>; nu modifică automat site-ul din producție. Prețurile și formulele Calculatorului LIVE nu se modifică în această etapă. Modulele nou adăugate în navigare au momentan structură de interfață; conectarea lor la date și operațiuni se va face etapizat. Prezența paginii nu înseamnă că funcția este deja activă.</div>
 <div id="notice" role="status"></div>
@@ -1351,36 +1361,121 @@ async function loadDashboardChatAlerts(){
 }
 $("refreshChatAlerts")?.addEventListener("click",loadDashboardChatAlerts);
 async function loadTodayItems(){
- const host=$("todayItems");if(!host)return;host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),limit=new Date(today);limit.setDate(limit.getDate()+7);const overdueLimit=new Date(now);overdueLimit.setDate(overdueLimit.getDate()-30);
+ const host=$("todayItems");if(!host)return;
+ host.innerHTML='<div class="recent-empty">Se încarcă termenele...</div>';
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),tomorrow=new Date(today),limit=new Date(today);
+ tomorrow.setDate(tomorrow.getDate()+1);limit.setDate(limit.getDate()+7);
  try{
- const [tasks,projects,activeClients]=await Promise.all([
-  dashboardFetchAll(()=>db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id").order("due_at",{ascending:true})),
-  dashboardFetchAll(()=>db.from("projects").select("id,client_id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null)),
-  dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
- ]);
- const activeClientIds=new Set(activeClients.map(c=>c.id));
- const visibleProjects=projects.filter(p=>activeClientIds.has(p.client_id));
- const activeProjectIds=new Set(visibleProjects.map(p=>p.id));
- const isActiveRelated=row=>row.project_id?activeProjectIds.has(row.project_id):row.client_id?activeClientIds.has(row.client_id):true;
- const rows=[];
- let followups=[];try{followups=await dashboardFetchAll(()=>db.from("quotations").select("id,quotation_code,title,status,notes,created_at,client_id,project_id").order("created_at",{ascending:false}));}catch(followupError){console.warn("Reminderele ofertelor nu au putut fi citite",followupError);}
- followups.filter(isActiveRelated).forEach(q=>{const m=String(q.notes||"").match(/\\?\[\[VMXFU:(.*?)\\?\]\]/);if(!m)return;let fu={};try{fu=JSON.parse(m[1])}catch{return}if(!fu.reminder||["acceptat","refuzat"].includes(String(fu.stage||"").toLowerCase()))return;const d=new Date(fu.reminder);if(!isNaN(d)&&d<limit&&d>=overdueLimit)rows.push({kind:"followup",id:q.id,title:(q.quotation_code||"Ofertă")+" · "+(fu.action||q.title||"Revenire client"),date:d,status:fu.stage,href:"oferte.html?quote="+encodeURIComponent(q.id),overdue:d<now});});
- tasks.filter(isActiveRelated).forEach(t=>{if(!t.due_at||["finalizat","completed","done","anulat","cancelled"].includes(String(t.status||"").toLowerCase()))return;const d=new Date(t.due_at);if(!isNaN(d)&&d<limit&&d>=overdueLimit)rows.push({kind:"task",title:t.title||"Sarcină",date:d,status:t.status,priority:t.priority,href:"sarcini.html",overdue:d<now});});
- visibleProjects.forEach(p=>{const d=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;if(d&& !isNaN(d)&&d>=today&&d<limit&&p.status!=="finalizat"&&p.status!=="anulat")rows.push({kind:"project",title:p.title||p.project_code,date:d,status:p.status,href:"proiecte.html",overdue:false});});
- // Creează notificări feed idempotente pentru termene apropiate, cu preferințele utilizatorului.
- try{
-  const {data:{user}}=await db.auth.getUser();
-  if(user){
-   const {data:prefs}=await db.from("crm_notification_preferences").select("task,project,followup").eq("user_id",user.id).maybeSingle();
-   const enabled={task:prefs?.task!==false,project:prefs?.project!==false,followup:prefs?.followup!==false};
-   const events=rows.filter(x=>enabled[x.kind]).map(x=>({recipient_id:user.id,event_key:x.kind,event_type:x.kind,title:x.kind==="followup"?"Revenire ofertă programată":x.kind==="task"?"Sarcină apropiată":"Proiect programat",body:x.title+" · "+x.date.toLocaleDateString("ro-RO"),target_url:x.href,payload:{date:x.date.toISOString()},dedupe_key:x.kind+":"+String(x.id||x.title)+":"+x.date.toISOString().slice(0,10)}));
-   if(events.length){const keys=events.map(x=>x.dedupe_key);const {data:existing}=await db.from("crm_notifications").select("dedupe_key").eq("recipient_id",user.id).in("dedupe_key",keys);const seen=new Set((existing||[]).map(x=>x.dedupe_key));const fresh=events.filter(x=>!seen.has(x.dedupe_key));if(fresh.length)await db.from("crm_notifications").insert(fresh);}
+  const [tasks,projects,activeClients]=await Promise.all([
+   dashboardFetchAll(()=>db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id,assigned_to").order("due_at",{ascending:true})),
+   dashboardFetchAll(()=>db.from("projects").select("id,client_id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null)),
+   dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
+  ]);
+  const activeClientIds=new Set(activeClients.map(c=>c.id));
+  const visibleProjects=projects.filter(p=>activeClientIds.has(p.client_id));
+  const activeProjectIds=new Set(visibleProjects.map(p=>p.id));
+  const isActiveRelated=row=>row.project_id?activeProjectIds.has(row.project_id):row.client_id?activeClientIds.has(row.client_id):true;
+  const rows=[];
+  let followups=[],pendingReminders=[];
+  try{
+   followups=await dashboardFetchAll(()=>db.from("quotations").select("id,quotation_code,title,status,notes,created_at,client_id,project_id,deleted_at").is("deleted_at",null).order("created_at",{ascending:false}));
+  }catch(followupError){console.warn("Reminderele ofertelor istorice nu au putut fi citite",followupError);}
+  try{
+   pendingReminders=await dashboardFetchAll(()=>db.from("crm_reminders").select("id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,target_url").eq("status","pending").order("due_at",{ascending:true}));
+  }catch(reminderError){console.warn("Reamintirile CRM nu au putut fi încărcate",reminderError);}
+  const activeQuotes=followups.filter(q=>!q.deleted_at&&isActiveRelated(q)&&(!q.client_id||activeClientIds.has(q.client_id))&&(!q.project_id||activeProjectIds.has(q.project_id)));
+  const activeQuoteIds=new Set(activeQuotes.map(q=>q.id));
+  const quoteById=new Map(activeQuotes.map(q=>[q.id,q]));
+  const taskById=new Map(tasks.map(t=>[t.id,t]));
+  const closedStatuses=["finalizata","anulata","finalizat","anulat","completed","done","cancelled"];
+  const activeReminders=pendingReminders.filter(r=>{
+   if(r.status!=="pending"||r.reminder_kind==="test")return false;
+   if(r.client_id&&!activeClientIds.has(r.client_id))return false;
+   if(r.project_id&&!activeProjectIds.has(r.project_id))return false;
+   if(r.quotation_id&&!activeQuoteIds.has(r.quotation_id))return false;
+   if(r.entity_type==="offer"&&!r.quotation_id)return false;
+   if(r.quotation_id){
+    const quote=quoteById.get(r.quotation_id);
+    if(!quote||["acceptat","refuzat","accepted","rejected"].includes(String(quote.status||"").toLowerCase()))return false;
+   }
+   if(r.entity_type==="task"){
+    const task=taskById.get(r.entity_id);
+    if(!task||closedStatuses.includes(String(task.status||"").toLowerCase()))return false;
+   }
+   return true;
+  });
+  const reminderQuoteIds=new Set(activeReminders.map(r=>r.quotation_id).filter(Boolean));
+  const reminderHref=r=>{
+   const fallback=r.quotation_id?"oferte.html?quote="+encodeURIComponent(r.quotation_id):r.project_id?"fisa-proiect.html?id="+encodeURIComponent(r.project_id):r.entity_type==="task"&&r.entity_id?"sarcini.html?task="+encodeURIComponent(r.entity_id):"sarcini.html";
+   try{
+    const url=new URL(r.target_url||fallback,location.href);
+    if(url.origin!==location.origin||!url.pathname.toLowerCase().includes("/crm/"))throw new Error("External reminder destination");
+    url.searchParams.set("crm_reminder",r.id);
+    return url.pathname.replace(/^.*\/Crm\//i,"")+url.search+url.hash;
+   }catch(_){return "sarcini.html?crm_reminder="+encodeURIComponent(r.id);}
+  };
+  activeReminders.forEach(r=>{
+   const date=new Date(r.due_at);
+   if(!Number.isNaN(date.getTime())&&date<limit){
+    rows.push({kind:"reminder",id:r.id,title:r.title||"Reamintire VALMEX",body:r.message||"",date,status:r.status,href:reminderHref(r),overdue:date<now});
+   }
+  });
+  activeQuotes.filter(q=>!reminderQuoteIds.has(q.id)).forEach(q=>{
+   const m=String(q.notes||"").match(/\\?\[\[VMXFU:(.*?)\\?\]\]/);if(!m)return;
+   let fu={};try{fu=JSON.parse(m[1])}catch{return}
+   if(!fu.reminder||["acceptat","refuzat"].includes(String(fu.stage||"").toLowerCase()))return;
+   const date=new Date(fu.reminder);
+   if(!Number.isNaN(date.getTime())&&date<limit)rows.push({kind:"followup",id:q.id,title:(q.quotation_code||"Ofertă")+" · "+(fu.action||q.title||"Revenire client"),date,status:fu.stage,href:"oferte.html?quote="+encodeURIComponent(q.id),overdue:date<now});
+  });
+  tasks.filter(isActiveRelated).forEach(t=>{
+   if(!t.due_at||closedStatuses.includes(String(t.status||"").toLowerCase()))return;
+   const date=new Date(t.due_at);
+   if(!Number.isNaN(date.getTime())&&date<limit)rows.push({kind:"task",id:t.id,title:t.title||"Sarcină",date,status:t.status,priority:t.priority,href:"sarcini.html?task="+encodeURIComponent(t.id),overdue:date<now});
+  });
+  visibleProjects.forEach(p=>{
+   const date=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;
+   if(date&&!Number.isNaN(date.getTime())&&date>=today&&date<limit&&!["finalizat","finalizata","anulat","anulata"].includes(String(p.status||"").toLowerCase()))rows.push({kind:"project",id:p.id,title:p.title||p.project_code,date,status:p.status,href:"proiecte.html",overdue:false});
+  });
+  const activeTaskDates=tasks.filter(isActiveRelated).filter(t=>t.due_at&&!closedStatuses.includes(String(t.status||"").toLowerCase())).map(t=>new Date(t.due_at)).filter(d=>!Number.isNaN(d.getTime()));
+  const reminderDates=activeReminders.map(r=>new Date(r.due_at)).filter(d=>!Number.isNaN(d.getTime()));
+  const deadlineDates=[...activeTaskDates,...reminderDates];
+  const overdueCount=deadlineDates.filter(d=>d<now).length;
+  const todayCount=deadlineDates.filter(d=>d>=today&&d<tomorrow).length;
+  const nextCount=deadlineDates.filter(d=>d>=tomorrow&&d<limit).length;
+  const summary='<div class="today-summary">'+
+   '<div class="today-summary-item is-overdue"><span>Întârziate</span><b>'+overdueCount+'</b></div>'+
+   '<div class="today-summary-item"><span>Astăzi</span><b>'+todayCount+'</b></div>'+
+   '<div class="today-summary-item"><span>Următoarele 7 zile</span><b>'+nextCount+'</b></div></div>';
+  // The scheduled-reminder service already creates its own CRM notification. Do not duplicate it here.
+  try{
+   const {data:{user}}=await db.auth.getUser();
+   if(user){
+    const {data:prefs}=await db.from("crm_notification_preferences").select("task,project,followup").eq("user_id",user.id).maybeSingle();
+    const enabled={task:prefs?.task!==false,project:prefs?.project!==false,followup:prefs?.followup!==false};
+    const events=rows.filter(x=>x.kind!=="reminder"&&enabled[x.kind]).map(x=>({recipient_id:user.id,event_key:x.kind,event_type:x.kind,title:x.kind==="followup"?"Revenire ofertă programată":x.kind==="task"?"Sarcină apropiată":"Proiect programat",body:x.title+" · "+x.date.toLocaleDateString("ro-RO"),target_url:x.href,payload:{date:x.date.toISOString()},dedupe_key:x.kind+":"+String(x.id||x.title)+":"+x.date.toISOString().slice(0,10)}));
+    if(events.length){
+     const keys=events.map(x=>x.dedupe_key);
+     const {data:existing}=await db.from("crm_notifications").select("dedupe_key").eq("recipient_id",user.id).in("dedupe_key",keys);
+     const seen=new Set((existing||[]).map(x=>x.dedupe_key));
+     const fresh=events.filter(x=>!seen.has(x.dedupe_key));
+     if(fresh.length)await db.from("crm_notifications").insert(fresh);
+    }
+   }
+  }catch(notificationError){console.warn("Feed termene: notificările nu au fost create",notificationError);}
+  rows.sort((a,b)=>{if(a.overdue!==b.overdue)return a.overdue?-1:1;return a.date-b.date;});
+  const items=rows.slice(0,12);
+  if(!items.length){
+   host.innerHTML=summary+'<div class="recent-empty">Nu există termene scadente sau activități programate în următoarele 7 zile.</div>';
+   return;
   }
- }catch(notificationError){console.warn("Feed termene: notificările nu au fost create",notificationError);}
- rows.sort((a,b)=>{if(a.overdue!==b.overdue)return a.overdue?-1:1;return a.overdue?b.date-a.date:a.date-b.date;});const items=rows.slice(0,12);
- if(!items.length){host.innerHTML='<div class="recent-empty">Nu sunt sarcini scadente sau proiecte programate în următoarele 7 zile.</div>';return;}
- host.innerHTML=items.map(x=>{const iconId=x.kind==="task"?"notification-task":x.kind==="followup"?"notification-followup":"activity-project";const iconClass=x.kind==="task"?"recent-icon--task":x.kind==="followup"?"recent-icon--followup":"recent-icon--project";return '<a class="recent-row '+(x.kind==="task"?"client":"project")+'" href="'+x.href+'"><span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(x.kind==="task"?"Sarcină · "+(x.priority||"prioritate nespecificată"):x.kind==="followup"?"Revenire ofertă · "+(x.status||""):"Proiect · "+(x.status||""))+'</small></span><span class="recent-tag" style="'+(x.overdue?'background:#fff0f0;color:#b42318':'')+'">'+(x.overdue?"Întârziată":x.kind==="followup"?"Reminder ofertă":x.kind==="task"?"Sarcină":"Proiect")+'</span><span class="recent-date">'+x.date.toLocaleDateString("ro-RO")+'</span></a>';}).join("");
+  host.innerHTML=summary+items.map(x=>{
+   const iconId=x.kind==="task"?"notification-task":x.kind==="project"?"activity-project":"notification-followup";
+   const iconClass=x.kind==="task"?"recent-icon--task":x.kind==="project"?"recent-icon--project":"recent-icon--followup";
+   const small=x.kind==="task"?"Sarcină · "+(x.priority||"prioritate nespecificată"):x.kind==="reminder"?"Reamintire · "+(x.body||""):x.kind==="followup"?"Revenire ofertă · "+(x.status||""):"Proiect · "+(x.status||"");
+   const tag=x.overdue?"Întârziată":x.kind==="task"?"Sarcină":x.kind==="reminder"?"Reamintire":x.kind==="followup"?"Revenire ofertă":"Proiect";
+   const dateText=x.date.toLocaleDateString("ro-RO")+(["task","reminder"].includes(x.kind)?" · "+x.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}):"");
+   return '<a class="recent-row '+(x.kind==="task"?"client":"project")+'" href="'+x.href+'"><span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(small)+'</small></span><span class="recent-tag" style="'+(x.overdue?'background:#fff0f0;color:#b42318':'')+'">'+tag+'</span><span class="recent-date">'+dateText+'</span></a>';
+  }).join("");
  }catch(err){host.innerHTML='<div class="recent-empty">Termenele nu au putut fi încărcate complet: '+escapeTrash(err.message||err)+'</div>';}
 }
 $("refreshToday")?.addEventListener("click",loadTodayItems);
@@ -1467,7 +1562,7 @@ function scheduleDashboardRealtimeRefresh(){
 }
 function setupDashboardRealtimeSync(userId){
  if(dashboardRealtimeChannel){db.removeChannel(dashboardRealtimeChannel);dashboardRealtimeChannel=null;}
- const tables=["clients","projects","tasks","contracts","payments","quotations","quotation_projects","quotation_items","crm_notifications"];
+ const tables=["clients","projects","tasks","crm_reminders","contracts","payments","quotations","quotation_projects","quotation_items","crm_notifications"];
  let channel=db.channel("valmex-dashboard-live-"+userId);
  tables.forEach(table=>{
   channel=channel.on("postgres_changes",{event:"*",schema:"public",table},scheduleDashboardRealtimeRefresh);
