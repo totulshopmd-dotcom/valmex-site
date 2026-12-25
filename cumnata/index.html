@@ -124,6 +124,68 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
 @media(max-width:580px){.network-inner{padding:6px 12px;font-size:8px}.header-inner{min-height:70px;padding:12px}.brand-icon{width:41px;height:41px;font-size:16px}.brand-title{font-size:19px}.brand-title small{font-size:7px;letter-spacing:1.35px}.edition{font-size:7px;padding:7px}.nav-inner{padding:0 12px;gap:18px}.nav a{font-size:8px}.nav a{padding:11px 0 9px}main{padding:13px 11px 30px}.ticker{display:block}.ticker strong{padding:7px 10px;font-size:8px}.ticker span{padding:8px 10px;font-size:10px}.lead-layout{gap:10px}.lead-photo{height:245px}.lead-copy{padding:16px 14px}h1{font-size:30px;letter-spacing:-1px}.lead-copy p{font-size:12px}.meta{font-size:8px;gap:7px 10px}.headline-stack{grid-template-columns:1fr 1fr;gap:7px}.headline-card{padding:11px 10px}.headline-card .number{font-size:23px}.headline-card h2{font-size:13px}.headline-card p{font-size:9px}.content-grid{gap:10px}.content-grid>aside{display:flex;flex-direction:column;gap:0}.story{padding:16px 14px;margin-bottom:10px}.story-heading h2{font-size:16px}.story-heading span{font-size:7px;padding:4px 5px}.story h3{font-size:16px}.story p{font-size:11px}.photo-frame img{max-height:260px}.vicu-photo{max-height:290px}.bank-head{padding:14px}.bank-head h2{font-size:19px}.bank-body{padding:13px}.amounts{gap:5px}.amount{font-size:10px;padding:10px 3px}.amount small{font-size:7px}.bottom-note{font-size:8px;line-height:1.4}}
 @media(max-width:350px){.edition{display:none}.amounts{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Broadcast / reportaj scenes */
+.news-flash{display:flex;align-items:stretch;overflow:hidden;background:#101a29;color:#fff;margin:0 0 18px;min-height:42px;border:1px solid #26364c}
+.news-flash-label{display:flex;align-items:center;flex:0 0 auto;padding:0 13px;background:var(--red);font-size:9px;font-weight:900;letter-spacing:1px}
+.news-flash-track{display:flex;align-items:center;overflow:hidden;min-width:0}
+.news-flash-track span{display:inline-block;padding:10px 0 10px 24px;white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.35px;animation:flashTicker 25s linear infinite}
+@keyframes flashTicker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.broadcast-frame{position:relative;overflow:hidden;background:#101a29;margin:13px 0 7px}
+.broadcast-frame img{display:block;width:100%;height:auto;cursor:zoom-in}
+.broadcast-corner{position:absolute;top:12px;left:12px;display:flex;gap:7px;align-items:center;background:#101a29e8;color:#fff;padding:7px 9px;font-size:8px;font-weight:900;letter-spacing:.8px}
+.broadcast-corner i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ec3947;animation:livePulse 1.5s infinite}
+.broadcast-watermark{position:absolute;right:12px;bottom:12px;background:#101a29e8;color:#fff;padding:6px 8px;font-size:8px;font-weight:900;letter-spacing:.7px}
+.scene-frame{position:relative;overflow:hidden;background:#101a29;margin:13px 0 7px}
+.scene-frame img{display:block;width:100%;height:auto;cursor:zoom-in}
+.scene-stamp{position:absolute;top:12px;left:12px;background:#f5d76e;color:#35280b;padding:7px 9px;font-size:8px;font-weight:900;letter-spacing:.8px;box-shadow:0 2px 10px #0003}
+.scene-frame:after{content:"SCENĂ FICTIVĂ · PRANK";position:absolute;right:12px;bottom:12px;background:#101a29e8;color:#fff;padding:7px 9px;font-size:8px;font-weight:900;letter-spacing:.8px}
+.scene-caption{padding:10px 11px;background:#15243a;color:#fff;font-size:10px;line-height:1.55}
+.scene-meta{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.scene-meta span{display:inline-flex;align-items:center;background:#f0f2f5;border:1px solid #dfe4ea;color:#516074;padding:5px 7px;font-size:8px;font-weight:900;letter-spacing:.5px}
+.scene-alert{display:flex;gap:10px;align-items:flex-start;background:#fff7e6;border:1px solid #ead8a9;border-left:4px solid #c58b18;padding:12px 13px;margin:12px 0}
+.scene-alert b{display:block;color:#56400f;font-size:11px;margin-bottom:3px}
+.scene-alert p{margin:0!important;color:#66552f!important;font-size:10px!important}
+.popup-launcher{position:fixed;right:17px;bottom:17px;z-index:900;border:0;border-radius:999px;background:#b91e2a;color:#fff;padding:12px 15px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 25px #101a2940;font-size:9px;font-weight:900;letter-spacing:.7px;cursor:pointer}
+.popup-launcher i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ffffff25;animation:livePulse 1.5s infinite}
+.popup-launcher:hover{background:#991824}
+.news-popup,.photo-lightbox{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px}
+.news-popup[hidden],.photo-lightbox[hidden]{display:none!important}
+.popup-backdrop,.lightbox-backdrop{position:absolute;inset:0;background:#07101dcc;backdrop-filter:blur(5px)}
+.popup-card{position:relative;width:min(540px,100%);background:#fff;box-shadow:0 24px 90px #0006;animation:popupIn .32s ease both;overflow:hidden}
+.popup-head{display:flex;justify-content:space-between;align-items:center;background:#101a29;color:#fff;padding:12px 15px}
+.popup-head strong{font-size:10px;letter-spacing:1px}
+.popup-head button,.lightbox-close{border:0;background:#ffffff18;color:#fff;width:32px;height:32px;font-size:21px;line-height:1;cursor:pointer}
+.popup-content{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:17px}
+.popup-content img{width:100%;height:150px;object-fit:cover;object-position:center;border:1px solid #dfe4ea}
+.popup-kicker{color:var(--red);font-size:8px;font-weight:900;letter-spacing:1px}
+.popup-content h2{font-size:20px;line-height:1.15;margin:6px 0 8px;color:#182538}
+.popup-content p{font-size:11px;line-height:1.55;color:#647286;margin:0}
+.popup-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 17px 17px}
+.popup-actions button{border:0;padding:10px 12px;background:var(--red);color:#fff;font-size:9px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+.popup-actions button.secondary{background:#e9edf2;color:#344256}
+.popup-disclaimer{background:#fff2d1;color:#624812;padding:8px 14px;font-size:8px;font-weight:900;letter-spacing:.6px}
+@keyframes popupIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.lightbox-panel{position:relative;max-width:min(1080px,96vw);max-height:92vh;background:#101a29;padding:10px;box-shadow:0 20px 70px #0008}
+.lightbox-panel img{display:block;max-width:100%;max-height:78vh;object-fit:contain}
+.lightbox-close{position:absolute;top:17px;right:17px;z-index:2;background:#101a29e8;border:1px solid #ffffff55}
+.lightbox-caption{padding:9px 3px 2px;color:#fff;font-size:9px;line-height:1.5}
+.js-lightbox{cursor:zoom-in}
+@media(max-width:580px){
+ .news-flash{min-height:38px;margin-bottom:12px}.news-flash-label{padding:0 9px;font-size:8px}.news-flash-track span{font-size:9px;padding-left:18px}
+ .popup-launcher{right:10px;bottom:10px;padding:11px 12px;font-size:8px}
+ .popup-content{grid-template-columns:1fr;gap:11px;padding:13px}
+ .popup-content img{height:150px;object-position:center 38%}
+ .popup-content h2{font-size:18px}
+ .popup-actions{padding:0 13px 13px}
+ .scene-stamp{top:8px;left:8px;font-size:7px;padding:6px}
+ .scene-frame:after{right:8px;bottom:8px;font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .news-flash-track span,.popup-launcher i{animation:none!important}
+ .popup-card{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -136,10 +198,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
  </div>
 </header>
 <nav class="nav"><div class="nav-inner">
- <a href="#principal">PRINCIPAL</a><a href="#dosar">DOSARUL NUNȚII</a><a href="#martori">MARTORII</a><a href="#banca">BANCA FAMILIEI</a><a href="#cronologie">CRONOLOGIE</a>
+ <a href="#principal">PRINCIPAL</a><a href="#dosar">DOSARUL NUNȚII</a><a href="#martori">MARTORII</a><a href="#retinere">SCENA REȚINERII</a><a href="#banca">BANCA FAMILIEI</a><a href="#cronologie">CRONOLOGIE</a>
 </div></nav>
 <main id="principal">
- <div class="ticker"><strong>SUBIECTUL ZILEI</strong><span>Martorii au depus un denunț la „Poliția Nunții”. Ancheta fictivă vizează dispariția tortului și a ultimului platou de sarmale.</span></div>
+ <div class="ticker"><strong>SUBIECTUL ZILEI</strong><span>În povestea parodică, martorii au mers la „Poliția Nunții”. Ancheta fictivă vizează dispariția tortului și a ultimului platou de sarmale.</span></div>
+ <div class="news-flash" aria-label="Bandă de actualizări parodice"><div class="news-flash-label">UPDATE · PRANK</div><div class="news-flash-track"><span>REPORTAJ FICTIV: MARTORII AU AJUNS ÎN FAȚA CAMERELOR · SCENĂ RECONSTITUITĂ: MIRE ȘI MIREASĂ CONDUȘI DE „POLIȚIA NUNȚII” · DOSARUL DESERTURILOR RĂMÂNE DESCHIS ÎN POVESTEA NOASTRĂ ·</span></div></div>
  <section class="lead-layout">
   <article class="lead">
    <div class="lead-photo">
@@ -178,10 +241,25 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
     <p>În scenariul nostru, cei doi martori au sesizat „Poliția Nunții” și cer verificarea dispariției tortului și a ultimului platou de sarmale.</p>
     <div class="story-update"><span class="story-update-label">UPDATE</span><div><strong>Declarația martorilor a intrat în dosarul imaginar</strong><p>Potrivit poveștii, martorii susțin că platoul a dispărut înainte de încheierea petrecerii. Comisia familiei cere acum explicații despre tort și deserturi.</p></div></div>
     <figure class="photo-frame">
-     <img src="assets/martori-nunta.jpg" alt="Fotografia celor doi martori ai nunții">
-     <figcaption class="photo-caption">Cei doi martori ai nunții · fotografia originală din fișierele proiectului.</figcaption>
+     <img class="js-lightbox" src="assets/denuntatori-reportaj-live.png" alt="Ilustrație parodică de reportaj TV cu cei doi martori în fața camerelor" tabindex="0" role="button" aria-label="Mărește imaginea reportajului fictiv">
+     <figcaption class="photo-caption">Reportaj parodic cu cei doi martori · ilustrație realizată pentru poveste. Imaginea nu documentează o declarație reală.</figcaption>
     </figure>
     <p class="note">Denunțul și „Poliția Nunții” sunt inventate pentru această parodie. Nu există o sesizare la poliția reală.</p>
+   </section>
+
+
+   <section id="retinere" class="story">
+    <div class="story-heading"><h2>03 / Scena reținerii</h2><span>RECONSTITUIRE FICTIVĂ</span></div>
+    <div class="news-live-line"><span class="live-badge"><i></i> SCENĂ PARODICĂ</span><span class="typed-news">MOMENTUL IMAGINAR AL „REȚINERII”</span></div>
+    <h3>Mirii, conduși în fața camerelor — scena din poveste</h3>
+    <p>În următorul cadru al prank-ului, Natalia și Vicu sunt conduși de personaje în uniforme în fața clădirii. Este o scenă creată pentru divertisment, nu relatarea unei intervenții reale.</p>
+    <figure class="scene-frame">
+     <img class="js-lightbox" src="assets/retinere-miri-prank.png" alt="Imagine fictivă de prank cu mirii în ținută de nuntă, conduși de personaje în uniforme" tabindex="0" role="button" aria-label="Mărește imaginea scenei fictive">
+     <span class="scene-stamp">RECONSTITUIRE · CADRU 02</span>
+     <figcaption class="scene-caption">Scenă fictivă creată pentru reportajul parodic. Fotografia nu reprezintă o reținere reală și nu este dovadă a unei acțiuni a poliției.</figcaption>
+    </figure>
+    <div class="scene-meta"><span>CADRU DE PRANK</span><span>IMAGINE GENERATĂ</span><span>POVESTE FICTIVĂ</span></div>
+    <div class="scene-alert"><div><b>Notă editorială</b><p>„Poliția Nunții”, dosarul și reținerea fac parte exclusiv din scenariul umoristic al familiei.</p></div></div>
    </section>
 
    <section id="cronologie" class="story">
@@ -227,7 +305,28 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
  </div>
 </main>
 <footer><b>JURNALUL FAMILIEI</b><br>Proiect privat de divertisment. Nu este un post TV, o instituție publică sau o bancă reală.</footer>
-<div class="bottom-note">PARODIE · NU EXISTĂ DENUNȚ REAL, DOSAR DE POLIȚIE SAU TRANZACȚII BANCARE</div>
+<div class="bottom-note">PARODIE · NU EXISTĂ DENUNȚ REAL, REȚINERE REALĂ, DOSAR DE POLIȚIE SAU TRANZACȚII BANCARE</div>
+<button class="popup-launcher" id="popup-open" type="button"><i></i> ULTIMUL UPDATE · PRANK</button>
+<div class="news-popup" id="news-popup" hidden>
+ <div class="popup-backdrop" data-popup-close></div>
+ <section class="popup-card" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+  <div class="popup-head"><strong>JURNALUL FAMILIEI · ALERTĂ PARODICĂ</strong><button type="button" id="popup-close" aria-label="Închide">×</button></div>
+  <div class="popup-content">
+   <img src="assets/retinere-miri-prank.png" alt="Scenă fictivă din prank">
+   <div><div class="popup-kicker">UPDATE SPECIAL · SCENARIU INVENTAT</div><h2 id="popup-title">A apărut cadrul „reținerii” mirilor</h2><p>În povestea noastră, reportajul trece la scena următoare. Imaginea este o reconstituire creată pentru prank, nu o știre despre un eveniment real.</p></div>
+  </div>
+  <div class="popup-actions"><button type="button" id="popup-jump">VEZI SCENA</button><button type="button" class="secondary" id="popup-dismiss">ÎNCHIDE</button></div>
+  <div class="popup-disclaimer">CONȚINUT FICTIV · PRANK DE FAMILIE · NU ESTE O INFORMARE OFICIALĂ</div>
+ </section>
+</div>
+<div class="photo-lightbox" id="photo-lightbox" hidden>
+ <div class="lightbox-backdrop" data-lightbox-close></div>
+ <div class="lightbox-panel" role="dialog" aria-modal="true" aria-label="Previzualizare imagine">
+  <button class="lightbox-close" type="button" id="lightbox-close" aria-label="Închide imaginea">×</button>
+  <img id="lightbox-image" src="" alt="">
+  <div class="lightbox-caption" id="lightbox-caption">Imagine din scenariul parodic.</div>
+ </div>
+</div>
 <script>
 (function(){
  const requests=[];let nextId=1;
@@ -294,5 +393,80 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
  }));
 })();
 </script>
+
+<script>
+(function(){
+ const popup=document.getElementById('news-popup');
+ const openButton=document.getElementById('popup-open');
+ const closeButtons=[document.getElementById('popup-close'),document.getElementById('popup-dismiss')];
+ const jumpButton=document.getElementById('popup-jump');
+ function openPopup(){
+  if(!popup)return;
+  popup.hidden=false;
+  document.body.style.overflow='hidden';
+  const close=document.getElementById('popup-close');
+  if(close)close.focus();
+ }
+ function closePopup(){
+  if(!popup)return;
+  popup.hidden=true;
+  document.body.style.overflow='';
+  if(openButton)openButton.focus();
+ }
+ if(openButton)openButton.addEventListener('click',openPopup);
+ closeButtons.forEach(button=>button&&button.addEventListener('click',closePopup));
+ const backdrop=popup&&popup.querySelector('[data-popup-close]');
+ if(backdrop)backdrop.addEventListener('click',closePopup);
+ if(jumpButton)jumpButton.addEventListener('click',()=>{
+  closePopup();
+  const scene=document.getElementById('retinere');
+  if(scene)scene.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+ try{
+  if(!sessionStorage.getItem('jf-parody-alert-seen')){
+   window.setTimeout(()=>{
+    if(!popup.hidden)return;
+    openPopup();
+    sessionStorage.setItem('jf-parody-alert-seen','1');
+   },5200);
+  }
+ }catch(error){}
+ const lightbox=document.getElementById('photo-lightbox');
+ const lightboxImage=document.getElementById('lightbox-image');
+ const caption=document.getElementById('lightbox-caption');
+ const closeLightbox=document.getElementById('lightbox-close');
+ function showImage(image){
+  if(!lightbox||!lightboxImage)return;
+  lightboxImage.src=image.currentSrc||image.src;
+  lightboxImage.alt=image.alt||'Imagine din scenariul parodic';
+  caption.textContent=(image.alt||'Imagine din reportaj')+' · SCENĂ FICTIVĂ / PRANK';
+  lightbox.hidden=false;
+  document.body.style.overflow='hidden';
+  if(closeLightbox)closeLightbox.focus();
+ }
+ function hideImage(){
+  if(!lightbox)return;
+  lightbox.hidden=true;
+  lightboxImage.removeAttribute('src');
+  document.body.style.overflow='';
+ }
+ document.querySelectorAll('.js-lightbox').forEach(image=>{
+  image.addEventListener('click',()=>showImage(image));
+  image.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();showImage(image);}
+  });
+ });
+ if(closeLightbox)closeLightbox.addEventListener('click',hideImage);
+ const lightboxBackdrop=lightbox&&lightbox.querySelector('[data-lightbox-close]');
+ if(lightboxBackdrop)lightboxBackdrop.addEventListener('click',hideImage);
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+   if(lightbox&&!lightbox.hidden)hideImage();
+   else if(popup&&!popup.hidden)closePopup();
+  }
+ });
+})();
+</script>
+
 </body>
 </html>
