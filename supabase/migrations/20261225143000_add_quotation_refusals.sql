@@ -49,6 +49,10 @@ with check (
   and exists (
     select 1 from public.quotations q
     where q.id=quotation_refusals.quotation_id and q.deleted_at is null
+      and (
+        current_user_role()='administrator'::text
+        or (current_user_role()='vanzari'::text and q.created_by=auth.uid())
+      )
   )
 );
 
