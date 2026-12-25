@@ -1143,7 +1143,7 @@ async function loadQuoteSummary(){
   [quotations,projects,clients,links]=await Promise.all([
    dashboardFetchAll(()=>db.from("quotations").select("id,status,client_id,project_id")),
    dashboardFetchAll(()=>db.from("projects").select("id,client_id").is("deleted_at",null)),
-   dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null)),
+   dashboardFetchAll(()=>db.from("clients").select("id,first_name,last_name,client_code").is("deleted_at",null)),
    dashboardFetchAll(()=>db.from("quotation_projects").select("quotation_id,project_id"))
   ]);
  }catch(error){host.innerHTML='<div class="recent-empty">Analiza ofertelor nu poate fi încărcată: '+escapeTrash(error.message||error)+'</div>';return;}
@@ -1372,6 +1372,8 @@ async function loadTodayItems(){
    dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
   ]);
   const activeClientIds=new Set(activeClients.map(c=>c.id));
+  const clientById=new Map(activeClients.map(c=>[c.id,c]));
+  const clientDisplay=c=>c?([c.first_name,c.last_name].filter(Boolean).join(" ").trim()||"Client fără nume")+(c.client_code?" · "+c.client_code:""):"Client neidentificat";
   const visibleProjects=projects.filter(p=>activeClientIds.has(p.client_id));
   const activeProjectIds=new Set(visibleProjects.map(p=>p.id));
   const isActiveRelated=row=>row.project_id?activeProjectIds.has(row.project_id):row.client_id?activeClientIds.has(row.client_id):true;
@@ -1386,6 +1388,7 @@ async function loadTodayItems(){
   const activeQuotes=followups.filter(q=>!q.deleted_at&&isActiveRelated(q)&&(!q.client_id||activeClientIds.has(q.client_id))&&(!q.project_id||activeProjectIds.has(q.project_id)));
   const activeQuoteIds=new Set(activeQuotes.map(q=>q.id));
   const quoteById=new Map(activeQuotes.map(q=>[q.id,q]));
+  const projectById=new Map(visibleProjects.map(p=>[p.id,p]));
   const taskById=new Map(tasks.map(t=>[t.id,t]));
   const closedStatuses=["finalizata","anulata","finalizat","anulat","completed","done","cancelled"];
   const activeReminders=pendingReminders.filter(r=>{
@@ -1417,7 +1420,14 @@ async function loadTodayItems(){
   activeReminders.forEach(r=>{
    const date=new Date(r.due_at);
    if(!Number.isNaN(date.getTime())&&date<limit){
-    rows.push({kind:"reminder",id:r.id,title:r.title||"Reamintire VALMEX",body:r.message||"",date,status:r.status,href:reminderHref(r),overdue:date<now});
+    const linkedQuote=r.quotation_id?quoteById.get(r.quotation_id):null;
+    const linkedProject=r.project_id?projectById.get(r.project_id):null;
+    const linkedTask=r.entity_type==="task"?taskById.get(r.entity_id):null;
+    const linkedClientId=r.client_id||linkedQuote?.client_id||linkedProject?.client_id||linkedTask?.client_id||null;
+    const linkedClient=linkedClientId?clientById.get(linkedClientId):null;
+    const quoteLabel=linkedQuote?.quotation_code||"";
+    const projectLabel=linkedProject?.project_code||"";
+    rows.push({kind:"reminder",id:r.id,title:r.title||"Reamintire VALMEX",body:r.message||"",clientLabel:clientDisplay(linkedClient),quoteLabel,projectLabel,date,status:r.status,href:reminderHref(r),overdue:date<now});
    }
   });
   activeQuotes.filter(q=>!reminderQuoteIds.has(q.id)).forEach(q=>{
@@ -1471,7 +1481,7 @@ async function loadTodayItems(){
   host.innerHTML=summary+items.map(x=>{
    const iconId=x.kind==="task"?"notification-task":x.kind==="project"?"activity-project":"notification-followup";
    const iconClass=x.kind==="task"?"recent-icon--task":x.kind==="project"?"recent-icon--project":"recent-icon--followup";
-   const small=x.kind==="task"?"Sarcină · "+(x.priority||"prioritate nespecificată"):x.kind==="reminder"?"Reamintire · "+(x.body||""):x.kind==="followup"?"Revenire ofertă · "+(x.status||""):"Proiect · "+(x.status||"");
+   const small=x.kind==="task"?"Sarcină · "+(x.priority||"prioritate nespecificată"):x.kind==="reminder"?"Client: "+(x.clientLabel||"Client neidentificat")+(x.quoteLabel?" · Oferta "+x.quoteLabel:"")+(x.projectLabel?" · Proiect "+x.projectLabel:"")+(x.body?" · "+x.body:""):x.kind==="followup"?"Revenire ofertă · "+(x.status||""):"Proiect · "+(x.status||"");
    const tag=x.overdue?"Întârziată":x.kind==="task"?"Sarcină":x.kind==="reminder"?"Reamintire":x.kind==="followup"?"Revenire ofertă":"Proiect";
    const dateText=x.date.toLocaleDateString("ro-RO")+(["task","reminder"].includes(x.kind)?" · "+x.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}):"");
    return '<a class="recent-row '+(x.kind==="task"?"client":"project")+'" href="'+x.href+'"><span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(small)+'</small></span><span class="recent-tag" style="'+(x.overdue?'background:#fff0f0;color:#b42318':'')+'">'+tag+'</span><span class="recent-date">'+dateText+'</span></a>';
