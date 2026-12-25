@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#101827">
-<title>Știri de Familie — Ediție parodică</title>
+<title>Dosarul Familiei — Ediție specială</title>
+<meta name="description" content="O ediție specială, în cheie de umor, despre Natalia, Vicu și bugetul imaginar de după nuntă. Proiect privat de divertisment.">
+<meta property="og:title" content="Dosarul Familiei — Ediție specială">
+<meta property="og:description" content="Un reportaj fictiv despre viața de după nuntă, prezentat în cheie de umor.">
+<meta property="og:type" content="website">
 <style>
 :root{--navy:#101827;--navy2:#182438;--red:#d71920;--red2:#ef2934;--ink:#172033;--muted:#687386;--line:#dce1e8;--paper:#f2f4f7;--white:#fff;--gold:#ffcf58}
 *{box-sizing:border-box}
@@ -99,24 +103,115 @@ h1{font-size:clamp(28px,4.2vw,47px);line-height:1.08;letter-spacing:-1.3px;margi
 .persistent-disclaimer{position:sticky;bottom:0;z-index:20;background:#fff4d6;border-top:1px solid #e6d39a;color:#4d3d11;padding:9px 14px;text-align:center;font-size:10px;font-weight:800}
 @media(max-width:850px){.lead,.content-grid{grid-template-columns:1fr}.lead-image{height:330px}.side-stack{display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.header-inner{padding:14px 15px}.container{padding:17px 13px 45px}.nav-inner{padding:0 15px;gap:20px}.brand-name{font-size:19px}.lead-image{height:260px}.lead-copy{padding:18px}.side-stack{grid-template-columns:1fr}.photo-pair{grid-template-columns:1fr}.photo-card .photo{height:260px}.request-grid{grid-template-columns:1fr 1fr}.breaking-label{padding:9px;font-size:9px}.breaking-text{font-size:11px;padding:9px}}
+
+/* VISUAL REFINEMENT — DOSARUL FAMILIEI */
+:root{--navy:#111b2b;--navy2:#17263a;--red:#c92532;--red2:#e13a46;--ink:#172234;--muted:#667489;--line:#e2e7ee;--paper:#f4f6f9;--white:#fff;--gold:#f6d67a}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.62;background:linear-gradient(180deg,#f0f3f7 0,#f7f8fa 420px,#f4f6f9 100%);color:var(--ink)}
+.parody-strip{position:relative;background:#fff8e7;color:#6c4b0b;border-bottom:1px solid #eddcaf;padding:10px 18px;font-size:10px;letter-spacing:1.05px;font-weight:850}
+.site-header{background:linear-gradient(118deg,#111b2b 0%,#17263a 62%,#1b2d43 100%);box-shadow:0 9px 28px #17233818}
+.header-inner{max-width:1260px;padding:21px 28px 18px}
+.brand{gap:14px}
+.brand-mark{width:48px;height:48px;border-radius:12px;background:linear-gradient(145deg,#d83a45,#a91825);font-size:20px;box-shadow:0 7px 16px #060d1838,inset 0 1px 0 #ffffff48}
+.brand-name{font-size:23px;letter-spacing:-.8px}
+.brand-name small{font-size:9px;letter-spacing:2.25px;margin-top:7px;color:#b9c6d7}
+.header-live{padding:9px 13px;border:1px solid #ffffff20;border-radius:30px;background:#ffffff0b;font-size:9px;letter-spacing:1.35px;color:#dce5ef}
+.edition-mark{color:#ef6b70;font-size:10px;text-shadow:0 0 12px #ef6b7080}
+.live-dot{display:none}
+.nav{background:#0d1726;border-top:1px solid #ffffff13}
+.nav-inner{max-width:1260px;padding:0 28px;gap:31px}
+.nav a{font-size:10px;letter-spacing:1.15px;padding:15px 0;color:#bac6d5;transition:color .2s,border-color .2s}
+.nav a:hover{color:#fff}
+.nav a:first-child{color:#fff;border-bottom:2px solid #e34a55}
+.container{max-width:1260px;padding:30px 28px 74px}
+.breaking{border:1px solid #e8dce0;border-radius:10px;box-shadow:0 7px 22px #13223a08;margin-bottom:25px}
+.breaking-label{background:linear-gradient(135deg,#c92532,#a91b27);padding:12px 17px;font-size:9px;letter-spacing:1.25px}
+.breaking-text{padding:12px 17px;font-size:13px;font-weight:650;color:#354255}
+.section-kicker{font-size:9px;letter-spacing:1.55px}
+.lead{grid-template-columns:minmax(0,1.58fr) minmax(280px,.78fr);gap:20px;margin-bottom:25px}
+.lead-main,.side-card,.story-card,.bank-panel{border-radius:12px;overflow:hidden;box-shadow:0 10px 30px #16243a0a;border:1px solid #e4e8ee}
+.lead-image{height:clamp(300px,34vw,440px);background:#142238}
+.lead-image img{object-position:center 38%}
+.image-label{left:18px;bottom:18px;border-radius:4px;padding:8px 11px;font-size:9px;letter-spacing:1.2px;box-shadow:0 4px 12px #0003}
+.lead-copy{padding:28px 30px 30px}
+h1{font-size:clamp(32px,4.1vw,53px);line-height:1.04;letter-spacing:-1.9px;margin:12px 0 15px;max-width:850px}
+.lead-copy p{font-size:15px;line-height:1.7;color:#5e6b7e}
+.meta{gap:9px 17px;margin-top:21px;font-size:9px;letter-spacing:.65px;color:#7d8999}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.meta span:before{content:"";width:4px;height:4px;border-radius:50%;background:#c92532}
+.side-stack{gap:15px}
+.side-card{padding:22px 23px}
+.side-card h2{font-size:19px;line-height:1.24;letter-spacing:-.45px;margin:10px 0}
+.side-card p{font-size:12px;line-height:1.65;color:#68768a}
+.side-number{font-size:39px;letter-spacing:-2px;color:#c92532}
+.content-grid{grid-template-columns:minmax(0,1.45fr) minmax(310px,.82fr);gap:20px}
+.story-card{padding:25px 26px;margin-bottom:17px}
+.section-title{border-bottom:1px solid #e5e9ef;padding-bottom:13px;margin-bottom:18px;gap:10px}
+.section-title h2{font-size:18px;font-weight:800;letter-spacing:-.4px}
+.section-title span{font-size:8px;letter-spacing:1.1px;background:#f8e9eb;color:#b3212d;padding:5px 8px;border-radius:4px;white-space:nowrap}
+.story-card h3{font-size:22px;line-height:1.22;letter-spacing:-.7px;margin:13px 0 10px}
+.story-card p{font-size:13px;line-height:1.75;color:#59677a}
+.tag{border-radius:4px;background:#f7e9eb;color:#a91d29;padding:5px 8px;font-size:8px;letter-spacing:1.1px}
+.photo-pair{gap:13px;margin-top:19px}
+.photo-card{border-radius:9px;overflow:hidden;background:#142238}
+.photo-card .photo{height:clamp(165px,19vw,230px)}
+.photo-card img{object-position:center 35%}
+.photo-card .photo-caption{padding:12px 13px;font-size:10px;line-height:1.45;color:#e9eef5}
+.quote{border-left:3px solid #c92532;border-radius:0 8px 8px 0;background:#f5f7fa;padding:16px 18px;margin:19px 0;color:#2e3b4e;font-size:14px;line-height:1.6}
+.quote span{display:block;color:#8390a1;font-size:10px;font-weight:700;margin-top:8px;letter-spacing:.45px}
+.small-note{background:#f8f9fb;border:1px solid #e9edf2;border-radius:7px;padding:10px 12px;font-size:10px!important;line-height:1.55!important}
+.timeline li{font-size:11px;line-height:1.55;padding:0 0 17px 18px;color:#627086}
+.timeline b{font-size:12px;letter-spacing:-.1px}
+.bank-panel{overflow:hidden}
+.bank-head{position:relative;background:linear-gradient(125deg,#16243a,#233a56);padding:21px 22px}
+.bank-head:after{content:"";position:absolute;right:-24px;top:-50px;width:150px;height:150px;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 20px #ffffff08,0 0 0 40px #ffffff05}
+.bank-head small{font-size:8px;letter-spacing:1.3px;color:#b7c5d7}
+.bank-head h2{font-size:22px;letter-spacing:-.5px;margin:5px 0 0}
+.bank-body{padding:20px}
+.role-tabs{background:#f0f3f7;padding:4px;border-radius:8px;gap:4px}
+.role-tab{border:0;border-radius:6px;padding:11px 8px;font-size:10px;letter-spacing:.8px;background:transparent;transition:background .18s,color .18s,box-shadow .18s}
+.role-tab.active{background:#fff;color:#a91e2a;box-shadow:0 2px 8px #14223814}
+.bank-body h3{font-size:16px;letter-spacing:-.3px}
+.bank-body p{font-size:11px;line-height:1.65;color:#68768a}
+.request-grid{gap:8px}
+.request-btn,.decision-btn{border-radius:7px;padding:13px 8px;background:linear-gradient(135deg,#c92532,#aa1c28);box-shadow:0 4px 9px #a91e2a20;transition:transform .16s,box-shadow .16s,filter .16s}
+.request-btn:hover,.decision-btn:hover{background:linear-gradient(135deg,#de3d48,#b61e2b);transform:translateY(-1px);box-shadow:0 7px 13px #a91e2a25}
+.request-btn small{font-size:9px;letter-spacing:.15px}
+.inbox{border:1px solid #e4e9ef;border-radius:8px;background:#f8f9fb;padding:13px}
+.inbox-title{font-size:9px;letter-spacing:1.2px}
+.request-item{border:1px solid #e6eaf0;border-radius:7px;padding:12px}
+.request-item strong{font-size:12px}
+.request-item span{display:block;margin-top:3px;font-size:10px}
+.request-actions{gap:8px}
+.decision-btn{padding:8px 12px;font-size:9px;box-shadow:none}
+.decision-btn.reject{background:#59687c}
+.status{border-left:3px solid #c92532;border-radius:0 7px 7px 0;background:#f5f7fa;padding:12px 13px;font-size:10px;line-height:1.55;color:#49576a}
+.footer{padding:27px 20px;background:#111b2b;font-size:10px;line-height:1.65;color:#b8c4d4}
+.footer strong{letter-spacing:1px}
+.persistent-disclaimer{position:sticky;bottom:0;background:#fff8e7;border-top:1px solid #eddcaf;color:#705313;padding:10px 14px;font-size:9px;letter-spacing:.65px;box-shadow:0 -5px 18px #1723380a}
+button:focus-visible,a:focus-visible{outline:3px solid #e56a72;outline-offset:3px}
+@media(max-width:900px){.container{padding-left:20px;padding-right:20px}.header-inner,.nav-inner{padding-left:20px;padding-right:20px}.lead,.content-grid{grid-template-columns:1fr}.lead-image{height:clamp(280px,48vw,430px)}.side-stack{display:grid;grid-template-columns:1fr 1fr}.content-grid>aside{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px}.bank-panel{grid-row:span 2}}
+@media(max-width:600px){.parody-strip{font-size:8px;line-height:1.45;padding:9px 12px}.header-inner{padding:15px 15px 14px}.brand{gap:10px}.brand-mark{width:40px;height:40px;border-radius:10px;font-size:17px}.brand-name{font-size:17px;letter-spacing:-.4px}.brand-name small{font-size:7px;letter-spacing:1.35px}.header-live{padding:7px 9px;font-size:7px;letter-spacing:.8px}.nav-inner{padding:0 15px;gap:20px}.nav a{font-size:8px;padding:12px 0;letter-spacing:.8px}.container{padding:17px 13px 42px}.breaking{display:block;border-radius:8px}.breaking-label{display:block;padding:8px 11px;font-size:8px}.breaking-text{padding:10px 12px;font-size:11px;line-height:1.5}.lead{gap:13px;margin-bottom:15px}.lead-image{height:255px}.image-label{left:11px;bottom:11px;font-size:8px}.lead-copy{padding:19px 17px 20px}h1{font-size:32px;letter-spacing:-1.25px;line-height:1.04}.lead-copy p{font-size:13px;line-height:1.65}.meta{font-size:8px;gap:7px 12px;margin-top:15px}.side-stack{grid-template-columns:1fr;gap:11px}.side-card{padding:17px 18px}.side-number{font-size:32px}.content-grid{gap:13px}.content-grid>aside{display:flex;flex-direction:column;gap:13px}.story-card{padding:19px 17px;margin-bottom:13px;border-radius:10px}.section-title{align-items:flex-start;margin-bottom:15px}.section-title h2{font-size:16px}.section-title span{font-size:7px;padding:5px 6px}.story-card h3{font-size:19px}.story-card p{font-size:12px}.photo-pair{grid-template-columns:1fr;gap:10px}.photo-card .photo{height:250px}.photo-card .photo-caption{font-size:10px}.bank-head{padding:18px}.bank-head h2{font-size:20px}.bank-body{padding:15px}.request-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.request-btn{font-size:10px;padding:12px 4px}.request-btn small{font-size:8px}.persistent-disclaimer{font-size:8px;line-height:1.4;padding:8px 10px}.footer{font-size:9px;padding:22px 16px}}
+@media(max-width:360px){h1{font-size:28px}.request-grid{grid-template-columns:1fr}.header-live{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
-<div class="parody-strip">PAGINĂ DE PARODIE • ȘTIRI INVENTATE PENTRU O GLUMĂ ÎN FAMILIE • NU ESTE PRO TV ȘI NU REPREZINTĂ O REDACȚIE REALĂ</div>
+<div class="parody-strip">PROIECT PRIVAT DE DIVERTISMENT · PARODIE FICTIVĂ · NU ESTE UN SITE DE ȘTIRI ȘI NU REPREZINTĂ O REDACȚIE REALĂ</div>
 <header class="site-header">
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-mark">SF</div>
-      <div class="brand-name">ȘTIRI DE FAMILIE<small>EDIȚIE SPECIALĂ • PARODIE</small></div>
+      <div class="brand-mark">DF</div>
+      <div class="brand-name">DOSARUL FAMILIEI<small>REPORTAJ SPECIAL · PARODIE</small></div>
     </div>
-    <div class="header-live"><span class="live-dot"></span> TRANSMISIUNE SIMULATĂ</div>
+    <div class="header-live"><span class="edition-mark">●</span><span>EDIȚIE SPECIALĂ</span></div>
   </div>
   <nav class="nav"><div class="nav-inner">
-    <a href="#top">ACASĂ</a><a href="#stirea-principala">ULTIMA ORĂ</a><a href="#dosar">DOSARUL NUNȚII</a><a href="#banca">BANCA FAMILIEI</a><a href="#cronologie">CRONOLOGIE</a>
+    <a href="#top">PREZENTARE</a><a href="#stirea-principala">SUBIECTUL EDIȚIEI</a><a href="#dosar">REPORTAJ</a><a href="#banca">BANCA FAMILIEI</a><a href="#cronologie">CRONOLOGIE</a>
   </div></nav>
 </header>
 <main id="top" class="container">
-  <div class="breaking"><div class="breaking-label">ULTIMA ORĂ</div><div class="breaking-text">Natalia a depus o solicitare la Banca Familiei. Mihaela urmează să decidă dacă aprobă bugetul de urgență pentru tinerii căsătoriți.</div></div>
+  <div class="breaking"><div class="breaking-label">DOSAR SPECIAL</div><div class="breaking-text">După nuntă, începe o nouă etapă: planurile, cheltuielile și negocierile amuzante ale tinerei familii.</div></div>
   <section class="lead" id="stirea-principala">
     <article class="lead-main">
       <div class="lead-image">
@@ -125,24 +220,24 @@ h1{font-size:clamp(28px,4.2vw,47px);line-height:1.08;letter-spacing:-1.3px;margi
         <div class="image-label">REPORTAJ SPECIAL • FICTIV</div>
       </div>
       <div class="lead-copy">
-        <div class="section-kicker">Dosarul familiei • Ediție extraordinară</div>
-        <h1>Alertă în familia Ciumac: Natalia cere ajutor financiar după nuntă</h1>
-        <p>La doar câteva zile după evenimentul mult așteptat, Natalia ar fi apelat la Mihaela pentru activarea unui fond special destinat cheltuielilor de început de familie. Redacția noastră imaginară urmărește cazul pas cu pas.</p>
-        <div class="meta"><span>REPORTER: REDACȚIA DE FAMILIE</span><span>FORMAT: PARODIE</span><span>ACTUALIZARE: ACUM</span></div>
+        <div class="section-kicker">Ediția de familie · Subiect principal</div>
+        <h1>Nunta s-a încheiat. Acum începe marea aventură a bugetului!</h1>
+        <p>Natalia și Vicu pornesc la drum în doi, iar lista de planuri pare să crească mai repede decât economiile. În această ediție imaginară, Mihaela primește rolul de arbitru al solicitărilor și al negocierilor de familie.</p>
+        <div class="meta"><span>RUBRICĂ: VIAȚA DE FAMILIE</span><span>FORMAT: PARODIE</span><span>EDIȚIE: SPECIALĂ</span></div>
       </div>
     </article>
     <aside class="side-stack">
-      <article class="side-card"><div class="section-kicker">Pe scurt</div><div class="side-number">01</div><h2>O cerere. Două surori. O decizie.</h2><p>Mihaela primește rolul de administrator al bugetului imaginar și poate aproba sau respinge solicitările.</p></article>
-      <article class="side-card"><div class="section-kicker">În atenție</div><h2>Vicu, chemat la „auditul de după nuntă”</h2><p>Comisia familiei verifică bonurile, tortul și cheltuielile. Nicio autoritate reală nu este implicată.</p></article>
+      <article class="side-card"><div class="section-kicker">În această ediție</div><div class="side-number">01</div><h2>Două surori. Un buget imaginar. Multe negocieri.</h2><p>Mihaela devine, în glumă, persoana care analizează fiecare solicitare și decide dacă merită aprobată.</p></article>
+      <article class="side-card"><div class="section-kicker">Personajul ediției</div><h2>Vicu, invitat la un audit amical</h2><p>Se verifică, în spirit de glumă, bugetul tortului, lista invitaților și numărul porțiilor de sarmale.</p></article>
     </aside>
   </section>
   <div class="content-grid">
     <div>
       <section id="dosar" class="story-card">
-        <div class="section-title"><h2>Reportajul zilei</h2><span>SCENARIU FICTIV</span></div>
+        <div class="section-title"><h2>Reportajul ediției</h2><span>SCENARIU FICTIV</span></div>
         <span class="tag">Dosar de familie nr. 001</span>
-        <h3>Vicu, în centrul unei anchete… privind bugetul nunții</h3>
-        <p>În exclusivitate pentru „Știri de Familie”, surse complet imaginare spun că Vicu a fost convocat la o discuție serioasă cu departamentul de contabilitate al familiei. Subiectul: unde s-a dus bugetul pentru ultimele pregătiri și cine a comandat încă o porție de sarmale.</p>
+        <h3>Auditul de după nuntă: cine a consumat bugetul pentru desert?</h3>
+        <p>Potrivit scenariului nostru fictiv, Vicu a fost invitat la o ședință de familie cu un singur obiectiv: să explice cum au dispărut atât de repede fondurile rezervate pentru deserturi, vizite și mesele festive. Ancheta este una strict gastronomică și nu are nicio legătură cu autoritățile sau cu fapte reale.</p>
         <div class="photo-pair">
           <div class="photo-card"><div class="photo">
             <img src="https://raw.githubusercontent.com/totulshopmd-dotcom/valmex-site/prank/cumnata/natalia-miri.jpg" alt="Natalia și Vicu la nuntă" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
@@ -151,15 +246,15 @@ h1{font-size:clamp(28px,4.2vw,47px);line-height:1.08;letter-spacing:-1.3px;margi
           <div class="photo-card"><div class="photo">
             <img src="https://raw.githubusercontent.com/totulshopmd-dotcom/valmex-site/prank/cumnata/vicu-puscarie.png" alt="Fotomontaj umoristic cu Vicu" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
             <div class="image-fallback" style="display:none"><div><strong>Fotomontajul lui Vicu</strong><span>Fișier așteptat: vicu-puscarie.png</span></div></div>
-          </div><div class="photo-caption">Imagine-parodie • „arestul” imaginar al bonurilor de nuntă</div></div>
+          </div><div class="photo-caption">Fotomontaj de umor • Vicu în „arestul” imaginar al bonurilor</div></div>
         </div>
-        <div class="quote">„Vrem să aflăm adevărul: cine a aprobat cheltuielile suplimentare pentru desert?” — declarație atribuită comisiei fictive de familie.</div>
+        <div class="quote">„Nu căutăm vinovați. Vrem doar să știm cine a comandat încă o tavă de desert.” <span>— Comisia imaginară a familiei</span></div>
         <p class="small-note">Notă editorială: fotografia cu gratii este folosită exclusiv ca fotomontaj de umor. Vicu nu este prezentat ca fiind arestat, condamnat sau implicat într-o faptă reală.</p>
       </section>
       <section class="story-card">
-        <div class="section-title"><h2>Ce solicită Natalia?</h2><span>DETALIILE CAZULUI</span></div>
-        <h3>„Fondul de supraviețuire al tinerilor căsătoriți”</h3>
-        <p>În scenariul nostru, Natalia susține că primele zile după nuntă au adus cheltuieli neprevăzute: cumpărături, vizite, deserturi și alte „urgențe” domestice. Pentru asta, a fost activată linia directă către Mihaela.</p>
+        <div class="section-title"><h2>Planurile Nataliei</h2><span>DETALIILE POVEȘTII</span></div>
+        <h3>Fondul pentru primele planuri în doi</h3>
+        <p>În povestea noastră, Natalia pregătește o serie de solicitări simbolice pentru cumpărături, mici surprize și alte priorități de după nuntă. Fiecare cerere ajunge la Mihaela, care o analizează cu seriozitatea unui adevărat director financiar de familie.</p>
         <p class="small-note">Toate sumele și cererile de mai jos sunt fictive. Butoanele modifică numai această pagină și nu transferă sau solicită bani în realitate.</p>
       </section>
       <section id="cronologie" class="story-card">
@@ -199,15 +294,15 @@ h1{font-size:clamp(28px,4.2vw,47px);line-height:1.08;letter-spacing:-1.3px;margi
         </div>
       </section>
       <section class="story-card">
-        <div class="section-title"><h2>Urmăriți cazul</h2><span>LIVE • SIMULAT</span></div>
-        <p style="font-size:13px;color:#5e6a7c;margin-top:0">Redacția fictivă va afișa aici ultimele evenimente produse prin butoanele paginii.</p>
+        <div class="section-title"><h2>Jurnalul solicitărilor</h2><span>ACTIVITATE SIMULATĂ</span></div>
+        <p style="font-size:13px;color:#5e6a7c;margin-top:0">Aici apar deciziile și solicitările înregistrate în simulatorul acestei pagini.</p>
         <ul class="timeline" id="activity"><li><b>Dosarul a fost deschis</b>Redacția de familie a început transmisia parodică.</li></ul>
       </section>
     </aside>
   </div>
 </main>
-<footer class="footer"><strong>ȘTIRI DE FAMILIE</strong> — proiect privat de divertisment. Nu este afiliat cu Pro TV, ProTV.md, vreo televiziune, bancă, poliție sau instituție publică. Numele și situațiile sunt folosite într-un scenariu fictiv.</footer>
-<div class="persistent-disclaimer">PARODIE FICTIVĂ • NU ESTE O ȘTIRE REALĂ • NU EXISTĂ ARESTARE, DOSAR PENAL SAU TRANZACȚIE BANCARĂ</div>
+<footer class="footer"><strong>DOSARUL FAMILIEI</strong> — proiect privat de divertisment. Nu este afiliat cu vreo televiziune, bancă, poliție sau instituție publică. Personajele și situațiile sunt prezentate într-un scenariu fictiv.</footer>
+<div class="persistent-disclaimer">PARODIE FICTIVĂ · TOATE EVENIMENTELE ȘI SUMELE SUNT INVENTATE · NU EXISTĂ TRANZACȚII REALE</div>
 <script>
 (function(){
   const requests=[];
