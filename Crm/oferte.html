@@ -663,7 +663,11 @@ async function openOfferRefusal(q,existing){
 }
 
 function render(){
- const term=document.getElementById('search').value.toLowerCase(),st=document.getElementById('status').value;
+ const term=document.getElementById('search').value.toLowerCase(),statusSelect=document.getElementById('status'),selectedStatus=statusSelect.value;
+ const availableStatuses=[...new Set(records.map(x=>x.status).filter(Boolean))];
+ statusSelect.innerHTML='<option value="">Toate stările</option>'+availableStatuses.map(value=>'<option value="'+esc(value)+'">'+esc(offerStatusLabel(value))+'</option>').join('');
+ statusSelect.value=availableStatuses.includes(selectedStatus)?selectedStatus:'';
+ const st=statusSelect.value;
  const filtered=records.filter(q=>{const c=q.client||{},p=q.project||{},haystack=[q.quotation_code,q.title,q.status,c.first_name,c.last_name,c.phone,c.client_code,p.title,p.project_code].join(' ').toLowerCase();return(!term||haystack.includes(term))&&(!st||q.status===st)});
  const list=document.getElementById('list');if(!filtered.length){list.innerHTML='<div class="empty">Nu au fost găsite oferte pentru filtrul selectat.</div>';return;}
  const groups=new Map();
