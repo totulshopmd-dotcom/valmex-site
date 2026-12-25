@@ -1369,7 +1369,7 @@ async function loadTodayItems(){
   const [tasks,projects,activeClients]=await Promise.all([
    dashboardFetchAll(()=>db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id,assigned_to").order("due_at",{ascending:true})),
    dashboardFetchAll(()=>db.from("projects").select("id,client_id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null)),
-   dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))
+   dashboardFetchAll(()=>db.from("clients").select("id,first_name,last_name,client_code").is("deleted_at",null))
   ]);
   const activeClientIds=new Set(activeClients.map(c=>c.id));
   const clientById=new Map(activeClients.map(c=>[c.id,c]));
