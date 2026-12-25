@@ -256,7 +256,13 @@ header.top{display:none!important;}
 .offer-refusal-error{min-height:17px;margin-top:8px;color:#b42330;font-size:11px}
 .offer-refusal-footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid #edf0f3;background:#fafbfc}
 .offer-refusal-footer button{min-height:42px;padding:0 15px;border:1px solid #e1e5eb;border-radius:9px;background:#fff;color:#344054;font-size:12px;font-weight:800;cursor:pointer}
-.offer-refusal-footer .offer-refusal-submit{border-color:#b42330;background:#b42330;color:#fff}
+.offer-refusal-footer .offer-refusal-submit{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:190px;min-height:46px;padding:0 20px;border:1px solid #e30613!important;border-radius:10px;background:#e30613!important;color:#fff!important;font-size:13px;font-weight:800;letter-spacing:.1px;line-height:1;box-shadow:0 3px 8px rgba(227,6,19,.18);transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+.offer-refusal-footer .offer-refusal-submit:hover:not(:disabled){background:#c9000b!important;border-color:#c9000b!important;color:#fff!important;box-shadow:0 5px 13px rgba(227,6,19,.23)}
+.offer-refusal-footer .offer-refusal-submit:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 4px rgba(227,6,19,.18)}
+.offer-refusal-footer .offer-refusal-submit:focus-visible{outline:3px solid rgba(227,6,19,.22);outline-offset:2px}
+.offer-refusal-footer .offer-refusal-submit svg{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:#fff!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.offer-refusal-footer .offer-refusal-submit:disabled{background:#d94a53!important;border-color:#d94a53!important;color:#fff!important;box-shadow:none;opacity:1;cursor:wait}
+.offer-refusal-footer .offer-refusal-submit:disabled svg{stroke:#fff!important}
 .offer-refusal-footer button:disabled{opacity:.6;cursor:wait}
 @media(max-width:600px){
  .offer-decision-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -535,7 +541,7 @@ async function openOfferRefusal(q,existing){
     '<div class="offer-refusal-field"><label>Fotografii și documente justificative</label><div class="offer-refusal-attachments"><input class="offer-refusal-file-input" type="file" id="offerRefusalFiles" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple><label class="offer-refusal-upload" for="offerRefusalFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Adaugă fotografii sau documente</label><small>JPG, PNG sau PDF · maximum 10 MB per fișier · poți atașa mai multe fișiere.</small><div class="offer-refusal-file-list" data-refusal-files></div></div></div>'+
     '<div class="offer-refusal-history" data-refusal-history hidden><h3>Istoricul înregistrării</h3><div class="offer-refusal-history-list" data-refusal-history-list></div></div>'+
     '<div class="offer-refusal-error" role="status" aria-live="polite"></div>'+
-   '</div><footer class="offer-refusal-footer"><button type="button" data-refusal-cancel>Înapoi</button><button type="submit" class="offer-refusal-submit">'+(q.status==="refuzata"?"Salvează corectările":refusal?"Continuă înregistrarea":"Confirmă refuzul")+'</button></footer></form>'+
+   '</div><footer class="offer-refusal-footer"><button type="button" data-refusal-cancel>Înapoi</button><button type="submit" class="offer-refusal-submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>'+(q.status==="refuzata"?"Salvează corectările":refusal?"Continuă înregistrarea":"Confirmă refuzul")+'</span></button></footer></form>'+
   '</section>';
  document.body.appendChild(overlay);
  const close=()=>overlay.remove();
