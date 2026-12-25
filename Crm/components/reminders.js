@@ -45,6 +45,13 @@
   ]
  };
  let db=null,userId=null,profiles=[],modal=null,activeContext=null,busy=false,ready=false;
+ function ensureCloseMotion(){
+  if(d.getElementById('vmx-global-close-motion-script'))return;
+  const script=d.createElement('script');
+  script.id='vmx-global-close-motion-script';
+  script.src=new URL('components/modal-close-motion.js?v=20261225-unified-x3',location.href).href;
+  (d.head||d.documentElement).appendChild(script);
+ }
  function localInputValue(date){
   const x=new Date(date.getTime()-date.getTimezoneOffset()*60000);
   return x.toISOString().slice(0,16);
@@ -72,7 +79,7 @@
   modal.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(15,23,42,.56);display:none;align-items:center;justify-content:center;padding:14px;font:14px Arial,sans-serif';
   modal.innerHTML=`
    <section style="width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;color:#1c2430;border-radius:16px;padding:20px;box-shadow:0 20px 70px #0004">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px"><div><div style="font-size:11px;letter-spacing:1px;color:#e30613;font-weight:800">VALMEX CRM</div><h2 style="margin:5px 0 0;font-size:20px">Reamintire</h2></div><button type="button" data-close style="border:0;background:#f0f1f3;border-radius:50%;width:36px;height:36px;font-size:21px">×</button></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px"><div><div style="font-size:11px;letter-spacing:1px;color:#e30613;font-weight:800">VALMEX CRM</div><h2 style="margin:5px 0 0;font-size:20px">Reamintire</h2></div><button type="button" class="modal-close" data-close aria-label="Închide fereastra de reamintire" title="Închide" style="width:36px;height:36px;flex:0 0 36px;font-size:21px;cursor:pointer">×</button></div>
     <div id="vmx-reminder-context" style="font-size:12px;color:#667085;background:#f6f7f9;padding:10px;border-radius:9px;margin-bottom:14px"></div>
     <form id="vmx-reminder-form" novalidate>
      <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Mesaj prestabilit</label>
@@ -252,7 +259,7 @@
    d.body.appendChild(panel);
   }
   const due=r.due_at?new Date(r.due_at).toLocaleString('ro-RO'):'';
-  panel.innerHTML='<button type="button" aria-label="Închide reamintirea" id="vmx-opened-reminder-close" style="position:absolute;right:10px;top:10px;width:34px;height:34px;border:0;border-radius:50%;background:#f0f1f3;color:#263244;font-size:22px;cursor:pointer">×</button><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#e30613;text-transform:uppercase">'+esc(reminderKindLabel(r))+'</div><div style="font-weight:800;font-size:16px;margin:4px 0 6px">'+esc(r.title||'Reamintire VALMEX')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.message||'')+'</div><div style="font-size:12px;color:#667085;margin-top:8px">'+esc(due)+(r.status==='completed'?' · Efectuată':r.status==='cancelled'?' · Anulată':' · În așteptare')+'</div>';
+  panel.innerHTML='<button type="button" class="modal-close" aria-label="Închide reamintirea" title="Închide" id="vmx-opened-reminder-close" style="position:absolute;right:10px;top:10px;width:36px;height:36px;cursor:pointer;font-size:21px">×</button><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#e30613;text-transform:uppercase">'+esc(reminderKindLabel(r))+'</div><div style="font-weight:800;font-size:16px;margin:4px 0 6px">'+esc(r.title||'Reamintire VALMEX')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.message||'')+'</div><div style="font-size:12px;color:#667085;margin-top:8px">'+esc(due)+(r.status==='completed'?' · Efectuată':r.status==='cancelled'?' · Anulată':' · În așteptare')+'</div>';
   panel.querySelector('#vmx-opened-reminder-close').addEventListener('click',()=>{
    panel.remove();
    try{const u=new URL(location.href);u.searchParams.delete('crm_reminder');history.replaceState({},'',u.pathname+u.search+u.hash)}catch{}
@@ -261,6 +268,7 @@
  function init(options){
   db=options?.db||w.VALMEX_DB||w.supabaseDb||null;userId=options?.userId||null;
   if(!db||!userId)return false;
+  ensureCloseMotion();
   if(ready)return true;ready=true;
   d.addEventListener('click',e=>{
    const btn=e.target.closest('[data-vmx-reminder]');if(!btn)return;
