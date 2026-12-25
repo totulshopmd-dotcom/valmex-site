@@ -49,11 +49,11 @@
       if(canAccessModule&&config.id==='video-studio'){
         const cssId='valmex-video-studio-embedded-css';
         if(!d.getElementById(cssId)){
-          const link=d.createElement('link');link.id=cssId;link.rel='stylesheet';link.href='video-studio/assets/app.css?v=20261226-embedded2';d.head.appendChild(link);
+          const link=d.createElement('link');link.id=cssId;link.rel='stylesheet';link.href='video-studio/assets/app.css?v=20261226-delete-projects1';d.head.appendChild(link);
         }
         if(!d.getElementById('valmex-video-studio-embedded-js')){
           await new Promise((resolve,reject)=>{
-            const script=d.createElement('script');script.id='valmex-video-studio-embedded-js';script.src='video-studio/assets/app.js?v=20261226-embedded2';script.onload=resolve;script.onerror=()=>reject(new Error('Nu s-au putut încărca instrumentele Video Studio.'));d.body.appendChild(script);
+            const script=d.createElement('script');script.id='valmex-video-studio-embedded-js';script.src='video-studio/assets/app.js?v=20261226-delete-projects1';script.onload=resolve;script.onerror=()=>reject(new Error('Nu s-au putut încărca instrumentele Video Studio.'));d.body.appendChild(script);
           });
         }else if(w.VALMEX_VIDEO_STUDIO_EMBEDDED&&typeof w.VALMEX_VIDEO_STUDIO_EMBEDDED.mount==='function'){
           await w.VALMEX_VIDEO_STUDIO_EMBEDDED.mount();
