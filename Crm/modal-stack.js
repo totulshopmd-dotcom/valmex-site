@@ -84,6 +84,14 @@
     })();`;
     (doc.head||doc.documentElement).appendChild(bridge);
    }
+   // Aplică același buton X animat în fiecare modul CRM deschis în iframe.
+   // Scriptul este încărcat o singură dată și nu modifică handler-ele de închidere.
+   if(!doc.getElementById('vmx-global-close-motion-script')){
+    const closeMotion=doc.createElement('script');
+    closeMotion.id='vmx-global-close-motion-script';
+    closeMotion.src=new URL('components/modal-close-motion.js?v=20261225-unified-x3',location.href).href;
+    (doc.head||doc.documentElement).appendChild(closeMotion);
+   }
    if(!doc.getElementById('dashboard-popup-content-only')){
     const style=doc.createElement('style');style.id='dashboard-popup-content-only';
     style.textContent='html,body{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{margin-left:0!important;padding-left:0!important}#vm-globalbar,#vm-nav-mobile-trigger,#vm-nav-shade,#vmSidebar,#vmShade,.vm-side,.vm-shade,.vm-top{display:none!important}main.wrap{display:block!important;width:100%!important;max-width:1300px!important;min-width:0!important;margin:0 auto!important;padding-left:clamp(12px,2.2vw,24px)!important;padding-right:clamp(12px,2.2vw,24px)!important}#valmexApp .vm-app{grid-template-columns:minmax(0,1fr)!important}#valmexApp .vm-main{width:100%!important;min-width:0!important;margin-left:0!important}#valmexApp .vm-content{width:100%!important;max-width:none!important;min-width:0!important;padding:24px!important}';
