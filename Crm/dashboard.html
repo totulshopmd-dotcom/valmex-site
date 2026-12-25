@@ -937,6 +937,22 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 }
 @media(prefers-reduced-motion:reduce){#projectStatusDialog{animation:none}}
 </style>
+<style id="vmx-project-status-legend-layout-fix">
+/* Restore the original four-column legend structure; make each row clickable without nested buttons. */
+#dashboard-reference-main .vmx-donut-legend{list-style:none!important;padding:0!important;margin:0!important}
+#dashboard-reference-main .vmx-donut-legend li[data-project-status]{display:grid!important;grid-template-columns:9px minmax(0,1fr) auto auto!important;align-items:center!important;gap:7px!important;width:100%!important;min-width:0!important;padding:3px 4px!important;margin:0!important;border:1px solid transparent!important;border-radius:7px!important;cursor:pointer!important;box-sizing:border-box!important;white-space:nowrap!important}
+#dashboard-reference-main .vmx-donut-legend li[data-project-status]:hover{background:#f6f8fa!important;border-color:#e6eaf0!important}
+#dashboard-reference-main .vmx-donut-legend li[data-project-status]:focus-visible{outline:3px solid #e3061340!important;outline-offset:2px!important}
+#dashboard-reference-main .vmx-donut-legend li[data-project-status] span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#dashboard-reference-main .vmx-donut-legend li[data-project-status] i{display:block!important;width:9px!important;height:9px!important;min-width:9px!important;border-radius:3px!important}
+#dashboard-reference-main .vmx-donut-center{flex-direction:column!important}
+#dashboard-reference-main .vmx-donut-center strong{width:auto!important;max-width:100%!important}
+#dashboard-reference-main .vmx-donut-center small{display:none!important}
+@media(min-width:768px) and (max-width:1500px){
+ #dashboard-reference-main .vmx-donut-legend li[data-project-status]{grid-template-columns:8px minmax(0,1fr) auto auto!important;gap:4px!important;padding:3px 2px!important;font-size:9px!important}
+ #dashboard-reference-main .vmx-donut-legend li[data-project-status] i{width:8px!important;height:8px!important;min-width:8px!important}
+}
+</style>
 </head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
@@ -1106,7 +1122,7 @@ function setupProjectPipelineInteractions(){
   openProjectPipelineStatus(trigger.dataset.projectStatus,trigger);
  });
  host.addEventListener("keydown",event=>{
-  const trigger=event.target.closest('circle[data-project-status]');
+  const trigger=event.target.closest('circle[data-project-status],li[data-project-status]');
   if(!trigger||!host.contains(trigger)||!(event.key==="Enter"||event.key===" "))return;
   event.preventDefault();openProjectPipelineStatus(trigger.dataset.projectStatus,trigger);
  });
@@ -1214,7 +1230,7 @@ async function loadProjectPipeline(){
   }).join("");
   const legend=stages.map(stage=>{
    const percentage=total?Math.round(counts[stage.key]/total*100):0;
-   return '<li><button type="button" class="vmx-pipeline-legend-button" data-project-status="'+stage.key+'" aria-label="Vezi '+stage.name+': '+counts[stage.key]+' proiecte"><i style="background:'+stage.color+'"></i><span>'+stage.name+'</span><b>'+counts[stage.key]+'</b><em>'+percentage+'%</em></button></li>';
+   return '<li data-project-status="'+stage.key+'" tabindex="0" role="button" aria-label="Vezi '+stage.name+': '+counts[stage.key]+' proiecte"><i style="background:'+stage.color+'"></i><span>'+stage.name+'</span><b>'+counts[stage.key]+'</b><em>'+percentage+'%</em></li>';
   }).join("");
   host.innerHTML=total?'<div class="vmx-project-donut"><div class="vmx-donut-wrap"><svg viewBox="0 0 112 112" role="img" aria-label="Distribuția proiectelor; apasă pe un segment pentru a vedea proiectele"><circle cx="56" cy="56" r="43" fill="none" stroke="#eef0f3" stroke-width="'+thickness+'"/>'+circles+'</svg><div class="vmx-donut-center"><strong data-count-target="'+total+'">0</strong><small>proiecte</small></div></div><ul class="vmx-donut-legend">'+legend+'</ul></div>':'<div class="recent-empty">Nu există proiecte active pentru afișare.</div>';
   const counter=host.querySelector(".vmx-donut-center strong");
