@@ -6,7 +6,7 @@
     const current=d.currentScript&&d.currentScript.src;
     const base=current?new URL('.',current).href:new URL('components/',d.baseURI).href;
     const script=d.createElement('script');
-    script.src=base+'modal-close-motion.js?v=20261225-unified-x1';
+    script.src=base+'modal-close-motion.js?v=20261225-unified-x2';
     script.dataset.vmxCloseMotion='1';
     script.defer=true;
     d.head.appendChild(script);
