@@ -196,6 +196,77 @@ header.top{display:none!important;}
 
 <script src="services/pdf-brand.js?v=20261221-pages8"></script><script src="components/document-center.js?v=20261221-visual-presentation1"></script>
 <style>#offerDocumentCenter{position:fixed;inset:0;z-index:1200;background:#11182799;padding:10px;display:flex}#offerDocumentCenter[hidden]{display:none!important}#offerDocumentCenter .od-shell{width:100%;height:100%;min-height:0;background:#f4f5f7;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}#offerDocumentCenter .od-bar{height:42px;flex:0 0 42px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700}#offerDocumentCenter button{border:1px solid #ffffff44;background:#ffffff12;color:#fff;border-radius:7px;padding:6px 12px}#offerDocumentHost{display:block;flex:1;min-height:0;overflow:hidden}@media(max-width:600px){#offerDocumentCenter{padding:0}#offerDocumentCenter .od-shell{border-radius:0}}</style>
+<style id="offer-refusal-workflow-style">
+/* Refusal decision: separate from the existing construction-stage menu. */
+.quote.is-refused{position:relative;overflow:hidden;background:linear-gradient(145deg,#f4f5f6 0%,#fafafa 72%,#f0f1f3 100%)!important;border-color:#d9dde2!important;box-shadow:0 1px 5px rgba(30,38,48,.035)!important}
+.quote.is-refused:after{content:"REFUZATĂ";position:absolute;right:18px;bottom:12px;z-index:0;pointer-events:none;color:#7f8791;opacity:.075;font-size:clamp(25px,5vw,44px);font-weight:900;letter-spacing:.12em;transform:rotate(-8deg)}
+.quote.is-refused>*{position:relative;z-index:1}
+.quote.is-refused .total{color:#69717b}
+.quote.is-refused .quote-title{color:#59616c}
+.quote.is-refused .items,.quote.is-refused .meta{color:#777f89}
+.status[data-status="refuzata"]{background:#e8eaed!important;color:#59616c!important;border:1px solid #d9dde2}
+.offer-decision-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px;padding-top:11px;border-top:1px solid #edf0f3}
+.offer-decision-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 15px;border-radius:10px;border:1px solid transparent;font:750 13px Arial,sans-serif;cursor:pointer;transition:background .16s,border-color .16s,color .16s,transform .16s;white-space:nowrap}
+.offer-decision-button:active{transform:translateY(1px)}
+.offer-decision-button:disabled{opacity:.6;cursor:wait}
+.offer-decision-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.offer-decision-accept{background:#16834b;color:#fff;border-color:#16834b}
+.offer-decision-accept:hover{background:#116d3e;border-color:#116d3e}
+.offer-decision-refuse{background:#fff;color:#b42330;border-color:#e6bfc3}
+.offer-decision-refuse:hover{background:#fff5f5;border-color:#d98f97;color:#a51e2a}
+.offer-refusal-summary{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid #e0e3e7;border-radius:9px;background:#f1f2f4;color:#626b76;font-size:11px;line-height:1.45}
+.offer-refusal-summary strong{color:#4e5661}
+.offer-refusal-overlay{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,18,28,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.offer-refusal-dialog{position:relative;display:flex;flex-direction:column;width:min(690px,100%);max-height:min(92dvh,900px);overflow:hidden;border:1px solid #e5e8ed;border-radius:18px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.28);animation:offerRefusalIn .18s ease-out}
+.offer-refusal-dialog:before{content:"";height:4px;flex:none;background:linear-gradient(90deg,#e30613 0%,#e30613 28%,#303744 28%,#303744 100%)}
+@keyframes offerRefusalIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.offer-refusal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid #edf0f3}
+.offer-refusal-kicker{font-size:10px;font-weight:850;letter-spacing:.1em;color:#b42330}
+.offer-refusal-title{margin:5px 0 0;font-size:19px;font-weight:850;letter-spacing:-.35px;color:#202938}
+.offer-refusal-subtitle{margin-top:4px;font-size:11px;color:#778291}
+.offer-refusal-close{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid #e3e7ed;border-radius:12px;background:#f8f9fb;color:#475467;font-size:21px;cursor:pointer}
+.offer-refusal-body{padding:17px 20px;overflow:auto;overscroll-behavior:contain}
+.offer-refusal-field{display:grid;gap:7px;margin-bottom:15px}
+.offer-refusal-field label{font-size:12px;font-weight:800;color:#344054}
+.offer-refusal-field small{font-size:10px;color:#87909c;line-height:1.4}
+.offer-refusal-field select,.offer-refusal-field textarea{width:100%;box-sizing:border-box;border:1px solid #dfe4ea;border-radius:10px;background:#fff;color:#202938;font:13px Arial,sans-serif;outline:none}
+.offer-refusal-field select{height:44px;padding:0 12px}
+.offer-refusal-field textarea{min-height:96px;padding:11px 12px;resize:vertical;line-height:1.5}
+.offer-refusal-field select:focus,.offer-refusal-field textarea:focus{border-color:#e30613;box-shadow:0 0 0 3px rgba(227,6,19,.08)}
+.offer-refusal-attachments{padding:13px;border:1px dashed #cbd2db;border-radius:12px;background:#fafbfc}
+.offer-refusal-upload{display:inline-flex;align-items:center;gap:8px;min-height:39px;padding:0 13px;border:1px solid #e1e5eb;border-radius:9px;background:#fff;color:#344054;font-size:12px;font-weight:800;cursor:pointer}
+.offer-refusal-upload:hover{border-color:#e30613;color:#b42330}
+.offer-refusal-upload svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.offer-refusal-file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.offer-refusal-file-list{display:grid;gap:7px;margin-top:11px}
+.offer-refusal-file{display:flex;align-items:center;gap:9px;min-width:0;padding:8px;border:1px solid #e7eaee;border-radius:9px;background:#fff}
+.offer-refusal-file-thumb{width:40px;height:40px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:#f1f3f5;color:#7a8491}
+.offer-refusal-file-thumb img{width:100%;height:100%;object-fit:cover}
+.offer-refusal-file-name{min-width:0;flex:1;overflow-wrap:anywhere;color:#344054;font-size:11px;font-weight:700}
+.offer-refusal-file-meta{display:block;margin-top:3px;color:#8b94a1;font-size:10px;font-weight:400}
+.offer-refusal-file-remove{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;background:transparent;color:#a52a35;font-size:10px;font-weight:750;cursor:pointer}
+.offer-refusal-history{margin-top:18px;border-top:1px solid #edf0f3;padding-top:13px}
+.offer-refusal-history h3{margin:0 0 9px;font-size:12px;color:#344054}
+.offer-refusal-history-list{display:grid;gap:8px}
+.offer-refusal-history-item{padding:9px 11px;border:1px solid #e9edf2;border-radius:9px;background:#fafbfc;color:#667085;font-size:10px;line-height:1.45}
+.offer-refusal-history-item strong{color:#344054}
+.offer-refusal-error{min-height:17px;margin-top:8px;color:#b42330;font-size:11px}
+.offer-refusal-footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid #edf0f3;background:#fafbfc}
+.offer-refusal-footer button{min-height:42px;padding:0 15px;border:1px solid #e1e5eb;border-radius:9px;background:#fff;color:#344054;font-size:12px;font-weight:800;cursor:pointer}
+.offer-refusal-footer .offer-refusal-submit{border-color:#b42330;background:#b42330;color:#fff}
+.offer-refusal-footer button:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){
+ .offer-decision-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .offer-decision-button{min-height:41px;padding:0 8px;font-size:11px}
+ .offer-refusal-overlay{padding:0}
+ .offer-refusal-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ .offer-refusal-header{padding:15px}
+ .offer-refusal-body{padding:14px 15px}
+ .offer-refusal-footer{padding:12px 15px}
+ .offer-refusal-footer button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.offer-refusal-dialog,.offer-decision-button{animation:none;transition:none}}
+</style>
 </head><body><div id="app"><div class="wrap">Se încarcă registrul...</div></div>
 <script src="client-match.js?v=20261221-client-match1"></script>
 <script>
@@ -293,6 +364,13 @@ const offerCommentsByQuote=new Map();
 const initialOfferComments=await fetchByIds('quotation_comments','id,quotation_id,body,created_at,created_by,attachment','quotation_id',records.map(q=>q.id));
 initialOfferComments.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
 initialOfferComments.forEach(comment=>{if(!offerCommentsByQuote.has(comment.quotation_id))offerCommentsByQuote.set(comment.quotation_id,[]);offerCommentsByQuote.get(comment.quotation_id).push(comment);});
+const refusalByQuote=new Map();
+try{
+ const initialOfferRefusals=await fetchByIds('quotation_refusals','id,quotation_id,reason,explanation,attachments,refused_at,refused_by,updated_at,updated_by,history,is_confirmed','quotation_id',records.map(q=>q.id));
+ initialOfferRefusals.forEach(row=>refusalByQuote.set(row.quotation_id,row));
+ records.forEach(q=>{q.refusal=refusalByQuote.get(q.id)||null;});
+}catch(refusalLoadError){console.warn('Istoricul refuzurilor nu a putut fi încărcat:',refusalLoadError);}
+
 const missingOfferPdfIds=new Set();
 await Promise.all(records.map(async q=>{
  try{
@@ -363,7 +441,7 @@ function showOfferConfirm(title,message,confirmLabel='Continuă'){
 }
 
 function offerStatusLabel(status){
- const labels={ciorna:"Ciornă",trimisa:"Trimisă",acceptata:"Acceptată",in_lucru:"În lucru",finalizata:"Finalizată"};
+ const labels={ciorna:"Ciornă",trimisa:"Trimisă",acceptata:"Acceptată",refuzata:"Refuzată",in_lucru:"În lucru",finalizata:"Finalizată"};
  return labels[String(status||"").toLowerCase()]||status||"Fără status";
 }
 async function updateOfferStage(q,nextStatus,button){
@@ -424,14 +502,183 @@ async function openOfferComments(q){
  overlay.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,field=form.elements.comment,body=field.value.trim(),file=fileInput.files[0],submit=form.querySelector('button[type="submit"]');if(!body)return;if(file){const allowed=['image/jpeg','image/png','application/pdf'];if(!allowed.includes(file.type)){alert('Format neacceptat. Alege un fișier JPG, PNG sau PDF.');return;}if(file.size>10*1024*1024){alert('Fișierul depășește limita de 10 MB.');return;}}submit.disabled=true;submit.textContent='Se salvează…';let uploadedPath=null;try{const commentId=crypto.randomUUID();let attachment=null;if(file){const safeName=file.name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-100)||'atasament';uploadedPath=q.id+'/'+commentId+'/'+safeName;const {error:uploadError}=await db.storage.from('valmex-offer-comments').upload(uploadedPath,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;attachment={path:uploadedPath,name:file.name,mime:file.type,size:file.size};}const {data:created,error}=await db.from('quotation_comments').insert({id:commentId,quotation_id:q.id,body,created_by:profile.id,attachment}).select('id,quotation_id,body,created_at,created_by,attachment').single();if(error)throw error;const next=[...(offerCommentsByQuote.get(q.id)||[]),created];offerCommentsByQuote.set(q.id,next);await paint(next);field.value='';fileInput.value='';fileName.textContent='Fără fișier selectat · max. 10 MB';const count=document.querySelector('[data-offer-action="comments"][data-id="'+q.id+'"] .offer-comments-count');if(count)count.textContent=String(next.length);}catch(error){if(uploadedPath){const {error:cleanupError}=await db.storage.from('valmex-offer-comments').remove([uploadedPath]);if(cleanupError)console.warn('Atașamentul temporar nu a putut fi eliminat:',cleanupError);}alert('Comentariul nu a putut fi salvat: '+(error.message||error));}finally{submit.disabled=false;submit.textContent='Adaugă comentariu';}});
  overlay.querySelector('textarea').focus();
 }
+const offerRefusalReasons={
+ pret_oferta:"Prețul ofertei",
+ termen_executie:"Termenul de execuție",
+ alt_furnizor:"A ales alt furnizor",
+ nu_mai_doreste:"Nu mai dorește lucrarea",
+ alt_motiv:"Alt motiv"
+};
+function refusalDate(value){
+ const d=new Date(value||Date.now());
+ return Number.isNaN(d.getTime())?"Dată indisponibilă":d.toLocaleString("ro-MD",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+}
+function refusalSafeFileName(name){
+ return String(name||"atasament").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(-100)||"atasament";
+}
+async function openOfferRefusal(q,existing){
+ const allowedStatuses=["ciorna","trimisa","refuzata"];
+ if(!allowedStatuses.includes(String(q.status||"")))return;
+ const refusal=existing||q.refusal||null;
+ const overlay=document.createElement("div");overlay.className="offer-refusal-overlay";
+ const reasonOptions=Object.entries(offerRefusalReasons).map(([value,label])=>'<option value="'+value+'">'+esc(label)+'</option>').join("");
+ overlay.innerHTML=
+  '<section class="offer-refusal-dialog" role="dialog" aria-modal="true" aria-labelledby="offerRefusalTitle">'+
+   '<header class="offer-refusal-header"><div><div class="offer-refusal-kicker">VALMEX · DECIZIE CLIENT</div><h2 class="offer-refusal-title" id="offerRefusalTitle">'+(q.status==="refuzata"?"Istoric refuz ofertă":"Confirmare refuz ofertă")+'</h2><div class="offer-refusal-subtitle">'+esc(q.quotation_code||"Ofertă")+" · "+esc(q.client?[q.client.first_name,q.client.last_name].filter(Boolean).join(" "):"")+'</div></div><button type="button" class="modal-close offer-refusal-close" aria-label="Închide fereastra" title="Închide">×</button></header>'+
+   '<form class="offer-refusal-form"><div class="offer-refusal-body">'+
+    '<div class="offer-refusal-field"><label for="offerRefusalReason">Motivul refuzului</label><select id="offerRefusalReason" required>'+reasonOptions+'</select><small>Poți selecta un motiv sau îl poți lăsa necompletat dacă refuzul nu a fost explicat de client.</small></div>'+
+    '<div class="offer-refusal-field"><label for="offerRefusalExplanation">Explicații suplimentare</label><textarea id="offerRefusalExplanation" maxlength="3000" placeholder="Notează ce a comunicat clientul, diferența de preț, nuanța, materialul sau alte detalii relevante..."></textarea><small>Informația rămâne în istoricul acestei oferte, separat de comentariile generale.</small></div>'+
+    '<div class="offer-refusal-field"><label>Fotografii și documente justificative</label><div class="offer-refusal-attachments"><input class="offer-refusal-file-input" type="file" id="offerRefusalFiles" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple><label class="offer-refusal-upload" for="offerRefusalFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Adaugă fotografii sau documente</label><small>JPG, PNG sau PDF · maximum 10 MB per fișier · poți atașa mai multe fișiere.</small><div class="offer-refusal-file-list" data-refusal-files></div></div></div>'+
+    '<div class="offer-refusal-history" data-refusal-history hidden><h3>Istoricul înregistrării</h3><div class="offer-refusal-history-list" data-refusal-history-list></div></div>'+
+    '<div class="offer-refusal-error" role="status" aria-live="polite"></div>'+
+   '</div><footer class="offer-refusal-footer"><button type="button" data-refusal-cancel>Înapoi</button><button type="submit" class="offer-refusal-submit">'+(q.status==="refuzata"?"Salvează corectările":refusal?"Continuă înregistrarea":"Confirmă refuzul")+'</button></footer></form>'+
+  '</section>';
+ document.body.appendChild(overlay);
+ const close=()=>overlay.remove();
+ overlay.querySelector(".offer-refusal-close").addEventListener("click",close);
+ overlay.querySelector("[data-refusal-cancel]").addEventListener("click",close);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close()});
+ const form=overlay.querySelector(".offer-refusal-form"),reason=overlay.querySelector("#offerRefusalReason"),explanation=overlay.querySelector("#offerRefusalExplanation"),input=overlay.querySelector("#offerRefusalFiles"),fileList=overlay.querySelector("[data-refusal-files]"),errorBox=overlay.querySelector(".offer-refusal-error"),submit=overlay.querySelector(".offer-refusal-submit");
+ reason.value=refusal?.reason||"pret_oferta";
+ explanation.value=refusal?.explanation||"";
+ let pickedFiles=[];
+ const existingAttachments=Array.isArray(refusal?.attachments)?refusal.attachments:[];
+ const renderFiles=async()=>{
+  const chunks=[];
+  for(const attachment of existingAttachments){
+   let url="";
+   if(attachment.path){
+    const signed=await db.storage.from("valmex-offer-refusals").createSignedUrl(attachment.path,3600);
+    if(!signed.error&&signed.data?.signedUrl)url=signed.data.signedUrl;
+   }
+   const isImage=String(attachment.mime||"").startsWith("image/");
+   chunks.push('<div class="offer-refusal-file" data-existing-path="'+esc(attachment.path||"")+'"><span class="offer-refusal-file-thumb">'+(isImage&&url?'<img src="'+esc(url)+'" alt="">':(attachment.mime==="application/pdf"?"PDF":"FILE"))+'</span><span class="offer-refusal-file-name">'+esc(attachment.name||"Atașament")+'<small class="offer-refusal-file-meta">'+(Number(attachment.size||0)/1048576).toFixed(2)+' MB · atașat anterior'+(url?' · <a href="'+esc(url)+'" target="_blank" rel="noopener">Deschide</a>':'')+'</small></span><label class="offer-refusal-file-remove"><input type="checkbox" data-remove-refusal-file value="'+esc(attachment.path||"")+'"> Elimină</label></div>');
+  }
+  pickedFiles.forEach((file,index)=>{
+   const url=file.type.startsWith("image/")?URL.createObjectURL(file):"";
+   chunks.push('<div class="offer-refusal-file"><span class="offer-refusal-file-thumb">'+(url?'<img src="'+url+'" alt="">':"PDF")+'</span><span class="offer-refusal-file-name">'+esc(file.name)+'<small class="offer-refusal-file-meta">'+(file.size/1048576).toFixed(2)+' MB · fișier nou</small></span><button type="button" class="offer-refusal-file-remove" data-remove-new-file="'+index+'">Elimină</button></div>');
+  });
+  fileList.innerHTML=chunks.length?chunks.join(""):'<div class="offer-refusal-file-name">Nu sunt atașamente adăugate.</div>';
+ };
+ await renderFiles();
+ input.addEventListener("change",()=>{
+  const selected=Array.from(input.files||[]);
+  const invalid=selected.find(file=>!["image/jpeg","image/png","application/pdf"].includes(file.type)||file.size>10*1024*1024);
+  if(invalid){errorBox.textContent=invalid.size>10*1024*1024?"Fișierul "+invalid.name+" depășește limita de 10 MB.":"Format neacceptat: "+invalid.name+". Folosește JPG, PNG sau PDF.";input.value="";return;}
+  const total=existingAttachments.length-overlay.querySelectorAll("[data-remove-refusal-file]:checked").length+pickedFiles.length+selected.length;
+  if(total>10){errorBox.textContent="Poți păstra maximum 10 atașamente pentru o ofertă.";input.value="";return;}
+  pickedFiles=pickedFiles.concat(selected);input.value="";errorBox.textContent="";renderFiles();
+ });
+ fileList.addEventListener("click",event=>{
+  const remove=event.target.closest("[data-remove-new-file]");if(!remove)return;
+  pickedFiles.splice(Number(remove.dataset.removeNewFile),1);renderFiles();
+ });
+ const history=Array.isArray(refusal?.history)?refusal.history:[];
+ if(history.length){
+  overlay.querySelector("[data-refusal-history]").hidden=false;
+  overlay.querySelector("[data-refusal-history-list]").innerHTML=history.slice().reverse().map(event=>'<div class="offer-refusal-history-item"><strong>'+(event.action==="created"?"Refuz înregistrat":event.action==="updated"?"Detalii corectate":"Refuz actualizat")+'</strong> · '+esc(refusalDate(event.at))+'<br>'+esc(offerRefusalReasons[event.reason]||event.reason||"Motiv nespecificat")+(event.explanation?'<br>'+esc(event.explanation):"")+'<br><span>Utilizator: '+esc(event.actor_name||"Cont CRM")+'</span></div>').join("");
+ }
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();if(submit.disabled)return;
+  const selectedReason=reason.value,detail=explanation.value.trim(),removedPaths=Array.from(overlay.querySelectorAll("[data-remove-refusal-file]:checked")).map(x=>x.value);
+  const previousAttachments=Array.isArray(refusal?.attachments)?refusal.attachments:[];
+  const remaining=previousAttachments.filter(x=>!removedPaths.includes(x.path));
+  if(!selectedReason){errorBox.textContent="Selectează motivul refuzului sau revino la ofertă.";return;}
+  if(remaining.length+pickedFiles.length>10){errorBox.textContent="Poți păstra maximum 10 atașamente pentru o ofertă.";return;}
+  submit.disabled=true;submit.textContent="Se salvează…";errorBox.textContent="";
+  const refusalId=refusal?.id||crypto.randomUUID(),now=new Date().toISOString(),uploadedPaths=[];
+  let refusalRowCreated=false,refusalRowUpdated=false,quotationWasUpdated=false;
+  const oldRow=refusal?{reason:refusal.reason,explanation:refusal.explanation,attachments:previousAttachments,history:refusal.history||[],is_confirmed:!!refusal.is_confirmed,updated_at:refusal.updated_at,updated_by:refusal.updated_by}:null;
+  try{
+   const newAttachments=[];
+   for(const file of pickedFiles){
+    const path=q.id+"/"+refusalId+"/"+crypto.randomUUID()+"-"+refusalSafeFileName(file.name);
+    const {error:uploadError}=await db.storage.from("valmex-offer-refusals").upload(path,file,{contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
+    uploadedPaths.push(path);
+    newAttachments.push({path,name:file.name,mime:file.type,size:file.size});
+   }
+   const nextAttachments=remaining.concat(newAttachments);
+   const eventEntry={
+    action:refusal?"updated":"created",at:now,by:profile.id,
+    actor_name:profile.full_name||profile.name||"Utilizator CRM",
+    reason:selectedReason,explanation:detail,
+    attachments:nextAttachments.map(x=>({name:x.name,mime:x.mime,size:x.size}))
+   };
+   const nextHistory=(refusal?.history||[]).concat([eventEntry]);
+   const row={
+    quotation_id:q.id,reason:selectedReason,explanation:detail,attachments:nextAttachments,
+    updated_at:now,updated_by:profile.id,history:nextHistory,
+    refused_at:refusal?.refused_at||now,refused_by:refusal?.refused_by||profile.id,
+    is_confirmed:q.status==="refuzata"?true:false
+   };
+   let saved;
+   if(refusal){
+    const {data,error}=await db.from("quotation_refusals").update(row).eq("id",refusalId).select("id,quotation_id,reason,explanation,attachments,refused_at,refused_by,updated_at,updated_by,history,is_confirmed").single();
+    if(error)throw error;saved=data;refusalRowUpdated=true;
+   }else{
+    const {data,error}=await db.from("quotation_refusals").insert({id:refusalId,...row}).select("id,quotation_id,reason,explanation,attachments,refused_at,refused_by,updated_at,updated_by,history,is_confirmed").single();
+    if(error)throw error;saved=data;refusalRowCreated=true;
+   }
+   if(q.status!=="refuzata"){
+    const {data,error}=await db.from("quotations").update({status:"refuzata",updated_at:now}).eq("id",q.id).in("status",["ciorna","trimisa"]).select("id").maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error("Oferta și-a schimbat între timp statusul. Reîncarcă registrul și verifică înainte de a continua.");
+    quotationWasUpdated=true;
+    const {data:confirmed,error:confirmError}=await db.from("quotation_refusals").update({is_confirmed:true,updated_at:new Date().toISOString(),updated_by:profile.id}).eq("id",refusalId).select("id,quotation_id,reason,explanation,attachments,refused_at,refused_by,updated_at,updated_by,history,is_confirmed").single();
+    if(!confirmError&&confirmed)saved=confirmed;
+    else console.warn("Oferta a fost refuzată, dar indicatorul istoricului nu a putut fi confirmat:",confirmError);
+   }
+   uploadedPaths.length=0;
+   const removed=previousAttachments.filter(x=>removedPaths.includes(x.path)).map(x=>x.path).filter(Boolean);
+   if(removed.length){
+    const {error:removeError}=await db.storage.from("valmex-offer-refusals").remove(removed);
+    if(removeError)console.warn("Unele atașamente eliminate din istoric nu au putut fi șterse din stocare:",removeError);
+   }
+   q.status="refuzata";q.refusal=saved;refusalByQuote.set(q.id,saved);
+   close();render();
+  }catch(error){
+   if(quotationWasUpdated){
+    console.error("Refuzul este salvat, dar actualizarea metadatelor a întâmpinat o problemă:",error);
+    errorBox.textContent="Oferta a fost marcată refuzată, dar istoricul are nevoie de reîncărcare.";
+   }else{
+    if(refusalRowCreated){
+     const {error:deleteError}=await db.from("quotation_refusals").delete().eq("id",refusalId).eq("is_confirmed",false);
+     if(deleteError)console.warn("Înregistrarea temporară a refuzului nu a putut fi curățată:",deleteError);
+    }else if(refusalRowUpdated&&oldRow){
+     const {error:rollbackError}=await db.from("quotation_refusals").update({...oldRow,updated_by:profile.id}).eq("id",refusalId);
+     if(rollbackError)console.warn("Corectarea temporară a refuzului nu a putut fi restabilită:",rollbackError);
+    }
+    if(uploadedPaths.length){
+     const {error:cleanupError}=await db.storage.from("valmex-offer-refusals").remove(uploadedPaths);
+     if(cleanupError)console.warn("Fișierele temporare ale refuzului nu au putut fi curățate:",cleanupError);
+    }
+    errorBox.textContent="Refuzul nu a putut fi salvat: "+(error.message||String(error));
+   }
+   submit.disabled=false;submit.textContent=q.status==="refuzata"?"Salvează corectările":refusal?"Continuă înregistrarea":"Confirmă refuzul";
+  }
+ });
+ overlay.querySelector(".offer-refusal-close").focus({preventScroll:true});
+}
+
 function render(){
  const term=document.getElementById('search').value.toLowerCase(),st=document.getElementById('status').value;
  const filtered=records.filter(q=>{const c=q.client||{},p=q.project||{},haystack=[q.quotation_code,q.title,q.status,c.first_name,c.last_name,c.phone,c.client_code,p.title,p.project_code].join(' ').toLowerCase();return(!term||haystack.includes(term))&&(!st||q.status===st)});
  const list=document.getElementById('list');if(!filtered.length){list.innerHTML='<div class="empty">Nu au fost găsite oferte pentru filtrul selectat.</div>';return;}
  const groups=new Map();
  filtered.forEach(q=>{const c=q.client||{},fullName=[c.first_name,c.last_name].filter(Boolean).join(' ').trim(),phone=String(c.phone||'').replace(/\D/g,''),identity=q.client_id||c.id||(phone?'phone:'+phone:(fullName?'name:'+fullName.toLowerCase()+'|'+String(c.locality||c.address||'').toLowerCase():'quote:'+q.id));if(!groups.has(identity))groups.set(identity,{client:c,name:fullName||'Client nespecificat',offers:[]});groups.get(identity).offers.push(q)});
- list.innerHTML=Array.from(groups.entries()).map(([key,g])=>{const c=g.client||{},phone=c.phone||'',locality=c.locality||c.address||'',ownerMeta=[phone,locality].filter(Boolean).join(' · '),ownerCode=c.client_code||'';return '<section class="client-offer-group" data-client-group="'+esc(String(key))+'"><header class="client-offer-owner"><div class="client-owner-main"><div class="client-owner-label">CLIENT / PROPRIETAR OFERTE</div><h2>'+esc(g.name)+'</h2>'+(ownerMeta?'<div class="client-owner-meta">'+esc(ownerMeta)+'</div>':'')+(ownerCode?'<div class="client-owner-code">Cod client: '+esc(ownerCode)+'</div>':'')+'</div><div class="client-owner-count"><strong>'+g.offers.length+'</strong><span>'+(g.offers.length===1?'ofertă':'oferte')+'</span></div></header><div class="client-offers">'+g.offers.map(q=>{const p=q.project||{},isNew=unreadOfferIds.has(String(q.id));return '<article class="quote'+(isNew?' is-new':'')+'" data-quote-id="'+q.id+'"><div class="quote-head"><div><div class="code">'+esc(q.quotation_code||'Deviz')+' · v'+esc(q.version||1)+(q.is_current?' · <span style="color:#13853b">Actual</span>':'')+(isNew?'<span class="new-offer-tag">● NOUĂ</span>':'')+'</div>'+(isNew?'<div class="new-offer-note">Ofertă nouă · necitită de utilizatorul curent</div>':'')+'<div class="quote-title">'+esc(q.title||p.title||'Ofertă fără titlu')+'</div></div><div class="offer-menu-wrap"><button type="button" class="status status-menu-toggle" data-status="'+esc(q.status||'').toLowerCase()+'" data-offer-menu-toggle="'+q.id+'" aria-expanded="false">'+esc(offerStatusLabel(q.status))+' <span aria-hidden="true">⌄</span></button><div class="offer-more-actions" data-offer-menu="'+q.id+'" hidden></div></div></div><div class="meta">Data: '+esc(q.issue_date||new Date(q.created_at).toLocaleDateString('ro-MD'))+' · Proiect: '+esc(p.project_code||'—')+'</div><div class="total">'+money(q.total)+'</div><div class="items"><strong>Poziții ('+q.items.length+')</strong><br>'+q.items.slice(0,6).map(x=>esc(x.name)+' · '+esc(x.quantity)+' '+esc(x.unit||'')+' × '+money(x.unit_price)+' = '+money(x.line_total)).join('<br>')+(q.items.length>6?'<br>...':'')+(Number(q.discount_percent||0)?'<br>Reducere deviz: '+esc(q.discount_percent)+'%':'')+'</div><div style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><button class="btn" data-project="'+q.id+'">'+(q.project_id?"Deschide proiect asociat":"Transformă oferta în proiect")+'</button></div></article>'}).join('')+'</div></section>'}).join('');
- filtered.forEach(q=>{const card=list.querySelector('[data-quote-id="'+q.id+'"]');if(!card)return;const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';bar.innerHTML='<button class="btn" style="background:#171717" data-offer-action="print" data-id="'+q.id+'">Printează</button><button class="btn" style="background:#e30613" data-offer-action="edit" data-id="'+q.id+'">Editează</button><button type="button" class="offer-comments-button" data-offer-action="comments" data-id="'+q.id+'" aria-label="Comentarii ofertă"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4H12"/></svg><span>Comentarii</span><span class="offer-comments-count">'+(offerCommentsByQuote.get(q.id)||[]).length+'</span></button>';card.appendChild(bar);const menu=card.querySelector('[data-offer-menu="'+q.id+'"]');menu.innerHTML='<div class="offer-menu-group"><div class="offer-menu-heading">ETAPA ȘANTIERULUI</div>'+(q.status==='acceptata'?'<button class="offer-menu-item accept" data-offer-action="stage-in-progress" data-id="'+q.id+'">Marchează în lucru</button>':q.status==='in_lucru'?'<button class="offer-menu-item accept" data-offer-action="stage-complete" data-id="'+q.id+'">Marchează finalizată</button>':q.status==='finalizata'?'<button class="offer-menu-item stage-revert" data-offer-action="stage-revert" data-id="'+q.id+'">Revino la În lucru</button>':'<button class="offer-menu-item accept" data-offer-action="accept" data-id="'+q.id+'">Marchează acceptată</button>')+'</div>'+(canInternalCosts?'<div class="offer-menu-group"><div class="offer-menu-heading">DOCUMENTE</div>'+(internalDocsByProject.has(q.project_id+'|'+q.quotation_code)?'<button class="offer-menu-item" data-offer-action="internal-open" data-id="'+q.id+'">Deschide calcul intern</button>':(canLiveCalculator&&internalArchiveMatchIds.has(q.id)?'<button class="offer-menu-item" data-offer-action="internal-attach" data-id="'+q.id+'">Atașează calcul intern</button>':(internalArchiveAmbiguousIds.has(q.id)?'<div class="offer-menu-note">Mai multe calcule arhivate · verificare necesară</div>':'')))+'</div>':'')+'<div class="offer-menu-group"><div class="offer-menu-heading">DOCUMENTE PROIECT</div>'+(q.status==='finalizata'?'<button class="offer-menu-item accept" data-offer-action="warranty" data-id="'+q.id+'">Generează certificat de garanție</button>':'')+'<button class="offer-menu-item" data-offer-action="create-doc" data-id="'+q.id+'">Creează document</button><button class="offer-menu-item" data-offer-action="scan-doc" data-id="'+q.id+'">Scanează document</button></div><div class="offer-menu-group"><div class="offer-menu-heading">OFERTĂ</div>'+(missingOfferPdfIds.has(String(q.id))?'<button class="offer-menu-item" style="color:#b42318;font-weight:700" data-offer-action="regenerate-pdf" data-id="'+q.id+'">Regenerează oferta PDF</button>':'')+'<button class="offer-menu-item" data-offer-action="preview" data-id="'+q.id+'">Previzualizare ofertă</button><button class="offer-menu-item" data-offer-action="recalculate" data-id="'+q.id+'">Recalcul ofertă</button>'+'</div><div class="offer-menu-group"><div class="offer-menu-heading">COMUNICARE</div><button class="offer-menu-item" data-offer-action="wa" data-id="'+q.id+'"><img class="offer-social-icon" src="../images/social/1000057993-removebg-preview-1-1.png" alt="">Mesaj WhatsApp</button><button class="offer-menu-item" data-offer-action="wa-pdf" data-id="'+q.id+'">PDF WhatsApp</button><button class="offer-menu-item" data-offer-action="viber" data-id="'+q.id+'"><img class="offer-social-icon" src="../images/social/1000057992-removebg-preview-1.png" alt="">Mesaj Viber</button><button class="offer-menu-item" data-offer-action="viber-pdf" data-id="'+q.id+'">PDF Viber</button><button class="offer-menu-item" data-offer-action="call" data-id="'+q.id+'">Sună clientul</button></div><div class="offer-menu-group"><div class="offer-menu-heading">GESTIONARE</div><button class="offer-menu-item" data-offer-action="remind" data-id="'+q.id+'">Adaugă reamintire</button><button class="offer-menu-item danger" data-offer-action="delete" data-id="'+q.id+'">Șterge oferta</button></div>';card.appendChild(bar)});
+ list.innerHTML=Array.from(groups.entries()).map(([key,g])=>{const c=g.client||{},phone=c.phone||'',locality=c.locality||c.address||'',ownerMeta=[phone,locality].filter(Boolean).join(' · '),ownerCode=c.client_code||'';return '<section class="client-offer-group" data-client-group="'+esc(String(key))+'"><header class="client-offer-owner"><div class="client-owner-main"><div class="client-owner-label">CLIENT / PROPRIETAR OFERTE</div><h2>'+esc(g.name)+'</h2>'+(ownerMeta?'<div class="client-owner-meta">'+esc(ownerMeta)+'</div>':'')+(ownerCode?'<div class="client-owner-code">Cod client: '+esc(ownerCode)+'</div>':'')+'</div><div class="client-owner-count"><strong>'+g.offers.length+'</strong><span>'+(g.offers.length===1?'ofertă':'oferte')+'</span></div></header><div class="client-offers">'+g.offers.map(q=>{const p=q.project||{},isNew=unreadOfferIds.has(String(q.id));return '<article class="quote'+(isNew?' is-new':'')+(q.status==='refuzata'?' is-refused':'')+'" data-quote-id="'+q.id+'"><div class="quote-head"><div><div class="code">'+esc(q.quotation_code||'Deviz')+' · v'+esc(q.version||1)+(q.is_current?' · <span style="color:#13853b">Actual</span>':'')+(isNew?'<span class="new-offer-tag">● NOUĂ</span>':'')+'</div>'+(isNew?'<div class="new-offer-note">Ofertă nouă · necitită de utilizatorul curent</div>':'')+'<div class="quote-title">'+esc(q.title||p.title||'Ofertă fără titlu')+'</div></div><div class="offer-menu-wrap"><button type="button" class="status status-menu-toggle" data-status="'+esc(q.status||'').toLowerCase()+'" data-offer-menu-toggle="'+q.id+'" aria-expanded="false">'+esc(offerStatusLabel(q.status))+' <span aria-hidden="true">⌄</span></button><div class="offer-more-actions" data-offer-menu="'+q.id+'" hidden></div></div></div><div class="meta">Data: '+esc(q.issue_date||new Date(q.created_at).toLocaleDateString('ro-MD'))+' · Proiect: '+esc(p.project_code||'—')+'</div><div class="total">'+money(q.total)+'</div><div class="items"><strong>Poziții ('+q.items.length+')</strong><br>'+q.items.slice(0,6).map(x=>esc(x.name)+' · '+esc(x.quantity)+' '+esc(x.unit||'')+' × '+money(x.unit_price)+' = '+money(x.line_total)).join('<br>')+(q.items.length>6?'<br>...':'')+(Number(q.discount_percent||0)?'<br>Reducere deviz: '+esc(q.discount_percent)+'%':'')+'</div>'+(q.status==='refuzata'&&q.refusal?'<div class="offer-refusal-summary"><span>●</span><span><strong>Refuzată:</strong> '+esc(({pret_oferta:"Prețul ofertei",termen_executie:"Termenul de execuție",alt_furnizor:"A ales alt furnizor",nu_mai_doreste:"Nu mai dorește lucrarea",alt_motiv:"Alt motiv"}[q.refusal.reason]||"Motiv înregistrat"))+' · '+(q.refusal.attachments||[]).length+' atașamente</span></div>':'')+'<div style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><button class="btn" data-project="'+q.id+'">'+(q.project_id?"Deschide proiect asociat":"Transformă oferta în proiect")+'</button></div></article>'}).join('')+'</div></section>'}).join('');
+ filtered.forEach(q=>{const card=list.querySelector('[data-quote-id="'+q.id+'"]');if(!card)return;const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';bar.innerHTML='<button class="btn" style="background:#171717" data-offer-action="print" data-id="'+q.id+'">Printează</button><button class="btn" style="background:#e30613" data-offer-action="edit" data-id="'+q.id+'">Editează</button><button type="button" class="offer-comments-button" data-offer-action="comments" data-id="'+q.id+'" aria-label="Comentarii ofertă"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4H12"/></svg><span>Comentarii</span><span class="offer-comments-count">'+(offerCommentsByQuote.get(q.id)||[]).length+'</span></button>';card.appendChild(bar);
+ if(q.status==='refuzata'){
+  const refusalButton=document.createElement('button');refusalButton.type='button';refusalButton.className='offer-decision-button offer-decision-refuse';refusalButton.dataset.offerAction='refusal-history';refusalButton.dataset.id=q.id;refusalButton.textContent=q.refusal?'Vezi / corectează refuzul':'Detalii refuz indisponibile';refusalButton.disabled=!q.refusal;bar.after(refusalButton);
+ }else if(q.refusal&&!q.refusal.is_confirmed){
+  const resume=document.createElement('button');resume.type='button';resume.className='offer-decision-button offer-decision-refuse';resume.dataset.offerAction='refuse';resume.dataset.id=q.id;resume.textContent='Continuă înregistrarea refuzului';bar.after(resume);
+ }else if(['ciorna','trimisa'].includes(String(q.status||''))){
+  const decisions=document.createElement('div');decisions.className='offer-decision-actions';
+  decisions.innerHTML='<button type="button" class="offer-decision-button offer-decision-accept" data-offer-action="accept" data-id="'+q.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Marchează acceptată</button><button type="button" class="offer-decision-button offer-decision-refuse" data-offer-action="refuse" data-id="'+q.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Marchează refuzată</button>';
+  bar.after(decisions);
+ }
+ const menu=card.querySelector('[data-offer-menu="'+q.id+'"]');menu.innerHTML='<div class="offer-menu-group"><div class="offer-menu-heading">ETAPA ȘANTIERULUI</div>'+(q.status==='acceptata'?'<button class="offer-menu-item accept" data-offer-action="stage-in-progress" data-id="'+q.id+'">Marchează în lucru</button>':q.status==='in_lucru'?'<button class="offer-menu-item accept" data-offer-action="stage-complete" data-id="'+q.id+'">Marchează finalizată</button>':q.status==='finalizata'?'<button class="offer-menu-item stage-revert" data-offer-action="stage-revert" data-id="'+q.id+'">Revino la În lucru</button>':q.status==='refuzata'?'<div class="offer-menu-note">Oferta este refuzată. Motivul și documentele sunt păstrate în istoricul refuzului.</div>':'<div class="offer-menu-note">Înregistrează decizia clientului cu butoanele de sub ofertă.</div>')+'</div>'+(canInternalCosts?'<div class="offer-menu-group"><div class="offer-menu-heading">DOCUMENTE</div>'+(internalDocsByProject.has(q.project_id+'|'+q.quotation_code)?'<button class="offer-menu-item" data-offer-action="internal-open" data-id="'+q.id+'">Deschide calcul intern</button>':(canLiveCalculator&&internalArchiveMatchIds.has(q.id)?'<button class="offer-menu-item" data-offer-action="internal-attach" data-id="'+q.id+'">Atașează calcul intern</button>':(internalArchiveAmbiguousIds.has(q.id)?'<div class="offer-menu-note">Mai multe calcule arhivate · verificare necesară</div>':'')))+'</div>':'')+'<div class="offer-menu-group"><div class="offer-menu-heading">DOCUMENTE PROIECT</div>'+(q.status==='finalizata'?'<button class="offer-menu-item accept" data-offer-action="warranty" data-id="'+q.id+'">Generează certificat de garanție</button>':'')+'<button class="offer-menu-item" data-offer-action="create-doc" data-id="'+q.id+'">Creează document</button><button class="offer-menu-item" data-offer-action="scan-doc" data-id="'+q.id+'">Scanează document</button></div><div class="offer-menu-group"><div class="offer-menu-heading">OFERTĂ</div>'+(missingOfferPdfIds.has(String(q.id))?'<button class="offer-menu-item" style="color:#b42318;font-weight:700" data-offer-action="regenerate-pdf" data-id="'+q.id+'">Regenerează oferta PDF</button>':'')+'<button class="offer-menu-item" data-offer-action="preview" data-id="'+q.id+'">Previzualizare ofertă</button><button class="offer-menu-item" data-offer-action="recalculate" data-id="'+q.id+'">Recalcul ofertă</button>'+'</div><div class="offer-menu-group"><div class="offer-menu-heading">COMUNICARE</div><button class="offer-menu-item" data-offer-action="wa" data-id="'+q.id+'"><img class="offer-social-icon" src="../images/social/1000057993-removebg-preview-1-1.png" alt="">Mesaj WhatsApp</button><button class="offer-menu-item" data-offer-action="wa-pdf" data-id="'+q.id+'">PDF WhatsApp</button><button class="offer-menu-item" data-offer-action="viber" data-id="'+q.id+'"><img class="offer-social-icon" src="../images/social/1000057992-removebg-preview-1.png" alt="">Mesaj Viber</button><button class="offer-menu-item" data-offer-action="viber-pdf" data-id="'+q.id+'">PDF Viber</button><button class="offer-menu-item" data-offer-action="call" data-id="'+q.id+'">Sună clientul</button></div><div class="offer-menu-group"><div class="offer-menu-heading">GESTIONARE</div><button class="offer-menu-item" data-offer-action="remind" data-id="'+q.id+'">Adaugă reamintire</button><button class="offer-menu-item danger" data-offer-action="delete" data-id="'+q.id+'">Șterge oferta</button></div>';card.appendChild(bar)});
 }
 function openOfferPrintChoice(q){
  const modal=document.createElement('div');
@@ -861,7 +1108,7 @@ document.getElementById('list').addEventListener('click',async ev=>{const b=ev.t
   if(!canInternalCosts)throw new Error('Accesul la calculul intern nu este permis.');
   const target='calculator-live.html?attach_internal_quote='+encodeURIComponent(q.id);if(typeof window.VALMEX_OPEN_MODAL_MODULE==='function'){window.VALMEX_OPEN_MODAL_MODULE(target,'Calculator LIVE');return}location.href=target;return;
  }
- if(b.dataset.offerAction==='stage-in-progress'){await updateOfferStage(q,'in_lucru',b);return;}if(b.dataset.offerAction==='stage-complete'){await updateOfferStage(q,'finalizata',b);return;}if(b.dataset.offerAction==='stage-revert'){await updateOfferStage(q,'in_lucru',b);return;}if(b.dataset.offerAction==='warranty'){if(q.status!=='finalizata'){alert('Certificatul de garanție poate fi emis numai după finalizarea șantierului.');return;}await openOfferDocumentCenter(q,'garantie');return;}if(b.dataset.offerAction==='accept'){if(q.status==='acceptata')return;const ok=await showOfferConfirm('Confirmare acceptare ofertă','Confirmi că oferta '+(q.quotation_code||'')+' a fost acceptată de client? După confirmare, oferta va putea fi folosită la generarea contractului.','Continuă');if(!ok)return;b.disabled=true;b.textContent='Se actualizează…';try{const {error}=await db.from('quotations').update({status:'acceptata',updated_at:new Date().toISOString()}).eq('id',q.id);if(error)throw error;q.status='acceptata';render();alert('Oferta a fost marcată ca acceptată.');}catch(err){b.disabled=false;b.textContent='Marchează acceptată';alert('Nu s-a putut actualiza starea ofertei: '+(err.message||err));}return;}if(b.dataset.offerAction==='unaccept'){if(q.status!=='acceptata')return;const ok=await showOfferConfirm('Demarcare ofertă acceptată','Dacă continui, oferta '+(q.quotation_code||'')+' va reveni la starea „ciornă” și nu va mai putea fi selectată pentru generarea contractului până când nu este acceptată din nou.','Da, demarchează');if(!ok)return;b.disabled=true;b.textContent='Se actualizează…';try{const {error}=await db.from('quotations').update({status:'ciorna',updated_at:new Date().toISOString()}).eq('id',q.id);if(error)throw error;q.status='ciorna';render();}catch(err){b.disabled=false;b.textContent='Demarchează acceptată';alert('Nu s-a putut modifica starea ofertei: '+(err.message||err));}return;}if(b.dataset.offerAction==='create-doc'||b.dataset.offerAction==='scan-doc'){await openOfferDocumentCenter(q,b.dataset.offerAction==='scan-doc'?'scan_document':'hub_show');return;}if(b.dataset.offerAction==='regenerate-pdf'){try{await regenerateOfferPdf(q,b);}catch(error){alert('PDF-ul nu a putut fi regenerat: '+(error.message||error));}return;}if(b.dataset.offerAction==='recalculate'){recalculateOfferModal(q);return;}if(b.dataset.offerAction==='edit'){offerEditModal(q);return;}if(b.dataset.offerAction==='preview'){await previewOffer(q);return;}if(b.dataset.offerAction==='call'){if(!phone){alert('Telefonul clientului lipsește.');return;}const digits=phone.replace(/[^0-9+]/g,'');const payload={type:'VALMEX_OPEN_PHONE',action:'dial',phone:digits,clientId:q.client_id||q.client?.id||null,offerId:q.id||null,quotationCode:q.quotation_code||null};try{if(window.parent&&window.parent!==window){window.parent.postMessage(payload,window.location.origin);return;}const target=new URL('phone/index.html',window.location.href);target.searchParams.set('action','dial');target.searchParams.set('phone',digits);if(payload.clientId)target.searchParams.set('client_id',payload.clientId);if(payload.offerId)target.searchParams.set('offer_id',payload.offerId);location.href=target.href;}catch(error){alert('Nu s-a putut deschide Telefonia CRM: '+(error.message||error));}return;}if(['wa','viber'].includes(b.dataset.offerAction)){try{await sendOffer(q,b.dataset.offerAction);}catch(err){alert(err.message||String(err));}return;}if(b.dataset.offerAction==='wa-pdf'||b.dataset.offerAction==='viber-pdf'){try{await shareOfferPdf(q,b.dataset.offerAction==='wa-pdf'?'wa':'viber');}catch(err){alert(err.message||String(err));}return;}if(b.dataset.offerAction==='delete'){await archiveOfferWithChoice(q,b);return;}if(b.dataset.offerAction==='remind'){window.VALMEX_REMINDERS.open({entityType:'offer',sourceType:'quotation',entityId:q.id,clientId:q.client_id,projectId:q.project_id,targetUrl:'https://valmex.md/Crm/oferte.html?quote='+encodeURIComponent(q.id),entityLabel:'Ofertă',recordLabel:(q.quotation_code||q.title)+' · '+(q.client?.first_name||'')}).catch(e=>alert(e.message||e));}});
+ if(b.dataset.offerAction==='refuse'){if(!['ciorna','trimisa','refuzata'].includes(q.status))return;await openOfferRefusal(q,q.refusal);return;}if(b.dataset.offerAction==='refusal-history'){if(q.refusal)await openOfferRefusal(q,q.refusal);return;}if(b.dataset.offerAction==='stage-in-progress'){await updateOfferStage(q,'in_lucru',b);return;}if(b.dataset.offerAction==='stage-complete'){await updateOfferStage(q,'finalizata',b);return;}if(b.dataset.offerAction==='stage-revert'){await updateOfferStage(q,'in_lucru',b);return;}if(b.dataset.offerAction==='warranty'){if(q.status!=='finalizata'){alert('Certificatul de garanție poate fi emis numai după finalizarea șantierului.');return;}await openOfferDocumentCenter(q,'garantie');return;}if(b.dataset.offerAction==='accept'){if(q.status==='acceptata')return;const ok=await showOfferConfirm('Confirmare acceptare ofertă','Confirmi că oferta '+(q.quotation_code||'')+' a fost acceptată de client? După confirmare, oferta va putea fi folosită la generarea contractului.','Continuă');if(!ok)return;b.disabled=true;b.textContent='Se actualizează…';try{const {error}=await db.from('quotations').update({status:'acceptata',updated_at:new Date().toISOString()}).eq('id',q.id);if(error)throw error;q.status='acceptata';render();alert('Oferta a fost marcată ca acceptată.');}catch(err){b.disabled=false;b.textContent='Marchează acceptată';alert('Nu s-a putut actualiza starea ofertei: '+(err.message||err));}return;}if(b.dataset.offerAction==='unaccept'){if(q.status!=='acceptata')return;const ok=await showOfferConfirm('Demarcare ofertă acceptată','Dacă continui, oferta '+(q.quotation_code||'')+' va reveni la starea „ciornă” și nu va mai putea fi selectată pentru generarea contractului până când nu este acceptată din nou.','Da, demarchează');if(!ok)return;b.disabled=true;b.textContent='Se actualizează…';try{const {error}=await db.from('quotations').update({status:'ciorna',updated_at:new Date().toISOString()}).eq('id',q.id);if(error)throw error;q.status='ciorna';render();}catch(err){b.disabled=false;b.textContent='Demarchează acceptată';alert('Nu s-a putut modifica starea ofertei: '+(err.message||err));}return;}if(b.dataset.offerAction==='create-doc'||b.dataset.offerAction==='scan-doc'){await openOfferDocumentCenter(q,b.dataset.offerAction==='scan-doc'?'scan_document':'hub_show');return;}if(b.dataset.offerAction==='regenerate-pdf'){try{await regenerateOfferPdf(q,b);}catch(error){alert('PDF-ul nu a putut fi regenerat: '+(error.message||error));}return;}if(b.dataset.offerAction==='recalculate'){recalculateOfferModal(q);return;}if(b.dataset.offerAction==='edit'){offerEditModal(q);return;}if(b.dataset.offerAction==='preview'){await previewOffer(q);return;}if(b.dataset.offerAction==='call'){if(!phone){alert('Telefonul clientului lipsește.');return;}const digits=phone.replace(/[^0-9+]/g,'');const payload={type:'VALMEX_OPEN_PHONE',action:'dial',phone:digits,clientId:q.client_id||q.client?.id||null,offerId:q.id||null,quotationCode:q.quotation_code||null};try{if(window.parent&&window.parent!==window){window.parent.postMessage(payload,window.location.origin);return;}const target=new URL('phone/index.html',window.location.href);target.searchParams.set('action','dial');target.searchParams.set('phone',digits);if(payload.clientId)target.searchParams.set('client_id',payload.clientId);if(payload.offerId)target.searchParams.set('offer_id',payload.offerId);location.href=target.href;}catch(error){alert('Nu s-a putut deschide Telefonia CRM: '+(error.message||error));}return;}if(['wa','viber'].includes(b.dataset.offerAction)){try{await sendOffer(q,b.dataset.offerAction);}catch(err){alert(err.message||String(err));}return;}if(b.dataset.offerAction==='wa-pdf'||b.dataset.offerAction==='viber-pdf'){try{await shareOfferPdf(q,b.dataset.offerAction==='wa-pdf'?'wa':'viber');}catch(err){alert(err.message||String(err));}return;}if(b.dataset.offerAction==='delete'){await archiveOfferWithChoice(q,b);return;}if(b.dataset.offerAction==='remind'){window.VALMEX_REMINDERS.open({entityType:'offer',sourceType:'quotation',entityId:q.id,clientId:q.client_id,projectId:q.project_id,targetUrl:'https://valmex.md/Crm/oferte.html?quote='+encodeURIComponent(q.id),entityLabel:'Ofertă',recordLabel:(q.quotation_code||q.title)+' · '+(q.client?.first_name||'')}).catch(e=>alert(e.message||e));}});
 document.getElementById('list').addEventListener('click',async ev=>{const b=ev.target.closest('[data-project]');if(!b)return;const q=records.find(x=>x.id===b.dataset.project);if(q)await markOfferViewed(q.id);if(q?.project_id){const target='fisa-proiect.html?id='+encodeURIComponent(q.project_id);if(typeof window.VALMEX_OPEN_MODAL_MODULE==='function'){window.VALMEX_OPEN_MODAL_MODULE(target,'Fișa proiectului');return}location.href=target;return;}if(!q)return;if(!confirm('Creezi proiectul din această ofertă?'))return;b.disabled=true;b.textContent='Se creează...';db.rpc('valmex_convert_quotation_to_project',{p_quotation_id:q.id}).then(({data,error})=>{if(error)throw error;const next=new URLSearchParams({id:data.project_id});if(Number(data.unlinked_measurements)>0)next.set('unlinked_measurements',String(data.unlinked_measurements));if(Number(data.documents_attached)>0)next.set('documents_attached',String(data.documents_attached));const target='fisa-proiect.html?'+next.toString();if(typeof window.VALMEX_OPEN_MODAL_MODULE==='function'){window.VALMEX_OPEN_MODAL_MODULE(target,'Fișa proiectului');return}location.href=target;}).catch(e=>{b.disabled=false;b.textContent='Transformă oferta în proiect';alert('Conversia a eșuat: '+(e.message||e));});});document.getElementById('search').addEventListener('input',render);document.getElementById('status').addEventListener('change',render);render();
  let offersLiveChannel=null,offersLiveTimer=null;
  const scheduleOffersLiveRefresh=()=>{if(offersLiveTimer)clearTimeout(offersLiveTimer);offersLiveTimer=setTimeout(()=>{const editing=document.getElementById('offerEditModal')||document.getElementById('offerRecalcModal')||document.querySelector('.offer-confirm-overlay');if(!editing)location.reload();},500);};
