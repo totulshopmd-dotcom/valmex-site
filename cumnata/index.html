@@ -112,12 +112,12 @@ footer b{color:white;letter-spacing:1px}
 .headline-card:hover,.story:hover,.bank:hover{transform:translateY(-2px);box-shadow:0 9px 24px #14223813}
 .photo-frame{overflow:hidden}
 .photo-frame img{transition:transform .35s ease}
-.photo-frame:hover img{transform:scale(1.012)}
+.photo-frame:hover img{transform:none}
 @keyframes newsEnter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
 @keyframes livePulse{0%,100%{box-shadow:0 0 0 0 #dc263455}50%{box-shadow:0 0 0 6px #dc263400}}
 @keyframes caretBlink{50%{opacity:0}}
 @keyframes updateGlow{0%,100%{box-shadow:0 0 0 #d7192000}50%{box-shadow:0 3px 13px #d7192010}}
-@media(max-width:580px){.news-live-line{gap:7px;margin-bottom:9px}.typed-news{font-size:9px}.story-update{gap:8px;padding:10px}.story-update strong{font-size:11px}.story-update p{font-size:9px!important}}
+@media(max-width:580px){.news-live-line{gap:7px;margin-bottom:9px}.typed-news{font-size:9px}.photo-frame img{max-height:none}.story-update{gap:8px;padding:10px}.story-update strong{font-size:11px}.story-update p{font-size:9px!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lead,.headline-card,.story,.bank,.story-update,.live-badge i,.typing-caret{animation:none!important;transition:none!important}.headline-card:hover,.story:hover,.bank:hover,.photo-frame:hover img{transform:none!important}}
 button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3px}
 @media(max-width:850px){.lead-layout,.content-grid{grid-template-columns:1fr}.headline-stack{grid-template-columns:1fr 1fr}.lead-photo{height:340px}.content-grid>aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bank{grid-row:span 2}}
