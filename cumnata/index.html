@@ -186,6 +186,33 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
  .popup-card{animation:none!important}
 }
 
+
+.bank-explainer{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 14px}
+.bank-step{min-width:0;padding:10px 8px 9px;background:#f3f6f9;border:1px solid #e0e6ed;border-radius:8px}
+.bank-step .step-no{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#20354f;color:#fff;font-size:10px;font-weight:900;margin-bottom:7px}
+.bank-step b{display:block;font-size:9px;line-height:1.3;color:#24344b}
+.bank-step small{display:block;margin-top:4px;color:#78869a;font-size:8px;line-height:1.35}
+.bank-step.active{background:#fff4f4;border-color:#efb8bd}.bank-step.active .step-no{background:var(--red)}
+.bank-direction{display:flex;align-items:center;gap:8px;padding:9px 10px;background:#f8fafc;border:1px solid #e1e7ee;border-radius:7px;margin:0 0 12px}
+.bank-direction .direction-icon{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:50%;background:#e9eef5;color:#253c59;font-size:14px;font-weight:900}
+.bank-direction b{display:block;font-size:9px;color:#26364b}.bank-direction span{display:block;font-size:8px;color:#718096;line-height:1.4;margin-top:2px}
+.tabs{gap:6px;background:#edf1f5;border-radius:8px;padding:4px}.tab{border-radius:6px;line-height:1.4}
+.tab small{display:block;font-size:7px;letter-spacing:.35px;font-weight:700;opacity:.8;margin-top:2px}
+.tab.active{background:#fff;color:var(--red);box-shadow:0 2px 8px #14223818}
+.bank-cta{width:100%;margin-top:9px;border:0;border-radius:6px;background:#20354f;color:#fff;padding:10px 12px;font-size:9px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+.bank-cta:hover{background:#304d70}
+.bank-notice{display:flex;gap:8px;align-items:flex-start;padding:10px;background:#fff6e8;border:1px solid #efdfbd;border-left:3px solid #d79a27;border-radius:5px;margin-top:10px}
+.bank-notice[hidden]{display:none}.bank-notice b{display:block;font-size:9px;color:#624812;margin-bottom:3px}
+.bank-notice span{display:block;font-size:8px;color:#78643c;line-height:1.45}
+.status{border-radius:5px}
+.siren-control{position:fixed;left:14px;bottom:15px;z-index:850;display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid #ffffff25;border-radius:999px;background:#17263c;color:#fff;box-shadow:0 7px 24px #07101d55;font-size:9px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+.siren-control .siren-dot{width:8px;height:8px;border-radius:50%;background:#8793a4;flex:0 0 auto}
+.siren-control.is-playing .siren-dot{background:#ff3c49;box-shadow:0 0 0 5px #ff3c492c;animation:sirenPulse 1s infinite}
+.siren-control.is-blocked{background:#9d1b27}
+@keyframes sirenPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
+@media(max-width:580px){.bank-explainer{gap:5px}.bank-step{padding:8px 6px}.bank-step b{font-size:8px}.bank-step small{font-size:7px}.bank-direction{padding:8px}.siren-control{left:9px;bottom:10px;padding:9px 11px;font-size:8px}.popup-launcher{bottom:10px;right:9px}}
+@media(prefers-reduced-motion:reduce){.siren-control.is-playing .siren-dot{animation:none}}
+
 </style>
 </head>
 <body>
@@ -276,10 +303,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
    <section id="banca" class="bank">
     <div class="bank-head"><small>SIMULATOR INTERACTIV · FĂRĂ TRANZACȚII</small><h2>Banca Familiei</h2></div>
     <div class="bank-body">
-     <p class="bank-info">Natalia trimite solicitarea. Mihaela decide: aprobă sau respinge.</p>
+     <p class="bank-info">Aici se joacă o cerere de bani fictivă. Natalia cere, Mihaela hotărăște. Urmărește cei 3 pași:</p>
+     <div class="bank-explainer" aria-label="Cum funcționează Banca Familiei">
+      <div class="bank-step active" id="bank-step-1"><span class="step-no">1</span><b>NATALIA</b><small>Alege suma și trimite cererea</small></div>
+      <div class="bank-step" id="bank-step-2"><span class="step-no">2</span><b>MIHAELA</b><small>Primește notificarea</small></div>
+      <div class="bank-step" id="bank-step-3"><span class="step-no">3</span><b>RĂSPUNS</b><small>Aprobă sau respinge</small></div>
+     </div>
+     <div class="bank-direction"><span class="direction-icon">↗</span><div><b>Începe din fila NATALIA</b><span>După trimitere, treci în fila MIHAELA pentru a răspunde cererii.</span></div></div>
      <div class="tabs">
-      <button class="tab active" data-role="natalia" type="button">NATALIA</button>
-      <button class="tab" data-role="mihaela" type="button">MIHAELA</button>
+      <button class="tab active" data-role="natalia" type="button">1 · NATALIA<small>TRIMITE CERERE</small></button>
+      <button class="tab" data-role="mihaela" type="button">2 · MIHAELA<small>IA DECIZIA</small></button>
      </div>
      <div class="panel active" id="panel-natalia">
       <h3>Solicită bani</h3><p>Alege suma cererii fictive.</p>
@@ -288,12 +321,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
        <button class="amount" data-amount="250">250 lei<small>Cheltuieli</small></button>
        <button class="amount" data-amount="500">500 lei<small>Urgență</small></button>
       </div>
-      <div class="status" id="natalia-status" aria-live="polite">Așteptăm prima solicitare.</div>
+      <div class="status" id="natalia-status" aria-live="polite">PASUL 1 · Alege una dintre sume pentru a trimite o solicitare fictivă.</div>
+      <button class="bank-cta" type="button" id="go-mihaela" hidden>DESCHIDE CERERILE MIHAELEI →</button>
      </div>
      <div class="panel" id="panel-mihaela">
       <h3>Cererile primite</h3><p>Mihaela analizează fiecare solicitare.</p>
       <div class="inbox"><div class="inbox-title">REGISTRUL CERERILOR</div><div id="inbox-list"><p>Nu există cereri.</p></div></div>
-      <div class="status" id="mihaela-status" aria-live="polite">Așteptăm solicitarea Nataliei.</div>
+      <div class="bank-notice" id="bank-new-request" hidden><div>●</div><div><b>CERERE NOUĂ PRIMITĂ</b><span>Natalia a trimis o solicitare. Alege o decizie mai jos.</span></div></div>
+      <div class="status" id="mihaela-status" aria-live="polite">PASUL 2 · Aici vor apărea cererile trimise de Natalia.</div>
      </div>
     </div>
    </section>
@@ -306,6 +341,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
 </main>
 <footer><b>JURNALUL FAMILIEI</b><br>Proiect privat de divertisment. Nu este un post TV, o instituție publică sau o bancă reală.</footer>
 <div class="bottom-note">PARODIE · NU EXISTĂ DENUNȚ REAL, REȚINERE REALĂ, DOSAR DE POLIȚIE SAU TRANZACȚII BANCARE</div>
+<audio id="page-siren" src="../assets/sounds/Formular-alarme.mp3" preload="auto" autoplay loop></audio>
+<button class="siren-control" id="siren-toggle" type="button" aria-pressed="false"><span class="siren-dot"></span><span id="siren-label">PORNEȘTE SIRENA</span></button>
 <button class="popup-launcher" id="popup-open" type="button"><i></i> ULTIMUL UPDATE · PRANK</button>
 <div class="news-popup" id="news-popup" hidden>
  <div class="popup-backdrop" data-popup-close></div>
@@ -358,6 +395,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
   tabs.forEach(t=>t.classList.toggle('active',t.dataset.role===role));
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('panel-'+role).classList.add('active');
+  document.getElementById('bank-step-1').classList.toggle('active',role==='natalia');
+  document.getElementById('bank-step-2').classList.toggle('active',role==='mihaela');
  }
  tabs.forEach(t=>t.addEventListener('click',()=>setRole(t.dataset.role)));
  function renderInbox(){
@@ -382,13 +421,22 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
   req.status=status;
   const msg='Cererea simbolică de '+req.amount+' lei a fost '+status.toLowerCase()+'. Nicio plată nu a fost efectuată.';
   document.getElementById('mihaela-status').textContent=msg;
-  document.getElementById('natalia-status').textContent='Răspunsul Mihaelei: '+status.toLowerCase()+'.';
+  document.getElementById('natalia-status').textContent='Răspuns final: cererea de '+req.amount+' lei a fost '+status.toLowerCase()+'. Nicio plată nu a fost efectuată.';
+  document.getElementById('bank-new-request').hidden=true;
+  document.getElementById('bank-step-3').classList.add('active');
+  document.getElementById('bank-step-2').classList.remove('active');
   renderInbox();
  }
+ document.getElementById('go-mihaela').addEventListener('click',()=>setRole('mihaela'));
  document.querySelectorAll('.amount').forEach(btn=>btn.addEventListener('click',()=>{
   const amount=Number(btn.dataset.amount);requests.push({id:nextId++,amount,status:'În așteptare'});
-  document.getElementById('natalia-status').textContent='Solicitarea de '+amount+' lei a fost înregistrată. Deschide fila MIHAELA.';
-  document.getElementById('mihaela-status').textContent='A sosit o cerere nouă de la Natalia.';
+  document.getElementById('natalia-status').textContent='CERERE TRIMISĂ · Ai solicitat '+amount+' lei. Acum deschide fila MIHAELA pentru decizie.';
+  document.getElementById('mihaela-status').textContent='NOTIFICARE · Natalia a solicitat '+amount+' lei. Alege APROBĂ sau RESPINGE.';
+  document.getElementById('bank-new-request').hidden=false;
+  document.getElementById('bank-step-1').classList.remove('active');
+  document.getElementById('bank-step-2').classList.add('active');
+  document.getElementById('bank-step-3').classList.remove('active');
+  document.getElementById('go-mihaela').hidden=false;
   renderInbox();
  }));
 })();
@@ -465,6 +513,28 @@ button:focus-visible,a:focus-visible{outline:3px solid #ed6872;outline-offset:3p
    else if(popup&&!popup.hidden)closePopup();
   }
  });
+})();
+</script>
+
+
+<script>
+(function(){
+ const audio=document.getElementById('page-siren');
+ const button=document.getElementById('siren-toggle');
+ const label=document.getElementById('siren-label');
+ if(!audio||!button||!label)return;
+ audio.loop=true;audio.volume=0.32;
+ let userStopped=false;
+ function playing(){button.classList.add('is-playing');button.classList.remove('is-blocked');button.setAttribute('aria-pressed','true');label.textContent='OPREȘTE SIRENA';}
+ function stopped(blocked){button.classList.remove('is-playing');button.classList.toggle('is-blocked',!!blocked);button.setAttribute('aria-pressed','false');label.textContent=blocked?'ACTIVEAZĂ SIRENA':'PORNEȘTE SIRENA';}
+ async function start(){userStopped=false;try{await audio.play();playing();}catch(error){stopped(true);}}
+ button.addEventListener('click',()=>{if(!audio.paused){userStopped=true;audio.pause();stopped(false);}else start();});
+ audio.addEventListener('play',playing);
+ audio.addEventListener('pause',()=>{if(userStopped)stopped(false);});
+ audio.addEventListener('ended',()=>{if(!userStopped){audio.currentTime=0;start();}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!userStopped&&audio.paused)start();});
+ window.addEventListener('pagehide',()=>audio.pause());
+ start();
 })();
 </script>
 
