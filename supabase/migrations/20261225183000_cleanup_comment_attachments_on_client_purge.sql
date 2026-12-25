@@ -324,8 +324,7 @@ begin
     'storage_files', v_storage_files
   );
 end;
-$function$
-
+$function$;
 
 -- A client purge removes comment rows before the browser removes the returned Storage objects.
 -- Allow administrators to finish that cleanup after the parent rows have been purged.
