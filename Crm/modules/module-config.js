@@ -36,6 +36,7 @@
   'video-studio':{id:'video-studio',title:'Video Studio',group:'MARKETING',description:'Importă, organizează, previzualizează și pregătește prezentările video direct în CRM.',contentHtml:`
     <section id="vs-embedded" aria-label="VALMEX Video Studio">
       <div id="nav" aria-label="Instrumente Video Studio"></div>
+      <div id="space" class="vs-storage-indicator" aria-live="polite">Stocare locală</div>
       <main id="view" tabindex="-1"><div class="stage-empty">Se încarcă instrumentele Video Studio…</div></main>
       <input type="file" id="imp" multiple accept=".zip,.html,.htm,.xhtml,.css,.js,.json,image/*,.svg,video/*,audio/*" hidden>
       <input type="file" id="med" multiple accept="image/*,.svg,video/*,audio/*,.mp3,.wav" hidden>
