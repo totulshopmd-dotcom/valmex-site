@@ -221,6 +221,9 @@ header.top{display:none!important;}
 .offer-refusal-dialog:before{content:"";height:4px;flex:none;background:linear-gradient(90deg,#e30613 0%,#e30613 28%,#303744 28%,#303744 100%)}
 @keyframes offerRefusalIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 .offer-refusal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid #edf0f3}
+.offer-refusal-form{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+.offer-refusal-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.offer-refusal-footer{flex:none;position:relative;z-index:1;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -5px 16px rgba(24,32,45,.035)}
 .offer-refusal-kicker{font-size:10px;font-weight:850;letter-spacing:.1em;color:#b42330}
 .offer-refusal-title{margin:5px 0 0;font-size:19px;font-weight:850;letter-spacing:-.35px;color:#202938}
 .offer-refusal-subtitle{margin-top:4px;font-size:11px;color:#778291}
