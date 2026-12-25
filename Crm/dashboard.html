@@ -1440,7 +1440,7 @@ async function loadTodayItems(){
   const reminderDates=activeReminders.map(r=>new Date(r.due_at)).filter(d=>!Number.isNaN(d.getTime()));
   const deadlineDates=[...activeTaskDates,...reminderDates];
   const overdueCount=deadlineDates.filter(d=>d<now).length;
-  const todayCount=deadlineDates.filter(d=>d>=today&&d<tomorrow).length;
+  const todayCount=deadlineDates.filter(d=>d>=now&&d<tomorrow).length;
   const nextCount=deadlineDates.filter(d=>d>=tomorrow&&d<limit).length;
   const summary='<div class="today-summary">'+
    '<div class="today-summary-item is-overdue"><span>Întârziate</span><b>'+overdueCount+'</b></div>'+
