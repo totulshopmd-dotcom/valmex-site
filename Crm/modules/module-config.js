@@ -33,14 +33,14 @@
   'garantii':{id:'warranties',title:'Garanții',group:'SERVICE',description:'Registrul garanțiilor și obligațiilor după finalizarea lucrărilor.',sections:[{title:'Garanții active',description:'Garanții asociate proiectelor finalizate.'},{title:'Termene și notificări',description:'Urmărirea termenelor și a obligațiilor.'},{title:'Istoric',description:'Evenimente și documente de garanție.'}]},
   'interventii':{id:'interventions',title:'Intervenții',group:'SERVICE',description:'Gestionarea solicitărilor de intervenție și service.',sections:[{title:'Solicitări noi',description:'Cereri de intervenție asociate clienților.'},{title:'Programare',description:'Responsabili, date și starea intervenției.'},{title:'Istoric intervenții',description:'Lucrări efectuate și documente.'}]},
   'rapoarte':{id:'reports',title:'Rapoarte și analiză',group:'MANAGEMENT',description:'Imagine de ansamblu asupra activității comerciale și operaționale.',sections:[{title:'Activitate comercială',description:'Solicitări, oferte și proiecte.'},{title:'Operațiuni',description:'Sarcini, pontaj și progresul lucrărilor.'},{title:'Financiar',description:'Indicatori financiari în limitele permisiunilor.'}]},
-  'video-studio':{id:'video-studio',title:'Video Studio',group:'MARKETING',description:'Importă, organizează, previzualizează și pregătește prezentările video direct în CRM.',contentHtml:\`
+  'video-studio':{id:'video-studio',title:'Video Studio',group:'MARKETING',description:'Importă, organizează, previzualizează și pregătește prezentările video direct în CRM.',contentHtml:`
     <section id="vs-embedded" aria-label="VALMEX Video Studio">
       <div id="nav" aria-label="Instrumente Video Studio"></div>
       <main id="view" tabindex="-1"><div class="stage-empty">Se încarcă instrumentele Video Studio…</div></main>
       <input type="file" id="imp" multiple accept=".zip,.html,.htm,.xhtml,.css,.js,.json,image/*,.svg,video/*,audio/*" hidden>
       <input type="file" id="med" multiple accept="image/*,.svg,video/*,audio/*,.mp3,.wav" hidden>
     </section>
-  \`},
+  `},
   'setari':{id:'settings',title:'Configurări',group:'ADMINISTRARE',description:'Configurările generale ale platformei VALMEX.',sections:[{title:'Configurări generale',description:'Preferințe comune ale aplicației.'},{title:'Utilizatori și acces',description:'Legături către administrarea conturilor și permisiunilor.'},{title:'Integrări',description:'Starea conexiunilor externe, fără afișarea secretelor.'}]},
   'audit':{id:'audit',title:'Jurnal de audit',group:'ADMINISTRARE',description:'Trasabilitatea operațiunilor importante din platformă.',sections:[{title:'Acțiuni recente',description:'Cine, ce și când a modificat.'},{title:'Evenimente de securitate',description:'Autentificări și schimbări de acces.'},{title:'Export audit',description:'Export controlat în funcție de permisiuni.'}]}
  };
