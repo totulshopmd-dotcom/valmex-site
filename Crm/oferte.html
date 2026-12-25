@@ -256,6 +256,17 @@ header.top{display:none!important;}
 .offer-refusal-history-item strong{color:#344054}
 .offer-refusal-error{min-height:17px;margin-top:8px;color:#b42330;font-size:11px}
 .offer-refusal-footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid #edf0f3;background:#fafbfc}
+.offer-refusal-footer .offer-refusal-remove{margin-right:auto;border-color:#f0c6cb;background:#fff7f7;color:#b42330}
+.offer-refusal-footer .offer-refusal-remove:hover:not(:disabled){border-color:#d92d3a;background:#fff0f1;color:#9f1c28}
+.offer-refusal-restore-choice{margin:0 0 14px;padding:14px;border:1px solid #f0c6cb;border-radius:11px;background:#fffafa}
+.offer-refusal-restore-title{font-size:13px;font-weight:850;color:#344054}
+.offer-refusal-restore-choice p{margin:6px 0 12px;color:#667085;font-size:11px;line-height:1.5}
+.offer-refusal-restore-choice label{display:block;margin-bottom:6px;color:#344054;font-size:11px;font-weight:800}
+.offer-refusal-restore-choice select{width:100%;min-height:40px;padding:0 10px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:#344054}
+.offer-refusal-restore-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.offer-refusal-restore-actions button{min-height:36px;padding:0 12px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:#344054;font-size:11px;font-weight:800}
+.offer-refusal-restore-actions [data-restore-confirm]{border-color:#e30613;background:#e30613;color:#fff}
+
 .offer-refusal-footer button{min-height:42px;padding:0 15px;border:1px solid #e1e5eb;border-radius:9px;background:#fff;color:#344054;font-size:12px;font-weight:800;cursor:pointer}
 .offer-refusal-footer .offer-refusal-submit{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:190px;min-height:46px;padding:0 20px;border:1px solid #e30613!important;border-radius:10px;background:#e30613!important;color:#fff!important;font-size:13px;font-weight:800;letter-spacing:.1px;line-height:1;box-shadow:0 3px 8px rgba(227,6,19,.18);transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
 .offer-refusal-footer .offer-refusal-submit:hover:not(:disabled){background:#c9000b!important;border-color:#c9000b!important;color:#fff!important;box-shadow:0 5px 13px rgba(227,6,19,.23)}
@@ -524,6 +535,10 @@ function refusalDate(value){
  const d=new Date(value||Date.now());
  return Number.isNaN(d.getTime())?"Dată indisponibilă":d.toLocaleString("ro-MD",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
 }
+function offerRefusalIsCancelled(refusal){
+ const history=Array.isArray(refusal?.history)?refusal.history:[];
+ return history.length>0&&history[history.length-1].action==="cancelled";
+}
 function refusalSafeFileName(name){
  return String(name||"atasament").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(-100)||"atasament";
 }
@@ -563,7 +578,7 @@ async function openOfferRefusal(q,existing){
     '<div class="offer-refusal-field"><label>Fotografii și documente justificative</label><div class="offer-refusal-attachments"><input class="offer-refusal-file-input" type="file" id="offerRefusalFiles" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple><label class="offer-refusal-upload" for="offerRefusalFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Adaugă fotografii sau documente</label><small>JPG, PNG sau PDF · maximum 10 MB per fișier · poți atașa mai multe fișiere.</small><div class="offer-refusal-file-list" data-refusal-files></div></div></div>'+
     '<div class="offer-refusal-history" data-refusal-history hidden><h3>Istoricul înregistrării</h3><div class="offer-refusal-history-list" data-refusal-history-list></div></div>'+
     '<div class="offer-refusal-error" role="status" aria-live="polite"></div>'+
-   '</div><footer class="offer-refusal-footer"><button type="button" data-refusal-cancel>Înapoi</button><button type="submit" class="offer-refusal-submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>'+(q.status==="refuzata"?"Salvează corectările":refusal?"Continuă înregistrarea":"Confirmă refuzul")+'</span></button></footer></form>'+
+   '</div><footer class="offer-refusal-footer">'+(q.status==="refuzata"&&refusal?'<button type="button" class="offer-refusal-remove" data-refusal-remove>Elimină refuzul</button>':'')+'<button type="button" data-refusal-cancel>Înapoi</button><button type="submit" class="offer-refusal-submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>'+(q.status==="refuzata"?"Salvează corectările":refusal?"Continuă înregistrarea":"Confirmă refuzul")+'</span></button></footer></form>'+
   '</section>';
  document.body.appendChild(overlay);
  const close=()=>overlay.remove();
@@ -571,6 +586,43 @@ async function openOfferRefusal(q,existing){
  overlay.querySelector("[data-refusal-cancel]").addEventListener("click",close);
  overlay.addEventListener("click",event=>{if(event.target===overlay)close()});
  const form=overlay.querySelector(".offer-refusal-form"),reason=overlay.querySelector("#offerRefusalReason"),explanation=overlay.querySelector("#offerRefusalExplanation"),input=overlay.querySelector("#offerRefusalFiles"),fileList=overlay.querySelector("[data-refusal-files]"),errorBox=overlay.querySelector(".offer-refusal-error"),submit=overlay.querySelector(".offer-refusal-submit");
+ const removeRefusalButton=overlay.querySelector("[data-refusal-remove]");
+ if(removeRefusalButton)removeRefusalButton.addEventListener("click",async()=>{
+  const historyBefore=Array.isArray(refusal?.history)?refusal.history:[];
+  const createdEvent=historyBefore.find(item=>item.action==="created");
+  let restoreStatus=refusal?.previous_status||createdEvent?.previous_status;
+  if(!["ciorna","trimisa"].includes(restoreStatus)){
+   const chooser=document.createElement("div");chooser.className="offer-refusal-restore-choice";
+   chooser.innerHTML='<div class="offer-refusal-restore-title">Statutul anterior nu este disponibil</div><p>Alege statutul în care trebuie să revină oferta. Refuzul și documentele vor rămâne în istoricul arhivat.</p><label for="offerRefusalRestoreStatus">Restabilește oferta ca</label><select id="offerRefusalRestoreStatus"><option value="">Selectează statutul</option><option value="ciorna">Ciornă</option><option value="trimisa">Trimisă</option></select><div class="offer-refusal-restore-actions"><button type="button" data-restore-cancel>Anulează</button><button type="button" data-restore-confirm>Continuă</button></div>';
+   overlay.querySelector(".offer-refusal-body").prepend(chooser);
+   restoreStatus=await new Promise(resolve=>{
+    chooser.querySelector("[data-restore-cancel]").addEventListener("click",()=>{chooser.remove();resolve(null)});
+    chooser.querySelector("[data-restore-confirm]").addEventListener("click",()=>{const value=chooser.querySelector("select").value;if(!value){chooser.querySelector("select").focus();return;}chooser.remove();resolve(value)});
+   });
+   if(!restoreStatus)return;
+  }
+  const confirmed=await showOfferConfirm("Elimină refuzul","Oferta "+(q.quotation_code||"")+" va reveni la statutul „"+(restoreStatus==="ciorna"?"Ciornă":"Trimisă")+"”. Motivul și documentele refuzului vor rămâne păstrate în istoricul arhivat. Continui?","Elimină refuzul");
+  if(!confirmed)return;
+  removeRefusalButton.disabled=true;removeRefusalButton.textContent="Se actualizează…";errorBox.textContent="";
+  const now=new Date().toISOString(),nextHistory=historyBefore.concat([{action:"cancelled",at:now,by:profile.id,actor_name:profile.full_name||profile.name||"Utilizator CRM",previous_status:restoreStatus}]);
+  const oldConfirmed=!!refusal.is_confirmed,oldUpdatedAt=refusal.updated_at,oldUpdatedBy=refusal.updated_by;
+  try{
+   const {data:saved,error:saveError}=await db.from("quotation_refusals").update({is_confirmed:false,updated_at:now,updated_by:profile.id,history:nextHistory}).eq("id",refusal.id).eq("quotation_id",q.id).select("id,quotation_id,reason,explanation,attachments,refused_at,refused_by,updated_at,updated_by,history,is_confirmed").single();
+   if(saveError)throw saveError;
+   const {data:updated,error:updateError}=await db.from("quotations").update({status:restoreStatus,updated_at:now}).eq("id",q.id).eq("status","refuzata").select("id").maybeSingle();
+   if(updateError||!updated){
+    const rollback=await db.from("quotation_refusals").update({is_confirmed:oldConfirmed,updated_at:oldUpdatedAt,updated_by:oldUpdatedBy,history:historyBefore}).eq("id",refusal.id);
+    if(rollback.error)console.warn("Nu s-a putut restabili marcajul refuzului după eșecul schimbării statutului:",rollback.error);
+    throw updateError||new Error("Statutul ofertei s-a schimbat între timp. Reîncarcă registrul și încearcă din nou.");
+   }
+   q.status=restoreStatus;q.refusal=saved;refusalByQuote.set(q.id,saved);
+   const statusFilter=document.getElementById("status");if(statusFilter?.value==="refuzata")statusFilter.value=restoreStatus;
+   close();render();
+  }catch(error){
+   errorBox.textContent="Refuzul nu a putut fi eliminat: "+(error.message||String(error));
+   removeRefusalButton.disabled=false;removeRefusalButton.textContent="Elimină refuzul";
+  }
+ });
  reason.value=refusal?.reason||"neprecizat";
  explanation.value=refusal?.explanation||"";
  let pickedFiles=[];
@@ -632,7 +684,7 @@ async function openOfferRefusal(q,existing){
    }
    const nextAttachments=remaining.concat(newAttachments);
    const eventEntry={
-    action:refusal?"updated":"created",at:now,by:profile.id,
+    action:refusal&&!offerRefusalIsCancelled(refusal)?"updated":"created",at:now,by:profile.id,previous_status:refusal?undefined:q.status,
     actor_name:profile.full_name||profile.name||"Utilizator CRM",
     reason:selectedReason,explanation:detail,
     attachments:nextAttachments.map(x=>({name:x.name,mime:x.mime,size:x.size}))
@@ -641,7 +693,7 @@ async function openOfferRefusal(q,existing){
    const row={
     quotation_id:q.id,reason:selectedReason,explanation:detail,attachments:nextAttachments,
     updated_at:now,updated_by:profile.id,history:nextHistory,
-    refused_at:refusal?.refused_at||now,refused_by:refusal?.refused_by||profile.id,
+    refused_at:!refusal||offerRefusalIsCancelled(refusal)?now:(refusal?.refused_at||now),refused_by:!refusal||offerRefusalIsCancelled(refusal)?profile.id:(refusal?.refused_by||profile.id),
     is_confirmed:q.status==="refuzata"?true:false
    };
    let saved;
@@ -711,7 +763,7 @@ function render(){
  if(q.status==='refuzata'){
   const decisions=document.createElement('div');decisions.className='offer-decision-actions';
   const refusalButton=document.createElement('button');refusalButton.type='button';refusalButton.className='offer-decision-button offer-decision-refuse';refusalButton.dataset.offerAction='refusal-history';refusalButton.dataset.id=q.id;refusalButton.textContent=q.refusal?'Vezi detaliile refuzului':'Detalii refuz indisponibile';refusalButton.disabled=!q.refusal;decisions.appendChild(refusalButton);if(q.refusal){const editRefusal=document.createElement('button');editRefusal.type='button';editRefusal.className='offer-decision-button offer-decision-refuse';editRefusal.dataset.offerAction='refusal-edit';editRefusal.dataset.id=q.id;editRefusal.textContent='Editează refuzul';decisions.appendChild(editRefusal)}bar.after(decisions);
- }else if(q.refusal&&!q.refusal.is_confirmed){
+ }else if(q.refusal&&!q.refusal.is_confirmed&&!offerRefusalIsCancelled(q.refusal)){
   const decisions=document.createElement('div');decisions.className='offer-decision-actions';
   const resume=document.createElement('button');resume.type='button';resume.className='offer-decision-button offer-decision-refuse';resume.dataset.offerAction='refuse';resume.dataset.id=q.id;resume.textContent='Continuă înregistrarea refuzului';decisions.appendChild(resume);bar.after(decisions);
  }else if(['ciorna','trimisa'].includes(String(q.status||''))){
