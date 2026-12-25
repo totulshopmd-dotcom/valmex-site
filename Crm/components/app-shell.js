@@ -1,5 +1,16 @@
 (function (w, d) {
   'use strict';
+  // Shared close-button hover motion; loaded once and isolated from modal logic.
+  (function ensureCloseMotion(){
+    if(d.querySelector('script[data-vmx-close-motion]'))return;
+    const current=d.currentScript&&d.currentScript.src;
+    const base=current?new URL('.',current).href:new URL('components/',d.baseURI).href;
+    const script=d.createElement('script');
+    script.src=base+'modal-close-motion.js?v=20261225-unified-x1';
+    script.dataset.vmxCloseMotion='1';
+    script.defer=true;
+    d.head.appendChild(script);
+  })();
   const style = `
   :root{--vm-red:#e30613;--vm-ink:#171717;--vm-muted:#747474;--vm-line:#e8e8e8;--vm-bg:#f4f5f7;--vm-white:#fff}
   *{box-sizing:border-box}body{margin:0;background:var(--vm-bg);color:#202020;font:14px Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
