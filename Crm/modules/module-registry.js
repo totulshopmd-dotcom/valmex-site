@@ -30,7 +30,7 @@
     // MARKETING
     { id:'auto-tracker', title:'Auto Lead Tracker', href:'auto-lead-tracker.html', group:'Marketing', desc:'Segmentare și remarketing Web Push.' },
     { id:'native-push', title:'Notificări website', href:'native-push-admin.html', group:'Marketing', desc:'Expedierea manuală a notificărilor către abonații website-ului.' },
-    { id:'video-studio', title:'Video Studio', href:'video-studio.html', group:'Marketing', desc:'Import și pregătire proiecte video VALMEX.' },
+    { id:'video-studio', title:'Video Studio', href:'video-studio.html?v=20261226-embedded2', group:'Marketing', desc:'Import și pregătire proiecte video VALMEX.' },
 
     // MANAGEMENT
     { id:'finance', title:'Financiar', href:'financiar.html', group:'Management', desc:'Încasări, costuri și rezultate.' },
