@@ -2,7 +2,7 @@
 <html lang="ro"><head>
 <link rel="stylesheet" href="components/operational-ui.css?v=20261222-refresh3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171717"><title>VALMEX CRM – Oferte</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="services/supabase.js"></script><script src="services/auth.js"></script><script src="services/permissions.js?v=20261202-permissions-fix"></script><script src="components/reminders.js?v=20261220-unified-context-reminders"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#222;font:14px Arial,sans-serif}.top{background:#171717;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.brand{font-weight:900;font-size:20px}.brand span{color:#e30613}.top button,.btn{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:700}.top button{background:#ffffff12;color:#fff;border:1px solid #ffffff25}.top button:hover{background:#e30613;border-color:#e30613}.wrap{max-width:1200px;margin:auto;padding:24px}.head h1{margin:0 0 5px}.head p{color:#777;margin:0 0 18px}.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.tools input,.tools select{padding:11px;border:1px solid #ddd;border-radius:8px;background:#fff;flex:1;min-width:180px}.list{display:grid;gap:12px}.quote{background:white;border:1px solid #e6e6e6;border-radius:12px;padding:16px}.quote-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.code{font-weight:800}.status{padding:5px 9px;border-radius:20px;background:#eee;font-size:11px}.meta{color:#777;font-size:12px;margin-top:8px}.total{font-size:20px;font-weight:800;margin-top:12px}.items{margin-top:12px;border-top:1px solid #eee;padding-top:10px;font-size:12px;color:#555}.empty{padding:30px;text-align:center;background:white;border-radius:12px;color:#666}.err{color:#b00}.btn{background:#e30613;color:#fff}.foot{color:#777;font-size:12px;margin-top:16px}@media(max-width:600px){.wrap{padding:14px}.quote{padding:14px}}
@@ -194,7 +194,7 @@ header.top{display:none!important;}
 }
 </style>
 
-<script src="services/pdf-brand.js?v=20261221-pages8"></script><script src="components/document-center.js?v=20261221-visual-presentation1"></script>
+<script defer src="services/pdf-brand.js?v=20261221-pages8"></script><script defer src="components/document-center.js?v=20261221-visual-presentation1"></script>
 <style>#offerDocumentCenter{position:fixed;inset:0;z-index:1200;background:#11182799;padding:10px;display:flex}#offerDocumentCenter[hidden]{display:none!important}#offerDocumentCenter .od-shell{width:100%;height:100%;min-height:0;background:#f4f5f7;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}#offerDocumentCenter .od-bar{height:42px;flex:0 0 42px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700}#offerDocumentCenter button{border:1px solid #ffffff44;background:#ffffff12;color:#fff;border-radius:7px;padding:6px 12px}#offerDocumentHost{display:block;flex:1;min-height:0;overflow:hidden}@media(max-width:600px){#offerDocumentCenter{padding:0}#offerDocumentCenter .od-shell{border-radius:0}}</style>
 <style id="offer-refusal-workflow-style">
 /* Refusal decision: separate from the existing construction-stage menu. */
@@ -299,7 +299,7 @@ header.top{display:none!important;}
 .offer-priority-toast{position:fixed;left:50%;bottom:24px;z-index:2147483647;max-width:min(520px,calc(100vw - 32px));padding:13px 18px;border:1px solid #f0d4a0;border-radius:12px;background:#fffaf0;color:#805500;box-shadow:0 12px 32px rgba(20,28,40,.18);font:600 13px/1.45 Arial,sans-serif;text-align:center;opacity:0;transform:translate(-50%,12px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}.offer-priority-toast.is-visible{opacity:1;transform:translate(-50%,0)}@media(prefers-reduced-motion:reduce){.offer-priority-toast{transition:none}}
 @media(max-width:600px){.offer-star-button{width:40px;height:40px;min-width:40px;border-radius:10px}}
 </style></head><body><div id="app"><div class="wrap">Se încarcă registrul...</div></div>
-<script src="client-match.js?v=20261221-client-match1"></script>
+<script defer src="client-match.js?v=20261221-client-match1"></script>
 <script>
 (async()=>{const root=document.getElementById('app');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=v=>Number(v||0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
 try{const ctx=await Promise.race([VALMEX_AUTH.requireSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Verificarea sesiunii durează prea mult. Verifică conexiunea și reîncarcă modulul.')),20000))]);if(!ctx){root.innerHTML='<div class="wrap err" style="padding:28px"><strong>Sesiunea CRM nu este disponibilă.</strong><p>Închide modulul Oferte, autentifică-te din nou în CRM și redeschide registrul.</p><button type="button" id="retryOffersSession" class="btn vmx-refresh-button" aria-label="Actualizează registrul de oferte"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div>';document.getElementById('retryOffersSession')?.addEventListener('click',()=>location.reload());return;}const {profile}=ctx;if(!VALMEX_PERMISSIONS.canSeeModule('quotations',profile)){root.innerHTML='<div class="wrap">Acces restricționat.</div>';return}
@@ -321,16 +321,12 @@ function closeOfferDocumentCenter(){
  window.__VALMEX_OFFER_DOCUMENT_CENTER=null;host.replaceChildren();overlay.hidden=true;
 }
 
-const isAdmin=String(profile.role||'').toLowerCase()==='administrator';
-let canInternalCosts=isAdmin,canLiveCalculator=isAdmin,canManualOfferPdf=isAdmin,canStarOffers=isAdmin;
-if(!isAdmin){
- const {data:permissionRows,error:permissionError}=await db.from('employee_permissions').select('permission_key').eq('employee_id',profile.id).eq('granted',true);
- if(permissionError)throw new Error('Permisiunile CRM nu au putut fi verificate.');
- canInternalCosts=(permissionRows||[]).some(x=>x.permission_key==='quotes.internal_costs');
- canLiveCalculator=(permissionRows||[]).some(x=>x.permission_key==='calculator.access');
- canManualOfferPdf=(permissionRows||[]).some(x=>x.permission_key==='quotes.pdf_client');
- canStarOffers=(permissionRows||[]).some(x=>x.permission_key==='quotes.create');
-}
+const isAdmin=['admin','administrator'].includes(String(profile.role||'').toLowerCase());
+const offerPermissionSet=profile.permissions instanceof Set?profile.permissions:new Set(Array.isArray(profile.permissions)?profile.permissions:[]);
+let canInternalCosts=isAdmin||offerPermissionSet.has('quotes.internal_costs');
+let canLiveCalculator=isAdmin||offerPermissionSet.has('calculator.access');
+let canManualOfferPdf=isAdmin||offerPermissionSet.has('quotes.pdf_client');
+let canStarOffers=isAdmin||offerPermissionSet.has('quotes.create');
 if(window.VALMEX_REMINDERS)window.VALMEX_REMINDERS.init({db,userId:profile.id});
 const CHAT_API='https://qejnbbzhpvfjeqzwotwt.supabase.co/functions/v1/valmex-chat-api',CHAT_KEY='sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov';
 async function loadChatIntakes(){
