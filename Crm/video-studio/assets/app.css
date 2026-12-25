@@ -53,3 +53,23 @@ footer{color:#686870;font-size:9px;padding:20px 2px 0}
 .preview-layout{grid-template-columns:1fr}.stage{min-height:360px;height:58vh}.side-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.side-panel .panel:first-child{grid-column:1/-1}.form-grid{grid-template-columns:1fr}
 }
 @media(max-width:430px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.side-panel{grid-template-columns:1fr}.side-panel .panel:first-child{grid-column:auto}.toolbar .search{max-width:none;flex-basis:100%}.btn{font-size:10px}}
+
+/* CRM EMBEDDED MODE — Video Studio folosește cadrul existent VALMEX CRM */
+body:has(#vs-embedded){display:block;min-height:0;background:transparent;color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+#vs-embedded{display:block;width:100%;min-width:0;padding:17px;border:1px solid #29292e;border-radius:13px;background:#0b0b0d;color:#f4f4f5;overflow:hidden}
+#vs-embedded #nav{display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:54px;position:relative;top:auto;overflow:visible;padding:0 0 13px;margin:0 0 17px;border:0;border-bottom:1px solid #29292e;background:transparent}
+#vs-embedded .vs-nav-label{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#777;white-space:nowrap}
+#vs-embedded .vs-nav-items{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#vs-embedded #nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:36px;padding:7px 11px;border:1px solid #303036;border-radius:8px;background:#171719;color:#c9c9cf;font-size:11px;font-weight:650}
+#vs-embedded #nav button svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#999}
+#vs-embedded #nav button:hover,#vs-embedded #nav button.on{border-color:#7d252b;background:#261417;color:#fff}
+#vs-embedded #nav button.on svg{color:#e30613}
+#vs-embedded .vs-nav-tools{margin-left:auto}
+#vs-embedded #view{display:block;width:100%;min-width:0;min-height:300px;height:auto;max-height:none;overflow:visible;padding:0;background:transparent;color:#f4f4f5}
+#vs-embedded #view .page-head h1,#vs-embedded #view .section-head h2{color:#f4f4f5}
+#vs-embedded #view footer{display:block;margin-top:18px;padding-top:12px;border-top:1px solid #29292e;color:#777;font-size:10px}
+#vs-embedded .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#vs-embedded .preview-layout{grid-template-columns:minmax(0,1fr) 280px}
+#vs-embedded .stage{min-height:340px}
+@media(max-width:900px){#vs-embedded{padding:13px}#vs-embedded .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#vs-embedded .preview-layout{grid-template-columns:1fr}}
+@media(max-width:560px){#vs-embedded{padding:10px;border-radius:10px}#vs-embedded #nav{align-items:flex-start;flex-wrap:wrap;gap:8px}#vs-embedded .vs-nav-label{width:100%}#vs-embedded .vs-nav-items{width:100%}#vs-embedded .vs-nav-tools{margin-left:0}#vs-embedded #nav button{min-height:34px;padding:7px 9px;font-size:10px}#vs-embedded .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#vs-embedded .page-head{flex-direction:column}#vs-embedded .preview-layout{grid-template-columns:1fr}#vs-embedded .stage{min-height:260px;height:48vh}}
