@@ -395,9 +395,8 @@ async function loadTaskCommentCounts(){
  taskCommentCounts=new Map();
  const ids=tasks.map(t=>t.id);if(!ids.length)return;
  try{
-  const {data,error}=await withTimeout(db.from("task_comments").select("id,task_id").in("task_id",ids),"Încărcarea numărului de comentarii",10000);
-  if(error)throw error;
-  (data||[]).forEach(row=>taskCommentCounts.set(row.task_id,(taskCommentCounts.get(row.task_id)||0)+1));
+  const data=await withTimeout(pages("task_comments","id,task_id",[["in",["task_id",ids]]]),"Încărcarea numărului de comentarii",10000);
+  data.forEach(row=>taskCommentCounts.set(row.task_id,(taskCommentCounts.get(row.task_id)||0)+1));
  }catch(error){console.warn("Numărul comentariilor nu a putut fi încărcat:",error);}
 }
 function renderTaskList(list){
@@ -579,9 +578,16 @@ async function openTaskComments(task){
   const feedback=form?.querySelector(".task-comment-feedback");
   try{
    const paths=(Array.isArray(comment.attachments)?comment.attachments:[]).map(x=>x.path).filter(Boolean);
-   if(paths.length){const {error}=await db.storage.from("valmex-task-comments").remove(paths);if(error)throw error}
+   let attachmentsRemoved=false;
+   if(paths.length){const {error}=await db.storage.from("valmex-task-comments").remove(paths);if(error)throw error;attachmentsRemoved=true;}
    const {error}=await db.from("task_comments").delete().eq("id",comment.id);
-   if(error)throw error;
+   if(error){
+    if(attachmentsRemoved){
+     const {error:metadataError}=await db.from("task_comments").update({attachments:[],updated_at:new Date().toISOString()}).eq("id",comment.id);
+     if(metadataError)console.warn("Atașamentele eliminate nu au putut fi scoase din metadatele comentariului:",metadataError);
+    }
+    throw error;
+   }
    await loadComments();await loadTaskCommentCounts();render();
   }catch(error){if(feedback)feedback.textContent="Comentariul nu a putut fi șters: "+(error.message||String(error))}
  }
@@ -629,7 +635,7 @@ async function removeTask(id){
  if(!manager)return;
  if(!confirm("Ștergi definitiv această sarcină, comentariile și atașamentele asociate? Acțiunea nu poate fi anulată."))return;
  try{
-  const {data:commentRows,error:commentsError}=await db.from("task_comments").select("attachments").eq("task_id",id);
+  const {data:commentRows,error:commentsError}=await db.from("task_comments").select("id,attachments").eq("task_id",id);
   if(commentsError)throw new Error("Comentariile nu au putut fi verificate. Sarcina nu a fost ștearsă: "+commentsError.message);
   const paths=[...new Set((commentRows||[]).flatMap(row=>(Array.isArray(row.attachments)?row.attachments:[]).map(file=>file.path).filter(Boolean)))];
   if(paths.length){
@@ -637,7 +643,13 @@ async function removeTask(id){
    if(storageError)throw new Error("Atașamentele nu au putut fi eliminate. Sarcina nu a fost ștearsă: "+storageError.message);
   }
   const {error}=await db.from("tasks").delete().eq("id",id);
-  if(error)throw error;
+  if(error){
+   if(paths.length&&commentRows?.length){
+    const {error:metadataError}=await db.from("task_comments").update({attachments:[],updated_at:new Date().toISOString()}).in("id",commentRows.map(row=>row.id));
+    if(metadataError)console.warn("Atașamentele eliminate nu au putut fi curățate din comentariile sarcinii:",metadataError);
+   }
+   throw error;
+  }
   msg("Sarcina, comentariile și atașamentele asociate au fost șterse definitiv.");
   await init();
  }catch(error){msg("Ștergere eșuată: "+(error.message||String(error)));}
