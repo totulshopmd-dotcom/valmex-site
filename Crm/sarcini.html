@@ -465,7 +465,7 @@ function renderCalendar(taskList,reminderList){
    const typeClass=event.kind==="reminder"?"calendar-event-type--reminder":"";
    const detail=[event.context,event.kind==="task"?(prior[event.priority]||event.priority||"Prioritate nespecificată"):(event.message||"")].filter(Boolean).join(" · ");
    const action=event.kind==="task"?
-    ((canEditTask(event.task))?'<button type="button" data-calendar-task="'+esc(event.id)+'">Deschide sarcina</button>':"")+
+    '<button type="button" data-calendar-task="'+esc(event.id)+'">Detalii sarcină</button>'+
     reminderButton({entity_type:"task",entity_id:event.task.id,source_type:"task",client_id:event.task.client_id,project_id:event.task.project_id,assigned_to:event.task.assigned_to,title:event.task.title}):
     '<button type="button" data-calendar-reminder="'+esc(event.id)+'">Deschide reamintirea</button>';
    return '<article class="calendar-event-card"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+typeLabel+'</span><time class="calendar-event-time">'+time+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail)+'</div>'+(action?'<div class="calendar-event-actions">'+action+'</div>':"")+'</article>';
@@ -500,7 +500,7 @@ $("calendarToday").addEventListener("click",()=>{selectedCalendarDate=new Date()
 $("calendarPrev").addEventListener("click",()=>{selectedCalendarDate=calendarMode==="month"?new Date(selectedCalendarDate.getFullYear(),selectedCalendarDate.getMonth()-1,1):addCalendarDays(selectedCalendarDate,-7);renderCalendar(filteredTasks(),visibleReminders())});
 $("calendarNext").addEventListener("click",()=>{selectedCalendarDate=calendarMode==="month"?new Date(selectedCalendarDate.getFullYear(),selectedCalendarDate.getMonth()+1,1):addCalendarDays(selectedCalendarDate,7);renderCalendar(filteredTasks(),visibleReminders())});
 $("calendarGrid").addEventListener("click",event=>{const day=event.target.closest("[data-calendar-date]");if(!day)return;selectedCalendarDate=parseDateKey(day.dataset.calendarDate);renderCalendar(filteredTasks(),visibleReminders())});
-$("calendarAgendaList").addEventListener("click",event=>{const taskBtn=event.target.closest("[data-calendar-task]"),reminderBtn=event.target.closest("[data-calendar-reminder]");if(taskBtn){const task=tasks.find(t=>t.id===taskBtn.dataset.calendarTask);if(task)openTask(task)}else if(reminderBtn)openReminder(reminderBtn.dataset.calendarReminder)});
+$("calendarAgendaList").addEventListener("click",event=>{const taskBtn=event.target.closest("[data-calendar-task]"),reminderBtn=event.target.closest("[data-calendar-reminder]");if(taskBtn){const task=tasks.find(t=>t.id===taskBtn.dataset.calendarTask);if(task)openTaskDetails(task)}else if(reminderBtn)openReminder(reminderBtn.dataset.calendarReminder)});
 function canCommentTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id||task.created_by===user?.id)}
 function taskProjectLabel(task){
  const project=projects.find(x=>x.id===task.project_id),client=clients.find(x=>x.id===task.client_id);
