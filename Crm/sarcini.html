@@ -190,7 +190,7 @@ clients=await pages("clients","id,client_code,first_name,last_name,locality,dele
 const activeClientIds=new Set(clients.map(c=>c.id));
 const activeProjectIds=new Set(projects.filter(p=>!p.deleted_at&&activeClientIds.has(p.client_id)).map(p=>p.id));
 $("assigned").innerHTML='<option value="">Neatribuit</option>'+profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name)+'</option>').join("");
-$("project").innerHTML='<option value="">Sarcină fără proiect</option>'+projects.filter(p=>!p.deleted_at).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
+$("project").innerHTML='<option value="">Sarcină fără proiect</option>'+projects.filter(p=>activeProjectIds.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
 tasks=await pages("tasks","id,project_id,client_id,title,description,assigned_to,created_by,due_at,priority,status,created_at");
 tasks=tasks.filter(t=>t.project_id?activeProjectIds.has(t.project_id):t.client_id?activeClientIds.has(t.client_id):true);
 reminders=[];quotes=[];
