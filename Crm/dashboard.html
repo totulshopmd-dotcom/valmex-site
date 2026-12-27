@@ -3362,12 +3362,18 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const specs=[[".mock-revenue-panel","revenue"],[".mock-clients-chart","clients"],[".mock-pipeline","pipeline"],[".mock-categories","categories"]];
  document.addEventListener("click",e=>{
   if(!root.contains(e.target))return;
-  const calendar=root.querySelector(".mock-calendar"),day=e.target.closest(".mock-cal-date");
-  if(day&&calendar&&calendar.contains(day)){
-   e.preventDefault();e.stopImmediatePropagation();const u=new URL(day.getAttribute("href")||"sarcini.html",location.href),k=u.searchParams.get("date")||W.dayKey(new Date()),p=k.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]);if(W.openCalendar)W.openCalendar(d);return;
-  }
-  if(calendar&&calendar.contains(e.target)&&!e.target.closest("a,button")){
-   e.preventDefault();e.stopImmediatePropagation();if(W.openCalendar)W.openCalendar(new Date());return;
+  const calendar=root.querySelector(".mock-calendar");
+  if(calendar&&calendar.contains(e.target)){
+   e.preventDefault();e.stopImmediatePropagation();
+   const day=e.target.closest(".mock-cal-date");
+   let dateKey=W.dayKey(new Date());
+   if(day){
+    try{const url=new URL(day.getAttribute("href")||"calendar.html",location.href);dateKey=url.searchParams.get("date")||dateKey;}catch{}
+   }
+   const href="calendar.html?view=calendar&full=1&date="+encodeURIComponent(dateKey);
+   if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function")window.VALMEX_OPEN_MODAL_MODULE(href,"Calendar VALMEX");
+   else location.href=href;
+   return;
   }
   for(const item of specs){const card=e.target.closest(item[0]);if(!card||!root.contains(card))continue;if(e.target.closest("a,button,input,select,textarea"))return;e.preventDefault();e.stopImmediatePropagation();const fn=W["open"+item[1][0].toUpperCase()+item[1].slice(1)];if(fn)fn();return;}
  },true);
