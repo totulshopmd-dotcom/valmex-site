@@ -325,7 +325,7 @@ async function init(){
     else if(targetTask)msg("Sarcina este vizibilă, dar contul are acces doar pentru citire.");
     else msg("Sarcina nu este disponibilă pentru acest cont.");
    }else if(["create","new"].includes(params.get("action"))){
-    if(canManageTasks){enableDashboardCreateOnly();openTask();setTimeout(()=>$("title").focus(),0)}
+    if(canManageTasks){enableDashboardCreateOnly();openTask();const requestedDate=params.get("date");if(requestedDate&&/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate))$("due").value=requestedDate+"T09:00";setTimeout(()=>$("title").focus(),0)}
     else msg("Contul are acces la vizualizarea sarcinilor, nu și la crearea lor.");
    }
   }
