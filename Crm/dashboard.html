@@ -1902,7 +1902,8 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const shortcuts=document.createElement("article");shortcuts.className="mock-card mock-shortcuts";shortcuts.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">ϟ</span><span><b>Acțiuni rapide</b><small>Acces direct la operațiunile CRM</small></span></div>';shortcuts.append(quick);bottomRow.append(shortcuts);
  root.append(bottomRow);
  const hiddenStore=document.createElement("div");hiddenStore.className="mock-hidden-store";hiddenStore.setAttribute("aria-hidden","true");
- [stats,monthly,analytics,deals,quotes,decision,q(".modules"),q("#trashSection"),q(".notice")].filter(Boolean).forEach(node=>{node.hidden=true;hiddenStore.append(node);});
+ const modulesSection=[...content.querySelectorAll(".section")].find(x=>x.querySelector(".modules"));
+ [stats,monthly,analytics,deals,quotes,decision,modulesSection,q("#trashSection"),q(".notice")].filter(Boolean).forEach(node=>{node.hidden=node!==analytics;hiddenStore.append(node);});
  root.append(hiddenStore);
  content.replaceChildren(root);
  content.classList.add("dashboard-full-mockup-active");
