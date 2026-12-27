@@ -315,6 +315,7 @@ body.calendar-full-mode .calendar-day-timeline .calendar-event-card{max-width:10
 body.calendar-full-mode .calendar-day-timeline .calendar-event-actions{margin-top:6px}
 body.calendar-full-mode .calendar-layout.is-day .calendar-main{width:100%}
 </style>
+<style id="valmex-calendar-offer-reminder-v1">.calendar-event-type--offer{background:#fff1e5!important;color:#a04a00!important}.calendar-day-event--offer{background:#fff1e5!important;color:#a04a00!important}</style>
 </head><body>
 <main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add" hidden>＋ Sarcină nouă</button></div>
 <div class="cards"><div class="card"><div class="muted">Toate vizibile</div><div class="num" id="countAll">0</div></div><div class="card"><div class="muted">De făcut</div><div class="num" id="countNew">0</div></div><div class="card"><div class="muted">În lucru</div><div class="num" id="countWork">0</div></div><div class="card"><div class="muted">Întârziate</div><div class="num" id="countLate">0</div></div><div class="card"><div class="muted">Fără termen</div><div class="num" id="countNoDeadline">0</div></div></div>
@@ -339,7 +340,7 @@ body.calendar-full-mode .calendar-layout.is-day .calendar-main{width:100%}
   <div class="calendar-filterbar">
    <label class="calendar-searchbox"><span aria-hidden="true">⌕</span><input type="search" id="calendarSearch" placeholder="Caută client, proiect sau activitate…"></label>
    <select id="calendarTypeFilter" aria-label="Tip activitate">
-    <option value="all">Toate activitățile</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="visit">Vizite / măsurări</option><option value="intervention">Intervenții</option><option value="milestone">Etape proiecte</option>
+    <option value="all">Toate activitățile</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="visit">Vizite / măsurări</option><option value="offer">Urmăriri oferte</option><option value="intervention">Intervenții</option><option value="milestone">Etape proiecte</option>
    </select>
    <select id="calendarAssigneeFilter" aria-label="Responsabil"><option value="all">Toți responsabilii</option></select>
    <button type="button" class="calendar-create-button" id="calendarAddTask">＋ Sarcină</button>
@@ -367,7 +368,7 @@ const URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",KEY="sb_publishable_xbF3ggF
 const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getItem(SK))location.replace("index.html");
 const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
+let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
 let activeView="list",calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
 let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
@@ -647,7 +648,8 @@ function calendarEvents(taskList,reminderList){
 }
 function calendarEventMatches(event){
  if(calendarTypeFilter==="visit"&&!((event.kind==="reminder"&&["client_visit","client_measurement","project_site"].includes(event.templateKey))||event.kind==="intervention"))return false;
- if(calendarTypeFilter!=="all"&&calendarTypeFilter!=="visit"&&event.kind!==calendarTypeFilter)return false;
+ if(calendarTypeFilter==="offer"&&!(event.kind==="reminder"&&["offer_followup","offer_decision","offer_clarify","offer_negotiation","offer_validity"].includes(event.templateKey)))return false;
+ if(calendarTypeFilter!=="all"&&calendarTypeFilter!=="visit"&&calendarTypeFilter!=="offer"&&event.kind!==calendarTypeFilter)return false;
  const owner=$("calendarAssigneeFilter")?.value||"all";
  if(owner!=="all"&&event.assignedTo!==owner)return false;
  const query=calendarSearch.trim().toLocaleLowerCase("ro");
@@ -655,12 +657,13 @@ function calendarEventMatches(event){
  return [event.title,event.message,event.context,event.status,event.priority,event.project?.project_code,event.project?.title,event.client?.first_name,event.client?.last_name].join(" ").toLocaleLowerCase("ro").includes(query);
 }
 function calendarReminderLabel(event){
- const labels={client_call:"Apel client",client_visit:"Vizită la obiect",client_measurement:"Măsurare",offer_followup:"Urmărire ofertă",offer_decision:"Decizie ofertă",offer_clarify:"Clarificare ofertă",project_site:"Verificare la obiect",project_deadline:"Termen proiect",project_materials:"Materiale proiect",project_client:"Informare client"};
+ const labels={client_call:"Apel client",client_visit:"Vizită la obiect",client_measurement:"Măsurare",offer_followup:"Urmărire ofertă",offer_decision:"Decizie ofertă",offer_clarify:"Clarificare ofertă",offer_negotiation:"Negociere ofertă",offer_validity:"Valabilitate ofertă",project_site:"Verificare la obiect",project_deadline:"Termen proiect",project_materials:"Materiale proiect",project_client:"Informare client"};
  return labels[event.templateKey]||"Reamintire";
 }
 function calendarReminderClass(event){
  if(["client_visit","client_measurement","project_site"].includes(event.templateKey))return "calendar-event-type--visit";
- if(["client_call","offer_followup","offer_decision","offer_clarify"].includes(event.templateKey))return "calendar-event-type--call";
+ if(["client_call"].includes(event.templateKey))return "calendar-event-type--call";
+ if(["offer_followup","offer_decision","offer_clarify","offer_negotiation","offer_validity"].includes(event.templateKey))return "calendar-event-type--offer";
  if(["project_deadline","project_materials","project_client"].includes(event.templateKey))return "calendar-event-type--project-reminder";
  return "calendar-event-type--reminder";
 }
@@ -823,10 +826,9 @@ function openCalendarReminderChooser(){
  overlay.innerHTML='<section class="calendar-create-dialog" role="dialog" aria-modal="true" aria-labelledby="calendarCreateTitle">'+
   '<div class="calendar-create-head"><div><small>VALMEX CRM · PLANIFICARE</small><h2 id="calendarCreateTitle">Programează o activitate</h2><p>'+esc(calendarText(selectedCalendarDate,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</p></div><button type="button" class="calendar-create-close" aria-label="Închide">×</button></div>'+
   '<label>Tip de activitate<select id="calendarReminderType">'+
-   '<option value="client_call">Apel către client</option><option value="client_visit">Vizită la obiect</option><option value="client_measurement">Măsurare la obiect</option><option value="project_site">Verificare la obiect</option><option value="project_deadline">Termen de proiect</option>'+
-  '</select></label>'+
-  '<label id="calendarReminderRecordLabel">Asociază cu<select id="calendarReminderRecord"></select></label>'+
-  '<div class="calendar-create-note">Activitatea va fi legată de un client sau proiect existent și salvată ca reamintire CRM. Data zilei selectate este precompletată.</div>'+
+   '<option value="client_call">Apel către client</option><option value="client_visit">Vizită la obiect</option><option value="client_measurement">Măsurare la obiect</option><option value="project_site">Verificare la obiect</option><option value="project_deadline">Termen de proiect</option><option value="offer_followup">Urmărire ofertă</option>'+
+  '</select></label><label id="calendarReminderRecordLabel">Asociază cu<select id="calendarReminderRecord"></select></label>'+
+  '<div class="calendar-create-note">Activitatea va fi legată de un client, proiect sau ofertă existentă și salvată ca reamintire CRM. Data zilei selectate este precompletată.</div>'+
   '<div class="calendar-create-actions"><button type="button" class="calendar-create-cancel">Anulează</button><button type="button" class="calendar-create-continue">Continuă</button></div></section>';
  document.body.appendChild(overlay);
  const typeSelect=overlay.querySelector("#calendarReminderType"),recordSelect=overlay.querySelector("#calendarReminderRecord");
@@ -834,30 +836,40 @@ function openCalendarReminderChooser(){
  overlay.querySelector(".calendar-create-close").addEventListener("click",close);
  overlay.querySelector(".calendar-create-cancel").addEventListener("click",close);
  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
- function fillRecords(){
-  const type=typeSelect.value;
-  const isClient=["client_call","client_visit","client_measurement"].includes(type);
+ async function fillRecords(){
+  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
   if(isClient)recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
-  else recordSelect.innerHTML='<option value="">Selectează proiectul…</option>'+projects.filter(x=>activeProjectIds.has(x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc([x.project_code,x.title].filter(Boolean).join(" · "))+'</option>').join("");
+  else if(isOffer){
+   recordSelect.innerHTML='<option value="">Se încarcă ofertele…</option>';
+   if(!calendarOffers.length){
+    const loaded=await withTimeout(pages("quotations","id,quotation_code,title,client_id,project_id,status,deleted_at,created_at",[["is",["deleted_at",null]]]),"Încărcarea ofertelor pentru calendar",12000);
+    calendarOffers=loaded.filter(x=>!x.deleted_at&&(!x.client_id||activeClientIds.has(x.client_id))&&(!x.project_id||activeProjectIds.has(x.project_id)));
+   }
+   if(type!==typeSelect.value)return;
+   recordSelect.innerHTML='<option value="">Selectează oferta…</option>'+calendarOffers.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.quotation_code,x.title].filter(Boolean).join(" · ")||"Ofertă")+'</option>').join("");
+  }else recordSelect.innerHTML='<option value="">Selectează proiectul…</option>'+projects.filter(x=>activeProjectIds.has(x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc([x.project_code,x.title].filter(Boolean).join(" · "))+'</option>').join("");
  }
- typeSelect.addEventListener("change",fillRecords);fillRecords();
+ typeSelect.addEventListener("change",()=>fillRecords().catch(error=>msg("Ofertele nu au putut fi încărcate: "+(error.message||error))));
+ fillRecords().catch(error=>{recordSelect.innerHTML='<option value="">Nu s-au putut încărca înregistrările</option>';msg("Nu s-au putut încărca înregistrările calendarului: "+(error.message||error));});
  overlay.querySelector(".calendar-create-continue").addEventListener("click",async()=>{
-  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type);
+  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
   const selected=recordSelect.value;if(!selected){recordSelect.focus();return;}
   let context;
   if(isClient){
    const client=clients.find(x=>x.id===selected);if(!client)return;
    context={entityType:"client",sourceType:"client",entityId:client.id,clientId:client.id,entityLabel:"Client",recordLabel:[client.first_name,client.last_name].filter(Boolean).join(" ")||client.client_code,templateKey:type};
+  }else if(isOffer){
+   const offer=calendarOffers.find(x=>x.id===selected);if(!offer)return;
+   const client=clients.find(x=>x.id===offer.client_id);
+   context={entityType:"offer",sourceType:"quotation",entityId:offer.id,quotationId:offer.id,clientId:offer.client_id||null,projectId:offer.project_id||null,entityLabel:"Ofertă",recordLabel:[offer.quotation_code,offer.title,client?[client.first_name,client.last_name].filter(Boolean).join(" "):""].filter(Boolean).join(" · "),templateKey:type};
   }else{
    const project=projects.find(x=>x.id===selected);if(!project)return;
    const client=clients.find(x=>x.id===project.client_id);
    context={entityType:"project",sourceType:"project",entityId:project.id,projectId:project.id,clientId:project.client_id||null,entityLabel:"Proiect",recordLabel:[project.project_code,project.title].filter(Boolean).join(" · "),templateKey:type};
    if(client)context.recordLabel+=" · "+[client.first_name,client.last_name].filter(Boolean).join(" ");
   }
-  const due=new Date(selectedCalendarDate),now=new Date();
-  if(dateKey(due)===dateKey(now))due.setHours(now.getHours()+1,0,0,0);else due.setHours(10,0,0,0);
-  context.dueAt=due.toISOString();
-  close();
+  const due=new Date(selectedCalendarDate),now=new Date();if(dateKey(due)===dateKey(now))due.setHours(now.getHours()+1,0,0,0);else due.setHours(10,0,0,0);
+  context.dueAt=due.toISOString();close();
   try{window.VALMEX_REMINDERS.init({db,userId:user.id});await window.VALMEX_REMINDERS.open(context);}
   catch(error){msg("Formularul de reamintire nu s-a deschis: "+(error.message||String(error)));}
  });
