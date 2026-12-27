@@ -2013,10 +2013,10 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   try{
    const start=new Date(year,month,1).toISOString(),end=new Date(year,month+1,1).toISOString();
    const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,due_at,status").gte("due_at",start).lt("due_at",end));
-   const days=new Set(tasks.filter(x=>x.due_at).map(x=>new Date(x.due_at).getDate()));
+   const dayCounts=new Map();tasks.filter(x=>x.due_at).forEach(x=>{const day=new Date(x.due_at).getDate();dayCounts.set(day,(dayCounts.get(day)||0)+1);});
    const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),todayNum=now.getDate();
    const names=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];
-   host.innerHTML=names.map(x=>'<b class="mock-cal-day">'+x+'</b>').join("")+Array.from({length:offset},()=>'<span></span>').join("")+Array.from({length:total},(_,i)=>{const d=i+1;return '<a class="mock-cal-date '+(d===todayNum?'is-today':'')+(days.has(d)?' has-task':'')+'" href="sarcini.html?date='+year+'-'+String(month+1).padStart(2,"0")+'-'+String(d).padStart(2,"0")+'">'+d+'</a>';}).join("");
+   host.innerHTML=names.map(x=>'<b class="mock-cal-day">'+x+'</b>').join("")+Array.from({length:offset},()=>'<span></span>').join("")+Array.from({length:total},(_,i)=>{const d=i+1,count=dayCounts.get(d)||0;return '<a class="mock-cal-date '+(d===todayNum?'is-today':'')+(count?' has-task':'')+'" href="sarcini.html?date='+year+'-'+String(month+1).padStart(2,"0")+'-'+String(d).padStart(2,"0")+'" aria-label="'+d+' '+(title?.textContent||"")+', '+count+' sarcini">' +d+(count?'<span class="mock-cal-count">'+count+'</span>':'')+'</a>';}).join("");
   }catch(error){host.innerHTML='<div class="recent-empty">Calendarul nu poate fi încărcat.</div>';console.warn("Dashboard calendar load failed",error);}
  };
  window.vmxRefreshDashboardMockup=()=>{offerCount();loadRecentOffers();loadCategories();loadCalendar();};
