@@ -282,7 +282,15 @@ async function initialize() {
 
   await loadProfiles();
   await loadClients();
-  const action=new URLSearchParams(location.search).get("action");
+  const params=new URLSearchParams(location.search);
+  const action=params.get("action");
+  const requestedClient=params.get("client");
+  if(requestedClient){
+    const selected=clients.find(c=>c.id===requestedClient);
+    if(selected&&["administrator","vanzari"].includes(currentProfile.role))editClient(selected.id);
+    else if(selected){$("search").value=selected.client_code||[selected.first_name,selected.last_name].join(" ");renderClients();feedback("Clientul selectat este afișat în registru.");}
+    else feedback("Clientul solicitat nu este disponibil în registru.");
+  }
   if(action==="create"||action==="new"){
     if(["administrator","vanzari"].includes(currentProfile.role)){
       enableDashboardCreateOnly();
