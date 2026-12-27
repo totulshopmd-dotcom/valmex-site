@@ -1886,7 +1886,8 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const revenueHead=document.createElement("div");revenueHead.className="mock-card-heading";revenueHead.innerHTML='<span class="mock-heading-icon">⌁</span><span><b>Evoluția încasărilor</b><small>Ultimele 6 luni · MDL</small></span>';
  revenue.prepend(revenueHead);revenue.classList.add("mock-card","mock-revenue-panel");mainRow.append(revenue);
  pipeline.classList.add("mock-card","mock-pipeline");mainRow.append(pipeline);
- chat.classList.add("mock-card","mock-alerts");mainRow.append(chat);
+ // Eliminăm complet cardul de alerte Chat din dashboard; modulul Chat rămâne disponibil în navigarea CRM.
+ chat.remove();
  root.append(mainRow);
  const midRow=document.createElement("section");midRow.className="mock-row mock-mid-row";
  clients.classList.add("mock-card","mock-clients-chart");midRow.append(clients);
@@ -2554,6 +2555,58 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  #dashboard-full-mockup>.mock-bottom-row{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)!important}
  #dashboard-full-mockup .mock-card{padding:7px!important}
  #dashboard-full-mockup .mock-offers .mock-table tbody tr{height:21px!important}
+}
+</style>
+<style id="dashboard-tablet-one-screen-priority-v7">
+/* Tablet: dashboard fără cardul Chat și fără suprapuneri între rânduri. */
+@media (min-width:768px) and (max-width:1500px){
+ #dashboard-full-mockup{
+  grid-template-rows:auto minmax(0,1.05fr) minmax(0,.82fr) minmax(0,1fr)!important;
+  grid-auto-rows:minmax(0,1fr)!important;
+  align-content:stretch!important;
+ }
+ #dashboard-full-mockup>.mock-main-row{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-auto-flow:column!important;
+  height:100%!important;min-height:0!important;overflow:hidden!important;
+ }
+ #dashboard-full-mockup>.mock-main-row>.mock-revenue-panel,
+ #dashboard-full-mockup>.mock-main-row>.mock-pipeline{
+  grid-column:auto!important;grid-row:1!important;
+  height:100%!important;min-height:0!important;min-width:0!important;
+ }
+ #dashboard-full-mockup>.mock-mid-row,
+ #dashboard-full-mockup>.mock-bottom-row{
+  height:100%!important;min-height:0!important;overflow:hidden!important;
+  align-items:stretch!important;
+ }
+ #dashboard-full-mockup>.mock-mid-row>*,
+ #dashboard-full-mockup>.mock-bottom-row>*{
+  min-height:0!important;max-height:100%!important;overflow:hidden!important;
+ }
+ #dashboard-full-mockup .mock-clients-chart #newClientsChart{
+  height:calc(100% - 32px)!important;min-height:0!important;max-height:none!important;
+ }
+ #dashboard-full-mockup .mock-calendar-grid{
+  height:calc(100% - 32px)!important;min-height:0!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;align-content:space-around!important;
+ }
+ #dashboard-full-mockup .mock-tasks #todayItems{
+  max-height:calc(100% - 25px)!important;min-height:0!important;overflow:auto!important;
+ }
+ #dashboard-full-mockup .mock-offers .mock-table-wrap{
+  height:calc(100% - 34px)!important;min-height:0!important;overflow:auto!important;
+ }
+ #dashboard-full-mockup .mock-activity .recent-panel{
+  height:calc(100% - 34px)!important;min-height:0!important;max-height:none!important;overflow:auto!important;
+ }
+ #dashboard-full-mockup .mock-shortcuts .quick-actions{
+  min-height:0!important;overflow:hidden!important;
+ }
+}
+@media (min-width:768px) and (max-width:1500px) and (max-height:820px){
+ #dashboard-full-mockup{grid-template-rows:auto minmax(0,1fr) minmax(0,.78fr) minmax(0,.95fr)!important}
 }
 </style>
 </body>
