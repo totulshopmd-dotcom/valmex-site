@@ -409,10 +409,10 @@ async function init(){
   $("assigned").innerHTML='<option value="">Neatribuit</option>'+profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||"Utilizator CRM")+'</option>').join("");
   $("project").innerHTML='<option value="">Sarcină fără proiect</option>'+projects.filter(p=>activeProjectIds.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
   calendarContextError="";calendarInterventionError="";interventions=[];
-  calendarFullMode=params.get("full")==="1";
-  if(calendarFullMode){activeView="calendar";document.body.classList.add("calendar-full-mode");document.title="VALMEX CRM – Calendar";}
   reminders=[];quotes=[];
   const params=new URLSearchParams(location.search);
+  calendarFullMode=params.get("full")==="1";
+  if(calendarFullMode){activeView="calendar";document.body.classList.add("calendar-full-mode");document.title="VALMEX CRM – Calendar";}
   if(params.get("view")==="calendar")activeView="calendar";
   const requestedDate=params.get("date");
   if(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)){
