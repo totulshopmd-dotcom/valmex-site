@@ -163,28 +163,142 @@
 .task-comment-submit:disabled{opacity:.6;cursor:wait}.task-comment-selected-files{color:#778291;font-size:10px;line-height:1.4}
 .task-comments-readonly{padding:10px 12px;border-radius:9px;background:#f5f6f8;color:#7b8490;font-size:11px;line-height:1.45}
 @media(max-width:600px){.task-detail-overlay,.task-comments-overlay{padding:8px;align-items:flex-end}.task-detail-modal,.task-comments-modal{max-width:none;max-height:94dvh;padding:15px;border-radius:15px}.task-detail-title,.task-comments-title{font-size:17px}.task-detail-grid{gap:7px}.task-detail-field{padding:9px}.task-comment-head{align-items:flex-start;flex-direction:column}.task-comment-submit{width:100%}}
-</style></head><body>
+</style><style id="valmex-full-calendar-workspace-v1">
+body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}
+body.calendar-full-mode>.top,body.calendar-full-mode .top{display:none!important}
+body.calendar-full-mode .wrap{width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:14px 16px 16px!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important}
+body.calendar-full-mode .wrap>.head,body.calendar-full-mode .wrap>.cards,body.calendar-full-mode .wrap>.toolbar,body.calendar-full-mode .wrap>.task-viewbar,body.calendar-full-mode #taskListViews,body.calendar-full-mode #feedback{display:none!important}
+body.calendar-full-mode #calendarPanel{display:flex!important;flex:1 1 auto!important;min-height:0!important;min-width:0!important;margin:0!important;overflow:hidden!important}
+body.calendar-full-mode .calendar-shell{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;padding:16px!important;border-radius:16px!important;background:#fff!important;overflow:hidden!important}
+body.calendar-full-mode .calendar-toolbar{flex:none!important;min-height:48px!important;margin:0 0 10px!important;align-items:center!important}
+body.calendar-full-mode .calendar-period strong{font-size:20px!important}
+body.calendar-full-mode .calendar-period small{font-size:10px!important}
+body.calendar-full-mode .calendar-controls{gap:6px!important}
+body.calendar-full-mode .calendar-controls button{min-height:36px!important}
+body.calendar-full-mode .calendar-mode-switch button{min-width:58px!important}
+body.calendar-full-mode .calendar-filterbar{display:flex!important;flex:none!important;align-items:center!important;gap:8px!important;margin:0 0 10px!important}
+.calendar-filterbar{display:none;align-items:center;gap:7px;min-width:0}
+.calendar-searchbox{display:flex;align-items:center;gap:7px;flex:1 1 250px;min-width:140px;height:36px;padding:0 10px;border:1px solid #e4e8ee;border-radius:9px;background:#fff;color:#87909c}
+.calendar-searchbox input{border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;height:32px!important;min-width:0!important;background:transparent!important;font-size:11px!important}
+.calendar-filterbar select{height:36px;min-width:130px;max-width:180px;padding:6px 9px;border:1px solid #e4e8ee;border-radius:9px;background:#fff;color:#394657;font-size:10px}
+.calendar-create-button{height:36px;padding:7px 11px;border:1px solid #e7b9bd;border-radius:9px;background:#fff7f7;color:#b31925;font-size:10px;font-weight:800;white-space:nowrap}
+.calendar-create-button:hover{background:#ffecef}
+.calendar-create-button.calendar-create-reminder{border-color:#efd9ad;background:#fffaf0;color:#98630a}
+body.calendar-full-mode .calendar-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(260px,340px)!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;gap:12px!important}
+body.calendar-full-mode .calendar-layout.is-agenda{grid-template-columns:minmax(0,1fr)!important}
+body.calendar-full-mode .calendar-main{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+body.calendar-full-mode .calendar-scroll{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:0!important}
+body.calendar-full-mode .calendar-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:30px repeat(6,minmax(75px,1fr))!important;gap:4px!important;width:100%!important;min-width:0!important;height:100%!important;align-content:stretch!important}
+body.calendar-full-mode .calendar-grid.is-week{grid-template-rows:30px minmax(0,1fr)!important}
+body.calendar-full-mode .calendar-grid.is-day{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:30px minmax(0,1fr)!important}
+body.calendar-full-mode .calendar-grid.is-agenda{display:block!important;height:auto!important;min-height:100%!important;padding:4px!important}
+body.calendar-full-mode .calendar-day{min-height:0!important;height:100%!important;padding:8px!important;border-radius:10px!important}
+body.calendar-full-mode .calendar-day-number{width:27px!important;height:27px!important;font-size:12px!important}
+body.calendar-full-mode .calendar-day-events{gap:4px!important}
+body.calendar-full-mode .calendar-day-event{padding:5px 6px!important;font-size:9px!important;line-height:1.2!important}
+body.calendar-full-mode .calendar-day-more{font-size:9px!important}
+body.calendar-full-mode .calendar-legend{flex:none!important;margin-top:9px!important;gap:13px!important;font-size:9px!important}
+.calendar-legend i.legend-task{background:#e30613!important}.calendar-legend i.legend-reminder{background:#d29422!important}.calendar-legend i.legend-intervention{background:#7c3aed!important}.calendar-legend i.legend-milestone{background:#0d9488!important}
+body.calendar-full-mode .calendar-agenda{min-height:0!important;overflow:hidden!important;padding:12px!important}
+body.calendar-full-mode .calendar-agenda-head{flex:none!important}
+body.calendar-full-mode .calendar-agenda-list{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;align-content:start!important}
+body.calendar-full-mode .calendar-agenda-add{display:block!important;flex:none!important}
+.calendar-agenda-add{display:none;width:100%;height:36px;margin-top:9px;border:1px solid #edc7ca;border-radius:9px;background:#fff8f8;color:#b42330;font-size:10px;font-weight:800}
+.calendar-event-type--intervention{background:#f3eefe!important;color:#6d35b6!important}
+.calendar-event-type--milestone{background:#e9f7f4!important;color:#0e7769!important}
+.calendar-day-event--intervention{background:#f3eefe!important;color:#6d35b6!important}
+.calendar-day-event--milestone{background:#e9f7f4!important;color:#0e7769!important}
+.calendar-agenda-group{margin:0 0 12px}
+.calendar-agenda-group-title{position:sticky;top:0;z-index:1;padding:8px 10px;border-radius:8px;background:#f4f6f8;color:#415064;font-size:11px;font-weight:850}
+.calendar-agenda-group-list{display:grid;gap:6px;padding:7px}
+body.calendar-full-mode .calendar-grid.is-agenda .calendar-agenda-group{max-width:920px;margin:0 auto 12px}
+.calendar-agenda-group .calendar-event-card{margin:4px 0}
+body.calendar-full-mode .calendar-agenda .calendar-event-card{padding:9px!important}
+body.calendar-full-mode .calendar-agenda .calendar-event-card strong{font-size:11px!important}
+body.calendar-full-mode .calendar-agenda .calendar-event-detail{font-size:9px!important}
+body.calendar-full-mode .calendar-agenda .calendar-event-actions button{min-height:28px!important;font-size:9px!important}
+@media(max-width:1100px){
+ body.calendar-full-mode .calendar-layout{grid-template-columns:minmax(0,1fr) minmax(230px,290px)!important}
+ body.calendar-full-mode .calendar-filterbar select{min-width:110px;max-width:150px}
+ body.calendar-full-mode .calendar-create-button{padding:6px 8px}
+}
+@media(max-width:850px){
+ body.calendar-full-mode .wrap{padding:9px!important}
+ body.calendar-full-mode .calendar-shell{padding:10px!important}
+ body.calendar-full-mode .calendar-toolbar{flex-wrap:wrap!important;gap:8px!important}
+ body.calendar-full-mode .calendar-controls{flex-wrap:wrap!important;justify-content:flex-start!important}
+ body.calendar-full-mode .calendar-filterbar{flex-wrap:wrap!important}
+ body.calendar-full-mode .calendar-searchbox{flex:1 1 100%!important}
+ body.calendar-full-mode .calendar-filterbar select{flex:1 1 140px!important;max-width:none!important}
+ body.calendar-full-mode .calendar-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(280px,1fr) minmax(140px,.42fr)!important;gap:8px!important}
+ body.calendar-full-mode .calendar-layout.is-agenda{grid-template-rows:minmax(0,1fr)!important}
+ body.calendar-full-mode .calendar-grid{grid-template-rows:25px repeat(6,minmax(58px,1fr))!important;gap:3px!important}
+ body.calendar-full-mode .calendar-grid.is-week{grid-template-rows:25px minmax(0,1fr)!important}
+ body.calendar-full-mode .calendar-grid.is-day{grid-template-rows:25px minmax(0,1fr)!important}
+ body.calendar-full-mode .calendar-day{padding:4px!important}
+ body.calendar-full-mode .calendar-day-event{font-size:8px!important;padding:3px!important}
+ body.calendar-full-mode .calendar-legend{gap:8px!important;flex-wrap:wrap!important}
+ body.calendar-full-mode .calendar-agenda{padding:8px!important}
+ body.calendar-full-mode .calendar-agenda-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+}
+@media(max-width:560px){
+ body.calendar-full-mode .calendar-period strong{font-size:16px!important}
+ body.calendar-full-mode .calendar-controls{width:100%!important}
+ body.calendar-full-mode .calendar-controls button{min-height:32px!important;padding:5px 7px!important}
+ body.calendar-full-mode .calendar-mode-switch{flex:1 1 100%!important;order:2!important}
+ body.calendar-full-mode .calendar-mode-switch button{flex:1 1 25%!important;min-width:0!important}
+ body.calendar-full-mode .calendar-filterbar select{flex:1 1 40%!important}
+ body.calendar-full-mode .calendar-create-button{flex:1 1 45%!important}
+ body.calendar-full-mode .calendar-layout{grid-template-rows:minmax(300px,1fr) minmax(135px,.45fr)!important}
+ body.calendar-full-mode .calendar-agenda-list{grid-template-columns:1fr!important}
+ body.calendar-full-mode .calendar-grid{grid-template-rows:22px repeat(6,minmax(44px,1fr))!important}
+ body.calendar-full-mode .calendar-day{min-height:0!important}
+ body.calendar-full-mode .calendar-day-number{width:23px!important;height:23px!important;font-size:10px!important}
+ body.calendar-full-mode .calendar-day-event{font-size:7px!important;line-height:1.1!important}
+ body.calendar-full-mode .calendar-day-count{font-size:8px!important}
+ body.calendar-full-mode .calendar-legend span{font-size:8px!important}
+}
+</style>
+</head><body>
 <main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add" hidden>＋ Sarcină nouă</button></div>
 <div class="cards"><div class="card"><div class="muted">Toate vizibile</div><div class="num" id="countAll">0</div></div><div class="card"><div class="muted">De făcut</div><div class="num" id="countNew">0</div></div><div class="card"><div class="muted">În lucru</div><div class="num" id="countWork">0</div></div><div class="card"><div class="muted">Întârziate</div><div class="num" id="countLate">0</div></div><div class="card"><div class="muted">Fără termen</div><div class="num" id="countNoDeadline">0</div></div></div>
 <div class="toolbar"><input type="search" id="search" placeholder="Caută sarcină, proiect, persoană..."><select id="filter"><option value="">Toate statusurile</option><option value="nou">Nouă</option><option value="in_lucru">În lucru</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select><select id="scope"><option value="mine">Sarcinile mele</option><option value="visible">Toate vizibile</option></select><button class="btn vmx-refresh-button" id="reload" type="button" aria-label="Actualizează lista de sarcini"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div>
-<div class="task-viewbar"><div class="task-viewbar-copy"><strong>Mod de vizualizare</strong><span>Registrul sarcinilor și calendarul termenelor folosesc aceleași înregistrări CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewList" class="active" data-view="list" aria-pressed="true">Listă</button><button type="button" id="viewCalendar" data-view="calendar" aria-pressed="false"><span aria-hidden="true">▦</span> Calendar</button></div></div>
+<div class="task-viewbar"><div class="task-viewbar-copy"><strong>Mod de vizualizare</strong><span>Registrul sarcinilor și calendarul folosesc aceleași înregistrări CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewList" class="active" data-view="list" aria-pressed="true">Listă</button><button type="button" id="viewCalendar" data-view="calendar" aria-pressed="false"><span aria-hidden="true">▦</span> Calendar</button></div></div>
 <section id="calendarPanel" hidden>
  <div class="calendar-shell">
   <div class="calendar-toolbar">
-   <div class="calendar-period"><strong id="calendarPeriod">Luna curentă</strong><small id="calendarSubperiod">Termene pentru sarcini și reamintiri active</small></div>
+   <div class="calendar-period"><strong id="calendarPeriod">Calendar VALMEX</strong><small id="calendarSubperiod">Sarcini · reamintiri · vizite · intervenții · termene proiecte</small></div>
    <div class="calendar-controls">
-    <div class="calendar-mode-switch" role="group" aria-label="Perioadă calendar"><button type="button" id="calendarMonth" class="active" aria-pressed="true">Lună</button><button type="button" id="calendarWeek" aria-pressed="false">Săptămână</button></div>
     <button type="button" id="calendarToday" class="calendar-today">Astăzi</button>
+    <div class="calendar-mode-switch" role="group" aria-label="Mod calendar">
+     <button type="button" id="calendarMonth" class="active" aria-pressed="true">Lună</button>
+     <button type="button" id="calendarWeek" aria-pressed="false">Săptămână</button>
+     <button type="button" id="calendarDay" aria-pressed="false">Zi</button>
+     <button type="button" id="calendarAgendaMode" aria-pressed="false">Agendă</button>
+    </div>
     <button type="button" id="calendarPrev" aria-label="Perioada precedentă">‹</button>
     <button type="button" id="calendarNext" aria-label="Perioada următoare">›</button>
    </div>
   </div>
-  <div class="calendar-layout">
+  <div class="calendar-filterbar">
+   <label class="calendar-searchbox"><span aria-hidden="true">⌕</span><input type="search" id="calendarSearch" placeholder="Caută client, proiect sau activitate…"></label>
+   <select id="calendarTypeFilter" aria-label="Tip activitate">
+    <option value="all">Toate activitățile</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="intervention">Vizite / intervenții</option><option value="milestone">Etape proiecte</option>
+   </select>
+   <select id="calendarAssigneeFilter" aria-label="Responsabil"><option value="all">Toți responsabilii</option></select>
+   <button type="button" class="calendar-create-button" id="calendarAddTask">＋ Sarcină</button>
+   <button type="button" class="calendar-create-button calendar-create-reminder" id="calendarAddReminder">＋ Reamintire</button>
+  </div>
+  <div class="calendar-layout" id="calendarLayout">
    <div class="calendar-main">
-    <div class="calendar-scroll"><div class="calendar-grid" id="calendarGrid" aria-label="Calendar termene"></div></div>
-    <div class="calendar-legend"><span><i></i> Sarcină</span><span><i class="reminder-dot"></i> Reamintire</span></div>
+    <div class="calendar-scroll"><div class="calendar-grid" id="calendarGrid" aria-label="Calendar activități VALMEX"></div></div>
+    <div class="calendar-legend"><span><i class="legend-task"></i>Sarcini</span><span><i class="legend-reminder"></i>Reamintiri</span><span><i class="legend-intervention"></i>Vizite / intervenții</span><span><i class="legend-milestone"></i>Etape proiecte</span></div>
    </div>
-   <aside class="calendar-agenda"><div class="calendar-agenda-head"><div><strong id="calendarAgendaDate">Termene selectate</strong><small id="calendarAgendaHint">Alege o zi din calendar.</small></div><span class="calendar-agenda-count" id="calendarAgendaCount">0</span></div><div class="calendar-agenda-list" id="calendarAgendaList" aria-live="polite"></div></aside>
+   <aside class="calendar-agenda" id="calendarAgenda">
+    <div class="calendar-agenda-head"><div><strong id="calendarAgendaDate">Agenda zilei</strong><small id="calendarAgendaHint">Selectează o zi din calendar.</small></div><span class="calendar-agenda-count" id="calendarAgendaCount">0</span></div>
+    <div class="calendar-agenda-list" id="calendarAgendaList" aria-live="polite"></div>
+    <button type="button" class="calendar-agenda-add" id="calendarAgendaAdd">＋ Adaugă pentru această zi</button>
+   </aside>
   </div>
  </div>
 </section>
@@ -197,8 +311,9 @@ const URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",KEY="sb_publishable_xbF3ggF
 const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getItem(SK))location.replace("index.html");
 const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],reminders=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
-let activeView="list",calendarMode="month",selectedCalendarDate=new Date();
+let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
+let activeView="list",calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
+let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
 function msg(s){$("feedback").textContent=s}
 async function pages(table,select,filters=[]){let arr=[],start=0,size=500;while(true){let q=db.from(table).select(select);filters.forEach(([method,args])=>q=q[method](...args));q=q.order("created_at",{ascending:false}).range(start,start+size-1);const {data,error}=await q;if(error)throw error;arr.push(...data);if(!data||data.length<size)break;start+=size}return arr}
@@ -259,6 +374,7 @@ async function init(){
   const {data:{session},error}=sessionResult;
   if(error||!session){location.replace("index.html");return}
   user=session.user;
+  if(window.VALMEX_REMINDERS)window.VALMEX_REMINDERS.init({db,userId:user.id});
   const profileResult=await withTimeout(db.from("profiles").select("id,full_name,role,active").eq("id",user.id).maybeSingle(),"Încărcarea profilului",12000);
   const {data:p,error:profileError}=profileResult;
   if(profileError||!p||!p.active){location.replace("index.html");return}
@@ -280,7 +396,7 @@ async function init(){
   $("add").hidden=!canManageTasks;
   const [profilesResult,projectRows,clientRows,taskRows]=await Promise.all([
    withTimeout(db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),"Încărcarea utilizatorilor CRM"),
-   withTimeout(pages("projects","id,project_code,title,client_id,status,deleted_at"),"Încărcarea proiectelor"),
+   withTimeout(pages("projects","id,project_code,title,client_id,status,deleted_at,estimated_start,estimated_end,address,manager_id"),"Încărcarea proiectelor"),
    withTimeout(pages("clients","id,client_code,first_name,last_name,locality,deleted_at",[["is",["deleted_at",null]]]),"Încărcarea clienților"),
    withTimeout(pages("tasks","id,project_id,client_id,title,description,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
   ]);
@@ -292,7 +408,9 @@ async function init(){
   tasks=taskRows.filter(t=>t.project_id?activeProjectIds.has(t.project_id):t.client_id?activeClientIds.has(t.client_id):true);
   $("assigned").innerHTML='<option value="">Neatribuit</option>'+profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||"Utilizator CRM")+'</option>').join("");
   $("project").innerHTML='<option value="">Sarcină fără proiect</option>'+projects.filter(p=>activeProjectIds.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
-  calendarContextError="";
+  calendarContextError="";calendarInterventionError="";interventions=[];
+  calendarFullMode=params.get("full")==="1";
+  if(calendarFullMode){activeView="calendar";document.body.classList.add("calendar-full-mode");document.title="VALMEX CRM – Calendar";}
   reminders=[];quotes=[];
   const params=new URLSearchParams(location.search);
   if(params.get("view")==="calendar")activeView="calendar";
@@ -668,6 +786,7 @@ async function setupTaskLiveSync(){
   .on("postgres_changes",{event:"*",schema:"public",table:"projects"},scheduleTaskLiveRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"clients"},scheduleTaskLiveRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"crm_reminders"},scheduleTaskLiveRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"interventions"},scheduleTaskLiveRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"task_comments"},scheduleTaskLiveRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"quotations"},scheduleTaskLiveRefresh)
   .subscribe();
