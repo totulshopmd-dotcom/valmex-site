@@ -1911,7 +1911,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   const date=document.createElement("div");date.className="dashboard-reference-date";
   date.textContent=new Date().toLocaleDateString("ro-RO",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
   const user=brandProfile?.querySelector(".header-user");
-  if(user)user.insertAdjacentElement("beforebegin",date);
+  const avatar=user?.querySelector("#profileAvatar");if(avatar)avatar.insertAdjacentElement("afterend",date);else if(user)user.prepend(date);
  }
  // Restabilim controlul soneriei din antet și preferința salvată a utilizatorului.
  const topBar=document.querySelector(".top");
@@ -1936,7 +1936,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   });
   bell.classList.toggle("is-muted",!notificationSoundEnabled);
   const user=bellBrandProfile?.querySelector(".header-user");
-  if(user)user.insertAdjacentElement("beforebegin",bell);else topBar.querySelector(".top-actions")?.prepend(bell);
+  const dateControl=bellBrandProfile?.querySelector(".dashboard-reference-date");if(dateControl)dateControl.insertAdjacentElement("afterend",bell);else{const avatar=bellBrandProfile?.querySelector("#profileAvatar");if(avatar)avatar.insertAdjacentElement("afterend",bell);else if(user)user.prepend(bell);else topBar.querySelector(".top-actions")?.prepend(bell);}
  }
  const refresh=document.querySelector("#refreshChatAlerts");if(refresh)refresh.hidden=true;
  const taskRefresh=document.querySelector("#refreshToday");if(taskRefresh)taskRefresh.hidden=true;
@@ -2247,6 +2247,40 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  .mock-tasks #todayItems .recent-main small{display:block!important}
  .mock-calendar-grid{gap:5px 2px!important}
 }
+</style>
+<style id="dashboard-tablet-spacing-header-alignment-v3">
+@media (min-width:768px) and (max-width:1400px){
+ .mock-kpis{gap:8px!important}
+ .mock-kpi{min-height:76px!important;height:76px!important;padding:8px 10px!important;gap:8px!important;border-radius:11px!important}
+ .mock-kpi-icon{width:34px!important;height:34px!important;border-radius:9px!important}
+ .mock-kpi-icon svg{width:21px!important;height:21px!important}
+ .mock-kpi small{font-size:10px!important;line-height:1.15!important}
+ .mock-kpi strong{font-size:19px!important;line-height:1.05!important}
+ .mock-kpi em,.mock-kpi span:not(.mock-kpi-icon){font-size:8px!important;line-height:1.15!important}
+ .mock-main-row{align-items:stretch!important}
+ .mock-main-row>.mock-revenue-panel,.mock-main-row>.mock-pipeline{height:100%!important;min-height:0!important;align-self:stretch!important;box-sizing:border-box!important;margin-top:0!important}
+ .mock-main-row>.mock-pipeline{padding-top:14px!important}
+ .mock-pipeline .pipeline-panel{flex:1 1 auto!important;min-height:0!important}
+ .mock-pipeline #projectPipeline{height:100%!important;min-height:0!important}
+}
+@media (min-width:768px){
+ .header-brand-profile{justify-content:flex-end!important;gap:10px!important}
+ .header-brand-profile .header-user{display:flex!important;align-items:center!important;gap:9px!important;margin-left:0!important}
+ .header-brand-profile #profileAvatar{order:0!important;flex:none!important}
+ .header-brand-profile .dashboard-reference-date{order:1!important;margin:0!important;height:40px!important}
+ .header-brand-profile .dashboard-reference-bell{order:2!important;width:40px!important;height:40px!important}
+ .header-brand-profile .header-usercopy{order:3!important}
+ .header-brand-profile .header-logout{order:4!important}
+}
+@media (min-width:768px) and (max-width:1100px){
+ .header-brand-profile{gap:7px!important}
+ .header-brand-profile .header-user{gap:7px!important}
+ .header-brand-profile .dashboard-reference-date{height:36px!important;font-size:10px!important;padding:6px 8px!important}
+ .header-brand-profile .dashboard-reference-bell{width:36px!important;height:36px!important}
+ .header-brand-profile .header-avatar{width:40px!important;height:40px!important}
+ .mock-kpi{height:72px!important;min-height:72px!important}
+}
+@media(max-width:767px){.header-brand-profile .dashboard-reference-date{display:none!important}}
 </style>
 </body>
 </html>
