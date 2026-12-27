@@ -1915,7 +1915,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  }
  // Restabilim controlul soneriei din antet și preferința salvată a utilizatorului.
  const topBar=document.querySelector(".top");
- const brandProfile=document.querySelector(".header-brand-profile");
+ const bellBrandProfile=document.querySelector(".header-brand-profile");
  if(topBar&&!topBar.querySelector("#dashboardNotificationToggle")){
   const bell=document.createElement("button");bell.type="button";bell.className="dashboard-reference-bell";bell.id="dashboardNotificationToggle";
   let notificationSoundEnabled=true;try{notificationSoundEnabled=localStorage.getItem("valmex-notification-sound")!=="off";}catch(_){}
@@ -1935,7 +1935,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
    const badge=document.getElementById("dashboardNotificationBadge");if(badge)badge.hidden=!Number(badge.dataset.count||0);
   });
   bell.classList.toggle("is-muted",!notificationSoundEnabled);
-  const user=brandProfile?.querySelector(".header-user");
+  const user=bellBrandProfile?.querySelector(".header-user");
   if(user)user.insertAdjacentElement("beforebegin",bell);else topBar.querySelector(".top-actions")?.prepend(bell);
  }
  const refresh=document.querySelector("#refreshChatAlerts");if(refresh)refresh.hidden=true;
