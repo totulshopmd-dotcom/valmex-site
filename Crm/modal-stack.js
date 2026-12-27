@@ -14,7 +14,7 @@
 
  const moduleNames={
   'clienti.html':'Clienți și solicitări','oferte.html':'Oferte','proiecte.html':'Proiecte',
-  'sarcini.html':'Sarcini și termene','chat.html':'Chat VALMEX','lead-tracker.html':'Solicitări website',
+  'sarcini.html':'Sarcini și termene','calendar.html':'Calendar VALMEX','chat.html':'Chat VALMEX','lead-tracker.html':'Solicitări website',
   'calculator-live.html':'Calculator LIVE','rapoarte.html':'Rapoarte și analiză',
   'financiar.html':'Financiar','materiale.html':'Materiale și aprovizionare',
   'pontaj.html':'Pontaj','garantii.html':'Garanții',
