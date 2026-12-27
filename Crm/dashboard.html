@@ -3616,5 +3616,80 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  };
 })();
 </script>
+<script id="valmex-dashboard-widget-calendar-v2">
+(()=>{
+ const W=window.VMX_DASHBOARD_WIDGETS;if(!W)return;
+ let state=null;
+ const closed=["finalizata","anulata","finalizat","anulat","completed","done","cancelled"];
+ async function loadMonth(year,month,selected){
+  const token=W.loading("Calendar","Sarcini și reamintiri programate");
+  try{
+   const start=new Date(year,month,1),end=new Date(year,month+1,1),from=start.toISOString(),to=end.toISOString();
+   const results=await Promise.all([
+    W.all(()=>db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id,assigned_to").gte("due_at",from).lt("due_at",to).order("due_at",{ascending:true})),
+    W.all(()=>db.from("crm_reminders").select("id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,target_url").eq("status","pending").gte("due_at",from).lt("due_at",to).order("due_at",{ascending:true})).catch(error=>{console.warn("Calendar reminders unavailable:",error);return [];}),
+    W.all(()=>db.from("projects").select("id,project_code,title,client_id").is("deleted_at",null)),
+    W.all(()=>db.from("clients").select("id,client_code,first_name,last_name").is("deleted_at",null))
+   ]);
+   const tasks=results[0],reminders=results[1],clientMap=new Map(results[3].map(x=>[x.id,x]));
+   const projectMap=new Map(results[2].filter(x=>clientMap.has(x.client_id)).map(x=>[x.id,x]));
+   const activeClients=new Set(clientMap.keys()),activeProjects=new Set(projectMap.keys()),events=[];
+   tasks.filter(x=>x.due_at&&!closed.includes(String(x.status||"").toLowerCase())).forEach(x=>{
+    if(x.client_id&&!activeClients.has(x.client_id))return;
+    if(x.project_id&&!activeProjects.has(x.project_id))return;
+    events.push({kind:"task",id:x.id,title:x.title||"Sarcină",date:new Date(x.due_at),priority:x.priority,status:x.status,project:projectMap.get(x.project_id),client:clientMap.get(x.client_id),href:"sarcini.html?task="+encodeURIComponent(x.id)});
+   });
+   reminders.filter(x=>x.due_at&&x.status==="pending"&&x.reminder_kind!=="test").forEach(x=>{
+    if(x.client_id&&!activeClients.has(x.client_id))return;
+    if(x.project_id&&!activeProjects.has(x.project_id))return;
+    const href=x.quotation_id?"oferte.html?quote="+encodeURIComponent(x.quotation_id):x.project_id?"fisa-proiect.html?id="+encodeURIComponent(x.project_id):"sarcini.html?crm_reminder="+encodeURIComponent(x.id);
+    events.push({kind:"reminder",id:x.id,title:x.title||"Reamintire",date:new Date(x.due_at),message:x.message||"",project:projectMap.get(x.project_id),client:clientMap.get(x.client_id),href:href});
+   });
+   if(token!==W.seq||!document.getElementById("vmx-widget-overlay").classList.contains("is-open"))return;
+   state={year:year,month:month,selected:W.dayKey(selected),events:events};
+   draw();
+  }catch(error){if(token===W.seq)document.getElementById("vmx-widget-content").innerHTML=W.fail("Calendarul nu a putut fi încărcat: "+(error.message||error));}
+ }
+ function draw(){
+  if(!state)return;
+  const groups=new Map();state.events.forEach(x=>{const k=W.dayKey(x.date);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});
+  const offset=(new Date(state.year,state.month,1).getDay()+6)%7;
+  const first=new Date(state.year,state.month,1-offset),dates=[];
+  for(let i=0;i<42;i++)dates.push(new Date(first.getFullYear(),first.getMonth(),first.getDate()+i));
+  const today=W.dayKey(new Date());
+  const dayHtml=dates.map(d=>{
+   const key=W.dayKey(d),rows=groups.get(key)||[],outside=d.getMonth()!==state.month;
+   const taskCount=rows.filter(x=>x.kind==="task").length,reminderCount=rows.filter(x=>x.kind==="reminder").length;
+   return '<button type="button" class="vmx-calendar-day '+(outside?"is-outside ":"")+(key===today?"is-today ":"")+(key===state.selected?"is-selected":"")+'" data-calendar-day="'+key+'"><span class="vmx-calendar-day-number">'+d.getDate()+'</span>'+(rows.length?'<span class="vmx-calendar-badges">'+rows.length+'</span>':'')+'<span class="vmx-calendar-dots">'+(taskCount?'<i class="task-dot"></i>':'')+(reminderCount?'<i class="reminder-dot"></i>':'')+'</span></button>';
+  }).join("");
+  const selectedDate=new Date(state.selected+"T12:00:00"),items=(groups.get(state.selected)||[]).sort((a,b)=>a.date-b.date);
+  const eventHtml=items.length?items.map(x=>{
+   const client=x.client?([x.client.first_name,x.client.last_name].filter(Boolean).join(" ")||x.client.client_code):"";
+   const project=x.project?((x.project.project_code||"Proiect")+" · "+(x.project.title||"")):"";
+   const detail=[client,project,x.kind==="task"?(x.priority||"Prioritate normală"):(x.message||"Reamintire")].filter(Boolean).join(" · ");
+   return '<a class="vmx-widget-event" href="'+W.esc(x.href)+'"><span class="vmx-widget-event-time">'+W.esc(W.time(x.date))+'</span><span class="vmx-widget-event-copy"><b>'+W.esc(x.title)+'</b><small>'+W.esc(detail)+'</small></span><em>'+(x.kind==="task"?"Sarcină":"Reamintire")+'</em></a>';
+  }).join(""):'<div class="vmx-widget-empty">Nu sunt activități în această zi.</div>';
+  document.getElementById("vmx-widget-content").innerHTML=
+   '<div class="vmx-widget-calendar-toolbar"><button type="button" data-calendar-move="-1" aria-label="Luna precedentă">‹</button><strong>'+W.esc(W.monthTitle(new Date(state.year,state.month,1)))+'</strong><button type="button" data-calendar-move="1" aria-label="Luna următoare">›</button></div>'+
+   '<div class="vmx-widget-calendar-legend"><span><i class="task-dot"></i>Sarcini</span><span><i class="reminder-dot"></i>Reamintiri</span><span>'+state.events.length+' activități în lună</span></div>'+
+   '<div class="vmx-calendar-layout"><div class="vmx-calendar-grid">'+["Lu","Ma","Mi","Jo","Vi","Sâ","Du"].map(x=>'<b>'+x+'</b>').join("")+dayHtml+'</div>'+
+   '<aside class="vmx-calendar-agenda"><div class="vmx-widget-section-title"><b>'+W.esc(selectedDate.toLocaleDateString("ro-RO",{weekday:"long",day:"numeric",month:"long"}))+'</b><span>'+items.length+' activități</span></div>'+eventHtml+'</aside></div>';
+  document.getElementById("vmx-widget-actions").innerHTML=
+   '<a class="vmx-widget-action primary" href="sarcini.html?action=create&date='+state.selected+'">+ Adaugă sarcină</a>'+
+   '<a class="vmx-widget-action" href="sarcini.html?view=calendar&date='+state.selected+'">Deschide calendarul complet</a>';
+  const body=document.getElementById("vmx-widget-content");
+  body.onclick=e=>{
+   const move=e.target.closest("[data-calendar-move]");
+   if(move){const next=new Date(state.year,state.month+Number(move.dataset.calendarMove),1);loadMonth(next.getFullYear(),next.getMonth(),next);return;}
+   const day=e.target.closest("[data-calendar-day]");
+   if(day){const d=new Date(day.dataset.calendarDay+"T12:00:00");if(d.getMonth()!==state.month){loadMonth(d.getFullYear(),d.getMonth(),d);return;}state.selected=day.dataset.calendarDay;draw();}
+  };
+ }
+ W.openCalendar=date=>{
+  const d=date instanceof Date?date:new Date();
+  loadMonth(d.getFullYear(),d.getMonth(),d);
+ };
+})();
+</script>
 </body>
 </html>
