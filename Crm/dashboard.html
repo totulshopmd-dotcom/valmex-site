@@ -1023,6 +1023,74 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 #dashboard-reference-main #todayItems .recent-row .recent-main small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:500px){#dashboard-reference-main #todayItems .today-summary{gap:4px}#dashboard-reference-main #todayItems .today-summary-item{padding:6px 5px}#dashboard-reference-main #todayItems .today-summary-item span{font-size:8px}}
 </style>
+
+<style id="dashboard-mockup-visual-v1">
+/* Visual adaptation of the supplied VALMEX dashboard mockup.
+   Presentation only: live CRM markup, queries, navigation and permissions remain unchanged. */
+:root{--vmx-red:#e30613;--vmx-navy:#111a2b;--vmx-panel:#fff;--vmx-line:#e5e8ee;--vmx-shadow:0 5px 22px rgba(17,26,43,.055)}
+@media(min-width:768px){
+ .side{width:238px!important;padding:18px 12px 15px!important;background:linear-gradient(180deg,#151d31 0%,#0b101c 100%)!important}
+ .main{margin-left:238px!important}
+}
+.side{box-shadow:5px 0 24px rgba(7,12,22,.12)!important}
+.logo{font-size:32px!important;letter-spacing:-1.2px!important;padding:5px 12px 9px!important}
+.sub{font-size:9px!important;letter-spacing:2.5px!important;color:#9aa5b8!important;padding-bottom:22px!important}
+.navcap{font-size:9px!important;letter-spacing:1.35px!important;color:#8390a5!important}
+.nav a{min-height:44px!important;border-radius:10px!important;padding:7px 10px!important;color:#cbd3df!important;transition:background .18s,border-color .18s,transform .18s!important}
+.nav a:hover{background:#ffffff12!important;transform:translateX(2px)}
+.nav a.active{background:linear-gradient(100deg,#e30613 0%,#b20b18 100%)!important;border-color:#ff657044!important;box-shadow:0 5px 14px #e3061338!important;color:#fff!important}
+.nav a.active .nav-ico{background:#ffffff20!important;color:#fff!important}
+.nav-ico{border-radius:9px!important}
+.top{background:#fff!important;border-bottom:1px solid #e8ebf0!important;box-shadow:0 2px 10px rgba(17,26,43,.025)!important}
+.dashboard-reference-title strong{font-size:19px!important;font-weight:800!important;letter-spacing:-.45px!important}
+.dashboard-reference-date{background:#f8f9fb!important;border-color:#e7eaf0!important}
+.dashboard-reference-bell{position:relative;display:grid;place-items:center;width:39px;height:39px;flex:none;border:1px solid #e6e9ef;border-radius:11px;background:#fff;color:#344054;cursor:pointer}
+.dashboard-reference-bell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-reference-bell:hover{border-color:#f0b8bd;color:var(--vmx-red)}
+.dashboard-reference-bell.is-muted .bell-muted-slash{display:block}
+.dashboard-reference-bell .bell-muted-slash{display:none;position:absolute;width:24px;height:24px}
+.dashboard-reference-bell span{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--vmx-red);box-shadow:0 0 0 2px #fff}
+#dashboard-reference-main>.analytics-panel,
+#dashboard-reference-main .pipeline-panel,
+#dashboard-reference-main #todaySection .recent-panel,
+#dashboard-reference-bottom .recent-panel{border-radius:16px!important;border-color:#e4e8ef!important;box-shadow:var(--vmx-shadow)!important}
+#dashboard-reference-main>.analytics-panel{padding:17px!important}
+#dashboard-reference-main .analytics-head h2,
+#dashboard-reference-main .section-head h2,
+#dashboard-reference-bottom .section-head h2{font-weight:800!important;letter-spacing:-.25px!important}
+#dashboard-reference-main .ref-panel-icon,
+#dashboard-reference-bottom .ref-panel-icon{width:37px!important;height:37px!important;border-radius:11px!important;background:#fff0f1!important;color:var(--vmx-red)!important;flex:none!important}
+#dashboard-reference-main .ref-panel-icon svg,
+#dashboard-reference-bottom .ref-panel-icon svg{width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#dashboard-reference-main .ref-panel-head,
+#dashboard-reference-bottom .ref-panel-head{display:flex!important;align-items:center!important;gap:10px!important}
+#dashboard-reference-main .ref-panel-copy,
+#dashboard-reference-bottom .ref-panel-copy{min-width:0!important}
+#dashboard-reference-main .pipeline-panel,
+#dashboard-reference-main #todaySection .recent-panel,
+#dashboard-reference-bottom .recent-panel{background:#fff!important}
+#dashboard-reference-main #todayItems .recent-row,
+#dashboard-reference-bottom .recent-row{transition:background .15s ease!important}
+#dashboard-reference-main #todayItems .recent-row:hover,
+#dashboard-reference-bottom .recent-row:hover{background:#f8f9fb!important}
+#dashboard-reference-shortcuts .quick-action{border-radius:13px!important;transition:transform .18s,box-shadow .18s,border-color .18s!important}
+#dashboard-reference-shortcuts .quick-action:hover{transform:translateY(-2px)!important;box-shadow:0 9px 22px rgba(17,26,43,.09)!important}
+#dashboard-reference-shortcuts .quick-icon{border-radius:12px!important}
+@media(max-width:767px){
+ .side{width:278px!important}
+ .top{background:#fff!important}
+ .dashboard-reference-date{display:none!important}
+ .dashboard-reference-bell{width:35px;height:35px}
+ #dashboard-reference-main>.analytics-panel,
+ #dashboard-reference-main .pipeline-panel,
+ #dashboard-reference-main #todaySection .recent-panel,
+ #dashboard-reference-bottom .recent-panel{border-radius:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .nav a,.quick-action,#dashboard-reference-main .recent-row{transition:none!important}
+}
+</style>
+
 </head><body>
 <div class="layout">
 <aside class="side" id="sidebar"><a class="logo" href="dashboard.html" aria-label="Panou de control – pagina principală">VAL<span>MEX</span></a><div class="sub">BUSINESS SYSTEM</div>
