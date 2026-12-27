@@ -1025,70 +1025,109 @@ html,body{background:var(--vmx-bg)!important;color:var(--vmx-ink)!important}
 </style>
 
 <style id="dashboard-mockup-visual-v1">
-/* Visual adaptation of the supplied VALMEX dashboard mockup.
-   Presentation only: live CRM markup, queries, navigation and permissions remain unchanged. */
-:root{--vmx-red:#e30613;--vmx-navy:#111a2b;--vmx-panel:#fff;--vmx-line:#e5e8ee;--vmx-shadow:0 5px 22px rgba(17,26,43,.055)}
-@media(min-width:768px){
- .side{width:238px!important;padding:18px 12px 15px!important;background:linear-gradient(180deg,#151d31 0%,#0b101c 100%)!important}
- .main{margin-left:238px!important}
-}
-.side{box-shadow:5px 0 24px rgba(7,12,22,.12)!important}
-.logo{font-size:32px!important;letter-spacing:-1.2px!important;padding:5px 12px 9px!important}
-.sub{font-size:9px!important;letter-spacing:2.5px!important;color:#9aa5b8!important;padding-bottom:22px!important}
-.navcap{font-size:9px!important;letter-spacing:1.35px!important;color:#8390a5!important}
-.nav a{min-height:44px!important;border-radius:10px!important;padding:7px 10px!important;color:#cbd3df!important;transition:background .18s,border-color .18s,transform .18s!important}
-.nav a:hover{background:#ffffff12!important;transform:translateX(2px)}
-.nav a.active{background:linear-gradient(100deg,#e30613 0%,#b20b18 100%)!important;border-color:#ff657044!important;box-shadow:0 5px 14px #e3061338!important;color:#fff!important}
-.nav a.active .nav-ico{background:#ffffff20!important;color:#fff!important}
-.nav-ico{border-radius:9px!important}
-.top{background:#fff!important;border-bottom:1px solid #e8ebf0!important;box-shadow:0 2px 10px rgba(17,26,43,.025)!important}
-.dashboard-reference-title strong{font-size:19px!important;font-weight:800!important;letter-spacing:-.45px!important}
-.dashboard-reference-date{background:#f8f9fb!important;border-color:#e7eaf0!important}
-.dashboard-reference-bell{position:relative;display:grid;place-items:center;width:39px;height:39px;flex:none;border:1px solid #e6e9ef;border-radius:11px;background:#fff;color:#344054;cursor:pointer}
-.dashboard-reference-bell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dashboard-reference-bell:hover{border-color:#f0b8bd;color:var(--vmx-red)}
-.dashboard-reference-bell.is-muted .bell-muted-slash{display:block}
-.dashboard-reference-bell .bell-muted-slash{display:none;position:absolute;width:24px;height:24px}
-.dashboard-reference-bell span{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--vmx-red);box-shadow:0 0 0 2px #fff}
-#dashboard-reference-main>.analytics-panel,
-#dashboard-reference-main .pipeline-panel,
-#dashboard-reference-main #todaySection .recent-panel,
-#dashboard-reference-bottom .recent-panel{border-radius:16px!important;border-color:#e4e8ef!important;box-shadow:var(--vmx-shadow)!important}
-#dashboard-reference-main>.analytics-panel{padding:17px!important}
-#dashboard-reference-main .analytics-head h2,
-#dashboard-reference-main .section-head h2,
-#dashboard-reference-bottom .section-head h2{font-weight:800!important;letter-spacing:-.25px!important}
-#dashboard-reference-main .ref-panel-icon,
-#dashboard-reference-bottom .ref-panel-icon{width:37px!important;height:37px!important;border-radius:11px!important;background:#fff0f1!important;color:var(--vmx-red)!important;flex:none!important}
-#dashboard-reference-main .ref-panel-icon svg,
-#dashboard-reference-bottom .ref-panel-icon svg{width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#dashboard-reference-main .ref-panel-head,
-#dashboard-reference-bottom .ref-panel-head{display:flex!important;align-items:center!important;gap:10px!important}
-#dashboard-reference-main .ref-panel-copy,
-#dashboard-reference-bottom .ref-panel-copy{min-width:0!important}
-#dashboard-reference-main .pipeline-panel,
-#dashboard-reference-main #todaySection .recent-panel,
-#dashboard-reference-bottom .recent-panel{background:#fff!important}
-#dashboard-reference-main #todayItems .recent-row,
-#dashboard-reference-bottom .recent-row{transition:background .15s ease!important}
-#dashboard-reference-main #todayItems .recent-row:hover,
-#dashboard-reference-bottom .recent-row:hover{background:#f8f9fb!important}
-#dashboard-reference-shortcuts .quick-action{border-radius:13px!important;transition:transform .18s,box-shadow .18s,border-color .18s!important}
-#dashboard-reference-shortcuts .quick-action:hover{transform:translateY(-2px)!important;box-shadow:0 9px 22px rgba(17,26,43,.09)!important}
-#dashboard-reference-shortcuts .quick-icon{border-radius:12px!important}
+:root{--mock-red:#e30613;--mock-navy:#151c30;--mock-ink:#111827;--mock-muted:#6b7280;--mock-line:#e5e7eb;--mock-shadow:0 4px 18px rgba(17,24,39,.07)}
+html,body{background:#e9ebf1!important;color:var(--mock-ink)!important}
+@media(min-width:768px){.side{width:230px!important;background:linear-gradient(#151c30,#090d18)!important}.main{margin-left:230px!important}}
+.side{background:linear-gradient(#151c30,#090d18)!important;color:#fff!important}
+.logo{font-size:34px!important;font-weight:850!important}
+.nav a{border-radius:10px!important;min-height:44px!important}
+.nav a.active,.nav a[aria-current="page"]{background:linear-gradient(90deg,#ff1a25,#a9040d)!important;color:#fff!important}
+.top{background:#fff!important;border-bottom:1px solid #e3e6ed!important;box-shadow:0 2px 12px rgba(15,23,42,.035)!important}
+.content.dashboard-full-mockup-active{display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:calc(100vh - 72px)!important;overflow:visible!important;padding:14px 16px 24px!important;margin:0!important}
+#dashboard-full-mockup{display:grid;gap:13px;max-width:1800px;margin:0 auto}
+.mock-hero{height:158px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:22px 26px;border-radius:15px;color:#fff;background:linear-gradient(105deg,#10172b 0%,#263756 58%,#10172b 100%);box-shadow:var(--mock-shadow)}
+.mock-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,14,27,.88),rgba(9,14,27,.18) 72%,rgba(9,14,27,.58));pointer-events:none}
+.mock-hero-copy{position:relative;z-index:1}
+.mock-eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#ffb7bb}
+.mock-hero h1{font-size:28px;line-height:1.15;margin:8px 0 5px;font-weight:850;letter-spacing:-.7px}
+.mock-hero p{font-size:12px;color:#e0e6f0}
+.mock-welcome{display:none!important}
+.mock-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+.mock-kpi{display:flex!important;align-items:center;gap:11px;min-width:0;padding:13px 12px!important;background:#fff!important;border:1px solid #e4e7ed!important;border-radius:13px!important;box-shadow:var(--mock-shadow)!important}
+.mock-kpi-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:11px;background:#fff0f1;color:var(--mock-red);font-size:25px;font-weight:800}
+.mock-kpi:nth-child(2) .mock-kpi-icon{background:#edf3ff;color:#173a78}.mock-kpi:nth-child(3) .mock-kpi-icon{background:#fff3e5;color:#f28a00}.mock-kpi:nth-child(4) .mock-kpi-icon{background:#f3edff;color:#8b2be2}.mock-kpi:nth-child(5) .mock-kpi-icon{background:#eaf8ef;color:#159447}.mock-kpi:nth-child(6) .mock-kpi-icon{background:#edf4ff;color:#1769e8}
+.mock-kpi-copy,.mock-kpi>div{display:flex;flex-direction:column;min-width:0;gap:2px}
+.mock-kpi small{font-size:11px!important;color:#4b5563!important;font-weight:700!important}
+.mock-kpi strong{font-size:22px!important;line-height:1.15!important;color:#101426!important;font-weight:850!important;white-space:nowrap}
+.mock-kpi em,.mock-kpi span:not(.mock-kpi-icon){font-size:9px!important;color:#159447!important;font-style:normal!important;white-space:normal}
+.mock-kpi .monthly-kpi{display:flex!important;flex-direction:column;gap:2px}
+.mock-row{display:grid;gap:12px;min-width:0}
+.mock-main-row{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(250px,.9fr);align-items:stretch}
+.mock-mid-row{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);align-items:stretch}
+.mock-bottom-row{grid-template-columns:minmax(0,1.35fr) minmax(0,.95fr) minmax(0,.9fr);align-items:stretch}
+.mock-card{min-width:0;min-height:0;padding:14px!important;border:1px solid #e3e6ed!important;border-radius:14px!important;background:#fff!important;box-shadow:var(--mock-shadow)!important;overflow:hidden}
+.mock-card-heading{display:flex;align-items:center;gap:9px;margin-bottom:12px;min-width:0}
+.mock-card-heading>span:nth-child(2){display:flex;flex-direction:column;min-width:0;gap:2px}
+.mock-card-heading b{font-size:13px;font-weight:850;color:#111827}
+.mock-card-heading small{font-size:10px;color:#6b7280}
+.mock-card-heading>a{margin-left:auto;white-space:nowrap;color:#c20d18;font-size:10px;font-weight:700;text-decoration:none}
+.mock-heading-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:#fff0f1;color:var(--mock-red);font-size:21px;font-weight:800}
+.mock-revenue-panel,.mock-pipeline,.mock-alerts,.mock-clients-chart,.mock-categories,.mock-calendar,.mock-tasks,.mock-offers,.mock-activity,.mock-shortcuts{display:flex!important;flex-direction:column}
+.mock-revenue-panel .analytics-head{display:none!important}
+.mock-revenue-panel #revenueChart{height:205px!important;min-height:180px!important;width:100%!important}
+.mock-revenue-panel .vmx-chart-svg{min-height:180px!important}
+.mock-pipeline .section-head,.mock-tasks .section-head,.mock-activity .section-head,.mock-alerts .section-head{display:none!important}
+.mock-pipeline .pipeline-panel{flex:1;min-height:190px;padding:6px!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.mock-pipeline #projectPipeline{min-height:175px!important}
+.mock-pipeline .vmx-project-donut{gap:10px!important}
+.mock-pipeline .vmx-donut-wrap{width:clamp(112px,12vw,155px)!important;height:clamp(112px,12vw,155px)!important}
+.mock-alerts .recent-panel,.mock-activity .recent-panel{flex:1;min-height:150px;overflow:auto;border:0!important;box-shadow:none!important;padding:0!important}
+.mock-alerts .recent-list,.mock-activity .recent-list{display:flex;flex-direction:column}
+.mock-alerts .recent-row,.mock-activity .recent-row{padding:9px 3px!important;border-bottom:1px solid #edf0f4!important}
+.mock-clients-chart .analytics-head{display:none!important}
+.mock-clients-chart #clientsChart{height:160px!important;min-height:145px!important}
+.mock-category-list{display:grid;gap:13px}
+.mock-category{display:grid;grid-template-columns:minmax(75px,.8fr) minmax(50px,1.5fr) 34px;gap:8px;align-items:center;font-size:10px}
+.mock-category>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock-category i{height:9px;border-radius:10px;background:#e5e7eb;overflow:hidden}
+.mock-category i b{display:block;height:100%;border-radius:10px;background:var(--mock-red)}
+.mock-category strong{text-align:right;font-size:10px}
+.mock-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.mock-cal-day{font-size:10px;color:#6b7280;padding:4px 0}
+.mock-cal-date{position:relative;display:grid;place-items:center;min-height:25px;border-radius:50%;font-size:10px;color:#1f2937;text-decoration:none}
+.mock-cal-date:hover{background:#fce7e9}
+.mock-cal-date.is-today{background:var(--mock-red);color:#fff;font-weight:800}
+.mock-cal-date.has-task:after{content:"";position:absolute;bottom:1px;width:4px;height:4px;border-radius:50%;background:#e30613}
+.mock-cal-date.is-today.has-task:after{background:#fff}
+.mock-tasks .overview-grid{display:block!important;flex:1;min-height:0}
+.mock-tasks .recent-panel{padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.mock-tasks #todayItems{max-height:260px;overflow:auto}
+.mock-tasks #todayItems .recent-row{padding:8px 2px!important;border-bottom:1px solid #edf0f4!important}
+.mock-offers{min-height:230px}
+.mock-table-wrap{width:100%;overflow:auto}
+.mock-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:10px}
+.mock-table th{text-align:left;padding:9px 8px;background:#f3f4f6;color:#4b5563;font-size:9px}
+.mock-table td{padding:10px 8px;border-bottom:1px solid #edf0f4;color:#252b35}
+.mock-table td:first-child a{color:#c20d18;font-weight:800;text-decoration:none}
+.mock-status{display:inline-block;padding:4px 7px;border-radius:20px;background:var(--status-color);color:white;font-size:9px;font-weight:750}
+.mock-shortcuts .quick-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.mock-shortcuts .quick-action{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;min-height:90px!important;padding:11px!important;border-radius:11px!important;background:linear-gradient(145deg,#202a42,#101727)!important;border:0!important;box-shadow:none!important;text-decoration:none!important}
+.mock-shortcuts .quick-action:first-child{background:linear-gradient(145deg,#f51a27,#b80712)!important}
+.mock-shortcuts .quick-icon{display:grid!important;place-items:center;width:32px;height:32px;background:#ffffff18!important;color:#fff!important;border-radius:9px!important}
+.mock-shortcuts .quick-icon svg{width:23px;height:23px;stroke:#fff!important}
+.mock-shortcuts .quick-action b{font-size:11px!important;color:#fff!important}
+.mock-shortcuts .quick-action small{font-size:9px!important;color:#e5e7eb!important}
+.mock-hidden-store{display:none!important}
+@media(max-width:1250px){.mock-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.mock-main-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.mock-alerts{grid-column:1/-1}.mock-mid-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){
- .side{width:278px!important}
- .top{background:#fff!important}
+ .content.dashboard-full-mockup-active{padding:10px!important}
+ #dashboard-full-mockup{gap:10px}
+ .mock-hero{height:125px;padding:17px;border-radius:12px}
+ .mock-hero h1{font-size:22px}
+ .mock-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .mock-kpi{padding:10px 8px!important;gap:8px}
+ .mock-kpi-icon{width:36px;height:36px;font-size:20px}
+ .mock-kpi strong{font-size:18px!important}
+ .mock-row,.mock-main-row,.mock-mid-row,.mock-bottom-row{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ .mock-card{padding:12px!important;border-radius:12px!important}
+ .mock-revenue-panel #revenueChart{height:190px!important}
+ .mock-pipeline .pipeline-panel{min-height:185px}
+ .mock-alerts,.mock-tasks,.mock-offers,.mock-activity,.mock-shortcuts{grid-column:auto}
+ .mock-table{font-size:9px}
+ .mock-shortcuts .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .dashboard-reference-date{display:none!important}
- .dashboard-reference-bell{width:35px;height:35px}
- #dashboard-reference-main>.analytics-panel,
- #dashboard-reference-main .pipeline-panel,
- #dashboard-reference-main #todaySection .recent-panel,
- #dashboard-reference-bottom .recent-panel{border-radius:14px!important}
 }
-@media(prefers-reduced-motion:reduce){
- .nav a,.quick-action,#dashboard-reference-main .recent-row{transition:none!important}
-}
+@media(prefers-reduced-motion:reduce){.mock-shortcuts .quick-action{transition:none!important}}
 </style>
 
 </head><body>
@@ -1579,7 +1618,7 @@ function chartSVG(data,type){
  }
  return svg+'</svg>';
 }
-async function loadDashboardAnalytics(){const rc=$("revenueChart"),cc=$("clientsChart");if(!rc||!cc)return;const from=new Date();from.setMonth(from.getMonth()-5);from.setDate(1);from.setHours(0,0,0,0);const fromISO=from.toISOString(),fromDate=fromISO.slice(0,10);let pay,clients,projects;try{[pay,clients,projects]=await Promise.all([dashboardFetchAll(()=>db.from("payments").select("amount,payment_date,project_id").gte("payment_date",fromDate)),dashboardFetchAll(()=>db.from("clients").select("created_at").is("deleted_at",null).gte("created_at",fromISO)),dashboardFetchAll(()=>db.from("projects").select("id,client_id").is("deleted_at",null))]);}catch(err){rc.textContent="Analiza nu poate fi încărcată complet: "+(err.message||err);cc.textContent="Datele nu au putut fi încărcate complet.";return;}const activeClientIds=new Set((await dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))).map(x=>x.id));const activeProjectIds=new Set(projects.filter(x=>activeClientIds.has(x.client_id)).map(x=>x.id));pay=pay.filter(x=>x.project_id&&activeProjectIds.has(x.project_id));function monthLabels(){const a=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);a.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("ro-RO",{month:"short"}),value:0});}return a;}const revenueLabels=monthLabels(),clientLabels=monthLabels();pay.forEach(x=>{const e=revenueLabels.find(z=>z.key===String(x.payment_date||"").slice(0,7));if(e)e.value+=Number(x.amount||0)});rc.innerHTML=chartSVG(revenueLabels.map(x=>({...x,value:Math.round(x.value)})),"bar");clients.forEach(x=>{const e=clientLabels.find(z=>z.key===String(x.created_at||"").slice(0,7));if(e)e.value++});cc.innerHTML=chartSVG(clientLabels,"line");}
+async function loadDashboardAnalytics(){const rc=$("revenueChart"),cc=$("clientsChart");if(!rc||!cc)return;const from=new Date();from.setMonth(from.getMonth()-5);from.setDate(1);from.setHours(0,0,0,0);const fromISO=from.toISOString(),fromDate=fromISO.slice(0,10);let pay,clients,projects;try{[pay,clients,projects]=await Promise.all([dashboardFetchAll(()=>db.from("payments").select("amount,payment_date,project_id").gte("payment_date",fromDate)),dashboardFetchAll(()=>db.from("clients").select("created_at").is("deleted_at",null).gte("created_at",fromISO)),dashboardFetchAll(()=>db.from("projects").select("id,client_id").is("deleted_at",null))]);}catch(err){rc.textContent="Analiza nu poate fi încărcată complet: "+(err.message||err);cc.textContent="Datele nu au putut fi încărcate complet.";return;}const activeClientIds=new Set((await dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))).map(x=>x.id));const activeProjectIds=new Set(projects.filter(x=>activeClientIds.has(x.client_id)).map(x=>x.id));pay=pay.filter(x=>x.project_id&&activeProjectIds.has(x.project_id));function monthLabels(){const a=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);a.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("ro-RO",{month:"short"}),value:0});}return a;}const revenueLabels=monthLabels(),clientLabels=monthLabels();pay.forEach(x=>{const e=revenueLabels.find(z=>z.key===String(x.payment_date||"").slice(0,7));if(e)e.value+=Number(x.amount||0)});rc.innerHTML=chartSVG(revenueLabels.map(x=>({...x,value:Math.round(x.value)})),"line");clients.forEach(x=>{const e=clientLabels.find(z=>z.key===String(x.created_at||"").slice(0,7));if(e)e.value++});cc.innerHTML=chartSVG(clientLabels,"bar");}
 async function loadActiveDeals(){const host=$("activeDeals");if(!host)return;const [contracts,projects,clients,quotations]=await Promise.all([db.from("contracts").select("contract_code,title,contract_value,status,created_at,client_id,project_id,quotation_id").order("created_at",{ascending:false}).limit(1000),db.from("projects").select("id,client_id").is("deleted_at",null),db.from("clients").select("id").is("deleted_at",null),db.from("quotations").select("id").is("deleted_at",null)]);const error=contracts.error||projects.error||clients.error||quotations.error;if(error){host.textContent="Contractele nu pot fi afișate.";return;}const activeProjects=new Set((projects.data||[]).map(x=>x.id)),activeClients=new Set((clients.data||[]).map(x=>x.id)),activeQuotations=new Set((quotations.data||[]).map(x=>x.id)),projectById=new Map((projects.data||[]).map(x=>[x.id,x]));const data=(contracts.data||[]).filter(x=>x.quotation_id?!activeQuotations.has(x.quotation_id)?false:x.project_id?activeProjects.has(x.project_id)&&activeClients.has(projectById.get(x.project_id)?.client_id):x.client_id?activeClients.has(x.client_id):true:x.project_id?activeProjects.has(x.project_id)&&activeClients.has(projectById.get(x.project_id)?.client_id):x.client_id?activeClients.has(x.client_id):true).slice(0,8);if(!data.length){host.textContent="Nu există contracte.";return;}host.innerHTML='<div style="overflow:auto"><table class="deals-table"><thead><tr><th>Contract</th><th>Activitate</th><th>Valoare</th><th>Status</th><th>Data</th></tr></thead><tbody>'+data.map(x=>'<tr><td><b>'+escapeTrash(x.contract_code||"")+'</b></td><td>'+escapeTrash(x.title||"Contract")+'</td><td>'+Number(x.contract_value||0).toLocaleString("ro-RO")+' MDL</td><td><span class="deal-status">'+escapeTrash(x.status||"—")+'</span></td><td>'+recentDate(x.created_at)+'</td></tr>').join("")+'</tbody></table></div>';}
 function dashboardSvgIcon(id){
  const paths={
@@ -1811,173 +1850,130 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
 
 <script id="dashboard-reference-exact-v3">
 (()=> {
- const content=document.querySelector('.content');
- if(!content||content.dataset.referenceExactV3==='1')return;
+ const content=document.querySelector("#vx");
+ if(!content||content.dataset.fullMockupApplied==="1")return;
  const q=s=>content.querySelector(s);
- const stats=q('.stats'),analytics=q('#analyticsSection'),pipeline=q('.pipeline-section'),today=q('#todaySection');
- const quick=q('.quick-actions'),recent=q('.recent-section'),chat=q('#dashboardChatAlerts');
- const deals=q('#activeDealsSection'),quotes=q('#quoteSummarySection'),monthly=q('#monthlyKpis');
- const welcome=q('.welcome'),decision=q('.decision-banner'),overview=q('.overview-grid.section');
- if(!stats||!analytics||!pipeline||!today||!quick||!recent||!chat)return;
-
- // Header: keep the authenticated profile controls, add the exact reference hierarchy.
- const brandProfile=document.querySelector('.header-brand-profile');
- if(brandProfile&&!brandProfile.querySelector('.dashboard-reference-title')){
-  const title=document.createElement('div');title.className='dashboard-reference-title';
-  title.innerHTML='<strong>Panou de control</strong>';
-  const brand=brandProfile.querySelector('.top-brand');
-  if(brand)brand.insertAdjacentElement('afterend',title);else brandProfile.prepend(title);
+ const stats=q(".stats"),monthly=q("#monthlyKpis"),analytics=q("#analyticsSection");
+ const revenue=analytics?.querySelectorAll(".analytics-panel")[0];
+ const clients=analytics?.querySelectorAll(".analytics-panel")[1];
+ const pipeline=q(".pipeline-section"),today=q("#todaySection");
+ const quick=q(".quick-actions"),recent=q(".recent-section"),chat=q("#dashboardChatAlerts");
+ const deals=q("#activeDealsSection"),quotes=q("#quoteSummarySection");
+ const welcome=q(".welcome"),decision=q(".decision-banner");
+ if(!stats||!monthly||!analytics||!revenue||!clients||!pipeline||!today||!quick||!recent||!chat)return;
+ const root=document.createElement("div");root.id="dashboard-full-mockup";
+ const hero=document.createElement("section");hero.className="mock-hero";
+ const heroCopy=document.createElement("div");heroCopy.className="mock-hero-copy";
+ heroCopy.innerHTML='<span class="mock-eyebrow">VALMEX BUSINESS SYSTEM</span><h1>Dashboard CRM</h1><p>Analiză și activitate în timp real</p>';
+ hero.append(heroCopy);
+ if(welcome){welcome.hidden=false;welcome.classList.add("mock-welcome");hero.append(welcome);}
+ root.append(hero);
+ const kpis=document.createElement("section");kpis.className="mock-kpis";
+ const statCards=[...stats.querySelectorAll(".stat")];
+ const clientStat=statCards.find(x=>x.querySelector("#clientsCount"));
+ const projectStat=statCards.find(x=>x.querySelector("#projectsCount"));
+ const taskStat=statCards.find(x=>x.querySelector("#tasksCount"));
+ const contractStat=statCards.find(x=>x.querySelector("#contractsCount"));
+ const monthlyRevenue=monthly.querySelector("#monthRevenue")?.closest(".monthly-kpi");
+ const monthlyClients=monthly.querySelector("#monthClients")?.closest(".monthly-kpi");
+ const offersCard=document.createElement("article");offersCard.className="mock-kpi mock-kpi-offers";
+ offersCard.innerHTML='<span class="mock-kpi-icon">▤</span><span class="mock-kpi-copy"><small>Oferte active</small><strong id="offersCount">—</strong><em>Oferte înregistrate</em></span>';
+ const addKpi=(node,icon)=>{if(!node)return;node.classList.add("mock-kpi");const iconNode=document.createElement("span");iconNode.className="mock-kpi-icon";iconNode.textContent=icon;node.insertBefore(iconNode,node.firstChild);kpis.append(node);};
+ addKpi(clientStat,"♙");addKpi(projectStat,"▱");kpis.append(offersCard);addKpi(contractStat,"▧");
+ addKpi(monthlyRevenue,"▤");addKpi(monthlyClients,"♙");
+ if(taskStat){taskStat.hidden=true;stats.append(taskStat);}
+ root.append(kpis);
+ const mainRow=document.createElement("section");mainRow.className="mock-row mock-main-row";
+ const revenueCard=document.createElement("article");revenueCard.className="mock-card mock-revenue";
+ const revenueHead=document.createElement("div");revenueHead.className="mock-card-heading";revenueHead.innerHTML='<span class="mock-heading-icon">⌁</span><span><b>Evoluția încasărilor</b><small>Ultimele 6 luni · MDL</small></span>';
+ revenue.prepend(revenueHead);revenue.classList.add("mock-card","mock-revenue-panel");mainRow.append(revenue);
+ pipeline.classList.add("mock-card","mock-pipeline");mainRow.append(pipeline);
+ chat.classList.add("mock-card","mock-alerts");mainRow.append(chat);
+ root.append(mainRow);
+ const midRow=document.createElement("section");midRow.className="mock-row mock-mid-row";
+ clients.classList.add("mock-card","mock-clients-chart");midRow.append(clients);
+ const categories=document.createElement("article");categories.className="mock-card mock-categories";categories.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▱</span><span><b>Categorii proiecte</b><small>Distribuția lucrărilor</small></span></div><div id="dashboardProjectCategories" class="mock-category-list"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(categories);
+ const calendar=document.createElement("article");calendar.className="mock-card mock-calendar";calendar.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▦</span><span><b id="dashboardCalendarTitle">Calendar</b><small>Sarcini și termene programate</small></span><a href="sarcini.html">Vezi</a></div><div id="dashboardCalendar" class="mock-calendar-grid"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(calendar);
+ today.classList.add("mock-card","mock-tasks");midRow.append(today);
+ root.append(midRow);
+ const bottomRow=document.createElement("section");bottomRow.className="mock-row mock-bottom-row";
+ const offerPanel=document.createElement("article");offerPanel.className="mock-card mock-offers";offerPanel.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▤</span><span><b>Oferte recente</b><small>Ultimele oferte înregistrate</small></span><a href="oferte.html">Toate ofertele →</a></div><div id="dashboardRecentOffers" class="mock-table-wrap"><div class="recent-empty">Se încarcă ofertele...</div></div>';bottomRow.append(offerPanel);
+ recent.classList.add("mock-card","mock-activity");bottomRow.append(recent);
+ const shortcuts=document.createElement("article");shortcuts.className="mock-card mock-shortcuts";shortcuts.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">ϟ</span><span><b>Acțiuni rapide</b><small>Acces direct la operațiunile CRM</small></span></div>';shortcuts.append(quick);bottomRow.append(shortcuts);
+ root.append(bottomRow);
+ const hiddenStore=document.createElement("div");hiddenStore.className="mock-hidden-store";hiddenStore.setAttribute("aria-hidden","true");
+ [stats,monthly,analytics,deals,quotes,decision,q(".modules"),q("#trashSection"),q(".notice")].filter(Boolean).forEach(node=>{node.hidden=true;hiddenStore.append(node);});
+ root.append(hiddenStore);
+ content.replaceChildren(root);
+ content.classList.add("dashboard-full-mockup-active");
+ const top=document.querySelector(".top");
+ const brandProfile=document.querySelector(".header-brand-profile");
+ if(top&&!top.querySelector(".dashboard-reference-date")){
+  const date=document.createElement("div");date.className="dashboard-reference-date";
+  date.textContent=new Date().toLocaleDateString("ro-RO",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+  const user=brandProfile?.querySelector(".header-user");
+  if(user)user.insertAdjacentElement("beforebegin",date);
  }
- const top=document.querySelector('.top');
- if(top&&!top.querySelector('.dashboard-reference-date')){
-  const date=document.createElement('div');date.className='dashboard-reference-date';
-  date.textContent=new Date().toLocaleDateString('ro-RO',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
-  const user=brandProfile?.querySelector('.header-user');
-  if(user)user.insertAdjacentElement('beforebegin',date);else brandProfile?.append(date);
-  const bell=document.createElement('button');bell.type='button';bell.className='dashboard-reference-bell';bell.id='dashboardNotificationToggle';
-  let notificationSoundEnabled=true;try{notificationSoundEnabled=localStorage.getItem('valmex-notification-sound')!=='off';}catch(_){}
-  bell.setAttribute('aria-pressed',String(notificationSoundEnabled));
-  bell.setAttribute('aria-label',notificationSoundEnabled?'Dezactivează sunetul notificărilor':'Activează sunetul notificărilor');
-  bell.title=notificationSoundEnabled?'Sunet notificări activ':'Sunet notificări dezactivat';
-  bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><svg class="bell-muted-slash" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/></svg><span id="dashboardNotificationBadge" hidden></span>';
-  bell.addEventListener('click',()=>{
-   notificationSoundEnabled=!notificationSoundEnabled;
-   try{localStorage.setItem('valmex-notification-sound',notificationSoundEnabled?'on':'off');}catch(_){}
-   bell.classList.toggle('is-muted',!notificationSoundEnabled);
-   bell.setAttribute('aria-pressed',String(notificationSoundEnabled));
-   bell.setAttribute('aria-label',notificationSoundEnabled?'Dezactivează sunetul notificărilor':'Activează sunetul notificărilor');
-   bell.title=notificationSoundEnabled?'Sunet notificări activ':'Sunet notificări dezactivat';
-   if(!notificationSoundEnabled){
-    (window.__VMX_NOTIFICATION_AUDIO_ELEMENTS||[]).forEach(audio=>{try{audio.pause();audio.currentTime=0;}catch(_){}});
-   }else{
-    // User gesture unlocks audio playback on mobile browsers and confirms sound is enabled.
-    try{
-     let audio=(window.__VMX_NOTIFICATION_AUDIO_ELEMENTS||[])[1];
-     if(!audio){audio=new Audio('/assets/sounds/Formular-alarme.mp3');audio.preload='auto';}
-     audio.pause();audio.currentTime=0;
-     const playback=audio.play();
-     if(playback&&typeof playback.catch==='function')playback.catch(err=>console.warn('Notification sound could not start:',err));
-    }catch(err){console.warn('Notification sound could not start:',err);}
-   }
-   const badge=document.getElementById('dashboardNotificationBadge');
-   if(badge)badge.hidden=!Number(badge.dataset.count||0);
-  });
-  bell.classList.toggle('is-muted',!notificationSoundEnabled);
-  if(user)user.insertAdjacentElement('beforebegin',bell);else brandProfile?.append(bell);
-  const actions=top.querySelector('.top-actions');
-  if(actions&&brandProfile)brandProfile.insertAdjacentElement('beforebegin',actions);
- }
-
- // Main three-column band: revenue, real project status, and real due tasks.
- const revenuePanel=analytics.querySelector('.analytics-panel');
- const clientsPanel=analytics.querySelectorAll('.analytics-panel')[1];
- const mainBand=document.createElement('div');mainBand.id='dashboard-reference-main';
- const bottomBand=document.createElement('div');bottomBand.id='dashboard-reference-bottom';
- const shortcuts=document.createElement('div');shortcuts.id='dashboard-reference-shortcuts';
- stats.insertAdjacentElement('afterend',mainBand);
- if(revenuePanel)mainBand.append(revenuePanel);
- mainBand.append(pipeline,today);
- if(clientsPanel)clientsPanel.hidden=true;
- analytics.hidden=true;
- mainBand.insertAdjacentElement('afterend',shortcuts);
- shortcuts.append(quick);
- recent.insertAdjacentElement('beforebegin',bottomBand);
- bottomBand.append(recent,chat);
-
- // Remove dashboard-only duplicate summaries from the visual grid; source modules remain in the sidebar.
- if(deals)deals.hidden=true;
- if(quotes)quotes.hidden=true;
- if(monthly)monthly.hidden=true;
- if(welcome)welcome.hidden=true;
- if(decision)decision.hidden=true;
- if(overview)overview.hidden=true;
- const modules=[...content.querySelectorAll('.section')].find(x=>x.querySelector('.modules'));
- if(modules)modules.hidden=true;
- const trash=q('#trashSection');if(trash)trash.hidden=true;
- const notice=q('.notice');if(notice)notice.hidden=true;
-
- // Re-label the existing live panels to match the supplied reference.
- const revenueTitle=revenuePanel?.querySelector('.analytics-head h2');
- if(revenueTitle)revenueTitle.textContent='Evoluția vânzărilor (MDL)';
- const pipelineTitle=pipeline.querySelector('.section-head h2');
- if(pipelineTitle)pipelineTitle.textContent='Status proiecte';
- const pipelineDesc=pipeline.querySelector('.section-head p');
- if(pipelineDesc)pipelineDesc.textContent='Distribuția proiectelor după stadiul lucrării';
- const todayTitle=today.querySelector('.section-head h2');
- if(todayTitle)todayTitle.textContent='Sarcini și termene';
- const todayDesc=today.querySelector('.section-head p');
- if(todayDesc)todayDesc.textContent='Activități programate și scadente';
- const chatTitle=chat.querySelector('.section-head h2');
- if(chatTitle)chatTitle.textContent='Notificări importante';
- const chatDesc=chat.querySelector('.section-head p');
- if(chatDesc)chatDesc.textContent='Alerte și evenimente recente din CRM';
- const refresh=chat.querySelector('#refreshChatAlerts');if(refresh)refresh.hidden=true;
- const refreshTasks=today.querySelector('#refreshToday');if(refreshTasks)refreshTasks.hidden=true;
- // Panel-title icons follow the reference artwork style while retaining live CRM sections.
- const panelIcons={
-  revenue:'<svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg>',
-  projects:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
-  tasks:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-  recent:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  alerts:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg>'
+ const refresh=document.querySelector("#refreshChatAlerts");if(refresh)refresh.hidden=true;
+ const taskRefresh=document.querySelector("#refreshToday");if(taskRefresh)taskRefresh.hidden=true;
+ const title=pipeline.querySelector(".section-head h2");if(title)title.textContent="Pipeline proiecte";
+ const taskTitle=today.querySelector(".section-head h2");if(taskTitle)taskTitle.textContent="Sarcini urgente";
+ const activityTitle=recent.querySelector(".section-head h2");if(activityTitle)activityTitle.textContent="Activitate recentă";
+ const chartTitle=clients.querySelector(".analytics-head h2");if(chartTitle)chartTitle.textContent="Clienți noi";
+ const offerCount=async()=>{
+  const el=document.getElementById("offersCount");if(!el)return;
+  try{const rows=await dashboardFetchAll(()=>db.from("quotations").select("id").is("deleted_at",null));el.textContent=rows.length.toLocaleString("ro-RO");}
+  catch(error){el.textContent="—";console.warn("Dashboard offer count failed",error);}
  };
- const makePanelTitle=(host,iconKey)=>{
-  if(!host||host.querySelector('.ref-panel-icon'))return;
-  const h2=host.querySelector('h2'),p=host.querySelector('p');
-  if(!h2)return;
-  const parent=h2.parentElement;
-  const icon=document.createElement('span');icon.className='ref-panel-icon';icon.innerHTML=panelIcons[iconKey];
-  const copy=document.createElement('span');copy.className='ref-panel-copy';
-  parent.classList.add('ref-panel-head');
-  parent.insertBefore(icon,h2);
-  copy.append(h2);if(p)copy.append(p);
-  parent.append(copy);
+ const loadRecentOffers=async()=>{
+  const host=document.getElementById("dashboardRecentOffers");if(!host)return;
+  try{
+   const quotations=await dashboardFetchAll(()=>db.from("quotations").select("id,quotation_code,title,status,client_id,project_id,discount_percent,created_at").is("deleted_at",null).order("created_at",{ascending:false}));
+   const rows=quotations.slice(0,5),ids=rows.map(x=>x.id);
+   if(!rows.length){host.innerHTML='<div class="recent-empty">Nu există oferte înregistrate.</div>';return;}
+   const [items,clientsRows,projectsRows]=await Promise.all([
+    dashboardFetchAll(()=>db.from("quotation_items").select("quotation_id,line_total").in("quotation_id",ids)),
+    dashboardFetchAll(()=>db.from("clients").select("id,first_name,last_name").is("deleted_at",null)),
+    dashboardFetchAll(()=>db.from("projects").select("id,title,work_type").is("deleted_at",null))
+   ]);
+   const clientMap=new Map(clientsRows.map(x=>[x.id,[x.first_name,x.last_name].filter(Boolean).join(" ")||"Client"]));
+   const projectMap=new Map(projectsRows.map(x=>[x.id,x.title||"Proiect"]));
+   const sums=new Map();items.forEach(x=>sums.set(x.quotation_id,(sums.get(x.quotation_id)||0)+Number(x.line_total||0)));
+   const esc=x=>String(x??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+   const statusColor=s=>{const v=String(s||"").toLowerCase();return /accept|aprobat/.test(v)?"#16a34a":/refuz|respins|anulat/.test(v)?"#dc2626":/analiz|lucru/.test(v)?"#2563eb":"#f59e0b";};
+   host.innerHTML='<table class="mock-table"><thead><tr><th># Ofertă</th><th>Client</th><th>Proiect</th><th>Valoare</th><th>Status</th><th>Data</th></tr></thead><tbody>'+rows.map(x=>{
+    const amount=(sums.get(x.id)||0)*(1-Number(x.discount_percent||0)/100);
+    return '<tr><td><a href="oferte.html?quote='+encodeURIComponent(x.id)+'">'+esc(x.quotation_code||"Ofertă")+'</a></td><td>'+esc(clientMap.get(x.client_id)||"Client")+'</td><td>'+esc(projectMap.get(x.project_id)||x.title||"—")+'</td><td><b>'+Math.round(amount).toLocaleString("ro-RO")+' MDL</b></td><td><span class="mock-status" style="--status-color:'+statusColor(x.status)+'">'+esc(x.status||"—")+'</span></td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleDateString("ro-RO"):"—")+'</td></tr>';
+   }).join("")+'</tbody></table>';
+  }catch(error){host.innerHTML='<div class="recent-empty">Ofertele nu pot fi încărcate: '+String(error.message||error)+'</div>';console.warn("Recent offers load failed",error);}
  };
- makePanelTitle(revenuePanel?.querySelector('.analytics-head'),'revenue');
- makePanelTitle(pipeline.querySelector('.section-head'),'projects');
- makePanelTitle(today.querySelector('.section-head'),'tasks');
- makePanelTitle(recent.querySelector('.section-head'),'recent');
- makePanelTitle(chat.querySelector('.section-head'),'alerts');
- const moreLink=(href,label)=>{
-  const link=document.createElement('a');link.className='dashboard-reference-more';link.href=href;
-  link.innerHTML='<span>'+label+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  return link;
+ const loadCategories=async()=>{
+  const host=document.getElementById("dashboardProjectCategories");if(!host)return;
+  try{
+   const rows=await dashboardFetchAll(()=>db.from("projects").select("id,work_type,client_id").is("deleted_at",null));
+   const clientsRows=await dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null));
+   const active=new Set(clientsRows.map(x=>x.id)),visible=rows.filter(x=>active.has(x.client_id));
+   const counts=new Map();visible.forEach(x=>{const key=String(x.work_type||"Altele").trim()||"Altele";counts.set(key,(counts.get(key)||0)+1);});
+   const entries=[...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6),max=Math.max(1,...entries.map(x=>x[1]));
+   if(!entries.length){host.innerHTML='<div class="recent-empty">Nu există categorii de proiecte.</div>';return;}
+   host.innerHTML=entries.map(([name,count])=>'<div class="mock-category"><span>'+name.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</span><i><b style="width:'+Math.round(count/max*100)+'%"></b></i><strong>'+Math.round(count/visible.length*100)+'%</strong></div>').join("");
+  }catch(error){host.innerHTML='<div class="recent-empty">Categoriile nu pot fi încărcate.</div>';console.warn("Project categories load failed",error);}
  };
- const todayGrid=today.querySelector('.overview-grid');
- if(todayGrid&&!today.querySelector('.dashboard-reference-more'))todayGrid.insertAdjacentElement('afterend',moreLink('sarcini.html','Vezi toate sarcinile'));
- const notificationPanel=chat.querySelector('.recent-panel');
- if(notificationPanel&&!chat.querySelector('.dashboard-reference-more'))notificationPanel.insertAdjacentElement('afterend',moreLink('notificari.html','Vezi toate notificările'));
-
- // Four genuine navigation shortcuts; no demo actions.
- const actions=[...quick.querySelectorAll('.quick-action')];
- if(actions[3]){
-  actions[3].href='rapoarte.html';
-  const b=actions[3].querySelector('b'),sm=actions[3].querySelector('small'),ic=actions[3].querySelector('.quick-icon');
-  if(b)b.textContent='Raport';if(sm)sm.textContent='Analiză și statistici';actions[3].dataset.dashboardAction='report';
- }
- const shortcutIcons=[
-  '<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.5-4 3-6 7-6M18 14v6M15 17h6"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M17 15v6M14 18h6"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 4-2M19 15v6M16 18h6"/></svg>',
-  '<svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg>'
- ];
- actions.forEach((card,i)=>{const icon=card.querySelector('.quick-icon');if(icon)icon.innerHTML=shortcutIcons[i]||shortcutIcons[0];});
- // Add icon containers to the four real KPI cards.
- const icons=[
-  '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M17 14c2.5.7 4 2.5 4.5 5"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>',
-  '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
-  '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>'
- ];
- stats.querySelectorAll('.stat').forEach((card,i)=>{
-  if(!card.querySelector('.ref-stat-icon'))card.insertAdjacentHTML('afterbegin','<span class="ref-stat-icon">'+icons[i]+'</span>');
-  if(!card.querySelector('.ref-stat-copy')){
-   const copy=document.createElement('div');copy.className='ref-stat-copy';
-   [...card.children].forEach(node=>{if(!node.classList.contains('ref-stat-icon'))copy.append(node);});
-   card.append(copy);
-  }
- });
- content.dataset.referenceExactV3='1';
+ const loadCalendar=async()=>{
+  const host=document.getElementById("dashboardCalendar");if(!host)return;
+  const now=new Date(),year=now.getFullYear(),month=now.getMonth();
+  const title=document.getElementById("dashboardCalendarTitle");if(title)title.textContent="Calendar – "+now.toLocaleDateString("ro-RO",{month:"long",year:"numeric"});
+  try{
+   const start=new Date(year,month,1).toISOString(),end=new Date(year,month+1,1).toISOString();
+   const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,due_at,status").gte("due_at",start).lt("due_at",end));
+   const days=new Set(tasks.filter(x=>x.due_at).map(x=>new Date(x.due_at).getDate()));
+   const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),todayNum=now.getDate();
+   const names=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];
+   host.innerHTML=names.map(x=>'<b class="mock-cal-day">'+x+'</b>').join("")+Array.from({length:offset},()=>'<span></span>').join("")+Array.from({length:total},(_,i)=>{const d=i+1;return '<a class="mock-cal-date '+(d===todayNum?'is-today':'')+(days.has(d)?' has-task':'')+'" href="sarcini.html?date='+year+'-'+String(month+1).padStart(2,"0")+'-'+String(d).padStart(2,"0")+'">'+d+'</a>';}).join("");
+  }catch(error){host.innerHTML='<div class="recent-empty">Calendarul nu poate fi încărcat.</div>';console.warn("Dashboard calendar load failed",error);}
+ };
+ offerCount();loadRecentOffers();loadCategories();loadCalendar();
+ if(typeof loadDashboardAnalytics==="function")loadDashboardAnalytics();
 })();
 </script>
 
