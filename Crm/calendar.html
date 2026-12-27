@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eef1f5">
+<title>VALMEX CRM – Calendar</title>
+<script>
+(function(){
+  const params=new URLSearchParams(location.search);
+  const target=new URL("sarcini.html",location.href);
+  target.searchParams.set("view","calendar");
+  target.searchParams.set("full","1");
+  ["date","crm_reminder","task","action"].forEach(key=>{
+    const value=params.get(key);
+    if(value)target.searchParams.set(key,value);
+  });
+  location.replace(target.href);
+})();
+</script>
+</head>
+<body style="margin:0;background:#eef1f5;font:14px Arial,sans-serif;color:#283447">
+<div style="padding:24px">Se deschide Calendarul VALMEX…</div>
+</body>
+</html>
