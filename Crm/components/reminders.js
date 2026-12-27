@@ -134,6 +134,7 @@
   if(!db||!userId)throw new Error('Sesiunea CRM nu este disponibilă.');
   activeContext=ctx||{};ensureModal();const t=entityType(activeContext),st=sourceType(activeContext);
   const assignee=activeContext.assignedTo||((t==='employee')?activeContext.entityId:userId);
+  if(!profiles.length)await loadProfiles();
   modal.querySelector('#vmx-reminder-context').textContent=(activeContext.entityLabel||({client:'Client',offer:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină',general:'Calendar VALMEX'}[t]||'CRM'))+' · '+(activeContext.recordLabel||activeContext.entityId||'Înregistrare nouă');
   fillTemplates(t);
   const presetDue=activeContext.dueAt?new Date(activeContext.dueAt):null;
