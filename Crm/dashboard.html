@@ -2609,5 +2609,58 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  #dashboard-full-mockup{grid-template-rows:auto minmax(0,1fr) minmax(0,.78fr) minmax(0,.95fr)!important}
 }
 </style>
+<style id="dashboard-tablet-chart-fill-v8">
+/* Corectăm graficele mutate în dashboard: stilurile vechi erau limitate la containerul inițial. */
+@media (min-width:768px) and (max-width:1500px){
+ #dashboard-full-mockup .mock-revenue-panel{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;min-width:0!important;min-height:0!important;
+ }
+ #dashboard-full-mockup .mock-revenue-panel #revenueChart{
+  display:flex!important;flex:1 1 0!important;align-self:stretch!important;
+  width:100%!important;max-width:none!important;height:auto!important;
+  min-width:0!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+ }
+ #dashboard-full-mockup .mock-revenue-panel #revenueChart .vmx-chart-svg{
+  display:block!important;flex:1 1 auto!important;
+  width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;
+ }
+ #dashboard-full-mockup .mock-pipeline{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;min-width:0!important;min-height:0!important;
+ }
+ #dashboard-full-mockup .mock-pipeline .pipeline-panel{
+  display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;
+  max-height:none!important;margin:0!important;padding:0 5px!important;overflow:hidden!important;
+ }
+ #dashboard-full-mockup .mock-pipeline #projectPipeline{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-height:none!important;overflow:visible!important;
+ }
+ #dashboard-full-mockup .mock-pipeline .vmx-project-donut{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  gap:clamp(10px,1.4vw,20px)!important;
+ }
+ #dashboard-full-mockup .mock-pipeline .vmx-donut-wrap{
+  width:clamp(112px,13vh,148px)!important;height:clamp(112px,13vh,148px)!important;
+  max-width:44%!important;flex:0 0 auto!important;margin:0!important;
+ }
+ #dashboard-full-mockup .mock-pipeline .vmx-donut-legend{
+  flex:1 1 0!important;min-width:0!important;max-width:260px!important;
+  gap:clamp(6px,1vh,10px)!important;
+ }
+ #dashboard-full-mockup .mock-pipeline .vmx-donut-legend li{
+  grid-template-columns:9px minmax(0,1fr) auto auto!important;
+  gap:clamp(4px,.6vw,8px)!important;font-size:clamp(10px,.85vw,12px)!important;
+ }
+}
+</style>
 </body>
 </html>
