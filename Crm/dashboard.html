@@ -1913,6 +1913,31 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   const user=brandProfile?.querySelector(".header-user");
   if(user)user.insertAdjacentElement("beforebegin",date);
  }
+ // Restabilim controlul soneriei din antet și preferința salvată a utilizatorului.
+ const topBar=document.querySelector(".top");
+ const brandProfile=document.querySelector(".header-brand-profile");
+ if(topBar&&!topBar.querySelector("#dashboardNotificationToggle")){
+  const bell=document.createElement("button");bell.type="button";bell.className="dashboard-reference-bell";bell.id="dashboardNotificationToggle";
+  let notificationSoundEnabled=true;try{notificationSoundEnabled=localStorage.getItem("valmex-notification-sound")!=="off";}catch(_){}
+  bell.setAttribute("aria-pressed",String(notificationSoundEnabled));
+  bell.setAttribute("aria-label",notificationSoundEnabled?"Dezactivează sunetul notificărilor":"Activează sunetul notificărilor");
+  bell.title=notificationSoundEnabled?"Sunet notificări activ":"Sunet notificări dezactivat";
+  bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><svg class="bell-muted-slash" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/></svg><span id="dashboardNotificationBadge" hidden></span>';
+  bell.addEventListener("click",()=>{
+   notificationSoundEnabled=!notificationSoundEnabled;
+   try{localStorage.setItem("valmex-notification-sound",notificationSoundEnabled?"on":"off");}catch(_){}
+   bell.classList.toggle("is-muted",!notificationSoundEnabled);
+   bell.setAttribute("aria-pressed",String(notificationSoundEnabled));
+   bell.setAttribute("aria-label",notificationSoundEnabled?"Dezactivează sunetul notificărilor":"Activează sunetul notificărilor");
+   bell.title=notificationSoundEnabled?"Sunet notificări activ":"Sunet notificări dezactivat";
+   if(!notificationSoundEnabled){(window.__VMX_NOTIFICATION_AUDIO_ELEMENTS||[]).forEach(audio=>{try{audio.pause();audio.currentTime=0;}catch(_){}});}
+   else{try{let audio=(window.__VMX_NOTIFICATION_AUDIO_ELEMENTS||[])[1];if(!audio){audio=new Audio("/assets/sounds/Formular-alarme.mp3");audio.preload="auto";}audio.pause();audio.currentTime=0;const playback=audio.play();if(playback&&typeof playback.catch==="function")playback.catch(err=>console.warn("Notification sound could not start:",err));}catch(err){console.warn("Notification sound could not start:",err);}}
+   const badge=document.getElementById("dashboardNotificationBadge");if(badge)badge.hidden=!Number(badge.dataset.count||0);
+  });
+  bell.classList.toggle("is-muted",!notificationSoundEnabled);
+  const user=brandProfile?.querySelector(".header-user");
+  if(user)user.insertAdjacentElement("beforebegin",bell);else topBar.querySelector(".top-actions")?.prepend(bell);
+ }
  const refresh=document.querySelector("#refreshChatAlerts");if(refresh)refresh.hidden=true;
  const taskRefresh=document.querySelector("#refreshToday");if(taskRefresh)taskRefresh.hidden=true;
  const title=pipeline.querySelector(".section-head h2");if(title)title.textContent="Pipeline proiecte";
@@ -2124,6 +2149,41 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  .mock-revenue-panel,.mock-pipeline,.mock-clients-chart,.mock-categories,.mock-calendar,.mock-tasks,.mock-alerts,.mock-offers,.mock-activity,.mock-shortcuts{display:flex!important}
  .main,.content.dashboard-full-mockup-active,#dashboard-full-mockup{height:auto!important;min-height:0!important;overflow:visible!important}
 }
+</style>
+<style id="dashboard-final-scroll-and-sections-fix">
+/* Dashboard-ul complet trebuie să poată derula pe tabletă și desktop. */
+@media(min-width:768px){
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ .layout{height:auto!important;min-height:100vh!important;overflow:visible!important}
+ .side{position:fixed!important;left:0!important;top:0!important;bottom:0!important;height:100dvh!important}
+ .main{height:auto!important;min-height:100vh!important;overflow:visible!important;display:block!important}
+ .top{position:sticky!important;top:0!important;z-index:50!important}
+ .content.dashboard-full-mockup-active{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}
+ #dashboard-full-mockup{height:auto!important;min-height:0!important;overflow:visible!important}
+ .mock-main-row,.mock-mid-row,.mock-bottom-row{height:auto!important;min-height:0!important;overflow:visible!important}
+ .mock-alerts,.mock-calendar,.mock-tasks,.mock-offers,.mock-activity,.mock-shortcuts{display:flex!important;visibility:visible!important}
+}
+@media(min-width:1101px){
+ .mock-main-row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(250px,.9fr)!important}
+ .mock-mid-row{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr)!important}
+ .mock-bottom-row{grid-template-columns:minmax(0,1.35fr) minmax(0,.95fr) minmax(0,.9fr)!important}
+}
+@media(min-width:768px) and (max-width:1100px){
+ .mock-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .mock-main-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mock-mid-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mock-bottom-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mock-alerts,.mock-offers{grid-column:1/-1!important}
+ .mock-calendar{display:flex!important;visibility:visible!important;min-height:210px!important}
+ .mock-tasks{display:flex!important;visibility:visible!important}
+ .mock-category-list{min-height:140px}
+}
+@media(max-width:767px){
+ html,body{height:auto!important;overflow-y:auto!important}
+ .main,.content.dashboard-full-mockup-active,#dashboard-full-mockup{height:auto!important;min-height:0!important;overflow:visible!important}
+ .mock-calendar{display:flex!important;visibility:visible!important}
+}
+.dashboard-reference-bell{display:grid!important;visibility:visible!important;opacity:1!important;flex:none!important}
 </style>
 </body>
 </html>
