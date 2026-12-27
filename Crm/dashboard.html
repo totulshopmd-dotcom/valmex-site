@@ -3269,77 +3269,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   <footer id="vmx-widget-actions"></footer>
  </section>
 </div>
-<script id="valmex-dashboard-interactive-widgets-v1">
-(()=>{
- const overlay=document.getElementById("vmx-widget-overlay"),title=document.getElementById("vmx-widget-title"),subtitle=document.getElementById("vmx-widget-subtitle"),content=document.getElementById("vmx-widget-content"),actions=document.getElementById("vmx-widget-actions");
- if(!overlay||!content||!actions)return;
- const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
- const close=()=>{overlay.classList.remove("is-open");overlay.setAttribute("aria-hidden","true");document.body.style.overflow="";content.innerHTML="";actions.innerHTML="";};
- const open=(heading,detail,html,links=[])=>{
-  title.textContent=heading;subtitle.textContent=detail||"Detalii din datele CRM";content.innerHTML=html;
-  actions.innerHTML=links.map(x=>'<a class="vmx-widget-action '+(x.primary?"primary":"")+'" href="'+esc(x.href)+'">'+esc(x.label)+'</a>').join("");
-  overlay.classList.add("is-open");overlay.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
- };
- document.getElementById("vmx-widget-close")?.addEventListener("click",close);
- overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("is-open"))close();});
- const root=document.getElementById("dashboard-full-mockup");
- if(!root)return;
- const config=[
-  {selector:".mock-revenue-panel",title:"Evoluția încasărilor",detail:"Plățile înregistrate · ultimele 6 luni",source:"#revenueChart",link:"financiar.html",label:"Deschide modulul Financiar"},
-  {selector:".mock-pipeline",title:"Pipeline proiecte",detail:"Distribuția proiectelor după stadiul lucrării",source:"#projectPipeline",link:"proiecte.html",label:"Deschide proiectele"},
-  {selector:".mock-clients-chart",title:"Clienți noi",detail:"Înregistrări CRM · ultimele 6 luni",source:"#clientsChart",link:"clienti.html",label:"Deschide clienții"},
-  {selector:".mock-categories",title:"Categorii proiecte",detail:"Distribuția lucrărilor înregistrate",source:"#dashboardProjectCategories",link:"proiecte.html",label:"Deschide proiectele"}
- ];
- const cloneChart=(node)=>{
-  if(!node)return '<div class="vmx-widget-empty">Datele diagramei nu sunt disponibile momentan.</div>';
-  const clone=node.cloneNode(true);
-  clone.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
-  clone.querySelectorAll("a,button").forEach(el=>{el.removeAttribute("href");el.removeAttribute("onclick");});
-  clone.style.height="auto";clone.style.minHeight="320px";clone.style.overflow="visible";
-  return clone.outerHTML;
- };
- config.forEach(item=>{
-  const card=root.querySelector(item.selector);if(!card)return;
-  card.classList.add("vmx-widget-clickable");card.style.cursor="zoom-in";
-  card.addEventListener("click",e=>{
-   if(e.target.closest("a,button,input,select,textarea"))return;
-   const source=card.querySelector(item.source);
-   open(item.title,item.detail,cloneChart(source),[{label:item.label,href:item.link,primary:true}]);
-  });
- });
- const calendar=root.querySelector(".mock-calendar");
- if(calendar){
-  calendar.style.cursor="zoom-in";
-  calendar.addEventListener("click",e=>{
-   const day=e.target.closest(".mock-cal-date");
-   if(day)return;
-   if(e.target.closest("a,button"))return;
-   const grid=calendar.querySelector("#dashboardCalendar");
-   open("Calendar","Selectează o zi pentru a vedea activitățile programate.",cloneChart(grid),[{label:"Deschide calendarul complet",href:"sarcini.html?view=calendar",primary:true}]);
-  });
- }
- const dateLabel=value=>new Date(value).toLocaleDateString("ro-RO",{day:"2-digit",month:"long",year:"numeric"});
- const timeLabel=value=>new Date(value).toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
- root.addEventListener("click",async e=>{
-  const day=e.target.closest(".mock-cal-date");if(!day)return;
-  e.preventDefault();e.stopPropagation();
-  const url=new URL(day.getAttribute("href")||"sarcini.html",location.href);
-  const dateKey=url.searchParams.get("date");if(!dateKey)return;
-  const [y,m,d]=dateKey.split("-").map(Number),start=new Date(y,m-1,d),end=new Date(y,m-1,d+1);
-  const isoStart=start.toISOString(),isoEnd=end.toISOString();
-  open("Activități · "+dateLabel(start),"Se încarcă sarcinile și termenele pentru această zi.",'<div class="vmx-widget-empty">Se încarcă activitățile...</div>',[{label:"Deschide sarcinile zilei",href:"sarcini.html?date="+encodeURIComponent(dateKey),primary:true}]);
-  try{
-   if(typeof db==="undefined")throw new Error("Conexiunea CRM nu este disponibilă.");
-   const {data,error}=await db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id").gte("due_at",isoStart).lt("due_at",isoEnd).order("due_at",{ascending:true});
-   if(error)throw error;
-   const rows=data||[];
-   content.innerHTML=rows.length?'<div class="vmx-widget-task-list">'+rows.map(t=>'<a class="vmx-widget-task" href="sarcini.html?task='+encodeURIComponent(t.id)+'"><span class="vmx-widget-task-icon">◷</span><span><b>'+esc(t.title||"Sarcină fără titlu")+'</b><small>'+esc(t.priority||"Prioritate nespecificată")+' · '+esc(t.status||"Înregistrată")+'</small></span><em>'+esc(timeLabel(t.due_at))+'</em></a>').join("")+'</div>':'<div class="vmx-widget-empty">Nu sunt sarcini înregistrate pentru această zi.</div>';
-   subtitle.textContent=rows.length+" activități găsite · "+dateLabel(start);
-  }catch(err){content.innerHTML='<div class="vmx-widget-empty">Nu am putut încărca activitățile: '+esc(err.message||err)+'</div>';}
- },true);
-})();
-</script>
+
 <style id="valmex-dashboard-interactive-widgets-v2">
 #vmx-widget-overlay{z-index:2147483300!important}
 #vmx-widget-close{font-size:25px!important;line-height:1!important}
