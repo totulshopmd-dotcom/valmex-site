@@ -156,7 +156,9 @@
  async function loadExisting(){
   const box=modal.querySelector('#vmx-reminder-existing'),ctx=activeContext,t=entityType(ctx);
   box.textContent='Se încarcă...';
-  const {data,error}=await db.from('crm_reminders').select('id,title,message,due_at,status,assigned_to,created_at').eq('entity_type',t).eq('entity_id',ctx.entityId).order('due_at',{ascending:true}).limit(20);
+  let query=db.from('crm_reminders').select('id,title,message,due_at,status,assigned_to,created_at').eq('entity_type',t);
+  query=ctx.entityId?query.eq('entity_id',ctx.entityId):query.is('entity_id',null).eq('source_type',sourceType(ctx));
+  const {data,error}=await query.order('due_at',{ascending:true}).limit(20);
   if(error){box.textContent='Nu s-au putut încărca reamintirile: '+error.message;return}
   if(!data?.length){box.textContent='Nu există reamintiri pentru această înregistrare.';return}
   box.innerHTML=data.map(r=>'<div style="border:1px solid #e6e9ee;border-radius:9px;padding:9px"><div style="font-weight:700;color:#263244">'+esc(r.title)+'</div><div style="margin-top:4px">'+esc(r.message)+'</div><div style="margin-top:5px;color:#687386">'+esc(new Date(r.due_at).toLocaleString('ro-RO'))+' · '+esc(r.status)+'</div>'+(r.status==='pending'?'<div style="display:flex;gap:8px;margin-top:7px"><button type="button" data-reminder-complete="'+esc(r.id)+'" style="border:1px solid #d7dce3;background:#fff;border-radius:7px;padding:6px 9px">Efectuată</button><button type="button" data-reminder-cancel="'+esc(r.id)+'" style="border:1px solid #d7dce3;background:#fff;border-radius:7px;padding:6px 9px">Anulează</button></div>':'')+'</div>').join('');
@@ -194,7 +196,7 @@
  }
  function close(){if(modal)modal.style.display='none';activeContext=null}
  function reminderKindLabel(row){
-  const map={client:'Client',offer:'Ofertă',quotation:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină'};
+  const map={client:'Client',offer:'Ofertă',quotation:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină',general:'Calendar'};
   const type=String(row.entity_type||row.source_type||'').toLowerCase();
   const label=map[type]||map[String(row.source_type||'').toLowerCase()]||'CRM';
   return row.reminder_kind==='employee_message'?'Mesaj pentru angajat · '+label:'Reamintire pentru '+label.toLowerCase();
