@@ -1863,12 +1863,8 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const welcome=q(".welcome"),decision=q(".decision-banner");
  if(!stats||!monthly||!analytics||!revenue||!clients||!pipeline||!today||!quick||!recent||!chat)return;
  const root=document.createElement("div");root.id="dashboard-full-mockup";
- const hero=document.createElement("section");hero.className="mock-hero";
- const heroCopy=document.createElement("div");heroCopy.className="mock-hero-copy";
- heroCopy.innerHTML='<span class="mock-eyebrow">VALMEX BUSINESS SYSTEM</span><h1>Dashboard CRM</h1><p>Analiză și activitate în timp real</p>';
- hero.append(heroCopy);
- if(welcome){welcome.hidden=false;welcome.classList.add("mock-welcome");hero.append(welcome);}
- root.append(hero);
+ // Eliminăm complet bannerul introductiv pentru a folosi spațiul pentru datele CRM.
+ if(welcome)welcome.hidden=true;
  const kpis=document.createElement("section");kpis.className="mock-kpis";
  const statCards=[...stats.querySelectorAll(".stat")];
  const clientStat=statCards.find(x=>x.querySelector("#clientsCount"));
@@ -2094,6 +2090,39 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  .side.open{transform:translateX(0)!important}
  .main{width:100%!important;margin:0!important;min-height:100vh!important}
  .content.dashboard-full-mockup-active{padding:10px!important}
+}
+</style>
+<style id="dashboard-tablet-layout-fix">
+/* Eliminare definitivă a bannerului introductiv */
+#dashboard-full-mockup>.mock-hero{display:none!important}
+/* Aliniere exactă între sidebar și conținut */
+@media(min-width:768px){
+ .layout{display:flex!important}
+ .side{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:230px!important;height:100vh!important;transform:none!important}
+ .main{position:relative!important;width:calc(100% - 230px)!important;margin-left:230px!important;margin-right:0!important;min-width:0!important}
+ .content.dashboard-full-mockup-active{width:100%!important;max-width:none!important;margin:0!important;overflow:visible!important}
+}
+/* Tablete: toate blocurile rămân vizibile, fără tăiere laterală sau verticală */
+@media (min-width:768px) and (max-width:1100px){
+ .mock-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .mock-main-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mock-mid-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mock-bottom-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mock-alerts{grid-column:1/-1!important}
+ .mock-calendar{display:flex!important;visibility:visible!important;min-height:210px}
+ .mock-calendar-grid{min-height:150px;align-content:space-between}
+ .mock-tasks{display:flex!important;visibility:visible!important}
+ .mock-offers{grid-column:1/-1!important}
+ .mock-table-wrap{overflow-x:auto!important}
+ .main,.content.dashboard-full-mockup-active,#dashboard-full-mockup{height:auto!important;min-height:0!important;overflow:visible!important}
+}
+/* Telefoane: păstrăm toate graficele, calendarul și secțiunile în flux vertical */
+@media(max-width:767px){
+ #dashboard-full-mockup>.mock-hero{display:none!important}
+ .mock-main-row,.mock-mid-row,.mock-bottom-row{grid-template-columns:minmax(0,1fr)!important}
+ .mock-calendar{display:flex!important;visibility:visible!important}
+ .mock-revenue-panel,.mock-pipeline,.mock-clients-chart,.mock-categories,.mock-calendar,.mock-tasks,.mock-alerts,.mock-offers,.mock-activity,.mock-shortcuts{display:flex!important}
+ .main,.content.dashboard-full-mockup-active,#dashboard-full-mockup{height:auto!important;min-height:0!important;overflow:visible!important}
 }
 </style>
 </body>
