@@ -430,6 +430,7 @@ async function loadCalendarContext(){
  }catch(error){calendarInterventionError=error.message||String(error);interventions=[];console.warn("Intervențiile nu au putut fi încărcate în calendar:",error);}
 }
 async function init(){
+ calendarOffers=[];
  $("feedback").textContent="Se încarcă registrul sarcinilor…";
  $("rows").innerHTML='<tr><td colspan="7" class="empty">Se încarcă sarcinile…</td></tr>';
  $("taskCards").innerHTML='<div class="task-card-empty">Se încarcă sarcinile…</div>';
