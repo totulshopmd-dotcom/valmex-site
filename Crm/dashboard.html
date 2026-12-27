@@ -3229,5 +3229,116 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  .urgent-task-all{display:flex;justify-content:center;padding:8px;border:1px solid #f0c7ca;border-radius:9px;color:#b42318;text-decoration:none;font-size:10px;font-weight:800}
 }
 </style>
+<style id="valmex-dashboard-interactive-widgets-v1">
+#vmx-widget-overlay{position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,15,25,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#vmx-widget-overlay.is-open{display:flex}
+#vmx-widget-dialog{display:flex;flex-direction:column;width:min(1080px,96vw);height:min(820px,92dvh);min-width:0;min-height:0;overflow:hidden;border:1px solid #e5e8ee;border-radius:18px;background:#f7f8fa;box-shadow:0 28px 90px #0005;animation:vmxWidgetIn .18s ease-out}
+@keyframes vmxWidgetIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+#vmx-widget-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:10px 16px 10px 20px;background:#fff;border-bottom:1px solid #e7eaf0}
+#vmx-widget-title{font-size:16px;font-weight:850;color:#182235}
+#vmx-widget-subtitle{margin-top:3px;color:#748092;font-size:11px}
+#vmx-widget-close{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #e5e8ee;border-radius:11px;background:#f7f8fa;color:#3b4656;font-size:23px;cursor:pointer}
+#vmx-widget-body{flex:1;min-height:0;overflow:auto;padding:18px}
+#vmx-widget-content{min-height:100%;border:1px solid #e6e9ef;border-radius:14px;background:#fff;padding:16px}
+#vmx-widget-content .chart-host{height:min(58vh,520px)!important;min-height:300px!important}
+#vmx-widget-content .vmx-chart-svg{width:100%!important;height:100%!important;max-height:none!important}
+#vmx-widget-content .pipeline-bars{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#vmx-widget-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;background:#fff;border-top:1px solid #e7eaf0}
+.vmx-widget-action{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border:1px solid #e7c5c8;border-radius:9px;background:#fffafa;color:#b30e19;text-decoration:none;font-size:12px;font-weight:800}
+.vmx-widget-action.primary{background:#e30613;color:#fff;border-color:#e30613}
+.vmx-widget-table{width:100%;border-collapse:collapse;font-size:12px}
+.vmx-widget-table th,.vmx-widget-table td{padding:10px 9px;text-align:left;border-bottom:1px solid #edf0f4}
+.vmx-widget-table th{background:#f5f6f8;color:#667085;font-size:10px}
+.vmx-widget-task{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #edf0f4;text-decoration:none;color:#182235}
+.vmx-widget-task:last-child{border-bottom:0}
+.vmx-widget-task-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#f1f4f8;color:#4b5a70;font-size:16px}
+.vmx-widget-task b{display:block;font-size:12px}
+.vmx-widget-task small{display:block;margin-top:3px;color:#7b8492;font-size:10px}
+.vmx-widget-task em{font-style:normal;color:#b42318;font-size:10px;font-weight:750}
+.vmx-widget-empty{padding:36px 12px;text-align:center;color:#778294;font-size:12px}
+.mock-cal-date{cursor:pointer}
+.mock-cal-date .mock-cal-count{position:absolute;right:-5px;top:-5px;display:grid;place-items:center;min-width:13px;height:13px;padding:0 3px;border-radius:99px;background:#e30613;color:#fff;font-size:8px;font-weight:800}
+.mock-cal-date.is-today .mock-cal-count{background:#fff;color:#e30613}
+@media(max-width:767px){#vmx-widget-overlay{padding:0;background:#f7f8fa;backdrop-filter:none}#vmx-widget-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;box-shadow:none}#vmx-widget-header{min-height:52px;padding:8px 12px}#vmx-widget-title{font-size:14px}#vmx-widget-body{padding:10px}#vmx-widget-content{padding:10px}#vmx-widget-actions{padding:10px}#vmx-widget-content .chart-host{min-height:250px!important;height:48vh!important}.vmx-widget-task{grid-template-columns:30px minmax(0,1fr);gap:8px}.vmx-widget-task em{grid-column:2}}
+@media(prefers-reduced-motion:reduce){#vmx-widget-dialog{animation:none}}
+</style>
+<div id="vmx-widget-overlay" aria-hidden="true">
+ <section id="vmx-widget-dialog" role="dialog" aria-modal="true" aria-labelledby="vmx-widget-title">
+  <header id="vmx-widget-header"><div><div id="vmx-widget-title">Detalii</div><div id="vmx-widget-subtitle">Analiză VALMEX</div></div><button id="vmx-widget-close" type="button" aria-label="Închide">×</button></header>
+  <div id="vmx-widget-body"><div id="vmx-widget-content"></div></div>
+  <footer id="vmx-widget-actions"></footer>
+ </section>
+</div>
+<script id="valmex-dashboard-interactive-widgets-v1">
+(()=>{
+ const overlay=document.getElementById("vmx-widget-overlay"),title=document.getElementById("vmx-widget-title"),subtitle=document.getElementById("vmx-widget-subtitle"),content=document.getElementById("vmx-widget-content"),actions=document.getElementById("vmx-widget-actions");
+ if(!overlay||!content||!actions)return;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const close=()=>{overlay.classList.remove("is-open");overlay.setAttribute("aria-hidden","true");document.body.style.overflow="";content.innerHTML="";actions.innerHTML="";};
+ const open=(heading,detail,html,links=[])=>{
+  title.textContent=heading;subtitle.textContent=detail||"Detalii din datele CRM";content.innerHTML=html;
+  actions.innerHTML=links.map(x=>'<a class="vmx-widget-action '+(x.primary?"primary":"")+'" href="'+esc(x.href)+'">'+esc(x.label)+'</a>').join("");
+  overlay.classList.add("is-open");overlay.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+ };
+ document.getElementById("vmx-widget-close")?.addEventListener("click",close);
+ overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("is-open"))close();});
+ const root=document.getElementById("dashboard-full-mockup");
+ if(!root)return;
+ const config=[
+  {selector:".mock-revenue-panel",title:"Evoluția încasărilor",detail:"Plățile înregistrate · ultimele 6 luni",source:"#revenueChart",link:"financiar.html",label:"Deschide modulul Financiar"},
+  {selector:".mock-pipeline",title:"Pipeline proiecte",detail:"Distribuția proiectelor după stadiul lucrării",source:"#projectPipeline",link:"proiecte.html",label:"Deschide proiectele"},
+  {selector:".mock-clients-chart",title:"Clienți noi",detail:"Înregistrări CRM · ultimele 6 luni",source:"#clientsChart",link:"clienti.html",label:"Deschide clienții"},
+  {selector:".mock-categories",title:"Categorii proiecte",detail:"Distribuția lucrărilor înregistrate",source:"#dashboardProjectCategories",link:"proiecte.html",label:"Deschide proiectele"}
+ ];
+ const cloneChart=(node)=>{
+  if(!node)return '<div class="vmx-widget-empty">Datele diagramei nu sunt disponibile momentan.</div>';
+  const clone=node.cloneNode(true);
+  clone.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
+  clone.querySelectorAll("a,button").forEach(el=>{el.removeAttribute("href");el.removeAttribute("onclick");});
+  clone.style.height="auto";clone.style.minHeight="320px";clone.style.overflow="visible";
+  return clone.outerHTML;
+ };
+ config.forEach(item=>{
+  const card=root.querySelector(item.selector);if(!card)return;
+  card.classList.add("vmx-widget-clickable");card.style.cursor="zoom-in";
+  card.addEventListener("click",e=>{
+   if(e.target.closest("a,button,input,select,textarea"))return;
+   const source=card.querySelector(item.source);
+   open(item.title,item.detail,cloneChart(source),[{label:item.label,href:item.link,primary:true}]);
+  });
+ });
+ const calendar=root.querySelector(".mock-calendar");
+ if(calendar){
+  calendar.style.cursor="zoom-in";
+  calendar.addEventListener("click",e=>{
+   const day=e.target.closest(".mock-cal-date");
+   if(day)return;
+   if(e.target.closest("a,button"))return;
+   const grid=calendar.querySelector("#dashboardCalendar");
+   open("Calendar","Selectează o zi pentru a vedea activitățile programate.",cloneChart(grid),[{label:"Deschide calendarul complet",href:"sarcini.html?view=calendar",primary:true}]);
+  });
+ }
+ const dateLabel=value=>new Date(value).toLocaleDateString("ro-RO",{day:"2-digit",month:"long",year:"numeric"});
+ const timeLabel=value=>new Date(value).toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
+ root.addEventListener("click",async e=>{
+  const day=e.target.closest(".mock-cal-date");if(!day)return;
+  e.preventDefault();e.stopPropagation();
+  const url=new URL(day.getAttribute("href")||"sarcini.html",location.href);
+  const dateKey=url.searchParams.get("date");if(!dateKey)return;
+  const [y,m,d]=dateKey.split("-").map(Number),start=new Date(y,m-1,d),end=new Date(y,m-1,d+1);
+  const isoStart=start.toISOString(),isoEnd=end.toISOString();
+  open("Activități · "+dateLabel(start),"Se încarcă sarcinile și termenele pentru această zi.",'<div class="vmx-widget-empty">Se încarcă activitățile...</div>',[{label:"Deschide sarcinile zilei",href:"sarcini.html?date="+encodeURIComponent(dateKey),primary:true}]);
+  try{
+   if(typeof db==="undefined")throw new Error("Conexiunea CRM nu este disponibilă.");
+   const {data,error}=await db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id").gte("due_at",isoStart).lt("due_at",isoEnd).order("due_at",{ascending:true});
+   if(error)throw error;
+   const rows=data||[];
+   content.innerHTML=rows.length?'<div class="vmx-widget-task-list">'+rows.map(t=>'<a class="vmx-widget-task" href="sarcini.html?task='+encodeURIComponent(t.id)+'"><span class="vmx-widget-task-icon">◷</span><span><b>'+esc(t.title||"Sarcină fără titlu")+'</b><small>'+esc(t.priority||"Prioritate nespecificată")+' · '+esc(t.status||"Înregistrată")+'</small></span><em>'+esc(timeLabel(t.due_at))+'</em></a>').join("")+'</div>':'<div class="vmx-widget-empty">Nu sunt sarcini înregistrate pentru această zi.</div>';
+   subtitle.textContent=rows.length+" activități găsite · "+dateLabel(start);
+  }catch(err){content.innerHTML='<div class="vmx-widget-empty">Nu am putut încărca activitățile: '+esc(err.message||err)+'</div>';}
+ },true);
+})();
+</script>
 </body>
 </html>
