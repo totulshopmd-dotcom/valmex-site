@@ -3445,5 +3445,92 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const cal=root.querySelector(".mock-calendar");if(cal)cal.classList.add("vmx-widget-clickable");
 })();
 </script>
+<script id="valmex-dashboard-widget-analytics-v2">
+(()=>{
+ const W=window.VMX_DASHBOARD_WIDGETS;if(!W)return;
+ const monthSeries=()=>{
+  const out=[],now=new Date();
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);out.push({key:W.monthKey(d),name:W.monthTitle(d),label:d.toLocaleDateString("ro-RO",{month:"short"}),value:0});}
+  return out;
+ };
+ const drawChart=(data,type)=>{
+  if(typeof chartSVG!=="function")return '<div class="vmx-widget-empty">Grafic indisponibil.</div>';
+  let svg=chartSVG(data,type).replace('id="vmxClientArea"','id="vmxWidgetArea"');
+  if(type==="bar")svg=svg.replace('aria-label="Încasări lunare în MDL"','aria-label="Clienți noi înregistrați lunar"');
+  return svg;
+ };
+ W.openRevenue=async()=>{
+  const token=W.loading("Evoluția încasărilor","Plăți înregistrate · ultimele șase luni");
+  try{
+   const from=new Date();from.setDate(1);from.setMonth(from.getMonth()-5);from.setHours(0,0,0,0);
+   const data=await Promise.all([
+    W.all(()=>db.from("payments").select("amount,payment_date,project_id").gte("payment_date",from.toISOString().slice(0,10))),
+    W.all(()=>db.from("projects").select("id,project_code,title,client_id").is("deleted_at",null)),
+    W.all(()=>db.from("clients").select("id,first_name,last_name,client_code").is("deleted_at",null))
+   ]);
+   const clientMap=new Map(data[2].map(x=>[x.id,x]));
+   const projectMap=new Map(data[1].filter(x=>clientMap.has(x.client_id)).map(x=>[x.id,x]));
+   const rows=data[0].filter(x=>x.project_id&&projectMap.has(x.project_id));
+   const months=monthSeries();
+   rows.forEach(x=>{const m=months.find(y=>y.key===String(x.payment_date||"").slice(0,7));if(m)m.value+=Number(x.amount||0);});
+   if(!document.getElementById("vmx-widget-overlay").classList.contains("is-open")||token!==W.seq)return;
+   const total=rows.reduce((sum,x)=>sum+Number(x.amount||0),0),selected=months[months.length-1].key;
+   document.getElementById("vmx-widget-content").innerHTML=
+    '<div class="vmx-widget-summary-grid"><article><small>Încasări · 6 luni</small><strong>'+W.money(total)+'</strong></article><article><small>Plăți înregistrate</small><strong>'+rows.length+'</strong></article><article><small>Proiecte cu încasări</small><strong>'+new Set(rows.map(x=>x.project_id)).size+'</strong></article></div>'+
+    '<div class="vmx-widget-chart">'+drawChart(months,"line")+'</div>'+
+    '<div class="vmx-widget-section-title"><b>Detalii pe lună</b><span>Selectează o lună</span></div>'+
+    '<div class="vmx-widget-months">'+months.map(x=>'<button type="button" class="vmx-widget-chip '+(x.key===selected?"is-active":"")+'" data-revenue-month="'+x.key+'">'+W.esc(x.name)+' · '+W.money(x.value)+'</button>').join("")+'</div><div id="vmx-revenue-list"></div>';
+   const render=key=>{
+    const selectedRows=rows.filter(x=>String(x.payment_date||"").slice(0,7)===key),groups=new Map();
+    selectedRows.forEach(x=>{
+     const project=projectMap.get(x.project_id);if(!project)return;
+     let group=groups.get(project.id);if(!group){group={project:project,total:0,count:0,last:""};groups.set(project.id,group);}
+     group.total+=Number(x.amount||0);group.count++;if(!group.last||x.payment_date>group.last)group.last=x.payment_date;
+    });
+    const list=[...groups.values()].sort((a,b)=>b.total-a.total),host=document.getElementById("vmx-revenue-list");
+    if(!host)return;
+    host.innerHTML='<div class="vmx-widget-section-title"><b>'+W.esc(months.find(x=>x.key===key)?.name||key)+'</b><span>'+selectedRows.length+' plăți · '+W.money(selectedRows.reduce((s,x)=>s+Number(x.amount||0),0))+'</span></div>'+
+     (list.length?'<div class="vmx-widget-table-wrap"><table class="vmx-widget-table"><thead><tr><th>Proiect</th><th>Client</th><th>Plăți</th><th>Încasat</th><th>Data</th></tr></thead><tbody>'+list.map(g=>{
+      const cl=clientMap.get(g.project.client_id);
+      return '<tr><td><a class="vmx-widget-link" href="fisa-proiect.html?id='+encodeURIComponent(g.project.id)+'">'+W.esc((g.project.project_code||"Proiect")+" · "+(g.project.title||""))+'</a></td><td>'+W.esc(cl?([cl.first_name,cl.last_name].filter(Boolean).join(" ")||cl.client_code):"Client")+'</td><td>'+g.count+'</td><td><b>'+W.money(g.total)+'</b></td><td>'+W.esc(W.date(g.last))+'</td></tr>';
+     }).join("")+'</tbody></table></div>':'<div class="vmx-widget-empty">Nu sunt plăți în această lună.</div>');
+    document.querySelectorAll("[data-revenue-month]").forEach(b=>b.classList.toggle("is-active",b.dataset.revenueMonth===key));
+   };
+   render(selected);
+   const body=document.getElementById("vmx-widget-content");
+   body.onclick=e=>{const b=e.target.closest("[data-revenue-month]");if(b)render(b.dataset.revenueMonth);};
+  }catch(error){if(token===W.seq)document.getElementById("vmx-widget-content").innerHTML=W.fail("Încasările nu au putut fi încărcate: "+(error.message||error));}
+ };
+ W.openClients=async()=>{
+  const token=W.loading("Clienți noi","Înregistrări CRM · ultimele șase luni");
+  try{
+   const from=new Date();from.setDate(1);from.setMonth(from.getMonth()-5);from.setHours(0,0,0,0);
+   const clients=await W.all(()=>db.from("clients").select("id,client_code,first_name,last_name,phone,locality,created_at").is("deleted_at",null).gte("created_at",from.toISOString()));
+   const months=monthSeries();
+   clients.forEach(x=>{const m=months.find(y=>y.key===String(x.created_at||"").slice(0,7));if(m)m.value++;});
+   if(!document.getElementById("vmx-widget-overlay").classList.contains("is-open")||token!==W.seq)return;
+   const selected=months[months.length-1].key;
+   document.getElementById("vmx-widget-content").innerHTML=
+    '<div class="vmx-widget-summary-grid"><article><small>Clienți noi · 6 luni</small><strong>'+clients.length+'</strong></article><article><small>Luna curentă</small><strong>'+months[months.length-1].value+'</strong></article><article><small>Localități</small><strong>'+new Set(clients.map(x=>x.locality).filter(Boolean)).size+'</strong></article></div>'+
+    '<div class="vmx-widget-chart">'+drawChart(months,"bar")+'</div>'+
+    '<div class="vmx-widget-section-title"><b>Clienți înregistrați</b><span>Alege luna pentru listă</span></div>'+
+    '<div class="vmx-widget-months">'+months.map(x=>'<button type="button" class="vmx-widget-chip '+(x.key===selected?"is-active":"")+'" data-client-month="'+x.key+'">'+W.esc(x.name)+' · '+x.value+'</button>').join("")+'</div>'+
+    '<div class="vmx-widget-search"><input id="vmx-client-search" type="search" placeholder="Caută client, cod sau localitate…"></div><div id="vmx-client-list"></div>';
+   let current=selected,query="";
+   const render=()=>{
+    const rows=clients.filter(x=>String(x.created_at||"").slice(0,7)===current&&[x.client_code,x.first_name,x.last_name,x.phone,x.locality].join(" ").toLocaleLowerCase("ro").includes(query));
+    const host=document.getElementById("vmx-client-list");if(!host)return;
+    host.innerHTML='<div class="vmx-widget-section-title"><b>'+W.esc(months.find(x=>x.key===current)?.name||current)+'</b><span>'+rows.length+' clienți</span></div>'+
+     (rows.length?'<div class="vmx-widget-table-wrap"><table class="vmx-widget-table"><thead><tr><th>Cod</th><th>Client</th><th>Telefon</th><th>Localitate</th><th>Data</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+W.esc(x.client_code||"—")+'</b></td><td><a class="vmx-widget-link" href="clienti.html?client='+encodeURIComponent(x.id)+'">'+W.esc([x.first_name,x.last_name].filter(Boolean).join(" ")||"Client")+'</a></td><td>'+W.esc(x.phone||"—")+'</td><td>'+W.esc(x.locality||"—")+'</td><td>'+W.esc(W.date(x.created_at))+'</td></tr>').join("")+'</tbody></table></div>':'<div class="vmx-widget-empty">Nu există clienți pentru selecția curentă.</div>');
+    document.querySelectorAll("[data-client-month]").forEach(b=>b.classList.toggle("is-active",b.dataset.clientMonth===current));
+   };
+   render();
+   const body=document.getElementById("vmx-widget-content");
+   body.onclick=e=>{const b=e.target.closest("[data-client-month]");if(b){current=b.dataset.clientMonth;render();}};
+   body.oninput=e=>{if(e.target.id==="vmx-client-search"){query=e.target.value.trim().toLocaleLowerCase("ro");render();}};
+  }catch(error){if(token===W.seq)document.getElementById("vmx-widget-content").innerHTML=W.fail("Clienții nu au putut fi încărcați: "+(error.message||error));}
+ };
+})();
+</script>
 </body>
 </html>
