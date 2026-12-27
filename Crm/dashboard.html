@@ -1666,7 +1666,7 @@ function scheduleDashboardRealtimeRefresh(){
    const tasks=[
     countRows("clients","clientsCount"),countRows("projects","projectsCount"),
     countRows("tasks","tasksCount"),countRows("contracts","contractsCount"),
-    loadRecentActivity(),loadProjectPipeline(),loadTodayItems(),loadDashboardChatAlerts()
+    loadRecentActivity(),loadProjectPipeline(),loadTodayItems(),loadDashboardChatAlerts(),window.vmxRefreshDashboardMockup?.()
    ];
    if($("revenueChart")?.isConnected)tasks.push(loadDashboardAnalytics());
    if(!$("analyticsSection")?.hidden)tasks.push(loadMonthlyKpis(),loadActiveDeals());
@@ -1972,7 +1972,8 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
    host.innerHTML=names.map(x=>'<b class="mock-cal-day">'+x+'</b>').join("")+Array.from({length:offset},()=>'<span></span>').join("")+Array.from({length:total},(_,i)=>{const d=i+1;return '<a class="mock-cal-date '+(d===todayNum?'is-today':'')+(days.has(d)?' has-task':'')+'" href="sarcini.html?date='+year+'-'+String(month+1).padStart(2,"0")+'-'+String(d).padStart(2,"0")+'">'+d+'</a>';}).join("");
   }catch(error){host.innerHTML='<div class="recent-empty">Calendarul nu poate fi încărcat.</div>';console.warn("Dashboard calendar load failed",error);}
  };
- offerCount();loadRecentOffers();loadCategories();loadCalendar();
+ window.vmxRefreshDashboardMockup=()=>{offerCount();loadRecentOffers();loadCategories();loadCalendar();};
+ window.vmxRefreshDashboardMockup();
  if(typeof loadDashboardAnalytics==="function")loadDashboardAnalytics();
 })();
 </script>
@@ -2077,5 +2078,20 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
 
 
 <script id="monthly-kpi-loader">async function loadMonthlyKpis(){const a=$("monthRevenue"),b=$("monthClients");if(!a||!b)return;const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),next=new Date(now.getFullYear(),now.getMonth()+1,1),startISO=start.toISOString(),nextISO=next.toISOString(),date=startISO.slice(0,10),nextDate=nextISO.slice(0,10);try{const [payments,clients,projects]=await Promise.all([dashboardFetchAll(()=>db.from("payments").select("amount,payment_date,project_id").gte("payment_date",date).lt("payment_date",nextDate)),dashboardFetchAll(()=>db.from("clients").select("created_at").is("deleted_at",null).gte("created_at",startISO).lt("created_at",nextISO)),dashboardFetchAll(()=>db.from("projects").select("id,client_id").is("deleted_at",null))]);const activeClients=new Set((await dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null))).map(x=>x.id)),activeProjects=new Set(projects.filter(x=>activeClients.has(x.client_id)).map(x=>x.id));a.textContent=payments.filter(x=>x.project_id&&activeProjects.has(x.project_id)).reduce((sum,x)=>sum+Number(x.amount||0),0).toLocaleString("ro-RO");b.textContent=clients.length.toLocaleString("ro-RO");}catch(e){a.textContent="—";b.textContent="—";console.warn("Monthly KPI load failed",e);}}</script>
+<style id="dashboard-mockup-final-layout-fix">
+.layout{display:flex!important;min-height:100vh!important;height:auto!important}
+.side{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:230px!important;height:100vh!important;transform:none!important}
+.main{display:block!important;position:relative!important;width:calc(100% - 230px)!important;min-width:0!important;height:auto!important;min-height:100vh!important;overflow:visible!important;margin:0 0 0 230px!important}
+.content.dashboard-full-mockup-active{display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:calc(100vh - 72px)!important;overflow:visible!important;padding:14px 16px 24px!important}
+#dashboard-full-mockup .pipeline-section,#dashboard-full-mockup #todaySection,#dashboard-full-mockup .recent-section,#dashboard-full-mockup #dashboardChatAlerts{display:flex!important;visibility:visible!important}
+#dashboard-full-mockup .mock-card{visibility:visible}
+#dashboard-full-mockup .mock-hidden-store{display:none!important}
+@media(max-width:767px){
+ .side{transform:translateX(-105%)!important;width:min(280px,85vw)!important}
+ .side.open{transform:translateX(0)!important}
+ .main{width:100%!important;margin:0!important;min-height:100vh!important}
+ .content.dashboard-full-mockup-active{padding:10px!important}
+}
+</style>
 </body>
 </html>
