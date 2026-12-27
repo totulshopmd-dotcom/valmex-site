@@ -1911,7 +1911,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   const date=document.createElement("div");date.className="dashboard-reference-date";
   date.textContent=new Date().toLocaleDateString("ro-RO",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
   const user=brandProfile?.querySelector(".header-user");
-  const avatar=user?.querySelector("#profileAvatar");if(avatar)avatar.insertAdjacentElement("afterend",date);else if(user)user.prepend(date);
+  if(user)user.insertAdjacentElement("beforebegin",date);else bellBrandProfile?.append(date);
  }
  // Restabilim controlul soneriei din antet și preferința salvată a utilizatorului.
  const topBar=document.querySelector(".top");
@@ -1936,7 +1936,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   });
   bell.classList.toggle("is-muted",!notificationSoundEnabled);
   const user=bellBrandProfile?.querySelector(".header-user");
-  const dateControl=bellBrandProfile?.querySelector(".dashboard-reference-date");if(dateControl)dateControl.insertAdjacentElement("afterend",bell);else{const avatar=bellBrandProfile?.querySelector("#profileAvatar");if(avatar)avatar.insertAdjacentElement("afterend",bell);else if(user)user.prepend(bell);else topBar.querySelector(".top-actions")?.prepend(bell);}
+  const dateControl=bellBrandProfile?.querySelector(".dashboard-reference-date");if(dateControl)dateControl.insertAdjacentElement("afterend",bell);else if(user)user.insertAdjacentElement("beforebegin",bell);else topBar.querySelector(".top-actions")?.prepend(bell);
  }
  const refresh=document.querySelector("#refreshChatAlerts");if(refresh)refresh.hidden=true;
  const taskRefresh=document.querySelector("#refreshToday");if(taskRefresh)taskRefresh.hidden=true;
@@ -2279,6 +2279,31 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  .header-brand-profile .dashboard-reference-bell{width:36px!important;height:36px!important}
  .header-brand-profile .header-avatar{width:40px!important;height:40px!important}
  .mock-kpi{height:72px!important;min-height:72px!important}
+}
+@media(max-width:767px){.header-brand-profile .dashboard-reference-date{display:none!important}}
+</style>
+<style id="dashboard-tablet-header-order-sidebar-gap-v4">
+/* Antet: data + sonerie, apoi sigla de profil și utilizatorul, grupate în dreapta. */
+@media(min-width:768px){
+ .header-brand-profile{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important}
+ .header-brand-profile .dashboard-reference-date{order:1!important;margin:0!important;flex:none!important}
+ .header-brand-profile .dashboard-reference-bell{order:2!important;flex:none!important}
+ .header-brand-profile .header-user{order:3!important;margin-left:2px!important;display:flex!important;align-items:center!important;gap:9px!important;flex:none!important}
+ .header-brand-profile .header-user #profileAvatar{order:0!important;flex:none!important}
+ .header-brand-profile .header-user .header-usercopy{order:1!important;min-width:74px!important}
+ .header-brand-profile .header-user .header-logout{order:2!important;flex:none!important}
+}
+@media(min-width:768px) and (max-width:1100px){
+ .top{padding-left:24px!important;padding-right:14px!important}
+ .header-brand-profile{gap:7px!important}
+ .header-brand-profile .header-user{gap:7px!important}
+ .header-brand-profile .dashboard-reference-date{height:36px!important;font-size:10px!important;padding:6px 8px!important}
+ .header-brand-profile .dashboard-reference-bell{width:36px!important;height:36px!important}
+ .header-brand-profile .header-user #profileAvatar{width:40px!important;height:40px!important}
+ .header-brand-profile .header-user .header-usercopy{min-width:66px!important}
+ .content.dashboard-full-mockup-active{padding-left:24px!important;padding-right:14px!important}
+ #dashboard-full-mockup{width:100%!important;max-width:100%!important;min-width:0!important}
+ .mock-kpis,.mock-main-row,.mock-mid-row,.mock-bottom-row{min-width:0!important}
 }
 @media(max-width:767px){.header-brand-profile .dashboard-reference-date{display:none!important}}
 </style>
