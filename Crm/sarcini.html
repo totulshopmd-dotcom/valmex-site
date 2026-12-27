@@ -363,8 +363,16 @@ async function loadCalendarContext(){
   }
   return true;
  });
+ // Intervențiile au programare proprie; nu sunt transformate în sarcini sau reamintiri.
+ interventions=[];
+ try{
+  const rows=await withTimeout(pages("interventions","id,project_id,client_id,intervention_code,title,priority,scheduled_at,status,assigned_to,warranty_id",[["not",["scheduled_at",null]]]),"Încărcarea intervențiilor programate",12000);
+  const closedStatuses=["rezolvata","rezolvată","anulata","anulată","finalizata","finalizată","completed","cancelled"];
+  interventions=rows.filter(x=>x.scheduled_at&&!closedStatuses.includes(String(x.status||"").toLocaleLowerCase("ro"))&&(!x.client_id||activeClientIds.has(x.client_id))&&(!x.project_id||activeProjectIds.has(x.project_id)));
+  calendarInterventionError="";
+ }catch(error){calendarInterventionError=error.message||String(error);interventions=[];console.warn("Intervențiile nu au putut fi încărcate în calendar:",error);}
 }
-let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="";
+let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
 async function init(){
  $("feedback").textContent="Se încarcă registrul sarcinilor…";
  $("rows").innerHTML='<tr><td colspan="7" class="empty">Se încarcă sarcinile…</td></tr>';
@@ -402,6 +410,7 @@ async function init(){
   ]);
   if(profilesResult.error)throw profilesResult.error;
   profiles=profilesResult.data||[];
+  const calendarAssignee=$("calendarAssigneeFilter");if(calendarAssignee)calendarAssignee.innerHTML='<option value="all">Toți responsabilii</option>'+profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||"Utilizator CRM")+'</option>').join("");
   projects=projectRows;clients=clientRows;
   activeClientIds=new Set(clients.map(c=>c.id));
   activeProjectIds=new Set(projects.filter(p=>!p.deleted_at&&activeClientIds.has(p.client_id)).map(p=>p.id));
