@@ -3340,5 +3340,110 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  },true);
 })();
 </script>
+<style id="valmex-dashboard-interactive-widgets-v2">
+#vmx-widget-overlay{z-index:2147483300!important}
+#vmx-widget-close{font-size:25px!important;line-height:1!important}
+#vmx-widget-close::before,#vmx-widget-close::after{content:none!important;display:none!important}
+#vmx-widget-close>svg{display:none!important}
+#vmx-widget-content{display:flex;flex-direction:column;gap:14px;overflow:auto}
+.vmx-widget-loading{display:flex;align-items:center;justify-content:center;gap:11px;min-height:230px;color:#667085;font-size:12px}
+.vmx-widget-loading span{width:20px;height:20px;border:2px solid #e3e7ed;border-top-color:#e30613;border-radius:50%;animation:vmxWidgetSpin .7s linear infinite}
+@keyframes vmxWidgetSpin{to{transform:rotate(360deg)}}
+.vmx-widget-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vmx-widget-summary-grid article{min-width:0;padding:13px 15px;border:1px solid #e9edf2;border-radius:11px;background:#fbfcfd}
+.vmx-widget-summary-grid small{display:block;color:#778294;font-size:10px;line-height:1.25}
+.vmx-widget-summary-grid strong{display:block;margin-top:6px;color:#182235;font-size:19px;line-height:1.2;font-weight:850;overflow-wrap:anywhere}
+.vmx-widget-chart{min-height:300px;padding:12px;border:1px solid #e7ebf0;border-radius:12px;background:#fff}
+.vmx-widget-chart .vmx-chart-svg{display:block;width:100%;height:320px;min-height:280px}
+.vmx-widget-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 2px}
+.vmx-widget-section-title b{color:#202b3d;font-size:12px;font-weight:850}.vmx-widget-section-title span{color:#7c8796;font-size:10px;text-align:right}
+.vmx-widget-months{display:flex;gap:7px;flex-wrap:wrap}
+.vmx-widget-chip{border:1px solid #e4e8ee;border-radius:9px;background:#fff;color:#526071;padding:8px 11px;font:inherit;font-size:10px;cursor:pointer}
+.vmx-widget-chip.is-active{border-color:#efb7bc;background:#fff1f2;color:#b20d19;font-weight:800}
+.vmx-widget-search input{width:100%;min-height:38px;border:1px solid #e4e8ee;border-radius:9px;padding:8px 11px;background:#fff;font:inherit;font-size:11px;outline:none}
+.vmx-widget-table-wrap{width:100%;overflow:auto;border:1px solid #e8ecf1;border-radius:10px;background:#fff}
+.vmx-widget-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+.vmx-widget-table th,.vmx-widget-table td{padding:10px 11px;border-bottom:1px solid #edf0f4;text-align:left}
+.vmx-widget-table th{position:sticky;top:0;background:#f4f6f8;color:#637083;font-size:9px}
+.vmx-widget-link{color:#b50e19;text-decoration:none;font-weight:800}
+.vmx-widget-empty{display:flex;align-items:center;justify-content:center;min-height:100px;padding:18px;border:1px dashed #e1e6ed;border-radius:10px;background:#fbfcfd;color:#758193;text-align:center;font-size:11px}
+.vmx-widget-error{border-color:#f2c6c9;background:#fff7f7;color:#a71d26}
+.vmx-widget-stage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.vmx-widget-stage{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px;border:1px solid #e6eaf0;border-radius:10px;background:#fff;text-align:left;cursor:pointer}
+.vmx-widget-stage.is-active,.vmx-widget-category.is-active{border-color:#e7a6ad;background:#fff5f5}
+.vmx-widget-stage-dot{width:9px;height:9px;border-radius:3px;background:var(--stage-color)}
+.vmx-widget-stage span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0}
+.vmx-widget-stage b{font-size:10px;color:#263246}.vmx-widget-stage small{font-size:9px;color:#7a8594}.vmx-widget-stage>strong{font-size:16px;color:#182235}
+.vmx-widget-project-list{display:grid;gap:6px}
+.vmx-widget-record{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e9edf2;border-radius:9px;background:#fff;color:#202b3d;text-decoration:none}
+.vmx-widget-record-main,.vmx-widget-record-meta{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vmx-widget-record-main b{font-size:11px;line-height:1.25}.vmx-widget-record-main small,.vmx-widget-record-meta small{color:#798596;font-size:9px}
+.vmx-widget-record-meta{text-align:right;flex:none}.vmx-widget-record-meta em{font-style:normal;color:#4b586a;font-size:9px;font-weight:800}
+.vmx-widget-category-list{display:grid;gap:6px}
+.vmx-widget-category{display:grid;grid-template-columns:minmax(130px,1fr) minmax(100px,2fr) 34px 42px;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e9edf2;border-radius:9px;background:#fff;text-align:left;cursor:pointer}
+.vmx-widget-category-name{font-size:11px;font-weight:750;color:#283447}
+.vmx-widget-category-track{height:9px;border-radius:99px;background:#e8ebef;overflow:hidden}
+.vmx-widget-category-track i{display:block;height:100%;border-radius:99px;background:#e30613}
+.vmx-widget-calendar-toolbar{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:10px}
+.vmx-widget-calendar-toolbar button{width:40px;height:36px;border:1px solid #e5e9ef;border-radius:9px;background:#fff;color:#344054;font-size:23px;line-height:1;cursor:pointer}
+.vmx-widget-calendar-toolbar strong{text-align:center;color:#202b3d;font-size:16px;font-weight:850;text-transform:capitalize}
+.vmx-widget-calendar-legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;color:#758193;font-size:10px}
+.vmx-widget-calendar-legend span{display:inline-flex;align-items:center;gap:5px}
+.vmx-widget-calendar-legend i,.vmx-calendar-dots i{display:inline-block;width:7px;height:7px;border-radius:50%}
+.vmx-calendar-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.8fr);gap:12px;min-height:430px}
+.vmx-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:28px repeat(6,minmax(54px,1fr));gap:5px;padding:10px;border:1px solid #e7ebf0;border-radius:12px;background:#fff}
+.vmx-calendar-grid>b{display:grid;place-items:center;color:#748092;font-size:10px}
+.vmx-calendar-day{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;min-height:54px;padding:7px 3px;border:1px solid transparent;border-radius:9px;background:#fafbfc;color:#253146;cursor:pointer}
+.vmx-calendar-day:hover{border-color:#e8adb3;background:#fff7f7}.vmx-calendar-day.is-outside{opacity:.38;background:#f8f9fa}
+.vmx-calendar-day.is-selected{border-color:#e30613;background:#fff3f4;box-shadow:inset 0 0 0 1px #e30613}
+.vmx-calendar-day.is-today .vmx-calendar-day-number{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#e30613;color:#fff}
+.vmx-calendar-day-number{font-size:11px;font-weight:750}
+.vmx-calendar-badges{position:absolute;top:4px;right:4px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:#e30613;color:#fff;font-size:8px;font-weight:850}
+.vmx-calendar-dots{display:flex;gap:3px;min-height:7px}.vmx-calendar-dots .task-dot{background:#e30613}.vmx-calendar-dots .reminder-dot{background:#f59e0b}
+.vmx-calendar-agenda{min-width:0;max-height:100%;overflow:auto;padding:12px;border:1px solid #e7ebf0;border-radius:12px;background:#fff}
+.vmx-widget-event{display:grid;grid-template-columns:43px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #edf0f4;color:#202b3d;text-decoration:none}
+.vmx-widget-event-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.vmx-widget-event-copy b{font-size:10px;line-height:1.2}.vmx-widget-event-copy small{color:#788495;font-size:8px;line-height:1.3}.vmx-widget-event em{font-size:8px;font-style:normal;font-weight:800;color:#b42318}
+@media(max-width:767px){#vmx-widget-overlay{padding:0!important}#vmx-widget-dialog{width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}#vmx-widget-content{padding:10px!important}.vmx-widget-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vmx-widget-summary-grid article:first-child{grid-column:1/-1}.vmx-widget-chart{min-height:230px;padding:7px}.vmx-widget-chart .vmx-chart-svg{height:245px;min-height:220px}.vmx-calendar-layout{grid-template-columns:minmax(0,1fr);min-height:0}.vmx-calendar-grid{grid-template-rows:24px repeat(6,minmax(42px,1fr));gap:3px;padding:6px}.vmx-calendar-day{min-height:42px;padding:5px 2px}.vmx-calendar-agenda{max-height:32vh}.vmx-widget-category{grid-template-columns:minmax(85px,1fr) minmax(55px,1fr) 25px 32px;gap:5px;padding:8px}.vmx-widget-record{gap:7px;padding:8px}}
+</style>
+<script id="valmex-dashboard-widget-core-v2">
+(()=>{
+ const overlay=document.getElementById("vmx-widget-overlay"),title=document.getElementById("vmx-widget-title"),subtitle=document.getElementById("vmx-widget-subtitle"),body=document.getElementById("vmx-widget-content"),footer=document.getElementById("vmx-widget-actions"),close=document.getElementById("vmx-widget-close"),root=document.getElementById("dashboard-full-mockup");
+ if(!overlay||!title||!subtitle||!body||!footer||!close||!root)return;
+ const W=window.VMX_DASHBOARD_WIDGETS={};
+ W.esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ W.money=v=>Number(v||0).toLocaleString("ro-RO",{maximumFractionDigits:0})+" MDL";
+ W.date=v=>{const d=v instanceof Date?v:new Date(v);return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("ro-RO");};
+ W.time=v=>{const d=v instanceof Date?v:new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});};
+ W.dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ W.monthKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+ W.monthTitle=d=>d.toLocaleDateString("ro-RO",{month:"long",year:"numeric"});
+ W.all=fn=>typeof dashboardFetchAll==="function"?dashboardFetchAll(fn):fn().then(r=>{if(r.error)throw r.error;return r.data||[];});
+ W.open=(name,desc,html,links)=>{
+  W.seq=(W.seq||0)+1;title.textContent=name;subtitle.textContent=desc||"Date și acțiuni VALMEX CRM";
+  body.innerHTML=html||'<div class="vmx-widget-empty">Nu există informații disponibile.</div>';
+  footer.innerHTML=(links||[]).map(x=>'<a class="vmx-widget-action '+(x.primary?"primary":"")+'" href="'+W.esc(x.href)+'">'+W.esc(x.label)+'</a>').join("");
+  overlay.classList.add("is-open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("vmx-widget-open");document.body.style.overflow="hidden";close.innerHTML="×";close.focus({preventScroll:true});return W.seq;
+ };
+ W.loading=(name,desc)=>W.open(name,desc,'<div class="vmx-widget-loading"><span></span>Se încarcă datele CRM…</div>',[]);
+ W.fail=message=>'<div class="vmx-widget-empty vmx-widget-error">'+W.esc(message)+'</div>';
+ W.close=()=>{W.seq=(W.seq||0)+1;overlay.classList.remove("is-open");overlay.setAttribute("aria-hidden","true");document.body.classList.remove("vmx-widget-open");document.body.style.overflow="";body.innerHTML="";body.onclick=null;body.oninput=null;footer.innerHTML="";};
+ close.addEventListener("click",W.close);overlay.addEventListener("click",e=>{if(e.target===overlay)W.close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("is-open")){e.preventDefault();W.close();}});
+ const specs=[[".mock-revenue-panel","revenue"],[".mock-clients-chart","clients"],[".mock-pipeline","pipeline"],[".mock-categories","categories"]];
+ document.addEventListener("click",e=>{
+  if(!root.contains(e.target))return;
+  const calendar=root.querySelector(".mock-calendar"),day=e.target.closest(".mock-cal-date");
+  if(day&&calendar&&calendar.contains(day)){
+   e.preventDefault();e.stopImmediatePropagation();const u=new URL(day.getAttribute("href")||"sarcini.html",location.href),k=u.searchParams.get("date")||W.dayKey(new Date()),p=k.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]);if(W.openCalendar)W.openCalendar(d);return;
+  }
+  if(calendar&&calendar.contains(e.target)&&!e.target.closest("a,button")){
+   e.preventDefault();e.stopImmediatePropagation();if(W.openCalendar)W.openCalendar(new Date());return;
+  }
+  for(const item of specs){const card=e.target.closest(item[0]);if(!card||!root.contains(card))continue;if(e.target.closest("a,button,input,select,textarea"))return;e.preventDefault();e.stopImmediatePropagation();const fn=W["open"+item[1][0].toUpperCase()+item[1].slice(1)];if(fn)fn();return;}
+ },true);
+ specs.forEach(item=>{const card=root.querySelector(item[0]);if(!card)return;card.classList.add("vmx-widget-clickable");card.setAttribute("role","button");card.setAttribute("tabindex","0");card.addEventListener("keydown",e=>{if(e.target!==card||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();const fn=W["open"+item[1][0].toUpperCase()+item[1].slice(1)];if(fn)fn();});});
+ const cal=root.querySelector(".mock-calendar");if(cal)cal.classList.add("vmx-widget-clickable");
+})();
+</script>
 </body>
 </html>
