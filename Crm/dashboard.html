@@ -1581,19 +1581,34 @@ async function loadTodayItems(){
    }
   }catch(notificationError){console.warn("Feed termene: notificările nu au fost create",notificationError);}
   rows.sort((a,b)=>{if(a.overdue!==b.overdue)return a.overdue?-1:1;return a.date-b.date;});
-  const items=rows.slice(0,12);
-  if(!items.length){
-   host.innerHTML=summary+'<div class="recent-empty">Nu există termene scadente sau activități programate în următoarele 7 zile.</div>';
-   return;
-  }
-  host.innerHTML=summary+items.map(x=>{
-   const iconId=x.kind==="task"?"notification-task":x.kind==="project"?"activity-project":"notification-followup";
-   const iconClass=x.kind==="task"?"recent-icon--task":x.kind==="project"?"recent-icon--project":"recent-icon--followup";
-   const small=x.kind==="task"?"Sarcină · "+(x.priority||"prioritate nespecificată"):x.kind==="reminder"?"Client: "+(x.clientLabel||"Client neidentificat")+(x.quoteLabel?" · Oferta "+x.quoteLabel:"")+(x.projectLabel?" · Proiect "+x.projectLabel:"")+(x.body?" · "+x.body:""):x.kind==="followup"?"Revenire ofertă · "+(x.status||""):"Proiect · "+(x.status||"");
-   const tag=x.overdue?"Întârziată":x.kind==="task"?"Sarcină":x.kind==="reminder"?"Reamintire":x.kind==="followup"?"Revenire ofertă":"Proiect";
-   const dateText=x.date.toLocaleDateString("ro-RO")+(["task","reminder"].includes(x.kind)?" · "+x.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}):"");
-   return '<a class="recent-row '+(x.kind==="task"?"client":"project")+'" href="'+x.href+'"><span class="recent-icon '+iconClass+'">'+dashboardSvgIcon(iconId)+'</span><span class="recent-main"><b>'+escapeTrash(x.title)+'</b><small>'+escapeTrash(small)+'</small></span><span class="recent-tag" style="'+(x.overdue?'background:#fff0f0;color:#b42318':'')+'">'+tag+'</span><span class="recent-date">'+dateText+'</span></a>';
-  }).join("");
+  const groups={
+   overdue:rows.filter(x=>x.overdue),
+   today:rows.filter(x=>!x.overdue&&x.date>=today&&x.date<tomorrow),
+   upcoming:rows.filter(x=>!x.overdue&&x.date>=tomorrow&&x.date<limit)
+  };
+  let selectedFilter=groups.overdue.length?"overdue":groups.today.length?"today":"upcoming";
+  const labels={overdue:"Întârziate",today:"Astăzi",upcoming:"Urm. 7 zile"};
+  const renderUrgentTasks=filter=>{
+   selectedFilter=groups[filter]?filter:"overdue";
+   const selected=groups[selectedFilter]||[];
+   const tabs='<div class="urgent-task-tabs" role="tablist" aria-label="Filtre sarcini urgente">'+
+    ['overdue','today','upcoming'].map(key=>'<button type="button" role="tab" data-task-filter="'+key+'" aria-selected="'+(key===selectedFilter?'true':'false')+'" class="'+(key===selectedFilter?'is-active ':'')+(key==='overdue'?'is-overdue':'')+'"><span>'+labels[key]+'</span><b>'+groups[key].length+'</b></button>').join('')+
+    '</div>';
+   const items=selected.slice(0,3);
+   const list=items.length?'<div class="urgent-task-list">'+items.map(x=>{
+    const iconId=x.kind==="task"?"notification-task":x.kind==="project"?"activity-project":"notification-followup";
+    const small=x.kind==="task"?"Sarcină"+(x.priority?" · "+x.priority:""):x.kind==="reminder"?(x.clientLabel||"Client neidentificat")+(x.quoteLabel?" · "+x.quoteLabel:"")+(x.projectLabel?" · "+x.projectLabel:"")+(x.body?" · "+x.body:""):x.kind==="followup"?"Revenire ofertă"+(x.status?" · "+x.status:""):"Proiect"+(x.status?" · "+x.status:"");
+    const dateLabel=x.overdue?"Depășită · "+x.date.toLocaleDateString("ro-RO"):selectedFilter==="today"?"Astăzi · "+x.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}):x.date.toLocaleDateString("ro-RO")+" · "+x.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
+    const statusLabel=x.overdue?"Întârziată":selectedFilter==="today"?"Astăzi":x.kind==="task"?"Sarcină":x.kind==="reminder"?"Reamintire":x.kind==="followup"?"Revenire":"Proiect";
+    return '<a class="urgent-task-row '+(x.overdue?'is-overdue':'')+'" href="'+escapeTrash(x.href)+'">'+
+     '<span class="urgent-task-icon">'+dashboardSvgIcon(iconId)+'</span>'+
+     '<span class="urgent-task-copy"><b>'+escapeTrash(x.title||"Sarcină")+'</b><small>'+escapeTrash(small)+'</small><em>'+escapeTrash(dateLabel)+'</em></span>'+
+     '<span class="urgent-task-status">'+escapeTrash(statusLabel)+'</span></a>';
+   }).join('')+'</div>':'<div class="urgent-task-empty">'+(selectedFilter==="overdue"?"Nu există sarcini întârziate.":selectedFilter==="today"?"Nu sunt sarcini programate pentru astăzi.":"Nu sunt sarcini programate în următoarele 7 zile.")+'</div>';
+   host.innerHTML=tabs+list+'<a class="urgent-task-all" href="sarcini.html">Vezi toate sarcinile <span aria-hidden="true">→</span></a>';
+   host.querySelectorAll("[data-task-filter]").forEach(button=>button.addEventListener("click",()=>renderUrgentTasks(button.dataset.taskFilter)));
+  };
+  renderUrgentTasks(selectedFilter);
  }catch(err){host.innerHTML='<div class="recent-empty">Termenele nu au putut fi încărcate complet: '+escapeTrash(err.message||err)+'</div>';}
 }
 $("refreshToday")?.addEventListener("click",loadTodayItems);
@@ -3127,6 +3142,91 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  #dashboard-full-mockup>.mock-bottom-row{grid-template-columns:minmax(0,1fr)!important;height:auto!important}
  #dashboard-full-mockup .mock-activity[hidden],
  #dashboard-full-mockup .mock-shortcuts[hidden]{display:none!important}
+}
+</style>
+<style id="dashboard-urgent-tasks-panel-v15">
+/* Sarcini urgente: filtre reale pe categorii și listă compactă, cu maximum trei elemente vizibile. */
+@media (min-width:768px){
+ #dashboard-full-mockup .mock-tasks{
+  display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;
+  height:100%!important;padding:9px!important;overflow:hidden!important;
+ }
+ #dashboard-full-mockup .mock-tasks>.section-head{
+  display:flex!important;flex:0 0 25px!important;min-height:25px!important;max-height:25px!important;
+  align-items:center!important;justify-content:space-between!important;margin:0 0 5px!important;padding:0!important;
+ }
+ #dashboard-full-mockup .mock-tasks>.section-head h2{font-size:11px!important;line-height:1.1!important;margin:0!important}
+ #dashboard-full-mockup .mock-tasks>.section-head p,
+ #dashboard-full-mockup .mock-tasks>.section-head .btn{display:none!important}
+ #dashboard-full-mockup .mock-tasks .overview-grid{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;height:auto!important;
+ }
+ #dashboard-full-mockup .mock-tasks .recent-panel{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important;
+ }
+ #dashboard-full-mockup .mock-tasks #todayItems{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  gap:5px!important;overflow:hidden!important;
+ }
+ .urgent-task-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:0 0 27px;min-height:27px}
+ .urgent-task-tabs button{
+  display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;
+  padding:4px 6px;border:1px solid #e5e8ee;border-radius:8px;background:#f7f8fa;
+  color:#4b5563;font:inherit;font-size:9px;line-height:1;cursor:pointer;white-space:nowrap;
+ }
+ .urgent-task-tabs button span{overflow:hidden;text-overflow:ellipsis}
+ .urgent-task-tabs button b{font-size:9px;font-weight:800}
+ .urgent-task-tabs button.is-active{background:#eef2f7;border-color:#cbd3df;color:#182235}
+ .urgent-task-tabs button.is-active.is-overdue{background:#fff0f0;border-color:#f3c3c5;color:#b42318}
+ .urgent-task-list{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;flex:1 1 0;min-height:0;overflow:hidden}
+ .urgent-task-row{
+  display:grid;grid-template-columns:23px minmax(0,1fr) auto;align-items:center;gap:5px;
+  min-width:0;min-height:0;padding:4px 3px;border-bottom:1px solid #edf0f4;
+  border-radius:6px;text-decoration:none;color:#182235;overflow:hidden;
+ }
+ .urgent-task-row:hover{background:#f8f9fb}
+ .urgent-task-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#f3f5f8;color:#596579}
+ .urgent-task-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .urgent-task-row.is-overdue .urgent-task-icon{background:#fff0f0;color:#c51d28}
+ .urgent-task-copy{display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
+ .urgent-task-copy b{display:block;font-size:9px;line-height:1.15;font-weight:800;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .urgent-task-copy small{display:block;font-size:8px;line-height:1.1;color:#687385;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .urgent-task-copy em{font-size:8px;line-height:1.1;color:#8992a0;font-style:normal;white-space:nowrap}
+ .urgent-task-status{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;border-radius:99px;background:#eef2f6;color:#536071;font-size:8px;font-weight:750;white-space:nowrap}
+ .urgent-task-row.is-overdue .urgent-task-status{background:#fff0f0;color:#b42318}
+ .urgent-task-empty{display:flex;flex:1 1 0;align-items:center;justify-content:center;min-height:0;padding:8px;text-align:center;color:#788294;font-size:9px;line-height:1.25}
+ .urgent-task-all{
+  display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 24px;min-height:24px;
+  border:1px solid #f0c7ca;border-radius:8px;color:#b42318;background:#fffafa;
+  text-decoration:none;font-size:9px;font-weight:800;
+ }
+ .urgent-task-all:hover{background:#fff0f0}
+}
+@media (min-width:768px) and (max-width:980px){
+ .urgent-task-tabs button{padding:4px 4px;font-size:8px}
+ .urgent-task-row{grid-template-columns:20px minmax(0,1fr);gap:4px}
+ .urgent-task-icon{width:19px;height:19px}
+ .urgent-task-icon svg{width:13px;height:13px}
+ .urgent-task-status{display:none}
+ .urgent-task-copy b{font-size:8px}
+}
+@media (max-width:767px){
+ .urgent-task-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .urgent-task-tabs button{padding:7px;border:1px solid #e5e8ee;border-radius:9px;background:#f7f8fa;color:#4b5563;font-size:10px}
+ .urgent-task-tabs button.is-active{background:#fff0f0;border-color:#f3c3c5;color:#b42318}
+ .urgent-task-list{display:grid;gap:5px}
+ .urgent-task-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:7px;padding:7px;border-bottom:1px solid #edf0f4;color:#182235;text-decoration:none}
+ .urgent-task-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#f3f5f8;color:#596579}
+ .urgent-task-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+ .urgent-task-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+ .urgent-task-copy b{font-size:11px;line-height:1.2}
+ .urgent-task-copy small,.urgent-task-copy em{font-size:9px;color:#687385;font-style:normal}
+ .urgent-task-status{font-size:9px;padding:4px 7px;border-radius:99px;background:#fff0f0;color:#b42318}
+ .urgent-task-all{display:flex;justify-content:center;padding:8px;border:1px solid #f0c7ca;border-radius:9px;color:#b42318;text-decoration:none;font-size:10px;font-weight:800}
 }
 </style>
 </body>
