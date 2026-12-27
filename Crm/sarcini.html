@@ -308,6 +308,13 @@ body.calendar-full-mode .calendar-hour-row{min-height:44px}
 .calendar-create-actions .calendar-create-continue{border-color:#e30613;background:#e30613;color:#fff}
 .calendar-create-dialog [hidden]{display:none!important}
 </style>
+<style id="valmex-calendar-full-day-layout-v1">
+body.calendar-full-mode .calendar-layout.is-day{grid-template-columns:minmax(0,1fr)!important}
+body.calendar-full-mode .calendar-layout.is-day .calendar-agenda{display:none!important}
+body.calendar-full-mode .calendar-day-timeline .calendar-event-card{max-width:100%;margin:0}
+body.calendar-full-mode .calendar-day-timeline .calendar-event-actions{margin-top:6px}
+body.calendar-full-mode .calendar-layout.is-day .calendar-main{width:100%}
+</style>
 </head><body>
 <main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add" hidden>＋ Sarcină nouă</button></div>
 <div class="cards"><div class="card"><div class="muted">Toate vizibile</div><div class="num" id="countAll">0</div></div><div class="card"><div class="muted">De făcut</div><div class="num" id="countNew">0</div></div><div class="card"><div class="muted">În lucru</div><div class="num" id="countWork">0</div></div><div class="card"><div class="muted">Întârziate</div><div class="num" id="countLate">0</div></div><div class="card"><div class="muted">Fără termen</div><div class="num" id="countNoDeadline">0</div></div></div>
@@ -703,7 +710,7 @@ function renderCalendar(taskList,reminderList){
  $("calendarPeriod").textContent=period;
  $("calendarSubperiod").textContent=isAgenda?"Următoarele 31 de zile · evenimente ordonate cronologic":isDay?"Programul complet al zilei selectate":isWeek?"Săptămâna selectată · sarcini și programări":"Sarcini · reamintiri · intervenții · etape de proiect";
  ["month","week","day","agenda"].forEach(mode=>{const el=$("calendar"+(mode==="agenda"?"AgendaMode":mode[0].toUpperCase()+mode.slice(1)));if(el){el.classList.toggle("active",calendarMode===mode);el.setAttribute("aria-pressed",String(calendarMode===mode));}});
- const layout=$("calendarLayout");if(layout)layout.classList.toggle("is-agenda",isAgenda);
+ const layout=$("calendarLayout");if(layout){layout.classList.toggle("is-agenda",isAgenda);layout.classList.toggle("is-day",isDay);}
  grid.className="calendar-grid"+(isWeek?" is-week":"")+(isDay?" is-day":"")+(isAgenda?" is-agenda":"");
  const weekdays=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];
  if(isAgenda){
