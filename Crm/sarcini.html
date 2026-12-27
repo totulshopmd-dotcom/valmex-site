@@ -284,6 +284,30 @@ body.calendar-full-mode .calendar-hour-row{min-height:44px}
  .calendar-day-timeline .calendar-event-card{padding:6px}
 }
 </style>
+<style id="valmex-calendar-reminder-types-v1">
+.calendar-event-type--visit{background:#edf6ff!important;color:#245f9e!important}
+.calendar-event-type--call{background:#fff6e8!important;color:#99620b!important}
+.calendar-event-type--project-reminder{background:#e9f7f4!important;color:#0e7769!important}
+.calendar-day-event--visit{background:#edf6ff!important;color:#245f9e!important}
+.calendar-day-event--call{background:#fff6e8!important;color:#99620b!important}
+.calendar-day-event--project-reminder{background:#e9f7f4!important;color:#0e7769!important}
+.calendar-event-open{display:inline-flex;align-items:center;min-height:28px;padding:5px 9px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;color:#354152;font-size:10px;font-weight:750;text-decoration:none}
+.calendar-event-open:hover{border-color:#e30613;color:#c71925}
+.calendar-create-overlay{position:fixed;inset:0;z-index:100200;display:flex;align-items:center;justify-content:center;padding:14px;background:#121a28a8;backdrop-filter:blur(3px)}
+.calendar-create-dialog{width:min(490px,100%);padding:20px;border-radius:16px;background:#fff;box-shadow:0 24px 70px #0004;color:#263244}
+.calendar-create-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}
+.calendar-create-head small{font-size:9px;font-weight:850;letter-spacing:1px;color:#e30613}
+.calendar-create-head h2{margin:5px 0;font-size:19px;font-weight:850}
+.calendar-create-head p{margin:0;color:#7c8795;font-size:11px;text-transform:capitalize}
+.calendar-create-close{width:34px;height:34px;border:1px solid #e5e9ef;border-radius:9px;background:#fff;color:#475467;font-size:22px}
+.calendar-create-dialog>label{display:grid;gap:6px;margin:12px 0;color:#344054;font-size:11px;font-weight:800}
+.calendar-create-dialog select{width:100%;height:40px;padding:8px 10px;border:1px solid #dfe4eb;border-radius:9px;background:#fff;color:#263244;font:inherit;font-size:11px}
+.calendar-create-note{margin:14px 0;padding:10px;border-radius:9px;background:#f7f8fa;color:#758193;font-size:10px;line-height:1.45}
+.calendar-create-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.calendar-create-actions button{min-height:38px;padding:8px 14px;border:1px solid #e1e6ed;border-radius:9px;background:#fff;color:#475467;font-size:11px;font-weight:800}
+.calendar-create-actions .calendar-create-continue{border-color:#e30613;background:#e30613;color:#fff}
+.calendar-create-dialog [hidden]{display:none!important}
+</style>
 </head><body>
 <main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add" hidden>＋ Sarcină nouă</button></div>
 <div class="cards"><div class="card"><div class="muted">Toate vizibile</div><div class="num" id="countAll">0</div></div><div class="card"><div class="muted">De făcut</div><div class="num" id="countNew">0</div></div><div class="card"><div class="muted">În lucru</div><div class="num" id="countWork">0</div></div><div class="card"><div class="muted">Întârziate</div><div class="num" id="countLate">0</div></div><div class="card"><div class="muted">Fără termen</div><div class="num" id="countNoDeadline">0</div></div></div>
@@ -308,7 +332,7 @@ body.calendar-full-mode .calendar-hour-row{min-height:44px}
   <div class="calendar-filterbar">
    <label class="calendar-searchbox"><span aria-hidden="true">⌕</span><input type="search" id="calendarSearch" placeholder="Caută client, proiect sau activitate…"></label>
    <select id="calendarTypeFilter" aria-label="Tip activitate">
-    <option value="all">Toate activitățile</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="intervention">Vizite / intervenții</option><option value="milestone">Etape proiecte</option>
+    <option value="all">Toate activitățile</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="visit">Vizite / măsurări</option><option value="intervention">Intervenții</option><option value="milestone">Etape proiecte</option>
    </select>
    <select id="calendarAssigneeFilter" aria-label="Responsabil"><option value="all">Toți responsabilii</option></select>
    <button type="button" class="calendar-create-button" id="calendarAddTask">＋ Sarcină</button>
@@ -368,7 +392,7 @@ async function permission(key){
 function canEditTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id)}
 async function loadCalendarContext(){
  reminders=[];quotes=[];
- const loaded=await withTimeout(pages("crm_reminders","id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,target_url",[["eq",["status","pending"]]]),"Încărcarea reamintirilor",12000);
+ const loaded=await withTimeout(pages("crm_reminders","id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,template_key,target_url",[["eq",["status","pending"]]]),"Încărcarea reamintirilor",12000);
  const quoteIds=[...new Set(loaded.map(r=>r.quotation_id).filter(Boolean))];
  if(quoteIds.length){
   const {data:quoteRows,error:quoteError}=await withTimeout(db.from("quotations").select("id,quotation_code,title,client_id,project_id,deleted_at").in("id",quoteIds),"Încărcarea ofertelor asociate",12000);
@@ -592,7 +616,7 @@ function calendarEvents(taskList,reminderList){
   const date=new Date(r.due_at);if(Number.isNaN(date.getTime()))return;
   const type=String(r.reminder_kind||"").toLowerCase();
   const kind=type.includes("visit")||type.includes("measurement")||type.includes("call")?"reminder": "reminder";
-  events.push({kind:kind,id:r.id,title:r.title||"Reamintire",message:r.message||"",date:date,status:r.status,assignedTo:r.assigned_to,reminder:r,context:reminderContext(r)});
+  events.push({kind:kind,id:r.id,title:r.title||"Reamintire",message:r.message||"",templateKey:r.template_key||"",date:date,status:r.status,assignedTo:r.assigned_to,reminder:r,context:reminderContext(r)});
  });
  const closedInterventions=["rezolvata","rezolvată","anulata","anulată","finalizata","finalizată","completed","cancelled"];
  interventions.filter(x=>x.scheduled_at&&!closedInterventions.includes(String(x.status||"").toLocaleLowerCase("ro"))).forEach(x=>{
@@ -615,16 +639,27 @@ function calendarEvents(taskList,reminderList){
  return events.sort((a,b)=>a.date-b.date);
 }
 function calendarEventMatches(event){
- if(calendarTypeFilter!=="all"&&event.kind!==calendarTypeFilter)return false;
+ if(calendarTypeFilter==="visit"&&!((event.kind==="reminder"&&["client_visit","client_measurement","project_site"].includes(event.templateKey))||event.kind==="intervention"))return false;
+ if(calendarTypeFilter!=="all"&&calendarTypeFilter!=="visit"&&event.kind!==calendarTypeFilter)return false;
  const owner=$("calendarAssigneeFilter")?.value||"all";
  if(owner!=="all"&&event.assignedTo!==owner)return false;
  const query=calendarSearch.trim().toLocaleLowerCase("ro");
  if(!query)return true;
  return [event.title,event.message,event.context,event.status,event.priority,event.project?.project_code,event.project?.title,event.client?.first_name,event.client?.last_name].join(" ").toLocaleLowerCase("ro").includes(query);
 }
+function calendarReminderLabel(event){
+ const labels={client_call:"Apel client",client_visit:"Vizită la obiect",client_measurement:"Măsurare",offer_followup:"Urmărire ofertă",offer_decision:"Decizie ofertă",offer_clarify:"Clarificare ofertă",project_site:"Verificare la obiect",project_deadline:"Termen proiect",project_materials:"Materiale proiect",project_client:"Informare client"};
+ return labels[event.templateKey]||"Reamintire";
+}
+function calendarReminderClass(event){
+ if(["client_visit","client_measurement","project_site"].includes(event.templateKey))return "calendar-event-type--visit";
+ if(["client_call","offer_followup","offer_decision","offer_clarify"].includes(event.templateKey))return "calendar-event-type--call";
+ if(["project_deadline","project_materials","project_client"].includes(event.templateKey))return "calendar-event-type--project-reminder";
+ return "calendar-event-type--reminder";
+}
 function calendarEventCard(event){
- const labels={task:"Sarcină",reminder:"Reamintire",intervention:"Vizită / intervenție",milestone:event.milestoneType==="start"?"Început proiect":"Finalizare proiect"};
- const classes={task:"",reminder:"calendar-event-type--reminder",intervention:"calendar-event-type--intervention",milestone:"calendar-event-type--milestone"};
+ const labels={task:"Sarcină",reminder:calendarReminderLabel(event),intervention:"Intervenție programată",milestone:event.milestoneType==="start"?"Început proiect":"Finalizare proiect"};
+ const classes={task:"",reminder:calendarReminderClass(event),intervention:"calendar-event-type--intervention",milestone:"calendar-event-type--milestone"};
  const time=event.allDay?"Toată ziua":event.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
  const detail=[event.context,event.kind==="task"?(prior[event.priority]||event.priority||"Prioritate normală"):event.kind==="intervention"?((event.priority||"Prioritate normală")+" · "+(event.status||"Programată")):event.kind==="milestone"?(event.project?.address||"Etapă estimată"):event.message].filter(Boolean).join(" · ");
  let actions="";
@@ -643,9 +678,10 @@ function calendarEventCard(event){
 function calendarDayCell(date,events,todayKey,selectedKey,outside){
  const key=dateKey(date),items=events.filter(e=>dateKey(e.date)===key);
  const preview=items.slice(0,3).map(e=>{
-  const typeClass=e.kind==="reminder"?"calendar-day-event--reminder":e.kind==="intervention"?"calendar-day-event--intervention":e.kind==="milestone"?"calendar-day-event--milestone":"";
+  const typeClass=e.kind==="reminder"?calendarReminderClass(e).replace("calendar-event-type--","calendar-day-event--"):e.kind==="intervention"?"calendar-day-event--intervention":e.kind==="milestone"?"calendar-day-event--milestone":"";
   const time=e.allDay?"":e.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"})+" · ";
-  return '<span class="calendar-day-event '+typeClass+'"><span>'+esc(time+e.title)+'</span></span>';
+  const label=e.kind==="reminder"?calendarReminderLabel(e):e.title;
+  return '<span class="calendar-day-event '+typeClass+'"><span>'+esc(time+label)+'</span></span>';
  }).join("");
  return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(key===todayKey?" is-today":"")+(key===selectedKey?" is-selected":"")+'" data-calendar-date="'+key+'" aria-pressed="'+(key===selectedKey)+'" aria-label="'+esc(calendarText(date,{weekday:"long",day:"numeric",month:"long"}))+", "+items.length+" activități"+'"><span class="calendar-day-top"><b class="calendar-day-number">'+date.getDate()+'</b>'+(items.length?'<small class="calendar-day-count">'+items.length+'</small>':"")+'</span><span class="calendar-day-events">'+preview+(items.length>3?'<span class="calendar-day-more">+'+(items.length-3)+" activități</span>":"")+'</span></button>';
 }
@@ -743,20 +779,23 @@ $("calendarNext").addEventListener("click",()=>{
  else selectedCalendarDate=addCalendarDays(selectedCalendarDate,14);
  renderCalendar(filteredTasks(),visibleReminders());
 });
+function handleCalendarEventAction(event){
+ const taskBtn=event.target.closest("[data-calendar-task]");
+ const editBtn=event.target.closest("[data-calendar-edit-task]");
+ const reminderBtn=event.target.closest("[data-calendar-reminder]");
+ if(taskBtn){const task=tasks.find(t=>t.id===taskBtn.dataset.calendarTask);if(task)openTaskDetails(task);return true;}
+ if(editBtn){const task=tasks.find(t=>t.id===editBtn.dataset.calendarEditTask);if(task)openTask(task);return true;}
+ if(reminderBtn){openReminder(reminderBtn.dataset.calendarReminder);return true;}
+ return false;
+}
 $("calendarGrid").addEventListener("click",event=>{
+ if(handleCalendarEventAction(event))return;
  const day=event.target.closest("[data-calendar-date]");if(!day)return;
  selectedCalendarDate=parseDateKey(day.dataset.calendarDate);
  if(calendarMode==="agenda")calendarMode="day";
  renderCalendar(filteredTasks(),visibleReminders());
 });
-$("calendarAgendaList").addEventListener("click",event=>{
- const taskBtn=event.target.closest("[data-calendar-task]");
- const editBtn=event.target.closest("[data-calendar-edit-task]");
- const reminderBtn=event.target.closest("[data-calendar-reminder]");
- if(taskBtn){const task=tasks.find(t=>t.id===taskBtn.dataset.calendarTask);if(task)openTaskDetails(task);}
- else if(editBtn){const task=tasks.find(t=>t.id===editBtn.dataset.calendarEditTask);if(task)openTask(task);}
- else if(reminderBtn)openReminder(reminderBtn.dataset.calendarReminder);
-});
+$("calendarAgendaList").addEventListener("click",handleCalendarEventAction);
 function openCalendarTask(){
  if(!canManageTasks){msg("Contul nu are permisiune pentru crearea sarcinilor.");return;}
  openTask();
