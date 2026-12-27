@@ -3532,5 +3532,89 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  };
 })();
 </script>
+<script id="valmex-dashboard-widget-project-drilldowns-v2">
+(()=>{
+ const W=window.VMX_DASHBOARD_WIDGETS;if(!W)return;
+ async function getData(){
+  const results=await Promise.all([
+   W.all(()=>db.from("projects").select("id,project_code,title,work_type,status,client_id,address,created_at,manager_id").is("deleted_at",null)),
+   W.all(()=>db.from("clients").select("id,client_code,first_name,last_name,locality").is("deleted_at",null)),
+   W.all(()=>db.from("profiles").select("id,full_name").eq("active",true)).catch(()=>[])
+  ]);
+  const clients=new Map(results[1].map(x=>[x.id,x]));
+  return {projects:results[0].filter(x=>clients.has(x.client_id)),clients:clients,profiles:new Map(results[2].map(x=>[x.id,x]))};
+ }
+ function projectRows(rows,data){
+  if(!rows.length)return '<div class="vmx-widget-empty">Nu există proiecte pentru categoria selectată.</div>';
+  return '<div class="vmx-widget-project-list">'+rows.map(p=>{
+   const cl=data.clients.get(p.client_id),manager=data.profiles.get(p.manager_id);
+   const name=cl?([cl.first_name,cl.last_name].filter(Boolean).join(" ")||cl.client_code):"Client";
+   const stage=typeof vmxPipelineStage==="function"?vmxPipelineStage(p.status):null;
+   return '<a class="vmx-widget-record" href="fisa-proiect.html?id='+encodeURIComponent(p.id)+'"><span class="vmx-widget-record-main"><b>'+W.esc((p.project_code||"Fără cod")+" · "+(p.title||"Proiect"))+'</b><small>'+W.esc(name+" · "+(p.work_type||"Lucrare nespecificată"))+'</small></span><span class="vmx-widget-record-meta"><em>'+W.esc(stage?.name||p.status||"—")+'</em><small>'+W.esc(manager?.full_name||"Neatribuit")+'</small></span></a>';
+  }).join("")+'</div>';
+ }
+ W.openPipeline=async()=>{
+  const token=W.loading("Pipeline proiecte","Distribuția proiectelor · selectează un status");
+  try{
+   const data=await getData();
+   const stages=typeof VMX_PROJECT_PIPELINE_STAGES!=="undefined"?VMX_PROJECT_PIPELINE_STAGES:[
+    {key:"planificare",name:"Planificare",color:"#e30613"},{key:"in_lucru",name:"În lucru",color:"#f5a300"},{key:"finalizat",name:"Finalizat",color:"#17a34a"},{key:"suspendat",name:"Suspendat",color:"#9ca3af"},{key:"anulat",name:"Anulat",color:"#64748b"}
+   ];
+   const counts=stages.map(s=>({stage:s,count:data.projects.filter(p=>p.status===s.key).length}));
+   const unknown=data.projects.filter(p=>!stages.some(s=>s.key===p.status)).length;
+   if(unknown)counts.push({stage:{key:"__unknown__",name:"Status necunoscut",color:"#d97706"},count:unknown});
+   if(!document.getElementById("vmx-widget-overlay").classList.contains("is-open")||token!==W.seq)return;
+   const total=data.projects.length,initial=counts.find(x=>x.count>0)?.stage.key||"planificare";
+   document.getElementById("vmx-widget-content").innerHTML=
+    '<div class="vmx-widget-summary-grid"><article><small>Total proiecte active</small><strong>'+total+'</strong></article><article><small>În lucru</small><strong>'+data.projects.filter(p=>p.status==="in_lucru").length+'</strong></article><article><small>Finalizate</small><strong>'+data.projects.filter(p=>p.status==="finalizat").length+'</strong></article></div>'+
+    '<div class="vmx-widget-section-title"><b>Distribuție după status</b><span>Selectează un status pentru listă</span></div>'+
+    '<div class="vmx-widget-stage-grid">'+counts.map(x=>'<button type="button" class="vmx-widget-stage" data-pipeline-status="'+W.esc(x.stage.key)+'" style="--stage-color:'+x.stage.color+'"><i class="vmx-widget-stage-dot"></i><span><b>'+W.esc(x.stage.name)+'</b><small>'+x.count+' proiecte · '+(total?Math.round(x.count/total*100):0)+'%</small></span><strong>'+x.count+'</strong></button>').join("")+'</div>'+
+    '<div class="vmx-widget-search"><input id="vmx-pipeline-search" type="search" placeholder="Caută proiect, client, cod sau adresă…"></div><div id="vmx-pipeline-list"></div>';
+   let current=initial,query="";
+   const draw=()=>{
+    const rows=data.projects.filter(p=>{
+     const match=current==="__unknown__"?!stages.some(s=>s.key===p.status):p.status===current;
+     if(!match)return false;
+     const cl=data.clients.get(p.client_id),manager=data.profiles.get(p.manager_id);
+     return [p.project_code,p.title,p.work_type,p.address,cl?.first_name,cl?.last_name,cl?.client_code,cl?.locality,manager?.full_name].join(" ").toLocaleLowerCase("ro").includes(query);
+    });
+    const host=document.getElementById("vmx-pipeline-list");if(!host)return;
+    host.innerHTML='<div class="vmx-widget-section-title"><b>'+W.esc(counts.find(x=>x.stage.key===current)?.stage.name||"Proiecte")+'</b><span>'+rows.length+' proiecte</span></div>'+projectRows(rows,data);
+    document.querySelectorAll("[data-pipeline-status]").forEach(b=>b.classList.toggle("is-active",b.dataset.pipelineStatus===current));
+   };
+   draw();
+   const body=document.getElementById("vmx-widget-content");
+   body.onclick=e=>{const b=e.target.closest("[data-pipeline-status]");if(b){current=b.dataset.pipelineStatus;draw();}};
+   body.oninput=e=>{if(e.target.id==="vmx-pipeline-search"){query=e.target.value.trim().toLocaleLowerCase("ro");draw();}};
+  }catch(error){if(token===W.seq)document.getElementById("vmx-widget-content").innerHTML=W.fail("Pipeline-ul nu a putut fi încărcat: "+(error.message||error));}
+ };
+ W.openCategories=async()=>{
+  const token=W.loading("Categorii proiecte","Distribuția lucrărilor · selectează o categorie");
+  try{
+   const data=await getData(),counts=new Map();
+   data.projects.forEach(p=>{const key=String(p.work_type||"Altele").trim()||"Altele";counts.set(key,(counts.get(key)||0)+1);});
+   const entries=[...counts.entries()].sort((a,b)=>b[1]-a[1]),total=data.projects.length;
+   if(!document.getElementById("vmx-widget-overlay").classList.contains("is-open")||token!==W.seq)return;
+   const initial=entries[0]?.[0]||"";
+   document.getElementById("vmx-widget-content").innerHTML=
+    '<div class="vmx-widget-summary-grid"><article><small>Total proiecte</small><strong>'+total+'</strong></article><article><small>Categorii active</small><strong>'+entries.length+'</strong></article><article><small>Categorie principală</small><strong class="vmx-widget-small-value">'+W.esc(initial||"—")+'</strong></article></div>'+
+    '<div class="vmx-widget-section-title"><b>Categorii de lucrări</b><span>Selectează o categorie pentru lista proiectelor</span></div>'+
+    '<div class="vmx-widget-category-list">'+entries.map(([name,count])=>'<button type="button" class="vmx-widget-category" data-project-category="'+W.esc(name)+'"><span class="vmx-widget-category-name">'+W.esc(name)+'</span><span class="vmx-widget-category-track"><i style="width:'+(total?Math.round(count/Math.max(...entries.map(x=>x[1]))*100):0)+'%"></i></span><b>'+count+'</b><em>'+(total?Math.round(count/total*100):0)+'%</em></button>').join("")+'</div>'+
+    '<div class="vmx-widget-search"><input id="vmx-category-search" type="search" placeholder="Caută proiect, client sau cod…"></div><div id="vmx-category-projects"></div>';
+   let current=initial,query="";
+   const draw=()=>{
+    const rows=data.projects.filter(p=>(String(p.work_type||"Altele").trim()||"Altele")===current&&[p.project_code,p.title,p.address,data.clients.get(p.client_id)?.first_name,data.clients.get(p.client_id)?.last_name].join(" ").toLocaleLowerCase("ro").includes(query));
+    const host=document.getElementById("vmx-category-projects");if(!host)return;
+    host.innerHTML='<div class="vmx-widget-section-title"><b>'+W.esc(current||"Proiecte")+'</b><span>'+rows.length+' proiecte</span></div>'+projectRows(rows,data);
+    document.querySelectorAll("[data-project-category]").forEach(b=>b.classList.toggle("is-active",b.dataset.projectCategory===current));
+   };
+   draw();
+   const body=document.getElementById("vmx-widget-content");
+   body.onclick=e=>{const b=e.target.closest("[data-project-category]");if(b){current=b.dataset.projectCategory;draw();}};
+   body.oninput=e=>{if(e.target.id==="vmx-category-search"){query=e.target.value.trim().toLocaleLowerCase("ro");draw();}};
+  }catch(error){if(token===W.seq)document.getElementById("vmx-widget-content").innerHTML=W.fail("Categoriile nu au putut fi încărcate: "+(error.message||error));}
+ };
+})();
+</script>
 </body>
 </html>
