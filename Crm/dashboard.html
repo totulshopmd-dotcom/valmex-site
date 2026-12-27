@@ -2694,5 +2694,37 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  }
 }
 </style>
+<style id="dashboard-tablet-calendar-full-month-v10">
+/* Calendarul afișează toate zilele lunii, inclusiv lunile care ocupă 6 săptămâni. */
+@media (min-width:768px) and (max-width:1500px){
+ #dashboard-full-mockup .mock-calendar{
+  display:flex!important;flex-direction:column!important;
+  min-height:0!important;overflow:hidden!important;
+ }
+ #dashboard-full-mockup .mock-calendar>.mock-card-heading{
+  flex:0 0 auto!important;margin-bottom:3px!important;
+ }
+ #dashboard-full-mockup .mock-calendar-grid{
+  display:grid!important;flex:1 1 0!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-template-rows:repeat(6,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;
+  align-content:stretch!important;align-items:stretch!important;
+  justify-items:stretch!important;gap:1px 3px!important;
+  overflow:hidden!important;
+ }
+ #dashboard-full-mockup .mock-calendar-grid .mock-cal-day{
+  display:grid!important;place-items:center!important;
+  min-height:0!important;padding:0!important;font-size:9px!important;line-height:1!important;
+ }
+ #dashboard-full-mockup .mock-calendar-grid .mock-cal-date{
+  display:grid!important;place-items:center!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  max-height:24px!important;align-self:center!important;
+  font-size:9px!important;line-height:1!important;border-radius:50%!important;
+ }
+}
+</style>
 </body>
 </html>
