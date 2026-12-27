@@ -67,7 +67,7 @@
  }
  function entityType(ctx){
   const t=ctx.entityType||'general';
-  return ({quotation:'offer',offer:'offer',project:'project',client:'client',form:'form',employee:'employee',task:'task'})[t]||'client';
+  return ({quotation:'offer',offer:'offer',project:'project',client:'client',form:'form',employee:'employee',task:'task',general:'general'})[t]||'client';
  }
  function sourceType(ctx){
   const t=ctx.sourceType||ctx.entityType||'client';
@@ -134,9 +134,17 @@
   if(!db||!userId)throw new Error('Sesiunea CRM nu este disponibilă.');
   activeContext=ctx||{};ensureModal();const t=entityType(activeContext),st=sourceType(activeContext);
   const assignee=activeContext.assignedTo||((t==='employee')?activeContext.entityId:userId);
-  modal.querySelector('#vmx-reminder-context').textContent=(activeContext.entityLabel||({client:'Client',offer:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină'}[t]||'CRM'))+' · '+(activeContext.recordLabel||activeContext.entityId||'Înregistrare nouă');
+  modal.querySelector('#vmx-reminder-context').textContent=(activeContext.entityLabel||({client:'Client',offer:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină',general:'Calendar VALMEX'}[t]||'CRM'))+' · '+(activeContext.recordLabel||activeContext.entityId||'Înregistrare nouă');
   fillTemplates(t);
-  modal.__vmxReminderDateTimeGetter=initReminderDateTime(defaultDue());
+  const presetDue=activeContext.dueAt?new Date(activeContext.dueAt):null;
+  modal.__vmxReminderDateTimeGetter=initReminderDateTime(presetDue&&!Number.isNaN(presetDue.getTime())?localInputValue(presetDue):defaultDue());
+  if(activeContext.templateKey){
+   const template=modal.querySelector('#vmx-reminder-template');
+   if(Array.from(template.options).some(option=>option.value===activeContext.templateKey)){
+    template.value=activeContext.templateKey;
+    template.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+  }
   const assigneeSelect=modal.querySelector('#vmx-reminder-assignee');
   assigneeSelect.innerHTML=profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||p.id)+'</option>').join('');
   if(!profiles.some(p=>p.id===assignee)&&assignee)assigneeSelect.insertAdjacentHTML('afterbegin','<option value="'+esc(assignee)+'">Responsabil selectat</option>');
