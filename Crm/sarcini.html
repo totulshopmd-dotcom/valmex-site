@@ -677,7 +677,7 @@ function calendarEventCard(event){
  }else if(event.kind==="reminder"){
   actions='<button type="button" data-calendar-reminder="'+esc(event.id)+'">Deschide reamintirea</button>';
  }else if(event.kind==="intervention"||event.kind==="milestone"){
-  if(event.href)actions='<a class="calendar-event-open" href="'+esc(event.href)+'">Deschide proiectul</a>';
+  if(event.project)actions='<button type="button" data-calendar-open-project="'+esc(event.project.id)+'">Deschide proiectul</button>';
   if(event.project)actions+=reminderButton({entity_type:"project",source_type:"project",entity_id:event.project.id,client_id:event.project.client_id,project_id:event.project.id,assigned_to:event.assignedTo,title:event.title});
  }
  return '<article class="calendar-event-card"><div class="calendar-event-top"><span class="calendar-event-type '+(classes[event.kind]||"")+'">'+(labels[event.kind]||"Activitate")+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
@@ -790,9 +790,16 @@ function handleCalendarEventAction(event){
  const taskBtn=event.target.closest("[data-calendar-task]");
  const editBtn=event.target.closest("[data-calendar-edit-task]");
  const reminderBtn=event.target.closest("[data-calendar-reminder]");
+ const projectBtn=event.target.closest("[data-calendar-open-project]");
  if(taskBtn){const task=tasks.find(t=>t.id===taskBtn.dataset.calendarTask);if(task)openTaskDetails(task);return true;}
  if(editBtn){const task=tasks.find(t=>t.id===editBtn.dataset.calendarEditTask);if(task)openTask(task);return true;}
  if(reminderBtn){openReminder(reminderBtn.dataset.calendarReminder);return true;}
+ if(projectBtn){
+  const url="fisa-proiect.html?id="+encodeURIComponent(projectBtn.dataset.calendarOpenProject);
+  if(window.parent!==window)window.parent.postMessage({type:"VALMEX_MODAL_REPLACE",url:url,label:"Fișă proiect"},location.origin);
+  else location.href=url;
+  return true;
+ }
  return false;
 }
 $("calendarGrid").addEventListener("click",event=>{
@@ -847,7 +854,9 @@ function openCalendarReminderChooser(){
    context={entityType:"project",sourceType:"project",entityId:project.id,projectId:project.id,clientId:project.client_id||null,entityLabel:"Proiect",recordLabel:[project.project_code,project.title].filter(Boolean).join(" · "),templateKey:type};
    if(client)context.recordLabel+=" · "+[client.first_name,client.last_name].filter(Boolean).join(" ");
   }
-  const due=new Date(selectedCalendarDate);due.setHours(10,0,0,0);context.dueAt=due.toISOString();
+  const due=new Date(selectedCalendarDate),now=new Date();
+  if(dateKey(due)===dateKey(now))due.setHours(now.getHours()+1,0,0,0);else due.setHours(10,0,0,0);
+  context.dueAt=due.toISOString();
   close();
   try{window.VALMEX_REMINDERS.init({db,userId:user.id});await window.VALMEX_REMINDERS.open(context);}
   catch(error){msg("Formularul de reamintire nu s-a deschis: "+(error.message||String(error)));}
