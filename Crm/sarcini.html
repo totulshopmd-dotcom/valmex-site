@@ -807,15 +807,15 @@ function openCalendarReminderChooser(){
  if(!window.VALMEX_REMINDERS){msg("Formularul de reamintiri nu este disponibil.");return;}
  const overlay=document.createElement("div");overlay.className="calendar-create-overlay";
  overlay.innerHTML='<section class="calendar-create-dialog" role="dialog" aria-modal="true" aria-labelledby="calendarCreateTitle">'+
-  '<div class="calendar-create-head"><div><small>VALMEX CRM · PLANIFICARE</small><h2 id="calendarCreateTitle">Adaugă în calendar</h2><p>'+esc(calendarText(selectedCalendarDate,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</p></div><button type="button" class="calendar-create-close" aria-label="Închide">×</button></div>'+
+  '<div class="calendar-create-head"><div><small>VALMEX CRM · PLANIFICARE</small><h2 id="calendarCreateTitle">Programează o activitate</h2><p>'+esc(calendarText(selectedCalendarDate,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</p></div><button type="button" class="calendar-create-close" aria-label="Închide">×</button></div>'+
   '<label>Tip de activitate<select id="calendarReminderType">'+
-   '<option value="general">Reamintire generală</option><option value="client_call">Apel către client</option><option value="client_visit">Vizită la obiect</option><option value="client_measurement">Măsurare la obiect</option><option value="project_site">Verificare la obiect</option><option value="project_deadline">Termen de proiect</option>'+
+   '<option value="client_call">Apel către client</option><option value="client_visit">Vizită la obiect</option><option value="client_measurement">Măsurare la obiect</option><option value="project_site">Verificare la obiect</option><option value="project_deadline">Termen de proiect</option>'+
   '</select></label>'+
-  '<label id="calendarReminderRecordLabel">Înregistrare asociată<select id="calendarReminderRecord"></select></label>'+
-  '<div class="calendar-create-note">Reamintirea va fi salvată în registrul CRM și va apărea aici după sincronizare. Data zilei selectate este precompletată.</div>'+
+  '<label id="calendarReminderRecordLabel">Asociază cu<select id="calendarReminderRecord"></select></label>'+
+  '<div class="calendar-create-note">Activitatea va fi legată de un client sau proiect existent și salvată ca reamintire CRM. Data zilei selectate este precompletată.</div>'+
   '<div class="calendar-create-actions"><button type="button" class="calendar-create-cancel">Anulează</button><button type="button" class="calendar-create-continue">Continuă</button></div></section>';
  document.body.appendChild(overlay);
- const typeSelect=overlay.querySelector("#calendarReminderType"),recordLabel=overlay.querySelector("#calendarReminderRecordLabel"),recordSelect=overlay.querySelector("#calendarReminderRecord");
+ const typeSelect=overlay.querySelector("#calendarReminderType"),recordSelect=overlay.querySelector("#calendarReminderRecord");
  const close=()=>overlay.remove();
  overlay.querySelector(".calendar-create-close").addEventListener("click",close);
  overlay.querySelector(".calendar-create-cancel").addEventListener("click",close);
@@ -823,22 +823,18 @@ function openCalendarReminderChooser(){
  function fillRecords(){
   const type=typeSelect.value;
   const isClient=["client_call","client_visit","client_measurement"].includes(type);
-  const isProject=["project_site","project_deadline"].includes(type);
-  recordLabel.hidden=!isClient&&!isProject;
   if(isClient)recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
-  else if(isProject)recordSelect.innerHTML='<option value="">Selectează proiectul…</option>'+projects.filter(x=>activeProjectIds.has(x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc([x.project_code,x.title].filter(Boolean).join(" · "))+'</option>').join("");
-  else recordSelect.innerHTML='<option value="">Fără client sau proiect asociat</option>';
+  else recordSelect.innerHTML='<option value="">Selectează proiectul…</option>'+projects.filter(x=>activeProjectIds.has(x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc([x.project_code,x.title].filter(Boolean).join(" · "))+'</option>').join("");
  }
  typeSelect.addEventListener("change",fillRecords);fillRecords();
  overlay.querySelector(".calendar-create-continue").addEventListener("click",async()=>{
-  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isProject=["project_site","project_deadline"].includes(type);
-  const selected=recordSelect.value;
-  if((isClient||isProject)&&!selected){recordSelect.focus();return;}
-  let context={entityType:"general",sourceType:"general",entityId:null,entityLabel:"Calendar",recordLabel:"Reamintire generală",templateKey:"general_followup"};
+  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type);
+  const selected=recordSelect.value;if(!selected){recordSelect.focus();return;}
+  let context;
   if(isClient){
    const client=clients.find(x=>x.id===selected);if(!client)return;
    context={entityType:"client",sourceType:"client",entityId:client.id,clientId:client.id,entityLabel:"Client",recordLabel:[client.first_name,client.last_name].filter(Boolean).join(" ")||client.client_code,templateKey:type};
-  }else if(isProject){
+  }else{
    const project=projects.find(x=>x.id===selected);if(!project)return;
    const client=clients.find(x=>x.id===project.client_id);
    context={entityType:"project",sourceType:"project",entityId:project.id,projectId:project.id,clientId:project.client_id||null,entityLabel:"Proiect",recordLabel:[project.project_code,project.title].filter(Boolean).join(" · "),templateKey:type};
@@ -846,10 +842,8 @@ function openCalendarReminderChooser(){
   }
   const due=new Date(selectedCalendarDate);due.setHours(10,0,0,0);context.dueAt=due.toISOString();
   close();
-  try{
-   window.VALMEX_REMINDERS.init({db,userId:user.id});
-   await window.VALMEX_REMINDERS.open(context);
-  }catch(error){msg("Formularul de reamintire nu s-a deschis: "+(error.message||String(error)));}
+  try{window.VALMEX_REMINDERS.init({db,userId:user.id});await window.VALMEX_REMINDERS.open(context);}
+  catch(error){msg("Formularul de reamintire nu s-a deschis: "+(error.message||String(error)));}
  });
 }
 $("calendarAddTask").addEventListener("click",openCalendarTask);
