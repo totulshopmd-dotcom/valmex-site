@@ -426,6 +426,7 @@ async function init(){
    $("scope").value="visible";
   }
   $("add").hidden=!canManageTasks;
+  $("calendarAddTask").hidden=!canManageTasks;
   const [profilesResult,projectRows,clientRows,taskRows]=await Promise.all([
    withTimeout(db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),"Încărcarea utilizatorilor CRM"),
    withTimeout(pages("projects","id,project_code,title,client_id,status,deleted_at,estimated_start,estimated_end,address,manager_id"),"Încărcarea proiectelor"),
