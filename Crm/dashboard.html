@@ -2662,5 +2662,37 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  }
 }
 </style>
+<style id="dashboard-tablet-chart-compact-headings-v9">
+/* Compactăm doar antetele celor două diagrame pentru a câștiga înălțime utilă. */
+@media (min-width:768px) and (max-width:1500px){
+ #dashboard-full-mockup .mock-revenue-panel>.mock-card-heading,
+ #dashboard-full-mockup .mock-pipeline>.mock-card-heading{
+  flex:0 0 auto!important;min-height:25px!important;
+  gap:6px!important;margin:0 0 2px!important;padding:0!important;
+ }
+ #dashboard-full-mockup .mock-revenue-panel>.mock-card-heading b,
+ #dashboard-full-mockup .mock-pipeline>.mock-card-heading b{
+  font-size:11px!important;line-height:1.1!important;font-weight:800!important;
+ }
+ #dashboard-full-mockup .mock-revenue-panel>.mock-card-heading small,
+ #dashboard-full-mockup .mock-pipeline>.mock-card-heading small{
+  font-size:8px!important;line-height:1.1!important;
+ }
+ #dashboard-full-mockup .mock-revenue-panel>.mock-card-heading .mock-heading-icon,
+ #dashboard-full-mockup .mock-pipeline>.mock-card-heading .mock-heading-icon{
+  width:24px!important;height:24px!important;min-width:24px!important;
+  border-radius:7px!important;font-size:15px!important;
+ }
+ #dashboard-full-mockup .mock-pipeline>.mock-card-heading>a{
+  font-size:9px!important;padding:5px 8px!important;min-height:26px!important;
+ }
+ #dashboard-full-mockup .mock-revenue-panel #revenueChart{
+  flex:1 1 0!important;min-height:0!important;
+ }
+ #dashboard-full-mockup .mock-pipeline .pipeline-panel{
+  flex:1 1 0!important;min-height:0!important;
+ }
+}
+</style>
 </body>
 </html>
