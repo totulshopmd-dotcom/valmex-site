@@ -259,6 +259,31 @@ body.calendar-full-mode .calendar-agenda .calendar-event-actions button{min-heig
  body.calendar-full-mode .calendar-legend span{font-size:8px!important}
 }
 </style>
+<style id="valmex-calendar-day-agenda-v1">
+body.calendar-full-mode .calendar-layout.is-agenda .calendar-agenda{display:none!important}
+.calendar-agenda-group-title{display:block;width:100%;border:0;text-align:left;cursor:pointer}
+.calendar-agenda-group-title:hover{background:#edf0f4}
+body.calendar-full-mode .calendar-grid.is-agenda{display:block!important;overflow:auto!important}
+.calendar-day-timeline{display:grid;gap:6px;padding:4px}
+.calendar-day-all-day{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #edf0f4}
+.calendar-day-all-day>b{font-size:10px;color:#778294;padding-top:6px}
+.calendar-day-all-day>div{display:grid;gap:6px}
+.calendar-day-all-day>div>span{font-size:10px;color:#8a929e;padding:7px}
+.calendar-hour-row{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;min-height:48px}
+.calendar-hour-row>time{padding-top:10px;border-top:1px solid #edf0f4;color:#87909c;font-size:10px}
+.calendar-hour-events{display:grid;align-content:start;gap:5px;border-top:1px solid #edf0f4;padding-top:5px}
+.calendar-hour-empty{display:block;min-height:28px}
+.calendar-day-timeline .calendar-event-card{padding:8px}
+body.calendar-full-mode .calendar-day-timeline{min-height:100%}
+body.calendar-full-mode .calendar-grid.is-day{display:block!important;overflow:auto!important}
+body.calendar-full-mode .calendar-day-timeline{padding:4px 9px}
+body.calendar-full-mode .calendar-hour-row{min-height:44px}
+@media(max-width:560px){
+ .calendar-day-all-day,.calendar-hour-row{grid-template-columns:48px minmax(0,1fr);gap:6px}
+ .calendar-hour-row{min-height:38px}
+ .calendar-day-timeline .calendar-event-card{padding:6px}
+}
+</style>
 </head><body>
 <main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add" hidden>＋ Sarcină nouă</button></div>
 <div class="cards"><div class="card"><div class="muted">Toate vizibile</div><div class="num" id="countAll">0</div></div><div class="card"><div class="muted">De făcut</div><div class="num" id="countNew">0</div></div><div class="card"><div class="muted">În lucru</div><div class="num" id="countWork">0</div></div><div class="card"><div class="muted">Întârziate</div><div class="num" id="countLate">0</div></div><div class="card"><div class="muted">Fără termen</div><div class="num" id="countNoDeadline">0</div></div></div>
@@ -647,14 +672,22 @@ function renderCalendar(taskList,reminderList){
  if(isAgenda){
   const groups=new Map();events.forEach(event=>{const key=dateKey(event.date);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(event);});
   const groupsHtml=dates.filter(d=>groups.has(dateKey(d))).map(d=>{
-   const rows=groups.get(dateKey(d)).sort((a,b)=>a.date-b.date);
-   return '<section class="calendar-agenda-group"><div class="calendar-agenda-group-title">'+esc(calendarText(d,{weekday:"long",day:"numeric",month:"long"}))+' · '+rows.length+' activități</div><div class="calendar-agenda-group-list">'+rows.map(calendarEventCard).join("")+'</div></section>';
+   const rows=groups.get(dateKey(d)).sort((a,b)=>a.date-b.date),key=dateKey(d);
+   return '<section class="calendar-agenda-group"><button type="button" class="calendar-agenda-group-title" data-calendar-date="'+key+'">'+esc(calendarText(d,{weekday:"long",day:"numeric",month:"long"}))+' · '+rows.length+' activități</button><div class="calendar-agenda-group-list">'+rows.map(calendarEventCard).join("")+'</div></section>';
   }).join("");
   grid.innerHTML=groupsHtml||'<div class="calendar-agenda-empty"><strong>Nu există activități în perioada selectată.</strong><span>Schimbă perioada sau creează o sarcină ori o reamintire.</span></div>';
+ }else if(isDay){
+  const dayRows=events.filter(event=>dateKey(event.date)===selectedKey).sort((a,b)=>a.date-b.date);
+  const allDay=dayRows.filter(x=>x.allDay),timed=dayRows.filter(x=>!x.allDay);
+  const hours=[...new Set([...Array.from({length:15},(_,i)=>i+7),...timed.map(x=>x.date.getHours()).filter(h=>h<7||h>21)])].sort((a,b)=>a-b);
+  const hourRows=hours.map(hour=>{
+   const rows=timed.filter(x=>x.date.getHours()===hour);
+   return '<div class="calendar-hour-row"><time>'+String(hour).padStart(2,"0")+':00</time><div class="calendar-hour-events">'+(rows.length?rows.map(calendarEventCard).join(""):'<span class="calendar-hour-empty"></span>')+'</div></div>';
+  }).join("");
+  grid.innerHTML='<div class="calendar-day-timeline"><div class="calendar-day-all-day"><b>Toată ziua</b><div>'+(allDay.length?allDay.map(calendarEventCard).join(""):'<span>Nu sunt etape de proiect pentru această zi.</span>')+'</div></div>'+hourRows+'</div>';
  }else{
   const outsideMonth=d=>isMonth&&d.getMonth()!==selectedCalendarDate.getMonth();
-  grid.innerHTML=(isDay?'<div class="calendar-weekday">'+esc(calendarText(dates[0],{weekday:"long"}))+'</div>':weekdays.map(day=>'<div class="calendar-weekday">'+day+'</div>').join(""))+
-   dates.map(d=>calendarDayCell(d,events,todayKey,selectedKey,outsideMonth(d))).join("");
+  grid.innerHTML=weekdays.map(day=>'<div class="calendar-weekday">'+day+'</div>').join("")+dates.map(d=>calendarDayCell(d,events,todayKey,selectedKey,outsideMonth(d))).join("");
  }
  const dayEvents=events.filter(e=>dateKey(e.date)===selectedKey).sort((a,b)=>a.date-b.date);
  $("calendarAgendaDate").textContent=calendarText(selectedCalendarDate,{weekday:"long",day:"numeric",month:"long"});
