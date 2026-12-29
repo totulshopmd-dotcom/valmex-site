@@ -759,18 +759,33 @@ function openReminder(id){
  const url=new URL(location.href);url.searchParams.set("crm_reminder",id);url.searchParams.delete("task");url.searchParams.set("view","calendar");url.searchParams.set("date",dateKey(selectedCalendarDate));location.href=url.pathname+url.search+url.hash;
 }
 function setView(view){
- activeView=calendarFullMode?"calendar":(view==="calendar"?"calendar":"list");
- $("taskListViews").hidden=activeView!=="list";$("calendarPanel").hidden=activeView!=="calendar";
- $("viewList").classList.toggle("active",activeView==="list");$("viewList").setAttribute("aria-pressed",String(activeView==="list"));
- $("viewCalendar").classList.toggle("active",activeView==="calendar");$("viewCalendar").setAttribute("aria-pressed",String(activeView==="calendar"));
- if(activeView==="calendar")renderCalendar(filteredTasks(),visibleReminders());
+ const next=calendarFullMode?"calendar":(view==="calendar"?"calendar":"list");
+ const list=$("taskListViews"),panel=$("calendarPanel"),listButton=$("viewList"),calendarButton=$("viewCalendar");
+ if(!list||!panel||!listButton||!calendarButton){console.error("VALMEX Sarcini: lipsesc elementele pentru comutarea vizualizării.");return;}
+ activeView=next;
+ list.hidden=activeView!=="list";
+ panel.hidden=activeView!=="calendar";
+ list.setAttribute("aria-hidden",String(activeView!=="list"));
+ panel.setAttribute("aria-hidden",String(activeView!=="calendar"));
+ listButton.classList.toggle("active",activeView==="list");
+ listButton.setAttribute("aria-pressed",String(activeView==="list"));
+ calendarButton.classList.toggle("active",activeView==="calendar");
+ calendarButton.setAttribute("aria-pressed",String(activeView==="calendar"));
+ if(activeView==="calendar"){
+  try{renderCalendar(filteredTasks(),visibleReminders());}
+  catch(error){
+   console.error("VALMEX Calendar render error:",error);
+   const grid=$("calendarGrid");
+   if(grid)grid.innerHTML='<div class="calendar-agenda-empty"><strong>Calendarul nu a putut fi afișat.</strong><span>Verifică încărcarea datelor și reîncearcă.</span></div>';
+  }
+ }
 }
 function setCalendarMode(mode){
  calendarMode=["month","week","day","agenda"].includes(mode)?mode:"month";
  renderCalendar(filteredTasks(),visibleReminders());
 }
-$("viewList").addEventListener("click",()=>setView("list"));
-$("viewCalendar").addEventListener("click",()=>setView("calendar"));
+$("viewList").onclick=event=>{event.preventDefault();setView("list");};
+$("viewCalendar").onclick=event=>{event.preventDefault();setView("calendar");};
 $("calendarMonth").addEventListener("click",()=>setCalendarMode("month"));
 $("calendarWeek").addEventListener("click",()=>setCalendarMode("week"));
 $("calendarDay").addEventListener("click",()=>setCalendarMode("day"));
