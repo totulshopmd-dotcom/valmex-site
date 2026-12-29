@@ -6,67 +6,28 @@
 <meta name="theme-color" content="#eef1f5">
 <title>VALMEX CRM – Calendar VALMEX</title>
 <style>
-*{box-sizing:border-box}
-html,body{width:100%;height:100%;min-height:100%;margin:0;padding:0;overflow:hidden;background:#eef1f5}
-body{font:14px Arial,sans-serif}
-#calendarApp{display:block;width:100%;height:100%;min-height:100%;border:0;background:#eef1f5}
-#calendarLoading{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;background:#eef1f5;color:#687386;font-size:13px}
-#calendarLoading:before{content:"";width:19px;height:19px;border:2px solid #dce1e8;border-top-color:#e30613;border-radius:50%;animation:spin .75s linear infinite}
+html,body{margin:0;min-height:100%;background:#eef1f5;font:14px Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;color:#687386}
+.loading{display:flex;align-items:center;gap:10px}
+.loading:before{content:"";width:19px;height:19px;border:2px solid #dce1e8;border-top-color:#e30613;border-radius:50%;animation:spin .75s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#calendarLoading:before{animation:none}}
 </style>
 </head>
 <body>
-<div id="calendarLoading">Se încarcă Calendarul VALMEX…</div>
-<iframe id="calendarApp" title="Calendar VALMEX" loading="eager"></iframe>
+<div class="loading">Se deschide Calendarul VALMEX…</div>
 <script>
 (()=>{
  "use strict";
- const frame=document.getElementById("calendarApp");
- const loading=document.getElementById("calendarLoading");
- const params=new URLSearchParams(location.search);
  const target=new URL("sarcini.html",location.href);
+ const params=new URLSearchParams(location.search);
  target.searchParams.set("view","calendar");
  target.searchParams.set("full","1");
- target.searchParams.set("calendar_embed","20261229");
  const date=params.get("date");
- if(date&&/^\d{4}-\d{2}-\d{2}$/.test(date))target.searchParams.set("date",date);
+ if(date&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date))target.searchParams.set("date",date);
  const reminder=params.get("crm_reminder");
  if(reminder)target.searchParams.set("crm_reminder",reminder);
- frame.addEventListener("load",()=>{
-  try{
-   const win=frame.contentWindow,doc=frame.contentDocument;
-   if(!doc)throw new Error("Nu poate fi accesată pagina Calendar.");
-   doc.title="VALMEX CRM – Calendar VALMEX";
-   doc.body.classList.add("calendar-full-mode","vmx-calendar-standalone");
-   const style=doc.createElement("style");
-   style.id="vmx-calendar-standalone-layout";
-   style.textContent=`
-    html,body{width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#eef1f5!important}
-    body>.top,body>.head,.wrap>.head,.wrap>.cards,.wrap>.toolbar,.wrap>.task-viewbar,#taskListViews,#feedback{display:none!important}
-    body>.wrap,.wrap{display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:10px!important;overflow:hidden!important;box-sizing:border-box!important}
-    #calendarPanel{display:flex!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;width:100%!important;margin:0!important;overflow:hidden!important}
-    #calendarPanel[hidden]{display:flex!important}
-    #calendarPanel>.calendar-shell{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;margin:0!important;padding:14px!important;overflow:hidden!important;border-radius:14px!important;background:#fff!important}
-    .calendar-layout{min-height:0!important}
-    @media(max-width:850px){.wrap{padding:7px!important}#calendarPanel>.calendar-shell{padding:9px!important}}
-   `;
-   (doc.head||doc.documentElement).appendChild(style);
-   if(typeof win.setView==="function")win.setView("calendar");
-   win.VALMEX_OPEN_MODAL_MODULE=(url,label)=>{
-    try{
-     const action=window.VALMEX_OPEN_MODAL_MODULE;
-     if(typeof action==="function")action(url,label||"Modul VALMEX");
-     else location.href=new URL(url,location.href).href;
-    }catch(error){console.error("Calendar navigation:",error)}
-   };
-   loading.hidden=true;
-  }catch(error){
-   loading.textContent="Calendarul nu a putut fi încărcat. Reîncarcă pagina.";
-   console.error("VALMEX standalone calendar:",error);
-  }
- });
- frame.src=target.href;
+ target.searchParams.set("calendar_route","direct-20261229");
+ location.replace(target.href);
 })();
 </script>
 </body>
