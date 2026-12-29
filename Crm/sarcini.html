@@ -575,7 +575,7 @@ function render(){
  renderCalendar(list,calendarReminderRows);
 }
 function openReminder(id){
- const url=new URL(location.href);url.searchParams.set("crm_reminder",id);url.searchParams.delete("task");url.searchParams.set("view","calendar");url.searchParams.set("date",dateKey(selectedCalendarDate));location.href=url.pathname+url.search+url.hash;
+ const url=new URL(location.href);url.searchParams.set("crm_reminder",id);url.searchParams.delete("task");url.searchParams.set("view","calendar");if(calendarFullMode)url.searchParams.set("full","1");url.searchParams.set("date",dateKey(selectedCalendarDate));location.href=url.pathname+url.search+url.hash;
 }
 function setView(view){
  const next=calendarFullMode?"calendar":(view==="calendar"?"calendar":"list");
