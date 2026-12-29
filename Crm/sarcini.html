@@ -181,11 +181,19 @@ document.addEventListener("click",event=>{
 },true);
 document.addEventListener("change",event=>{
  const target=event.target;
- if(target?.id==="calendarTypeFilter"){calendarTypeFilter=target.value||"all";try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru calendar")}}
- else if(target?.id==="calendarAssigneeFilter"){try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Responsabil calendar")}}
+ if(target?.id==="calendarTypeFilter"){
+  event.stopImmediatePropagation();calendarTypeFilter=target.value||"all";
+  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru calendar")}
+ }else if(target?.id==="calendarAssigneeFilter"){
+  event.stopImmediatePropagation();
+  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Responsabil calendar")}
+ }
 },true);
 document.addEventListener("input",event=>{
- if(event.target?.id==="calendarSearch"){calendarSearch=event.target.value||"";try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Căutare calendar")}}
+ if(event.target?.id==="calendarSearch"){
+  event.stopImmediatePropagation();calendarSearch=event.target.value||"";
+  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Căutare calendar")}
+ }
 },true);
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
 function msg(s){$("feedback").textContent=s}
