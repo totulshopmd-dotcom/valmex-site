@@ -120,6 +120,58 @@ window.addEventListener("unhandledrejection",event=>{
  calendarUiDiagnostic(event.reason,"Operație asincronă");
 });
 let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
+/* Delegare în faza capture: comenzile calendarului rămân interactive și dacă un handler local eșuează. */
+document.addEventListener("click",event=>{
+ const target=event.target?.closest?.("button");
+ if(!target)return;
+ const id=target.id;
+ const action=target.dataset;
+ const isCalendarControl=["add","calendarAddTask","calendarAddReminder","calendarAgendaAdd","viewList","viewCalendar","calendarToday","calendarPrev","calendarNext","calendarMonth","calendarWeek","calendarDay","calendarAgendaMode","reload"].includes(id);
+ const isCalendarItem=target.matches("[data-calendar-date],[data-calendar-task],[data-calendar-edit-task],[data-calendar-reminder],[data-calendar-open-project]");
+ const isTaskItem=target.matches("[data-view],[data-edit],[data-comments],[data-del]");
+ if(!isCalendarControl&&!isCalendarItem&&!isTaskItem)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ try{
+  if(id==="add")openTask();
+  else if(id==="calendarAddTask")openCalendarTask();
+  else if(id==="calendarAddReminder"||id==="calendarAgendaAdd")openCalendarReminderChooser();
+  else if(id==="viewList")setView("list");
+  else if(id==="viewCalendar")setView("calendar");
+  else if(id==="calendarToday"){selectedCalendarDate=new Date();renderCalendar(filteredTasks(),visibleReminders())}
+  else if(id==="calendarPrev"||id==="calendarNext"){
+   const direction=id==="calendarPrev"?-1:1;
+   if(calendarMode==="month")selectedCalendarDate=shiftCalendarMonth(direction);
+   else if(calendarMode==="week")selectedCalendarDate=addCalendarDays(selectedCalendarDate,direction*7);
+   else if(calendarMode==="day")selectedCalendarDate=addCalendarDays(selectedCalendarDate,direction);
+   else selectedCalendarDate=addCalendarDays(selectedCalendarDate,direction*31);
+   renderCalendar(filteredTasks(),visibleReminders());
+  }else if(id==="calendarMonth")setCalendarMode("month");
+  else if(id==="calendarWeek")setCalendarMode("week");
+  else if(id==="calendarDay")setCalendarMode("day");
+  else if(id==="calendarAgendaMode")setCalendarMode("agenda");
+  else if(id==="reload")init().catch(error=>calendarUiDiagnostic(error,"Actualizare"));
+  else if(target.matches("[data-calendar-task]")){const task=tasks.find(t=>t.id===action.calendarTask);if(task)openTaskDetails(task)}
+  else if(target.matches("[data-calendar-edit-task]")){const task=tasks.find(t=>t.id===action.calendarEditTask);if(task)openTask(task)}
+  else if(target.matches("[data-calendar-reminder]"))openReminder(action.calendarReminder);
+  else if(target.matches("[data-calendar-open-project]")){
+   const url="fisa-proiect.html?id="+encodeURIComponent(action.calendarOpenProject);
+   if(window.parent!==window)window.parent.postMessage({type:"VALMEX_MODAL_REPLACE",url,label:"Fișă proiect"},location.origin);else location.href=url;
+  }else if(target.matches("[data-calendar-date]")){
+   selectedCalendarDate=parseDateKey(action.calendarDate);if(calendarMode==="agenda")calendarMode="day";renderCalendar(filteredTasks(),visibleReminders());
+  }else if(target.matches("[data-view]")){const task=tasks.find(t=>t.id===action.view);if(task)openTaskDetails(task)}
+  else if(target.matches("[data-edit]")){const task=tasks.find(t=>t.id===action.edit);if(task)openTask(task)}
+  else if(target.matches("[data-comments]")){const task=tasks.find(t=>t.id===action.comments);if(task)openTaskComments(task)}
+  else if(target.matches("[data-del]"))removeTask(action.del);
+ }catch(error){calendarUiDiagnostic(error,"Control calendar")}
+},true);
+document.addEventListener("change",event=>{
+ const target=event.target;
+ if(target?.id==="calendarTypeFilter"){calendarTypeFilter=target.value||"all";try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru calendar")}}
+ else if(target?.id==="calendarAssigneeFilter"){try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Responsabil calendar")}}
+},true);
+document.addEventListener("input",event=>{
+ if(event.target?.id==="calendarSearch"){calendarSearch=event.target.value||"";try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Căutare calendar")}}
+},true);
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
 function msg(s){$("feedback").textContent=s}
 async function pages(table,select,filters=[]){let arr=[],start=0,size=500;while(true){let q=db.from(table).select(select);filters.forEach(([method,args])=>q=q[method](...args));q=q.order("created_at",{ascending:false}).range(start,start+size-1);const {data,error}=await q;if(error)throw error;arr.push(...data);if(!data||data.length<size)break;start+=size}return arr}
@@ -230,6 +282,7 @@ async function init(){
   reminders=[];quotes=[];
   const params=new URLSearchParams(location.search);
   calendarFullMode=params.get("full")==="1";
+  calendarTypeFilter="all";$("calendarTypeFilter").value="all";
   if(calendarFullMode){activeView="calendar";document.body.classList.add("calendar-full-mode");document.title="VALMEX CRM – Calendar";}
   if(params.get("view")==="calendar")activeView="calendar";else if(params.get("view")==="list")activeView="list";
   const requestedDate=params.get("date");
