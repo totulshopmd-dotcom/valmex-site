@@ -72,6 +72,47 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
  body.calendar-full-mode .calendar-agenda{min-height:180px!important;overflow:visible!important}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* VALMEX SARCINI — izolarea calendarului față de stilurile globale de butoane */
+#calendarPanel .calendar-grid{width:100%!important;min-width:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+#calendarPanel .calendar-grid>button.calendar-day{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;min-height:73px!important;
+ padding:6px!important;border:1px solid #edf0f3!important;border-radius:9px!important;
+ background:#fff!important;color:#273344!important;box-shadow:none!important;
+ font-size:11px!important;font-weight:500!important;line-height:1.25!important;text-align:left!important;
+ white-space:normal!important;overflow:hidden!important
+}
+#calendarPanel .calendar-grid>button.calendar-day.is-outside{background:#f8f9fb!important;color:#aab2bd!important}
+#calendarPanel .calendar-grid>button.calendar-day.is-selected{border-color:#e30613!important;background:#fff6f6!important;box-shadow:inset 0 0 0 1px #e3061312!important}
+#calendarPanel .calendar-grid>button.calendar-day.is-today .calendar-day-number{background:var(--red)!important;color:#fff!important}
+#calendarPanel .calendar-controls button,
+#calendarPanel .calendar-mode-switch button,
+#calendarPanel .calendar-create-button,
+#calendarPanel .calendar-agenda-add,
+#calendarPanel .calendar-agenda-group-title,
+#calendarPanel .calendar-event-actions button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;max-width:100%!important;min-height:30px!important;
+ padding:6px 10px!important;font-size:10px!important;line-height:1.2!important;
+ white-space:normal!important;box-shadow:none!important
+}
+#calendarPanel .calendar-controls .calendar-arrow{width:34px!important;min-width:34px!important;padding:5px!important;font-size:19px!important}
+#calendarPanel .calendar-mode-switch button{flex:1 1 auto!important;padding:6px 8px!important}
+#calendarPanel .calendar-create-button{min-height:36px!important;padding:7px 11px!important;font-size:10px!important;white-space:nowrap!important}
+#calendarPanel .calendar-agenda-add{width:100%!important;min-height:38px!important}
+#calendarPanel .calendar-agenda-group-title{width:100%!important;justify-content:flex-start!important;text-align:left!important}
+#calendarPanel .calendar-event-actions button{min-height:28px!important;padding:5px 8px!important}
+#calendarPanel .calendar-grid .calendar-day-number{font-size:11px!important}
+#calendarPanel .calendar-grid .calendar-day-count{font-size:8px!important}
+#calendarPanel .calendar-grid .calendar-day-event{font-size:8px!important}
+.calendar-create-overlay .calendar-create-dialog button,
+#vmx-reminder-modal button{min-width:0!important;max-width:100%!important}
+@media(max-width:680px){
+ #calendarPanel .calendar-grid>button.calendar-day{min-height:48px!important;padding:3px 2px!important}
+ #calendarPanel .calendar-controls button{min-height:32px!important;padding:5px 7px!important}
+ #calendarPanel .calendar-create-button{flex:1 1 42%!important;min-height:34px!important;padding:6px!important}
+}
 </style></head>
 <body>
 <main class="wrap">
@@ -90,7 +131,7 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <label class="control-wrap"><select id="scope" aria-label="Alege sarcinile vizibile"><option value="mine">Sarcinile mele</option><option value="visible">Toate vizibile</option></select></label>
 <button class="btn refresh-button" id="reload" type="button" aria-label="Actualizează datele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></svg> Actualizează</button>
 </section>
-<section class="workspace-viewbar"><div class="workspace-view-copy"><strong>Planificare activități</strong><span>Calendarul și registrul folosesc aceleași sarcini și reamintiri CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewCalendar" class="active" data-view="calendar" aria-pressed="true"><span class="view-icon">▦</span> Calendar</button><button type="button" id="viewList" data-view="list" aria-pressed="false"><span class="view-icon">☷</span> Listă</button></div></section>
+<section class="workspace-viewbar"><div class="workspace-view-copy"><strong>Planificare activități</strong><span>Calendarul și registrul folosesc aceleași sarcini și reamintiri CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewCalendar" class="active" aria-pressed="true"><span class="view-icon">▦</span> Calendar</button><button type="button" id="viewList" aria-pressed="false"><span class="view-icon">☷</span> Listă</button></div></section>
 <section id="calendarPanel"><div class="calendar-shell">
 <div class="calendar-toolbar"><div class="calendar-heading"><span class="calendar-heading-icon">▦</span><div><strong class="calendar-period" id="calendarPeriod">Calendar</strong><small class="calendar-subperiod" id="calendarSubperiod">Sarcini, reamintiri și termene de proiect</small></div></div>
 <div class="calendar-controls"><button type="button" id="calendarToday" class="calendar-today">Astăzi</button><button type="button" id="calendarPrev" class="calendar-arrow" aria-label="Perioada precedentă">‹</button><button type="button" id="calendarNext" class="calendar-arrow" aria-label="Perioada următoare">›</button><div class="calendar-mode-switch" role="group" aria-label="Mod calendar"><button type="button" id="calendarMonth" class="active" aria-pressed="true">Lună</button><button type="button" id="calendarWeek" aria-pressed="false">Săptămână</button><button type="button" id="calendarDay" aria-pressed="false">Zi</button><button type="button" id="calendarAgendaMode" aria-pressed="false">Agendă</button></div></div></div>
@@ -135,66 +176,8 @@ window.addEventListener("unhandledrejection",event=>{
  calendarUiDiagnostic(event.reason,"Operație asincronă");
 });
 let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
-/* Delegare în faza capture: comenzile calendarului rămân interactive și dacă un handler local eșuează. */
-document.addEventListener("click",event=>{
- const target=event.target?.closest?.("button");
- if(!target)return;
- const id=target.id;
- const action=target.dataset;
- const isCalendarControl=["add","calendarAddTask","calendarAddReminder","calendarAgendaAdd","viewList","viewCalendar","calendarToday","calendarPrev","calendarNext","calendarMonth","calendarWeek","calendarDay","calendarAgendaMode","reload"].includes(id);
- const isCalendarItem=target.matches("[data-calendar-date],[data-calendar-task],[data-calendar-edit-task],[data-calendar-reminder],[data-calendar-open-project]");
- const isTaskItem=target.matches("[data-view],[data-edit],[data-comments],[data-del]");
- if(!isCalendarControl&&!isCalendarItem&&!isTaskItem)return;
- event.preventDefault();event.stopImmediatePropagation();
- try{
-  if(id==="add")openTask();
-  else if(id==="calendarAddTask")openCalendarTask();
-  else if(id==="calendarAddReminder"||id==="calendarAgendaAdd")openCalendarReminderChooser();
-  else if(id==="viewList")setView("list");
-  else if(id==="viewCalendar")setView("calendar");
-  else if(id==="calendarToday"){selectedCalendarDate=new Date();renderCalendar(filteredTasks(),visibleReminders())}
-  else if(id==="calendarPrev"||id==="calendarNext"){
-   const direction=id==="calendarPrev"?-1:1;
-   if(calendarMode==="month")selectedCalendarDate=shiftCalendarMonth(direction);
-   else if(calendarMode==="week")selectedCalendarDate=addCalendarDays(selectedCalendarDate,direction*7);
-   else if(calendarMode==="day")selectedCalendarDate=addCalendarDays(selectedCalendarDate,direction);
-   else selectedCalendarDate=addCalendarDays(selectedCalendarDate,direction*31);
-   renderCalendar(filteredTasks(),visibleReminders());
-  }else if(id==="calendarMonth")setCalendarMode("month");
-  else if(id==="calendarWeek")setCalendarMode("week");
-  else if(id==="calendarDay")setCalendarMode("day");
-  else if(id==="calendarAgendaMode")setCalendarMode("agenda");
-  else if(id==="reload")init().catch(error=>calendarUiDiagnostic(error,"Actualizare"));
-  else if(target.matches("[data-calendar-task]")){const task=tasks.find(t=>t.id===action.calendarTask);if(task)openTaskDetails(task)}
-  else if(target.matches("[data-calendar-edit-task]")){const task=tasks.find(t=>t.id===action.calendarEditTask);if(task)openTask(task)}
-  else if(target.matches("[data-calendar-reminder]"))openReminder(action.calendarReminder);
-  else if(target.matches("[data-calendar-open-project]")){
-   const url="fisa-proiect.html?id="+encodeURIComponent(action.calendarOpenProject);
-   if(window.parent!==window)window.parent.postMessage({type:"VALMEX_MODAL_REPLACE",url,label:"Fișă proiect"},location.origin);else location.href=url;
-  }else if(target.matches("[data-calendar-date]")){
-   selectedCalendarDate=parseDateKey(action.calendarDate);if(calendarMode==="agenda")calendarMode="day";renderCalendar(filteredTasks(),visibleReminders());
-  }else if(target.matches("[data-view]")){const task=tasks.find(t=>t.id===action.view);if(task)openTaskDetails(task)}
-  else if(target.matches("[data-edit]")){const task=tasks.find(t=>t.id===action.edit);if(task)openTask(task)}
-  else if(target.matches("[data-comments]")){const task=tasks.find(t=>t.id===action.comments);if(task)openTaskComments(task)}
-  else if(target.matches("[data-del]"))removeTask(action.del);
- }catch(error){calendarUiDiagnostic(error,"Control calendar")}
-},true);
-document.addEventListener("change",event=>{
- const target=event.target;
- if(target?.id==="calendarTypeFilter"){
-  event.stopImmediatePropagation();calendarTypeFilter=target.value||"all";
-  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru calendar")}
- }else if(target?.id==="calendarAssigneeFilter"){
-  event.stopImmediatePropagation();
-  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Responsabil calendar")}
- }
-},true);
-document.addEventListener("input",event=>{
- if(event.target?.id==="calendarSearch"){
-  event.stopImmediatePropagation();calendarSearch=event.target.value||"";
-  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Căutare calendar")}
- }
-},true);
+/* Comenzile sunt gestionate de handler-ele locale și de delegarea pe containere.
+   Nu interceptăm click-urile în faza capture: fiecare acțiune rulează o singură dată. */
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
 function msg(s){$("feedback").textContent=s}
 async function pages(table,select,filters=[]){let arr=[],start=0,size=500;while(true){let q=db.from(table).select(select);filters.forEach(([method,args])=>q=q[method](...args));q=q.order("created_at",{ascending:false}).range(start,start+size-1);const {data,error}=await q;if(error)throw error;arr.push(...data);if(!data||data.length<size)break;start+=size}return arr}
@@ -942,6 +925,7 @@ async function setupTaskLiveSync(){
 window.addEventListener("valmex:reminders-updated",()=>{
  loadCalendarContext().then(()=>{render();if(activeView==="calendar")renderCalendar(filteredTasks(),visibleReminders());}).catch(error=>console.warn("Calendar reminder refresh:",error));
 });
+try{renderCalendar([],[]);}catch(error){calendarUiDiagnostic(error,"Afișare inițială calendar");}
 init().then(setupTaskLiveSync).catch(error=>msg("Sincronizarea sarcinilor nu a pornit: "+error.message));
 </script><script src="components/persistent-nav.js?v=20261225-video-studio3"></script><script src="action-icons.js?v=20261222-refresh-icon2" defer></script>
 <link rel="stylesheet" href="ui-components.css?v=20261206-3">
