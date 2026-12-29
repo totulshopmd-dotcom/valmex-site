@@ -1907,7 +1907,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const midRow=document.createElement("section");midRow.className="mock-row mock-mid-row";
  clients.classList.add("mock-card","mock-clients-chart");midRow.append(clients);
  const categories=document.createElement("article");categories.className="mock-card mock-categories";categories.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▱</span><span><b>Categorii proiecte</b><small>Distribuția lucrărilor</small></span></div><div id="dashboardProjectCategories" class="mock-category-list"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(categories);
- const calendar=document.createElement("article");calendar.className="mock-card mock-calendar";calendar.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▦</span><span><b id="dashboardCalendarTitle">Calendar</b><small>Sarcini și termene programate</small></span><a href="calendar.html?view=calendar&amp;full=1&amp;v=20261229-calendar-only2">Vezi calendarul</a></div><div id="dashboardCalendar" class="mock-calendar-grid"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(calendar);
+ const calendar=document.createElement("article");calendar.className="mock-card mock-calendar";calendar.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▦</span><span><b id="dashboardCalendarTitle">Calendar</b><small>Sarcini și termene programate</small></span><a href="sarcini.html?view=calendar&amp;full=1">Vezi calendarul</a></div><div id="dashboardCalendar" class="mock-calendar-grid"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(calendar);
  today.classList.add("mock-card","mock-tasks");midRow.append(today);
  root.append(midRow);
  const bottomRow=document.createElement("section");bottomRow.className="mock-row mock-bottom-row";
@@ -3370,7 +3370,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
    if(day){
     try{const url=new URL(day.getAttribute("href")||"calendar.html",location.href);dateKey=url.searchParams.get("date")||dateKey;}catch{}
    }
-   const href="calendar.html?view=calendar&full=1&v=20261229-calendar-only2&date="+encodeURIComponent(dateKey);
+   const href="sarcini.html?view=calendar&full=1&date="+encodeURIComponent(dateKey);
    if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function")window.VALMEX_OPEN_MODAL_MODULE(href,"Calendar VALMEX");
    else location.href=href;
    return;
