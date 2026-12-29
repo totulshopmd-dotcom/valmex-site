@@ -183,6 +183,7 @@
     reminder_kind:t==='employee'?'employee_message':'follow_up',notification_sent:false,notified_at:null
    };
    const {error}=await db.from('crm_reminders').insert(row);if(error)throw error;
+   w.dispatchEvent(new CustomEvent('valmex:reminders-updated',{detail:{entityType:t,entityId:ctx.entityId||null}}));
    await loadExisting();errorBox.style.color='#16803c';errorBox.textContent='Reamintirea a fost salvată.';
    modal.__vmxReminderDateTimeGetter=initReminderDateTime(defaultDue());
   }catch(err){errorBox.style.color='#b42318';errorBox.textContent=err.message||String(err)}
@@ -193,7 +194,7 @@
   const id=(complete||cancel).dataset.reminderComplete||(complete?complete.dataset.reminderComplete:cancel.dataset.reminderCancel);
   const status=complete?'completed':'cancelled';
   const {error}=await db.from('crm_reminders').update({status,completed_at:status==='completed'?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',id);
-  if(error){modal.querySelector('#vmx-reminder-error').textContent='Actualizarea a eșuat: '+error.message;return}await loadExisting();
+  if(error){modal.querySelector('#vmx-reminder-error').textContent='Actualizarea a eșuat: '+error.message;return}w.dispatchEvent(new CustomEvent('valmex:reminders-updated',{detail:{id:id,status:status}}));await loadExisting();
  }
  function close(){if(modal)modal.style.display='none';activeContext=null}
  function reminderKindLabel(row){
@@ -284,7 +285,7 @@
   d.addEventListener('click',e=>{
    const btn=e.target.closest('[data-vmx-reminder]');if(!btn)return;
    e.preventDefault();const ds=btn.dataset;
-   open({entityType:ds.entityType,sourceType:ds.sourceType,entityId:ds.entityId,clientId:ds.clientId,projectId:ds.projectId,quotationId:ds.quotationId,leadEventId:ds.leadEventId,assignedTo:ds.assignedTo,targetUrl:ds.targetUrl,entityLabel:ds.entityLabel,recordLabel:ds.recordLabel}).catch(err=>{alert(err.message||String(err))});
+   open({entityType:ds.entityType,sourceType:ds.sourceType,entityId:ds.entityId,clientId:ds.clientId,projectId:ds.projectId,quotationId:ds.quotationId,leadEventId:ds.leadEventId,assignedTo:ds.assignedTo,targetUrl:ds.targetUrl,entityLabel:ds.entityLabel,recordLabel:ds.recordLabel,dueAt:ds.dueAt||null}).catch(err=>{alert(err.message||String(err))});
   });
   const openedId=new URLSearchParams(location.search).get('crm_reminder');
   if(openedId)showOpenedReminder(openedId).catch(err=>console.warn('Nu s-a putut afișa reamintirea deschisă:',err));
