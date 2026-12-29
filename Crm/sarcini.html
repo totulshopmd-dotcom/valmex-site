@@ -1,375 +1,109 @@
 <!doctype html>
-<html lang="ro"><head>
-<link rel="stylesheet" href="components/operational-ui.css?v=20261222-refresh3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff"><title>VALMEX CRM – Sarcini</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f6f8">
+<link rel="stylesheet" href="components/operational-ui.css?v=20261229-task-planner1">
+<title>VALMEX CRM – Sarcini</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--red:#e30613;--bg:#f4f5f7;--line:#e6e8eb;--ink:#202124;--muted:#707782}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;font-weight:900}.brand span{color:var(--red)}.wrap{max-width:1400px;margin:auto;padding:24px 16px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h1{margin:0 0 5px;font-size:24px}.sub{color:var(--muted)}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-weight:700}.primary{background:var(--red);color:white;border-color:var(--red)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;background:white;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.toolbar input,.toolbar select{flex:1;min-width:160px}input,select,textarea{padding:10px;border:1px solid #d7dbe0;border-radius:8px;background:#fff;width:100%}.toolbar button{padding:10px}.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.num{font-size:24px;font-weight:800;margin-top:5px}.muted{color:var(--muted)}.tablebox{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px;border-bottom:1px solid #eee;vertical-align:middle}th{background:#fafafa;color:#666;font-size:11px;text-transform:uppercase}tr:last-child td{border:0}.badge{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;background:#f0f0f0}.b-nou{background:#eef5ff;color:#245a9b}.b-in_lucru{background:#fff4dc;color:#865800}.b-finalizata{background:#e9f7ed;color:#26743c}.b-urgenta{background:#ffeded;color:#b0000b}.actions{display:flex;gap:6px;flex-wrap:wrap}.action{border:1px solid #ddd;border-radius:7px;background:white;padding:7px 10px}.feedback{min-height:25px;padding:10px 0;color:#555}.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:50;padding:16px;overflow:auto}.overlay.show{display:flex;align-items:center;justify-content:center}.modal{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:700px;margin:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-weight:700;font-size:12px;margin:0 0 6px}.full{grid-column:1/-1}.formactions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.empty{text-align:center;padding:30px;color:#777}@media(max-width:900px){.head{flex-direction:column;align-items:stretch}.head button{width:100%}.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding:16px 10px}.top{padding:12px}.toolbar>*{min-width:100%}}
-
-/* Functional responsive task workspace */
-.task-cards{display:none}
-.task-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;margin:0 0 10px;box-shadow:0 2px 8px rgba(20,30,45,.035)}
-.task-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.task-card-title{font-size:15px;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
-.task-card-desc{font-size:12px;color:var(--muted);line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
-.task-card-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:13px;padding-top:11px;border-top:1px solid #edf0f2}
-.task-card-meta small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.35px;color:#858d97;margin-bottom:3px}
-.task-card-meta b{font-size:12px;font-weight:700;overflow-wrap:anywhere}
-.task-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.task-card-actions .action{flex:1;min-height:38px}
-.task-card-empty{background:#fff;border:1px solid var(--line);border-radius:12px;padding:30px 16px;text-align:center;color:var(--muted)}
-@media(max-width:760px){
- body{overflow-x:hidden}
- .wrap{width:100%;max-width:100%;padding:14px 12px 28px}
- .head{flex-direction:row;align-items:center;gap:10px;margin-bottom:14px}
- h1{font-size:23px}
- .sub{font-size:13px;line-height:1.4}
- .head button{width:auto;white-space:nowrap;padding:12px 13px}
- .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
- .card{min-width:0;padding:12px;border-radius:12px}
- .card .muted{font-size:12px;line-height:1.35}
- .num{font-size:27px;margin-top:5px}
- .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border-radius:12px}
- .toolbar>*{width:100%;min-width:0!important;max-width:100%;font-size:13px}
- .toolbar input,.toolbar select{height:44px;padding:9px}
- .toolbar button{height:44px;white-space:nowrap}
- .tablebox{display:none!important}
- .task-cards{display:block!important}
- .task-card{padding:13px;margin-bottom:9px}
- .task-card-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
- .overlay{padding:10px;align-items:flex-end}
- .modal{max-width:none;width:100%;max-height:92dvh;overflow:auto;border-radius:16px 16px 10px 10px;padding:16px}
- .modalhead{position:sticky;top:-16px;background:#fff;padding:5px 0 12px;z-index:2}
- .formactions{position:sticky;bottom:-16px;background:#fff;padding:12px 0 3px}
-}
-@media(max-width:390px){
- .wrap{padding-left:9px;padding-right:9px}
- .head{align-items:flex-start}
- h1{font-size:21px}
- .head button{font-size:12px;padding:11px 10px}
- .toolbar{padding:8px;gap:7px}
- .toolbar>*{font-size:12px}
- .cards{gap:7px}
-}
-@media(max-width:900px){
- #taskCards{display:block!important;visibility:visible!important;min-height:42px}
- #taskCards:empty::before{content:"Nu există sarcini pentru filtrele selectate.";display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 14px;text-align:center;color:var(--muted)}
- #feedback{display:block!important;min-height:28px;padding:8px 3px;color:#9b1c25;font-size:12px}
-}/* VALMEX task calendar — shares the existing tasks and reminder records. */
-.task-viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 12px;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:12px}
-.task-viewbar-copy{display:flex;flex-direction:column;gap:3px}.task-viewbar-copy strong{font-size:12px;color:#273244}.task-viewbar-copy span{font-size:10px;color:#838c98}
-.task-view-switch{display:flex;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f1f3f6}
-.task-view-switch button,.calendar-mode-switch button{min-height:34px;padding:7px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#626d7b;font-size:11px;font-weight:750}
-.task-view-switch button.active,.calendar-mode-switch button.active{background:#fff;border-color:#e7eaf0;color:#202938;box-shadow:0 2px 6px #1822300b}
-#taskListViews[hidden],#calendarPanel[hidden]{display:none!important}
-#calendarPanel{margin-bottom:14px}
-.calendar-shell{padding:16px;background:#fff;border:1px solid #e5e8ed;border-radius:15px;box-shadow:0 3px 14px rgba(20,30,45,.035)}
-.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
-.calendar-period{display:flex;flex-direction:column;gap:3px;min-width:0}
-.calendar-period strong{font-size:18px;font-weight:850;letter-spacing:-.35px;color:#202938}
-.calendar-period small{font-size:11px;color:#8a929e}
-.calendar-controls{display:flex;align-items:center;gap:6px;flex:none}
-.calendar-controls button{min-height:35px;padding:7px 10px;border:1px solid #e1e5eb;border-radius:9px;background:#fff;color:#3a4655;font-size:11px;font-weight:750}
-.calendar-controls button:hover{border-color:#e30613;color:#e30613}
-.calendar-controls .calendar-today{background:#fff7f7;border-color:#f0c4c8;color:#c71925}
-.calendar-mode-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #e9edf2;border-radius:10px;background:#f6f7f9}
-.calendar-mode-switch button{min-height:29px;padding:5px 9px;font-size:10px}
-.calendar-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.8fr);gap:15px;align-items:stretch}
-.calendar-main{min-width:0}
-.calendar-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:2px}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-width:560px}
-.calendar-weekday{padding:6px 4px;text-align:center;color:#87909d;font-size:10px;font-weight:800;letter-spacing:.45px;text-transform:uppercase}
-.calendar-day{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:88px;padding:7px 6px;border:1px solid #edf0f3;border-radius:9px;background:#fff;color:#263244;text-align:left;cursor:pointer;transition:background .14s,border-color .14s,box-shadow .14s}
-.calendar-day:hover{border-color:#d6dce4;background:#fbfcfd}
-.calendar-day.is-outside{background:#f8f9fb;color:#aeb5bf}
-.calendar-day.is-selected{border-color:#e30613;background:#fff8f8;box-shadow:inset 0 0 0 1px #e3061319}
-.calendar-day.is-today .calendar-day-number{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#e30613;color:#fff}
-.calendar-day-top{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:5px}
-.calendar-day-number{display:grid;place-items:center;min-width:25px;height:25px;font-size:12px;font-weight:800}
-.calendar-day-count{font-size:9px;color:#7c8795;font-weight:750}
-.calendar-day-events{display:grid;gap:3px;min-width:0}
-.calendar-day-event{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 4px;border-radius:5px;background:#fff0f1;color:#b42330;font-size:9px;line-height:1.2}
-.calendar-day-event:before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:currentColor}
-.calendar-day-event--reminder{background:#fff6e8;color:#9a6508}
-.calendar-day-event span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.calendar-day-more{font-size:9px;color:#7b8491;padding-left:3px}
-.calendar-agenda{min-width:0;display:flex;flex-direction:column;min-height:100%;padding:13px;border:1px solid #e9edf2;border-radius:12px;background:#fafbfc}
-.calendar-agenda-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid #e8ebef}
-.calendar-agenda-head strong{font-size:13px;color:#263244}.calendar-agenda-head small{display:block;margin-top:4px;font-size:10px;color:#87909c}
-.calendar-agenda-count{padding:4px 8px;border:1px solid #e5e9ef;border-radius:20px;background:#fff;color:#647080;font-size:10px;font-weight:750;white-space:nowrap}
-.calendar-agenda-list{display:grid;align-content:start;gap:8px;padding-top:10px}
-.calendar-agenda-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:160px;text-align:center;color:#8a929e;font-size:11px;line-height:1.45}
-.calendar-agenda-empty strong{color:#515d6c;font-size:12px}
-.calendar-event-card{padding:10px;border:1px solid #e6eaf0;border-radius:10px;background:#fff}
-.calendar-event-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
-.calendar-event-type{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:20px;background:#fff0f1;color:#b42330;font-size:9px;font-weight:800}
-.calendar-event-type--reminder{background:#fff6e8;color:#98630a}
-.calendar-event-time{margin-left:auto;color:#737f8e;font-size:10px;font-weight:750}
-.calendar-event-card strong{display:block;font-size:12px;line-height:1.35;color:#253142;overflow-wrap:anywhere}
-.calendar-event-detail{margin-top:5px;color:#778291;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
-.calendar-event-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.calendar-event-actions button{min-height:30px;padding:6px 9px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;color:#354152;font-size:10px;font-weight:750}
-.calendar-event-actions button:hover{border-color:#e30613;color:#c71925}
-.calendar-legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;color:#737d8a;font-size:10px}
-.calendar-legend span{display:inline-flex;align-items:center;gap:6px}.calendar-legend i{width:8px;height:8px;border-radius:3px;background:#e30613}.calendar-legend .reminder-dot{background:#d29422}
-.task-reminder-action{border-color:#f0dcae!important;color:#98630a!important;background:#fffaf0!important}
-.task-reminder-action:hover{border-color:#d29422!important;background:#fff4dc!important}
-@media(max-width:980px){.calendar-layout{grid-template-columns:1fr}.calendar-agenda{min-height:0}.calendar-agenda-list{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-agenda-empty{min-height:90px}}
-@media(max-width:760px){
- .task-viewbar{align-items:flex-start;flex-direction:column;padding:11px}
- .task-view-switch{width:100%}.task-view-switch button{flex:1}
- .calendar-shell{padding:11px;border-radius:13px}
- .calendar-toolbar{align-items:flex-start;flex-wrap:wrap}
- .calendar-period strong{font-size:16px}
- .calendar-controls{flex-wrap:wrap;justify-content:flex-end}
- .calendar-controls button{min-height:34px;padding:6px 8px}
- .calendar-grid{min-width:570px}
- .calendar-day{min-height:80px;padding:6px 5px}
- .calendar-agenda-list{grid-template-columns:1fr}
-}
-@media(max-width:430px){
- .calendar-toolbar{gap:8px}
- .calendar-controls{width:100%;justify-content:space-between}
- .calendar-controls button{flex:1}
- .calendar-mode-switch{margin-left:auto}
- .calendar-day{min-height:74px}
- .calendar-day-event{font-size:8px}
-}
-@media(prefers-reduced-motion:reduce){.calendar-day,.task-view-switch button,.calendar-controls button{transition:none}}
-</style><style id="vmx-task-collaboration-style">
-.task-detail-overlay{z-index:110;overflow:auto}.task-detail-modal{max-width:760px;max-height:92dvh;overflow:auto}
-.task-detail-kicker{color:#aeb5bf;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
-.task-detail-title{margin:4px 0 0;font-size:21px;line-height:1.25;font-weight:850;color:#222c39;overflow-wrap:anywhere}
-.task-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
-.task-detail-field{padding:11px;border:1px solid #e9edf2;border-radius:10px;background:#fafbfc;min-width:0}
-.task-detail-field small{display:block;margin-bottom:5px;color:#87909c;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.035em}
-.task-detail-field b{display:block;color:#303c4a;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
-.task-detail-description{padding:13px;border:1px solid #e9edf2;border-radius:10px;color:#4e5968;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.task-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-.task-comments-overlay{z-index:120;overflow:auto}.task-comments-modal{max-width:760px;max-height:92dvh;overflow:auto}
-.task-comments-title{font-size:19px;font-weight:850;color:#202938}.task-comments-subtitle{margin-top:4px;color:#84909d;font-size:11px}
-.task-comment-list{display:grid;gap:10px;margin:15px 0}.task-comment-empty{padding:25px 14px;border:1px dashed #d9dee5;border-radius:11px;text-align:center;color:#818b98;font-size:12px}
-.task-comment{padding:12px;border:1px solid #e7ebf0;border-radius:11px;background:#fff}
-.task-comment-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.task-comment-author{font-size:11px;font-weight:800;color:#303b49}.task-comment-date{font-size:10px;color:#8a94a0}
-.task-comment-content{font-size:12px;line-height:1.55;color:#475467;white-space:pre-wrap;overflow-wrap:anywhere}
-.task-comment-files{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.task-comment-file{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 9px;border:1px solid #e7ebf0;border-radius:8px;background:#fafbfc;color:#394657;font-size:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
-.task-comment-file img{width:34px;height:34px;object-fit:cover;border-radius:5px}
-.task-comment-confirm{position:fixed;inset:0;z-index:2147483005;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(3px)}.task-comment-confirm-card{width:min(420px,100%);padding:23px;border:1px solid #e7eaf0;border-radius:17px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.24)}.task-comment-confirm-icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-bottom:13px;border-radius:13px;background:#fff1f1;color:#e30613}.task-comment-confirm-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.task-comment-confirm-card h3{margin:0 0 8px;color:#202938;font-size:18px}.task-comment-confirm-card p{margin:0;color:#667085;font-size:13px;line-height:1.55}.task-comment-confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.task-comment-confirm-actions button{min-height:40px;padding:0 14px;border:1px solid #dfe3e8;border-radius:9px;background:#fff;color:#344054;font-size:12px;font-weight:800}.task-comment-confirm-actions .danger{border-color:#e30613;background:#e30613;color:#fff}.task-comment-confirm-actions button:disabled{opacity:.6;cursor:wait}.task-comment-delete{border:0;background:transparent;color:#b42330;font-size:10px;font-weight:750;cursor:pointer}
-.task-comment-form{display:grid;gap:9px;padding:13px;border:1px solid #e5e9ef;border-radius:12px;background:#fafbfc}
-.task-comment-form textarea{min-height:90px;resize:vertical}
-.task-comment-file-input{width:100%;padding:8px;border:1px dashed #cbd2db;border-radius:9px;background:#fff;font-size:11px}
-.task-comment-submit{justify-self:end;min-height:40px;padding:0 16px;border:1px solid #e30613;border-radius:9px;background:#e30613;color:#fff;font-size:12px;font-weight:800}
-.task-comment-submit:disabled{opacity:.6;cursor:wait}.task-comment-selected-files{color:#778291;font-size:10px;line-height:1.4}
-.task-comments-readonly{padding:10px 12px;border-radius:9px;background:#f5f6f8;color:#7b8490;font-size:11px;line-height:1.45}
-@media(max-width:600px){.task-detail-overlay,.task-comments-overlay{padding:8px;align-items:flex-end}.task-detail-modal,.task-comments-modal{max-width:none;max-height:94dvh;padding:15px;border-radius:15px}.task-detail-title,.task-comments-title{font-size:17px}.task-detail-grid{gap:7px}.task-detail-field{padding:9px}.task-comment-head{align-items:flex-start;flex-direction:column}.task-comment-submit{width:100%}}
-</style><style id="valmex-full-calendar-workspace-v1">
-body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}
-body.calendar-full-mode>.top,body.calendar-full-mode .top{display:none!important}
-body.calendar-full-mode .wrap{width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:14px 16px 16px!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important}
-body.calendar-full-mode .wrap>.head,body.calendar-full-mode .wrap>.cards,body.calendar-full-mode .wrap>.toolbar,body.calendar-full-mode .wrap>.task-viewbar,body.calendar-full-mode #taskListViews,body.calendar-full-mode #feedback{display:none!important}
-body.calendar-full-mode #calendarPanel{display:flex!important;flex:1 1 auto!important;min-height:0!important;min-width:0!important;margin:0!important;overflow:hidden!important}
-body.calendar-full-mode .calendar-shell{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;padding:16px!important;border-radius:16px!important;background:#fff!important;overflow:hidden!important}
-body.calendar-full-mode .calendar-toolbar{flex:none!important;min-height:48px!important;margin:0 0 10px!important;align-items:center!important}
-body.calendar-full-mode .calendar-period strong{font-size:20px!important}
-body.calendar-full-mode .calendar-period small{font-size:10px!important}
-body.calendar-full-mode .calendar-controls{gap:6px!important}
-body.calendar-full-mode .calendar-controls button{min-height:36px!important}
-body.calendar-full-mode .calendar-mode-switch button{min-width:58px!important}
-body.calendar-full-mode .calendar-filterbar{display:flex!important;flex:none!important;align-items:center!important;gap:8px!important;margin:0 0 10px!important}
-.calendar-filterbar{display:none;align-items:center;gap:7px;min-width:0}
-.calendar-searchbox{display:flex;align-items:center;gap:7px;flex:1 1 250px;min-width:140px;height:36px;padding:0 10px;border:1px solid #e4e8ee;border-radius:9px;background:#fff;color:#87909c}
-.calendar-searchbox input{border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;height:32px!important;min-width:0!important;background:transparent!important;font-size:11px!important}
-.calendar-filterbar select{height:36px;min-width:130px;max-width:180px;padding:6px 9px;border:1px solid #e4e8ee;border-radius:9px;background:#fff;color:#394657;font-size:10px}
-.calendar-create-button{height:36px;padding:7px 11px;border:1px solid #e7b9bd;border-radius:9px;background:#fff7f7;color:#b31925;font-size:10px;font-weight:800;white-space:nowrap}
-.calendar-create-button:hover{background:#ffecef}
-.calendar-create-button.calendar-create-reminder{border-color:#efd9ad;background:#fffaf0;color:#98630a}
-body.calendar-full-mode .calendar-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(260px,340px)!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;gap:12px!important}
-body.calendar-full-mode .calendar-layout.is-agenda{grid-template-columns:minmax(0,1fr)!important}
-body.calendar-full-mode .calendar-main{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
-body.calendar-full-mode .calendar-scroll{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:0!important}
-body.calendar-full-mode .calendar-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:30px repeat(6,minmax(75px,1fr))!important;gap:4px!important;width:100%!important;min-width:0!important;height:100%!important;align-content:stretch!important}
-body.calendar-full-mode .calendar-grid.is-week{grid-template-rows:30px minmax(0,1fr)!important}
-body.calendar-full-mode .calendar-grid.is-day{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:30px minmax(0,1fr)!important}
-body.calendar-full-mode .calendar-grid.is-agenda{display:block!important;height:auto!important;min-height:100%!important;padding:4px!important}
-body.calendar-full-mode .calendar-day{min-height:0!important;height:100%!important;padding:8px!important;border-radius:10px!important}
-body.calendar-full-mode .calendar-day-number{width:27px!important;height:27px!important;font-size:12px!important}
-body.calendar-full-mode .calendar-day-events{gap:4px!important}
-body.calendar-full-mode .calendar-day-event{padding:5px 6px!important;font-size:9px!important;line-height:1.2!important}
-body.calendar-full-mode .calendar-day-more{font-size:9px!important}
-body.calendar-full-mode .calendar-legend{flex:none!important;margin-top:9px!important;gap:13px!important;font-size:9px!important}
-.calendar-legend i.legend-task{background:#e30613!important}.calendar-legend i.legend-reminder{background:#d29422!important}.calendar-legend i.legend-intervention{background:#7c3aed!important}.calendar-legend i.legend-milestone{background:#0d9488!important}
-body.calendar-full-mode .calendar-agenda{min-height:0!important;overflow:hidden!important;padding:12px!important}
-body.calendar-full-mode .calendar-agenda-head{flex:none!important}
-body.calendar-full-mode .calendar-agenda-list{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;align-content:start!important}
-body.calendar-full-mode .calendar-agenda-add{display:block!important;flex:none!important}
-.calendar-agenda-add{display:none;width:100%;height:36px;margin-top:9px;border:1px solid #edc7ca;border-radius:9px;background:#fff8f8;color:#b42330;font-size:10px;font-weight:800}
-.calendar-event-type--intervention{background:#f3eefe!important;color:#6d35b6!important}
-.calendar-event-type--milestone{background:#e9f7f4!important;color:#0e7769!important}
-.calendar-day-event--intervention{background:#f3eefe!important;color:#6d35b6!important}
-.calendar-day-event--milestone{background:#e9f7f4!important;color:#0e7769!important}
-.calendar-agenda-group{margin:0 0 12px}
-.calendar-agenda-group-title{position:sticky;top:0;z-index:1;padding:8px 10px;border-radius:8px;background:#f4f6f8;color:#415064;font-size:11px;font-weight:850}
-.calendar-agenda-group-list{display:grid;gap:6px;padding:7px}
-body.calendar-full-mode .calendar-grid.is-agenda .calendar-agenda-group{max-width:920px;margin:0 auto 12px}
-.calendar-agenda-group .calendar-event-card{margin:4px 0}
-body.calendar-full-mode .calendar-agenda .calendar-event-card{padding:9px!important}
-body.calendar-full-mode .calendar-agenda .calendar-event-card strong{font-size:11px!important}
-body.calendar-full-mode .calendar-agenda .calendar-event-detail{font-size:9px!important}
-body.calendar-full-mode .calendar-agenda .calendar-event-actions button{min-height:28px!important;font-size:9px!important}
-@media(max-width:1100px){
- body.calendar-full-mode .calendar-layout{grid-template-columns:minmax(0,1fr) minmax(230px,290px)!important}
- body.calendar-full-mode .calendar-filterbar select{min-width:110px;max-width:150px}
- body.calendar-full-mode .calendar-create-button{padding:6px 8px}
-}
-@media(max-width:850px){
- body.calendar-full-mode .wrap{padding:9px!important}
- body.calendar-full-mode .calendar-shell{padding:10px!important}
- body.calendar-full-mode .calendar-toolbar{flex-wrap:wrap!important;gap:8px!important}
- body.calendar-full-mode .calendar-controls{flex-wrap:wrap!important;justify-content:flex-start!important}
- body.calendar-full-mode .calendar-filterbar{flex-wrap:wrap!important}
- body.calendar-full-mode .calendar-searchbox{flex:1 1 100%!important}
- body.calendar-full-mode .calendar-filterbar select{flex:1 1 140px!important;max-width:none!important}
- body.calendar-full-mode .calendar-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(280px,1fr) minmax(140px,.42fr)!important;gap:8px!important}
- body.calendar-full-mode .calendar-layout.is-agenda{grid-template-rows:minmax(0,1fr)!important}
- body.calendar-full-mode .calendar-grid{grid-template-rows:25px repeat(6,minmax(58px,1fr))!important;gap:3px!important}
- body.calendar-full-mode .calendar-grid.is-week{grid-template-rows:25px minmax(0,1fr)!important}
- body.calendar-full-mode .calendar-grid.is-day{grid-template-rows:25px minmax(0,1fr)!important}
- body.calendar-full-mode .calendar-day{padding:4px!important}
- body.calendar-full-mode .calendar-day-event{font-size:8px!important;padding:3px!important}
- body.calendar-full-mode .calendar-legend{gap:8px!important;flex-wrap:wrap!important}
- body.calendar-full-mode .calendar-agenda{padding:8px!important}
- body.calendar-full-mode .calendar-agenda-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
-}
-@media(max-width:560px){
- body.calendar-full-mode .calendar-period strong{font-size:16px!important}
- body.calendar-full-mode .calendar-controls{width:100%!important}
- body.calendar-full-mode .calendar-controls button{min-height:32px!important;padding:5px 7px!important}
- body.calendar-full-mode .calendar-mode-switch{flex:1 1 100%!important;order:2!important}
- body.calendar-full-mode .calendar-mode-switch button{flex:1 1 25%!important;min-width:0!important}
- body.calendar-full-mode .calendar-filterbar select{flex:1 1 40%!important}
- body.calendar-full-mode .calendar-create-button{flex:1 1 45%!important}
- body.calendar-full-mode .calendar-layout{grid-template-rows:minmax(300px,1fr) minmax(135px,.45fr)!important}
- body.calendar-full-mode .calendar-agenda-list{grid-template-columns:1fr!important}
- body.calendar-full-mode .calendar-grid{grid-template-rows:22px repeat(6,minmax(44px,1fr))!important}
- body.calendar-full-mode .calendar-day{min-height:0!important}
- body.calendar-full-mode .calendar-day-number{width:23px!important;height:23px!important;font-size:10px!important}
- body.calendar-full-mode .calendar-day-event{font-size:7px!important;line-height:1.1!important}
- body.calendar-full-mode .calendar-day-count{font-size:8px!important}
- body.calendar-full-mode .calendar-legend span{font-size:8px!important}
-}
-</style>
-<style id="valmex-calendar-day-agenda-v1">
-body.calendar-full-mode .calendar-layout.is-agenda .calendar-agenda{display:none!important}
-.calendar-agenda-group-title{display:block;width:100%;border:0;text-align:left;cursor:pointer}
-.calendar-agenda-group-title:hover{background:#edf0f4}
-body.calendar-full-mode .calendar-grid.is-agenda{display:block!important;overflow:auto!important}
-.calendar-day-timeline{display:grid;gap:6px;padding:4px}
-.calendar-day-all-day{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #edf0f4}
-.calendar-day-all-day>b{font-size:10px;color:#778294;padding-top:6px}
-.calendar-day-all-day>div{display:grid;gap:6px}
-.calendar-day-all-day>div>span{font-size:10px;color:#8a929e;padding:7px}
-.calendar-hour-row{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;min-height:48px}
-.calendar-hour-row>time{padding-top:10px;border-top:1px solid #edf0f4;color:#87909c;font-size:10px}
-.calendar-hour-events{display:grid;align-content:start;gap:5px;border-top:1px solid #edf0f4;padding-top:5px}
-.calendar-hour-empty{display:block;min-height:28px}
-.calendar-day-timeline .calendar-event-card{padding:8px}
-body.calendar-full-mode .calendar-day-timeline{min-height:100%}
-body.calendar-full-mode .calendar-grid.is-day{display:block!important;overflow:auto!important}
-body.calendar-full-mode .calendar-day-timeline{padding:4px 9px}
-body.calendar-full-mode .calendar-hour-row{min-height:44px}
-@media(max-width:560px){
- .calendar-day-all-day,.calendar-hour-row{grid-template-columns:48px minmax(0,1fr);gap:6px}
- .calendar-hour-row{min-height:38px}
- .calendar-day-timeline .calendar-event-card{padding:6px}
-}
-</style>
-<style id="valmex-calendar-reminder-types-v1">
-.calendar-event-type--visit{background:#edf6ff!important;color:#245f9e!important}
-.calendar-event-type--call{background:#fff6e8!important;color:#99620b!important}
-.calendar-event-type--project-reminder{background:#e9f7f4!important;color:#0e7769!important}
-.calendar-day-event--visit{background:#edf6ff!important;color:#245f9e!important}
-.calendar-day-event--call{background:#fff6e8!important;color:#99620b!important}
-.calendar-day-event--project-reminder{background:#e9f7f4!important;color:#0e7769!important}
-.calendar-event-open{display:inline-flex;align-items:center;min-height:28px;padding:5px 9px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;color:#354152;font-size:10px;font-weight:750;text-decoration:none}
-.calendar-event-open:hover{border-color:#e30613;color:#c71925}
-.calendar-create-overlay{position:fixed;inset:0;z-index:100200;display:flex;align-items:center;justify-content:center;padding:14px;background:#121a28a8;backdrop-filter:blur(3px)}
-.calendar-create-dialog{width:min(490px,100%);padding:20px;border-radius:16px;background:#fff;box-shadow:0 24px 70px #0004;color:#263244}
-.calendar-create-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}
-.calendar-create-head small{font-size:9px;font-weight:850;letter-spacing:1px;color:#e30613}
-.calendar-create-head h2{margin:5px 0;font-size:19px;font-weight:850}
-.calendar-create-head p{margin:0;color:#7c8795;font-size:11px;text-transform:capitalize}
-.calendar-create-close{width:34px;height:34px;border:1px solid #e5e9ef;border-radius:9px;background:#fff;color:#475467;font-size:22px}
-.calendar-create-dialog>label{display:grid;gap:6px;margin:12px 0;color:#344054;font-size:11px;font-weight:800}
-.calendar-create-dialog select{width:100%;height:40px;padding:8px 10px;border:1px solid #dfe4eb;border-radius:9px;background:#fff;color:#263244;font:inherit;font-size:11px}
-.calendar-create-note{margin:14px 0;padding:10px;border-radius:9px;background:#f7f8fa;color:#758193;font-size:10px;line-height:1.45}
-.calendar-create-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
-.calendar-create-actions button{min-height:38px;padding:8px 14px;border:1px solid #e1e6ed;border-radius:9px;background:#fff;color:#475467;font-size:11px;font-weight:800}
-.calendar-create-actions .calendar-create-continue{border-color:#e30613;background:#e30613;color:#fff}
-.calendar-create-dialog [hidden]{display:none!important}
-</style>
-<style id="valmex-calendar-full-day-layout-v1">
-body.calendar-full-mode .calendar-layout.is-day{grid-template-columns:minmax(0,1fr)!important}
-body.calendar-full-mode .calendar-layout.is-day .calendar-agenda{display:none!important}
-body.calendar-full-mode .calendar-day-timeline .calendar-event-card{max-width:100%;margin:0}
-body.calendar-full-mode .calendar-day-timeline .calendar-event-actions{margin-top:6px}
-body.calendar-full-mode .calendar-layout.is-day .calendar-main{width:100%}
-</style>
-<style id="valmex-calendar-offer-reminder-v1">.calendar-event-type--offer{background:#fff1e5!important;color:#a04a00!important}.calendar-day-event--offer{background:#fff1e5!important;color:#a04a00!important}</style>
-</head><body>
-<main class="wrap"><div class="head"><div><h1>Sarcini</h1><div class="sub">Atribuire, termene și urmărirea activităților</div></div><button class="btn primary" id="add" hidden>＋ Sarcină nouă</button></div>
-<div class="cards"><div class="card"><div class="muted">Toate vizibile</div><div class="num" id="countAll">0</div></div><div class="card"><div class="muted">De făcut</div><div class="num" id="countNew">0</div></div><div class="card"><div class="muted">În lucru</div><div class="num" id="countWork">0</div></div><div class="card"><div class="muted">Întârziate</div><div class="num" id="countLate">0</div></div><div class="card"><div class="muted">Fără termen</div><div class="num" id="countNoDeadline">0</div></div></div>
-<div class="toolbar"><input type="search" id="search" placeholder="Caută sarcină, proiect, persoană..."><select id="filter"><option value="">Toate statusurile</option><option value="nou">Nouă</option><option value="in_lucru">În lucru</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select><select id="scope"><option value="mine">Sarcinile mele</option><option value="visible">Toate vizibile</option></select><button class="btn vmx-refresh-button" id="reload" type="button" aria-label="Actualizează lista de sarcini"><svg class="vmx-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.9 10.1A7.7 7.7 0 0 1 17.1 6.2"/><path d="M19.1 13.9A7.7 7.7 0 0 1 6.9 17.8"/><path class="vmx-refresh-head" d="M15.4 4.5 20.1 6.7 16.2 9.7Z"/><path class="vmx-refresh-head" d="M8.6 19.5 3.9 17.3 7.8 14.3Z"/></svg><span>Actualizează</span></button></div>
-<div class="task-viewbar"><div class="task-viewbar-copy"><strong>Mod de vizualizare</strong><span>Registrul sarcinilor și calendarul folosesc aceleași înregistrări CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewList" class="active" data-view="list" aria-pressed="true">Listă</button><button type="button" id="viewCalendar" data-view="calendar" aria-pressed="false"><span aria-hidden="true">▦</span> Calendar</button></div></div>
-<section id="calendarPanel" hidden>
- <div class="calendar-shell">
-  <div class="calendar-toolbar">
-   <div class="calendar-period"><strong id="calendarPeriod">Calendar VALMEX</strong><small id="calendarSubperiod">Sarcini · reamintiri · vizite · intervenții · termene proiecte</small></div>
-   <div class="calendar-controls">
-    <button type="button" id="calendarToday" class="calendar-today">Astăzi</button>
-    <div class="calendar-mode-switch" role="group" aria-label="Mod calendar">
-     <button type="button" id="calendarMonth" class="active" aria-pressed="true">Lună</button>
-     <button type="button" id="calendarWeek" aria-pressed="false">Săptămână</button>
-     <button type="button" id="calendarDay" aria-pressed="false">Zi</button>
-     <button type="button" id="calendarAgendaMode" aria-pressed="false">Agendă</button>
-    </div>
-    <button type="button" id="calendarPrev" aria-label="Perioada precedentă">‹</button>
-    <button type="button" id="calendarNext" aria-label="Perioada următoare">›</button>
-   </div>
-  </div>
-  <div class="calendar-filterbar">
-   <label class="calendar-searchbox"><span aria-hidden="true">⌕</span><input type="search" id="calendarSearch" placeholder="Caută client, proiect sau activitate…"></label>
-   <select id="calendarTypeFilter" aria-label="Tip activitate">
-    <option value="all">Toate activitățile</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="visit">Vizite / măsurări</option><option value="offer">Urmăriri oferte</option><option value="intervention">Intervenții</option><option value="milestone">Etape proiecte</option>
-   </select>
-   <select id="calendarAssigneeFilter" aria-label="Responsabil"><option value="all">Toți responsabilii</option></select>
-   <button type="button" class="calendar-create-button" id="calendarAddTask">＋ Sarcină</button>
-   <button type="button" class="calendar-create-button calendar-create-reminder" id="calendarAddReminder">＋ Reamintire</button>
-  </div>
-  <div class="calendar-layout" id="calendarLayout">
-   <div class="calendar-main">
-    <div class="calendar-scroll"><div class="calendar-grid" id="calendarGrid" aria-label="Calendar activități VALMEX"></div></div>
-    <div class="calendar-legend"><span><i class="legend-task"></i>Sarcini</span><span><i class="legend-reminder"></i>Reamintiri</span><span><i class="legend-intervention"></i>Vizite / intervenții</span><span><i class="legend-milestone"></i>Etape proiecte</span></div>
-   </div>
-   <aside class="calendar-agenda" id="calendarAgenda">
-    <div class="calendar-agenda-head"><div><strong id="calendarAgendaDate">Agenda zilei</strong><small id="calendarAgendaHint">Selectează o zi din calendar.</small></div><span class="calendar-agenda-count" id="calendarAgendaCount">0</span></div>
-    <div class="calendar-agenda-list" id="calendarAgendaList" aria-live="polite"></div>
-    <button type="button" class="calendar-agenda-add" id="calendarAgendaAdd">＋ Programează activitate</button>
-   </aside>
-  </div>
- </div>
+:root{--red:#e30613;--ink:#182230;--muted:#778292;--line:#e6eaf0;--bg:#f4f6f8;--green:#16824b;--amber:#b97808;--blue:#2863b8;--purple:#7442b8;--teal:#0d8276;--shadow:0 8px 26px rgba(18,30,46,.055)}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.4 Inter,Arial,sans-serif;overflow-x:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.wrap{width:min(1580px,100%);margin:0 auto;padding:26px 26px 34px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.page-title-group{min-width:0}
+.page-kicker{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:#8b3540;font-size:10px;font-weight:850;letter-spacing:1.35px;text-transform:uppercase}.page-kicker:before{content:"";width:22px;height:2px;border-radius:2px;background:var(--red)}
+h1{margin:0;color:#182230;font-size:29px;line-height:1.12;font-weight:850;letter-spacing:-.8px}.page-subtitle{margin:7px 0 0;color:#788393;font-size:13px}
+.page-heading-actions{display:flex;align-items:center;gap:9px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 15px;border:1px solid #dfe4ea;border-radius:10px;background:#fff;color:#344054;font-size:12px;font-weight:800;transition:border-color .15s,background .15s}.btn:hover{border-color:#c6cdd7;background:#fbfcfd}.btn.primary{border-color:var(--red);background:var(--red);color:#fff;box-shadow:0 4px 10px #e306131c}.btn.primary:hover{background:#bd0711;border-color:#bd0711}.btn:disabled{opacity:.55;cursor:wait}.btn-icon{font-size:17px;line-height:1}
+.summary-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 17px}
+.summary-card{position:relative;min-width:0;min-height:94px;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 2px 8px #121e2e08;overflow:hidden}.summary-card:before{position:absolute;top:0;left:0;width:3px;height:100%;background:var(--card-accent,#b6bec9);content:""}
+.summary-card-label{display:flex;align-items:center;gap:7px;color:#788393;font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.summary-card-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--card-accent,#b6bec9)}.summary-card-value{display:block;margin-top:8px;color:#1d2735;font-size:27px;line-height:1;font-weight:850;letter-spacing:-.6px;font-variant-numeric:tabular-nums}.summary-card-note{display:block;margin-top:6px;color:#9aa3ae;font-size:9px}
+.summary-card--all{--card-accent:#344054}.summary-card--new{--card-accent:#4776cf}.summary-card--work{--card-accent:#d58c17}.summary-card--today{--card-accent:var(--red)}.summary-card--late{--card-accent:#ce313b}.summary-card--none{--card-accent:#98a1ad}
+.filterbar{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(150px,.8fr) minmax(160px,.9fr) auto;gap:9px;align-items:center;margin-bottom:15px;padding:11px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 2px 8px #121e2e05}.control-wrap{position:relative;min-width:0}
+.control-wrap input,.control-wrap select{width:100%;height:43px;min-width:0;padding:0 12px;border:1px solid #e1e6ec;border-radius:9px;background:#fff;color:#344054;font-size:12px;outline:none}.control-wrap input:focus,.control-wrap select:focus{border-color:#e3a2a7;box-shadow:0 0 0 3px #e3061310}.control-wrap input::placeholder{color:#a0a8b3}
+.refresh-button{height:43px;min-width:130px}.refresh-button svg{width:17px;height:17px;fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.workspace-viewbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px;padding:0 2px}.workspace-view-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.workspace-view-copy strong{color:#344054;font-size:13px;font-weight:850}.workspace-view-copy span{color:#8a94a2;font-size:10px}
+.task-view-switch{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #e5e9ef;border-radius:11px;background:#edf0f4}.task-view-switch button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:104px;min-height:37px;padding:7px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#707b89;font-size:11px;font-weight:800}.task-view-switch button.active{border-color:#e4e8ee;background:#fff;color:#202938;box-shadow:0 2px 6px #1822300c}.view-icon{font-size:15px}
+#taskListViews[hidden],#calendarPanel[hidden]{display:none!important}#calendarPanel{margin:0 0 14px}
+.calendar-shell{padding:17px;border:1px solid #e3e8ee;border-radius:16px;background:#fff;box-shadow:var(--shadow)}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}.calendar-heading{display:flex;align-items:center;gap:11px;min-width:0}.calendar-heading-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #f3d2d5;border-radius:12px;background:#fff4f5;color:var(--red);font-size:21px}.calendar-period{display:block;color:#202938;font-size:20px;font-weight:850;letter-spacing:-.45px;text-transform:capitalize}.calendar-subperiod{display:block;margin-top:3px;color:#87919e;font-size:10px}
+.calendar-controls{display:flex;align-items:center;gap:6px;flex:none}.calendar-controls button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border:1px solid #e2e7ed;border-radius:9px;background:#fff;color:#3b4655;font-size:11px;font-weight:800}.calendar-controls button:hover{border-color:#e3a4aa;color:var(--red)}.calendar-controls .calendar-today{border-color:#f0c8cc;background:#fff6f6;color:#bd1723}.calendar-controls .calendar-arrow{width:36px;padding:0;font-size:22px;line-height:1}
+.calendar-mode-switch{display:flex;align-items:center;gap:2px;margin-left:4px;padding:3px;border:1px solid #e7ebf0;border-radius:9px;background:#f5f6f8}.calendar-mode-switch button{min-height:29px;padding:5px 9px;border:0;border-radius:7px;background:transparent;color:#7b8592;font-size:10px}.calendar-mode-switch button.active{background:#fff;color:#263243;box-shadow:0 1px 4px #18223012}
+.calendar-filterbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:9px;border:1px solid #edf0f4;border-radius:11px;background:#fafbfc}.calendar-searchbox{display:flex;align-items:center;gap:7px;flex:1 1 240px;min-width:160px;height:36px;padding:0 10px;border:1px solid #e2e7ed;border-radius:8px;background:#fff;color:#8b95a2}.calendar-searchbox span{font-size:16px}.calendar-searchbox input{width:100%;height:32px;min-width:0;padding:0;border:0;outline:0;background:transparent;color:#344054;font-size:10px}.calendar-filterbar select{height:36px;min-width:130px;max-width:185px;padding:0 9px;border:1px solid #e2e7ed;border-radius:8px;background:#fff;color:#465264;font-size:10px}
+.calendar-create-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:7px 11px;border:1px solid #e9b8bd;border-radius:8px;background:#fff6f6;color:#b51b27;font-size:10px;font-weight:850;white-space:nowrap}.calendar-create-button:hover{background:#ffeded}.calendar-create-button.calendar-create-reminder{border-color:#eed7aa;background:#fffaf0;color:#936309}
+.calendar-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.82fr);gap:13px;align-items:stretch;min-height:540px}.calendar-main{display:flex;flex-direction:column;min-width:0;min-height:0}.calendar-scroll{width:100%;min-width:0;overflow-x:hidden;overscroll-behavior-x:contain}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:31px repeat(6,minmax(73px,1fr));gap:4px;width:100%;min-width:0;min-height:0}.calendar-weekday{display:grid;place-items:center;padding:5px 2px;color:#8993a0;font-size:10px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}
+.calendar-day{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:73px;padding:6px;border:1px solid #edf0f3;border-radius:9px;background:#fff;color:#273344;text-align:left;cursor:pointer;transition:border-color .14s,background .14s,box-shadow .14s}.calendar-day:hover{border-color:#e8b1b6;background:#fffafa}.calendar-day.is-outside{background:#f8f9fb;color:#aab2bd}.calendar-day.is-selected{border-color:#e30613;background:#fff6f6;box-shadow:inset 0 0 0 1px #e3061312}.calendar-day.is-today .calendar-day-number{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--red);color:#fff}
+.calendar-day-top{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:1px}.calendar-day-number{display:grid;place-items:center;min-width:25px;height:25px;font-size:11px;font-weight:850}.calendar-day-count{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#f0f2f5;color:#677383;font-size:8px;font-weight:850}.calendar-day.is-selected .calendar-day-count{background:#fbe1e3;color:#a81722}.calendar-day-events{display:grid;align-content:start;gap:3px;min-width:0;overflow:hidden}
+.calendar-day-event{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 4px;border-radius:5px;background:#edf3ff;color:#315fae;font-size:8px;line-height:1.2}.calendar-day-event:before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:currentColor}.calendar-day-event span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-day-event--task{background:#edf3ff;color:#315fae}.calendar-day-event--progress{background:#fff4df;color:#98620b}.calendar-day-event--urgent{background:#ffeded;color:#bd1723}.calendar-day-event--done{background:#eaf7ef;color:#16804b}.calendar-day-event--reminder{background:#fff6e8;color:#95610a}.calendar-day-event--intervention{background:#f2edfc;color:#7044ad}.calendar-day-event--milestone{background:#eaf7f4;color:#0d796e}.calendar-day-more{padding-left:3px;color:#7c8795;font-size:8px;font-weight:750}.calendar-day-overdue{position:absolute;right:5px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#d72d3a;box-shadow:0 0 0 2px #fff}
+.calendar-grid.is-week{grid-template-rows:31px minmax(300px,1fr)}.calendar-grid.is-day{grid-template-columns:minmax(0,1fr);grid-template-rows:31px minmax(300px,1fr)}.calendar-grid.is-agenda{display:block;min-height:100%;padding:5px;overflow:auto}
+.calendar-day-timeline{display:grid;gap:6px;padding:5px}.calendar-day-all-day,.calendar-hour-row{display:grid;grid-template-columns:75px minmax(0,1fr);gap:9px;padding:8px 0;border-bottom:1px solid #edf0f4}.calendar-day-all-day>b,.calendar-hour-row>time{padding:5px 3px;color:#748092;font-size:10px;font-weight:800}.calendar-hour-events{display:grid;gap:5px;min-width:0}.calendar-hour-empty{display:block;min-height:18px;border-bottom:1px dashed #edf0f4}
+.calendar-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:12px;padding:9px 3px 0;border-top:1px solid #edf0f4;color:#778292;font-size:9px}.calendar-legend span{display:inline-flex;align-items:center;gap:6px}.calendar-legend i{width:8px;height:8px;border-radius:3px;background:#315fae}.calendar-legend i.legend-task-progress{background:#d58c17}.calendar-legend i.legend-task-done{background:#16804b}.calendar-legend i.legend-reminder{background:#d29422}.calendar-legend i.legend-intervention{background:#7044ad}.calendar-legend i.legend-milestone{background:#0d8276}
+.calendar-agenda{display:flex;flex-direction:column;min-width:0;min-height:0;padding:13px;border:1px solid #e8ecf1;border-radius:12px;background:#fafbfc}.calendar-agenda-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid #e8ecf1}.calendar-agenda-head strong{display:block;color:#263244;font-size:13px;font-weight:850;text-transform:capitalize}.calendar-agenda-head small{display:block;margin-top:4px;color:#87919e;font-size:10px;line-height:1.4}.calendar-agenda-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border:1px solid #e5e9ef;border-radius:20px;background:#fff;color:#647080;font-size:10px;font-weight:850}.calendar-agenda-list{display:grid;align-content:start;gap:8px;flex:1 1 auto;min-height:150px;padding-top:10px}
+.calendar-agenda-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:150px;padding:18px;text-align:center;color:#8a929e;font-size:11px;line-height:1.5}.calendar-agenda-empty strong{color:#4b5665;font-size:12px}
+.calendar-event-card{min-width:0;padding:10px;border:1px solid #e6eaf0;border-left:3px solid #4776cf;border-radius:9px;background:#fff}.calendar-event-card--task-progress{border-left-color:#d58c17}.calendar-event-card--task-urgent{border-left-color:#c92e3b}.calendar-event-card--task-done{border-left-color:#16804b}.calendar-event-card--reminder{border-left-color:#d29422}.calendar-event-card--intervention{border-left-color:#7044ad}.calendar-event-card--milestone{border-left-color:#0d8276}
+.calendar-event-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}.calendar-event-type{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:20px;background:#edf3ff;color:#315fae;font-size:8px;font-weight:850}.calendar-event-type--progress{background:#fff4df;color:#98620b}.calendar-event-type--urgent{background:#ffeded;color:#bd1723}.calendar-event-type--done{background:#eaf7ef;color:#16804b}.calendar-event-type--reminder{background:#fff6e8;color:#98630a}.calendar-event-type--intervention{background:#f2edfc;color:#7044ad}.calendar-event-type--milestone{background:#eaf7f4;color:#0e796d}.calendar-event-time{margin-left:auto;color:#737f8e;font-size:9px;font-weight:850;white-space:nowrap}.calendar-event-card strong{display:block;color:#253142;font-size:11px;line-height:1.35;overflow-wrap:anywhere}.calendar-event-detail{margin-top:5px;color:#778291;font-size:9px;line-height:1.4;overflow-wrap:anywhere}.calendar-event-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.calendar-event-actions button{min-height:28px;padding:5px 8px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;color:#354152;font-size:9px;font-weight:800}.calendar-event-actions button:hover{border-color:#e30613;color:#bd1723}
+.calendar-agenda-add{display:block;width:100%;height:36px;flex:none;margin-top:9px;border:1px solid #edc7ca;border-radius:9px;background:#fff8f8;color:#b42330;font-size:10px;font-weight:850}.calendar-agenda-add:hover{background:#ffecef}.task-reminder-action{border-color:#f0dcae!important;background:#fffaf0!important;color:#936309!important}.task-reminder-action:hover{border-color:#d29422!important;background:#fff4dc!important}
+#taskListViews{margin:0 0 14px}.list-panel{padding:15px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:var(--shadow)}.list-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.list-panel-head h2{margin:0;color:#253142;font-size:15px;font-weight:850}.list-panel-head p{margin:4px 0 0;color:#87919e;font-size:10px}
+.tablebox{width:100%;overflow:auto;border:1px solid #e9edf2;border-radius:10px;background:#fff}table{width:100%;min-width:850px;border-collapse:collapse}th,td{padding:12px 11px;border-bottom:1px solid #edf0f3;text-align:left;vertical-align:middle}th{background:#f8f9fb;color:#788393;font-size:9px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}td{color:#384454;font-size:11px}tr:last-child td{border-bottom:0}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:20px;background:#f0f2f5;color:#536071;font-size:9px;font-weight:800;white-space:nowrap}.b-nou{background:#edf3ff;color:#315fae}.b-in_lucru{background:#fff4df;color:#98620b}.b-finalizata{background:#eaf7ef;color:#16804b}.b-anulata{background:#f1f2f4;color:#778292}.b-urgenta{background:#ffeded;color:#b42330}.actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.action{min-height:29px;padding:5px 8px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;color:#465264;font-size:9px;font-weight:800}.action:hover{border-color:#e5a8ae;color:#bd1723}
+.task-cards{display:none}.task-card{margin:0 0 9px;padding:13px;border:1px solid #e8ecf1;border-radius:12px;background:#fff;box-shadow:0 2px 8px #121e2e05}.task-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.task-card-title{color:#263244;font-size:13px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}.task-card-desc{margin-top:4px;color:#7a8593;font-size:10px;line-height:1.4;overflow-wrap:anywhere}.task-card-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin-top:11px;padding-top:10px;border-top:1px solid #edf0f4}.task-card-meta small{display:block;margin-bottom:3px;color:#87919e;font-size:8px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}.task-card-meta b{display:block;color:#394657;font-size:10px;font-weight:750;overflow-wrap:anywhere}.task-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.task-card-actions .action{flex:1;min-height:35px}.task-card-empty{padding:25px 15px;border:1px dashed #dfe5eb;border-radius:11px;background:#fafbfc;color:#758193;text-align:center;font-size:11px;line-height:1.5}
+.feedback{min-height:22px;padding:6px 2px;color:#788393;font-size:10px}
+.overlay{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:16px;overflow:auto;background:#0f172a7a;backdrop-filter:blur(3px)}.overlay.show{display:flex}.modal{width:min(720px,100%);max-height:94dvh;margin:auto;padding:20px;border:1px solid #e4e8ee;border-radius:16px;background:#fff;box-shadow:0 22px 70px #0f172a38;overflow:auto}.modalhead{position:sticky;top:-20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 15px;padding:5px 0 11px;border-bottom:1px solid #edf0f4;background:#fff}.modalhead h2{margin:0;color:#202938;font-size:18px;font-weight:850}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.field label{display:block;margin:0 0 6px;color:#475467;font-size:10px;font-weight:850}.field input,.field select,.field textarea{width:100%;min-height:42px;padding:10px 11px;border:1px solid #dce2e9;border-radius:9px;background:#fff;color:#344054;font-size:12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#e3a2a7;box-shadow:0 0 0 3px #e3061310}.field textarea{min-height:85px;resize:vertical}.full{grid-column:1/-1}.formactions{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin-top:17px;padding-top:14px;border-top:1px solid #edf0f4}.formactions-right{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.empty{text-align:center;padding:28px;color:#8993a0}
+.task-detail-overlay{z-index:100200;overflow:auto}.task-detail-modal{max-width:760px;max-height:92dvh;overflow:auto}.task-detail-kicker{color:#aeb5bf;font-size:9px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}.task-detail-title{margin:4px 0 0;color:#222c39;font-size:20px;line-height:1.25;font-weight:850;overflow-wrap:anywhere}.task-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.task-detail-field{min-width:0;padding:11px;border:1px solid #e9edf2;border-radius:10px;background:#fafbfc}.task-detail-field small{display:block;margin-bottom:5px;color:#87909c;font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.035em}.task-detail-field b{display:block;color:#303c4a;font-size:11px;line-height:1.4;overflow-wrap:anywhere}.task-detail-description{padding:13px;border:1px solid #e9edf2;border-radius:10px;color:#4e5968;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.task-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.task-comments-overlay{z-index:100300;overflow:auto}.task-comments-modal{max-width:760px;max-height:92dvh;overflow:auto}.task-comments-title{color:#202938;font-size:18px;font-weight:850}.task-comments-subtitle{margin-top:4px;color:#84909d;font-size:10px}.task-comment-list{display:grid;gap:9px;margin:14px 0}.task-comment-empty{padding:22px 12px;border:1px dashed #d9dee5;border-radius:11px;color:#818b98;text-align:center;font-size:11px}.task-comment{padding:11px;border:1px solid #e7ebf0;border-radius:11px;background:#fff}.task-comment-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.task-comment-author{color:#303b49;font-size:10px;font-weight:850}.task-comment-date{color:#8a94a0;font-size:9px}.task-comment-content{color:#475467;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.task-comment-files{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.task-comment-file{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 8px;border:1px solid #e7ebf0;border-radius:8px;background:#fafbfc;color:#394657;font-size:9px;font-weight:750;text-decoration:none;overflow-wrap:anywhere}.task-comment-file img{width:32px;height:32px;object-fit:cover;border-radius:5px}.task-comment-confirm{position:fixed;inset:0;z-index:2147483005;display:flex;align-items:center;justify-content:center;padding:16px;background:#0f172a94;backdrop-filter:blur(3px)}.task-comment-confirm-card{width:min(420px,100%);padding:22px;border:1px solid #e7eaf0;border-radius:16px;background:#fff;box-shadow:0 24px 70px #0f172a3d}.task-comment-confirm-card h3{margin:0 0 8px;color:#202938;font-size:17px}.task-comment-confirm-card p{margin:0;color:#667085;font-size:12px;line-height:1.55}.task-comment-confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.task-comment-confirm-actions button{min-height:38px;padding:0 13px;border:1px solid #dfe3e8;border-radius:9px;background:#fff;color:#344054;font-size:10px;font-weight:850}.task-comment-confirm-actions .danger{border-color:#e30613;background:#e30613;color:#fff}.task-comment-confirm-actions button:disabled{opacity:.6;cursor:wait}.task-comment-delete{border:0;background:transparent;color:#b42330;font-size:9px;font-weight:750;cursor:pointer}.task-comment-form{display:grid;gap:8px;padding:12px;border:1px solid #e5e9ef;border-radius:12px;background:#fafbfc}.task-comment-form textarea{min-height:85px;resize:vertical}.task-comment-file-input{width:100%;padding:8px;border:1px dashed #cbd2db;border-radius:9px;background:#fff;font-size:10px}.task-comment-submit{justify-self:end;min-height:38px;padding:0 15px;border:1px solid #e30613;border-radius:9px;background:#e30613;color:#fff;font-size:10px;font-weight:850}.task-comment-selected-files{color:#778291;font-size:9px;line-height:1.4}.task-comments-readonly{padding:10px 12px;border-radius:9px;background:#f5f6f8;color:#7b8490;font-size:10px;line-height:1.45}
+.calendar-create-overlay{position:fixed;inset:0;z-index:100400;display:flex;align-items:center;justify-content:center;padding:14px;background:#0f172a88;backdrop-filter:blur(3px)}.calendar-create-dialog{width:min(480px,100%);padding:19px;border:1px solid #e5e9ef;border-radius:16px;background:#fff;box-shadow:0 20px 65px #0003}.calendar-create-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}.calendar-create-head small{color:#b42330;font-size:9px;font-weight:850;letter-spacing:1px}.calendar-create-head h2{margin:5px 0;color:#202938;font-size:18px}.calendar-create-head p{margin:0;color:#7c8795;font-size:10px}.calendar-create-head button{width:34px;height:34px;border:1px solid #e2e7ed;border-radius:8px;background:#fff;color:#475467;font-size:20px}.calendar-create-dialog label{display:block;margin:10px 0 5px;color:#475467;font-size:10px;font-weight:850}.calendar-create-dialog select{width:100%;min-height:41px;padding:9px;border:1px solid #dce2e9;border-radius:9px;background:#fff;color:#344054;font-size:11px}.calendar-create-note{margin-top:12px;padding:10px;border-radius:9px;background:#f7f8fa;color:#778292;font-size:9px;line-height:1.5}.calendar-create-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.calendar-create-actions button{min-height:37px;padding:8px 13px;border:1px solid #e1e6ed;border-radius:8px;background:#fff;color:#475467;font-size:10px;font-weight:850}.calendar-create-actions .calendar-create-continue{border-color:#e30613;background:#e30613;color:#fff}.calendar-create-dialog [hidden]{display:none!important}.calendar-agenda-group{margin:0 0 11px}.calendar-agenda-group-title{display:block;width:100%;padding:8px 10px;border:0;border-radius:8px;background:#f1f3f6;color:#415064;text-align:left;font-size:10px;font-weight:850;cursor:pointer}.calendar-agenda-group-list{display:grid;gap:6px;padding:7px}
+body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}body.calendar-full-mode .wrap{width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:12px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}body.calendar-full-mode .page-heading,body.calendar-full-mode .summary-grid,body.calendar-full-mode .filterbar,body.calendar-full-mode .workspace-viewbar,body.calendar-full-mode #taskListViews,body.calendar-full-mode #feedback{display:none!important}body.calendar-full-mode #calendarPanel{display:flex!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}body.calendar-full-mode .calendar-shell{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}body.calendar-full-mode .calendar-layout{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}body.calendar-full-mode .calendar-main,body.calendar-full-mode .calendar-scroll{min-height:0!important;overflow:auto!important}body.calendar-full-mode .calendar-grid{grid-template-rows:29px repeat(6,minmax(52px,1fr))!important;height:100%!important}body.calendar-full-mode .calendar-agenda{min-height:0!important;overflow:auto!important}
+@media(max-width:1120px){.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.calendar-layout{grid-template-columns:minmax(0,1fr) minmax(260px,.78fr)}}
+@media(max-width:900px){.wrap{padding:17px 15px 27px}.calendar-layout{grid-template-columns:minmax(0,1fr);min-height:0}.calendar-grid{grid-template-rows:29px repeat(6,minmax(68px,1fr))}.calendar-agenda{min-height:230px}.calendar-agenda-list{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-agenda-empty{min-height:130px}}
+@media(max-width:680px){.wrap{padding:13px 10px 24px}.page-heading{align-items:flex-start;margin-bottom:15px}h1{font-size:24px}.page-subtitle{max-width:460px;font-size:11px}.page-heading-actions .btn{min-height:39px;padding:0 11px;font-size:10px}.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}.summary-card{min-height:76px;padding:10px}.summary-card-label{font-size:9px}.summary-card-value{margin-top:7px;font-size:22px}.summary-card-note{font-size:8px}.filterbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px;margin-bottom:11px}.control-wrap.search-control{grid-column:1/-1}.control-wrap input,.control-wrap select{height:40px;font-size:10px}.refresh-button{min-width:0;height:40px;grid-column:1/-1}.workspace-viewbar{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:9px}.task-view-switch{width:100%}.task-view-switch button{flex:1;min-width:0}.calendar-shell{padding:10px;border-radius:13px}.calendar-toolbar{align-items:flex-start;flex-direction:column;gap:9px;margin-bottom:10px}.calendar-heading-icon{width:36px;height:36px;border-radius:10px}.calendar-period{font-size:17px}.calendar-subperiod{font-size:9px}.calendar-controls{width:100%;flex-wrap:wrap;justify-content:space-between;gap:5px}.calendar-controls button{min-height:33px;padding:6px 8px;font-size:9px}.calendar-controls .calendar-arrow{width:34px}.calendar-mode-switch{flex:1 1 100%;order:3;margin:2px 0 0}.calendar-mode-switch button{flex:1;min-height:28px}.calendar-filterbar{flex-wrap:wrap;gap:6px;margin-bottom:8px;padding:7px}.calendar-searchbox{flex:1 1 100%;min-width:100%;height:34px}.calendar-filterbar select{flex:1 1 42%;min-width:0;max-width:none;height:34px}.calendar-create-button{flex:1 1 42%;min-height:34px;padding:6px;font-size:9px}.calendar-grid{grid-template-rows:23px repeat(6,minmax(48px,1fr));gap:2px}.calendar-weekday{font-size:8px;letter-spacing:0;padding:3px 0}.calendar-day{min-height:48px;padding:3px 2px;gap:2px;border-radius:6px}.calendar-day-number{min-width:21px;height:21px;font-size:9px}.calendar-day.is-today .calendar-day-number{width:21px;height:21px}.calendar-day-count{min-width:14px;height:14px;padding:0 3px;font-size:7px}.calendar-day-events{gap:2px}.calendar-day-event{justify-content:center;width:100%;height:4px;min-height:4px;padding:0;border-radius:99px;font-size:0;line-height:0}.calendar-day-event:before{width:4px;height:4px}.calendar-day-event span{display:none}.calendar-day-more{padding:0;text-align:center;font-size:7px}.calendar-day-overdue{right:3px;bottom:3px;width:5px;height:5px}.calendar-legend{gap:7px 11px;margin-top:8px;padding-top:8px;font-size:8px}.calendar-legend i{width:7px;height:7px}.calendar-agenda{padding:10px;min-height:190px}.calendar-agenda-list{grid-template-columns:1fr;min-height:0}.calendar-agenda-empty{min-height:105px}.calendar-event-card{padding:9px}.calendar-event-card strong{font-size:10px}.list-panel{padding:10px}.tablebox{display:none}.task-cards{display:block}.task-card{padding:11px}.task-card-meta{gap:8px}.task-card-actions .action{flex:1 1 42%}.overlay{padding:8px;align-items:flex-end}.modal{max-width:none;width:100%;max-height:95dvh;padding:15px;border-radius:15px 15px 9px 9px}.modalhead{top:-15px;margin:-2px 0 12px;padding:4px 0 10px}.grid{grid-template-columns:1fr;gap:9px}.full{grid-column:auto}.formactions{align-items:stretch}.formactions-right{flex:1}.formactions-right .btn{flex:1}.task-detail-grid{gap:7px}}
+@media(max-width:390px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-heading{gap:8px}.page-heading-actions .btn{padding:0 9px}.calendar-day{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<main class="wrap">
+<header class="page-heading"><div class="page-title-group"><div class="page-kicker">VALMEX CRM · PLANIFICARE</div><h1>Sarcini</h1><p class="page-subtitle">Planifică lucrările, urmărește termenele și primește reamintiri la ora stabilită.</p></div><div class="page-heading-actions"><button class="btn primary" id="add" hidden><span class="btn-icon">＋</span> Sarcină nouă</button></div></header>
+<section class="summary-grid" aria-label="Situația sarcinilor">
+<article class="summary-card summary-card--all"><div class="summary-card-label"><i class="summary-card-dot"></i>Total sarcini</div><strong class="summary-card-value" id="countAll">0</strong><small class="summary-card-note">În registrul selectat</small></article>
+<article class="summary-card summary-card--new"><div class="summary-card-label"><i class="summary-card-dot"></i>De făcut</div><strong class="summary-card-value" id="countNew">0</strong><small class="summary-card-note">În așteptare</small></article>
+<article class="summary-card summary-card--work"><div class="summary-card-label"><i class="summary-card-dot"></i>În lucru</div><strong class="summary-card-value" id="countWork">0</strong><small class="summary-card-note">Activități începute</small></article>
+<article class="summary-card summary-card--today"><div class="summary-card-label"><i class="summary-card-dot"></i>Scadente azi</div><strong class="summary-card-value" id="countToday">0</strong><small class="summary-card-note">Termene pentru astăzi</small></article>
+<article class="summary-card summary-card--late"><div class="summary-card-label"><i class="summary-card-dot"></i>Întârziate</div><strong class="summary-card-value" id="countLate">0</strong><small class="summary-card-note">Necesită atenție</small></article>
+<article class="summary-card summary-card--none"><div class="summary-card-label"><i class="summary-card-dot"></i>Fără termen</div><strong class="summary-card-value" id="countNoDeadline">0</strong><small class="summary-card-note">Necesită planificare</small></article>
 </section>
-<div id="taskListViews">
-<div class="tablebox"><table><thead><tr><th>Sarcină</th><th>Proiect/client</th><th>Responsabil</th><th>Termen</th><th>Prioritate</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Se încarcă...</td></tr></tbody></table></div><div class="task-cards" id="taskCards" aria-live="polite"><div class="task-card-empty">Se încarcă sarcinile...</div></div></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div></main>
-<div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true"><div class="modalhead"><h2 id="formTitle">Sarcină nouă</h2><button class="btn" id="close">Închide</button></div><form id="form"><input type="hidden" id="taskId"><div class="grid"><div class="field full"><label>Titlu *</label><input id="title" maxlength="250" required></div><div class="field full"><label>Descriere</label><textarea id="desc" rows="3"></textarea></div><div class="field full"><label>Proiect (opțional)</label><select id="project"><option value="">Sarcină fără proiect</option></select></div><div class="field"><label>Responsabil</label><select id="assigned"><option value="">Neatribuit</option></select></div><div class="field"><label>Termen</label><input id="due" type="datetime-local"></div><div class="field"><label>Prioritate</label><select id="priority"><option value="scazuta">Scăzută</option><option value="normala" selected>Normală</option><option value="ridicata">Ridicată</option><option value="urgenta">Urgentă</option></select></div><div class="field"><label>Status</label><select id="status"><option value="nou">Nouă</option><option value="in_lucru">În lucru</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select></div></div><div class="formactions"><button type="button" class="btn" id="cancel">Anulează</button><button type="submit" class="btn primary" id="save">Salvează</button></div></form></section></div>
-<script src="components/reminders.js?v=20261220-unified-context-reminders"></script>
+<section class="filterbar" aria-label="Filtre sarcini">
+<label class="control-wrap search-control"><input type="search" id="search" placeholder="Caută sarcină, proiect, client sau responsabil…" aria-label="Caută sarcină, proiect, client sau responsabil"></label>
+<label class="control-wrap"><select id="filter" aria-label="Filtrează după status"><option value="">Toate statusurile</option><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="finalizata">Finalizate</option><option value="anulata">Anulate</option></select></label>
+<label class="control-wrap"><select id="scope" aria-label="Alege sarcinile vizibile"><option value="mine">Sarcinile mele</option><option value="visible">Toate vizibile</option></select></label>
+<button class="btn refresh-button" id="reload" type="button" aria-label="Actualizează datele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></svg> Actualizează</button>
+</section>
+<section class="workspace-viewbar"><div class="workspace-view-copy"><strong>Planificare activități</strong><span>Calendarul și registrul folosesc aceleași sarcini și reamintiri CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewCalendar" class="active" data-view="calendar" aria-pressed="true"><span class="view-icon">▦</span> Calendar</button><button type="button" id="viewList" data-view="list" aria-pressed="false"><span class="view-icon">☷</span> Listă</button></div></section>
+<section id="calendarPanel"><div class="calendar-shell">
+<div class="calendar-toolbar"><div class="calendar-heading"><span class="calendar-heading-icon">▦</span><div><strong class="calendar-period" id="calendarPeriod">Calendar</strong><small class="calendar-subperiod" id="calendarSubperiod">Sarcini, reamintiri și termene de proiect</small></div></div>
+<div class="calendar-controls"><button type="button" id="calendarToday" class="calendar-today">Astăzi</button><button type="button" id="calendarPrev" class="calendar-arrow" aria-label="Perioada precedentă">‹</button><button type="button" id="calendarNext" class="calendar-arrow" aria-label="Perioada următoare">›</button><div class="calendar-mode-switch" role="group" aria-label="Mod calendar"><button type="button" id="calendarMonth" class="active" aria-pressed="true">Lună</button><button type="button" id="calendarWeek" aria-pressed="false">Săptămână</button><button type="button" id="calendarDay" aria-pressed="false">Zi</button><button type="button" id="calendarAgendaMode" aria-pressed="false">Agendă</button></div></div></div>
+<div class="calendar-filterbar"><label class="calendar-searchbox"><span aria-hidden="true">⌕</span><input type="search" id="calendarSearch" placeholder="Caută în calendar…" aria-label="Caută în calendar"></label><select id="calendarTypeFilter" aria-label="Tip activitate"><option value="all">Toate activitățile</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="visit">Vizite / măsurări</option><option value="offer">Urmăriri oferte</option><option value="intervention">Intervenții</option><option value="milestone">Etape proiecte</option></select><select id="calendarAssigneeFilter" aria-label="Responsabil"><option value="all">Toți responsabilii</option></select><button type="button" class="calendar-create-button" id="calendarAddTask">＋ Sarcină</button><button type="button" class="calendar-create-button calendar-create-reminder" id="calendarAddReminder">◷ Reamintire</button></div>
+<div class="calendar-layout" id="calendarLayout"><div class="calendar-main"><div class="calendar-scroll"><div class="calendar-grid" id="calendarGrid" aria-label="Calendar activități VALMEX"></div></div><div class="calendar-legend"><span><i class="legend-task"></i>De făcut</span><span><i class="legend-task-progress"></i>În lucru</span><span><i class="legend-task-done"></i>Finalizată</span><span><i class="legend-reminder"></i>Reamintire</span><span><i class="legend-intervention"></i>Intervenție</span><span><i class="legend-milestone"></i>Termen proiect</span></div></div>
+<aside class="calendar-agenda" id="calendarAgenda"><div class="calendar-agenda-head"><div><strong id="calendarAgendaDate">Agenda zilei</strong><small id="calendarAgendaHint">Alege o zi pentru a vedea activitățile programate.</small></div><span class="calendar-agenda-count" id="calendarAgendaCount">0</span></div><div class="calendar-agenda-list" id="calendarAgendaList" aria-live="polite"></div><button type="button" class="calendar-agenda-add" id="calendarAgendaAdd">＋ Adaugă reamintire pentru ziua selectată</button></aside>
+</div></div></section>
+<section id="taskListViews" hidden><div class="list-panel"><div class="list-panel-head"><div><h2>Registrul sarcinilor</h2><p>Termenele sarcinilor apar automat în calendar.</p></div><button type="button" class="btn primary" id="addFromList" hidden>＋ Sarcină nouă</button></div>
+<div class="tablebox"><table><thead><tr><th>Sarcină</th><th>Proiect / client</th><th>Responsabil</th><th>Termen</th><th>Prioritate</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Se încarcă sarcinile…</td></tr></tbody></table></div><div class="task-cards" id="taskCards" aria-live="polite"><div class="task-card-empty">Se încarcă sarcinile…</div></div></div></section>
+<div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+</main>
+<div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="modalhead"><h2 id="formTitle">Sarcină nouă</h2><button class="btn" id="close" type="button">Închide</button></div><form id="form"><input type="hidden" id="taskId"><div class="grid">
+<div class="field full"><label for="title">Titlu sarcină *</label><input id="title" maxlength="250" required placeholder="Ex.: Verificare măsurători acoperiș"></div>
+<div class="field full"><label for="desc">Descriere</label><textarea id="desc" rows="3" placeholder="Detalii, materiale, informații necesare…"></textarea></div>
+<div class="field full"><label for="project">Proiect asociat</label><select id="project"><option value="">Sarcină fără proiect</option></select></div>
+<div class="field"><label for="assigned">Responsabil</label><select id="assigned"><option value="">Neatribuit</option></select></div>
+<div class="field"><label for="due">Data și ora termenului</label><input id="due" type="datetime-local"></div>
+<div class="field"><label for="priority">Prioritate</label><select id="priority"><option value="scazuta">Scăzută</option><option value="normala" selected>Normală</option><option value="ridicata">Ridicată</option><option value="urgenta">Urgentă</option></select></div>
+<div class="field"><label for="status">Status</label><select id="status"><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select></div>
+</div><div class="formactions"><button type="button" class="btn" id="taskReminder" hidden>◷ Setează alarmă</button><div class="formactions-right"><button type="button" class="btn" id="cancel">Renunță</button><button type="submit" class="btn primary" id="save">Salvează sarcina</button></div></div></form></section></div>
+<script src="components/reminders.js?v=20261229-calendar-alarm1"></script>
 <script>
 const URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov",SK="sb-qejnbbzhpvfjeqzwotwt-auth-token";
 const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getItem(SK))location.replace("index.html");
 const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
-let activeView="list",calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
+let activeView="calendar",calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
 let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
 function msg(s){$("feedback").textContent=s}
@@ -458,7 +192,7 @@ async function init(){
    if(option)option.disabled=false;
    $("scope").value="visible";
   }
-  $("add").hidden=!canManageTasks;
+  $("add").hidden=!canManageTasks;$("addFromList").hidden=!canManageTasks;
   $("calendarAddTask").hidden=!canManageTasks;
   const [profilesResult,projectRows,clientRows,taskRows]=await Promise.all([
    withTimeout(db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),"Încărcarea utilizatorilor CRM"),
@@ -574,7 +308,8 @@ function reminderContext(r){
  return labels[r.entity_type]||"Reamintire VALMEX";
 }
 function reminderButton(r){
- return '<button type="button" class="action task-reminder-action" data-vmx-reminder data-entity-type="'+esc(r.entity_type||"general")+'" data-source-type="'+esc(r.source_type||r.entity_type||"general")+'" data-entity-id="'+esc(r.entity_id||"")+'" data-client-id="'+esc(r.client_id||"")+'" data-project-id="'+esc(r.project_id||"")+'" data-quotation-id="'+esc(r.quotation_id||"")+'" data-assigned-to="'+esc(r.assigned_to||"")+'" data-entity-label="Sarcină" data-record-label="'+esc(r.title||"")+'">Reamintire</button>';
+ const dueAt=r.dueAt||r.due_at||"";
+ return '<button type="button" class="action task-reminder-action" data-vmx-reminder data-entity-type="'+esc(r.entity_type||"general")+'" data-source-type="'+esc(r.source_type||r.entity_type||"general")+'" data-entity-id="'+esc(r.entity_id||"")+'" data-client-id="'+esc(r.client_id||"")+'" data-project-id="'+esc(r.project_id||"")+'" data-quotation-id="'+esc(r.quotation_id||"")+'" data-assigned-to="'+esc(r.assigned_to||"")+'" data-due-at="'+esc(dueAt)+'" data-entity-label="Sarcină" data-record-label="'+esc(r.title||"")+'">◷ Setează alarmă</button>';
 }
 async function loadTaskCommentCounts(){
  taskCommentCounts=new Map();
@@ -599,7 +334,7 @@ function renderTaskList(list){
   const late=t.due_at&&new Date(t.due_at)<new Date()&&!isClosedTask(t),canEdit=canEditTask(t),commentCount=taskCommentCounts.get(t.id)||0;
   const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):(t.project_id?"Proiect arhivat sau fără acces":"—"));
   const due=t.due_at?calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
-  return '<tr><td><b>'+esc(t.title)+'</b><div class="muted" style="margin-top:4px">'+esc(t.description||"")+'</div></td><td>'+esc(relation)+'</td><td>'+esc(a?.full_name||"Neatribuit")+'</td><td>'+esc(due)+(late?' <span class="badge b-urgenta">Întârziată</span>':"")+'</td><td><span class="badge '+(t.priority==="urgenta"?"b-urgenta":"")+'">'+esc(prior[t.priority]||t.priority)+'</span></td><td><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></td><td><div class="actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title})+'</div></td></tr>';
+  return '<tr><td><b>'+esc(t.title)+'</b><div class="muted" style="margin-top:4px">'+esc(t.description||"")+'</div></td><td>'+esc(relation)+'</td><td>'+esc(a?.full_name||"Neatribuit")+'</td><td>'+esc(due)+(late?' <span class="badge b-urgenta">Întârziată</span>':"")+'</td><td><span class="badge '+(t.priority==="urgenta"?"b-urgenta":"")+'">'+esc(prior[t.priority]||t.priority)+'</span></td><td><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></td><td><div class="actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></td></tr>';
  }).join("");
  $("taskCards").innerHTML=list.map(t=>{
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
@@ -617,9 +352,12 @@ function renderTaskList(list){
 }
 function calendarEvents(taskList,reminderList){
  const events=[];
- taskList.filter(t=>t.due_at&&!isClosedTask(t)).forEach(t=>{
+ taskList.filter(t=>t.due_at&&String(t.status||"")!=="anulata").forEach(t=>{
   const date=new Date(t.due_at);if(Number.isNaN(date.getTime()))return;
-  events.push({kind:"task",id:t.id,title:t.title||"Sarcină",date:date,status:t.status,priority:t.priority,assignedTo:t.assigned_to,task:t,context:reminderContext({entity_type:"task",project_id:t.project_id,client_id:t.client_id})});
+  const assigned=profiles.find(p=>p.id===t.assigned_to);
+  const relation=reminderContext({entity_type:"task",project_id:t.project_id,client_id:t.client_id});
+  const context=[relation,assigned?.full_name?"Responsabil: "+assigned.full_name:""].filter(Boolean).join(" · ");
+  events.push({kind:"task",id:t.id,title:t.title||"Sarcină",date:date,status:t.status,priority:t.priority,assignedTo:t.assigned_to,task:t,context:context});
  });
  reminderList.filter(r=>r.due_at&&r.status==="pending").forEach(r=>{
   const date=new Date(r.due_at);if(Number.isNaN(date.getTime()))return;
@@ -670,31 +408,39 @@ function calendarReminderClass(event){
 }
 function calendarEventCard(event){
  const labels={task:"Sarcină",reminder:calendarReminderLabel(event),intervention:"Intervenție programată",milestone:event.milestoneType==="start"?"Început proiect":"Finalizare proiect"};
- const classes={task:"",reminder:calendarReminderClass(event),intervention:"calendar-event-type--intervention",milestone:"calendar-event-type--milestone"};
+ const taskState=event.kind==="task"?(event.status==="finalizata"?"done":event.priority==="urgenta"?"urgent":event.status==="in_lucru"?"progress":"task"):"";
+ const typeClass=event.kind==="task"?(taskState==="task"?"":"calendar-event-type--"+taskState):event.kind==="reminder"?"calendar-event-type--reminder":event.kind==="intervention"?"calendar-event-type--intervention":"calendar-event-type--milestone";
+ const cardClass=event.kind==="task"?"calendar-event-card--task-"+taskState:event.kind==="reminder"?"calendar-event-card--reminder":event.kind==="intervention"?"calendar-event-card--intervention":"calendar-event-card--milestone";
  const time=event.allDay?"Toată ziua":event.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
  const detail=[event.context,event.kind==="task"?(prior[event.priority]||event.priority||"Prioritate normală"):event.kind==="intervention"?((event.priority||"Prioritate normală")+" · "+(event.status||"Programată")):event.kind==="milestone"?(event.project?.address||"Etapă estimată"):event.message].filter(Boolean).join(" · ");
+ let stateLabel="";
+ if(event.kind==="task")stateLabel=event.status==="finalizata"?"Finalizată":event.status==="in_lucru"?"În lucru":event.date<new Date()?"Întârziată":"De făcut";
  let actions="";
  if(event.kind==="task"){
   actions='<button type="button" data-calendar-task="'+esc(event.id)+'">Detalii</button>';
   if(canEditTask(event.task))actions+='<button type="button" data-calendar-edit-task="'+esc(event.id)+'">Editează</button>';
-  actions+=reminderButton({entity_type:"task",source_type:"task",entity_id:event.task.id,client_id:event.task.client_id,project_id:event.task.project_id,assigned_to:event.task.assigned_to,title:event.task.title});
- }else if(event.kind==="reminder"){
-  actions='<button type="button" data-calendar-reminder="'+esc(event.id)+'">Deschide reamintirea</button>';
- }else if(event.kind==="intervention"||event.kind==="milestone"){
+  actions+=reminderButton({entity_type:"task",source_type:"task",entity_id:event.task.id,client_id:event.task.client_id,project_id:event.task.project_id,assigned_to:event.task.assigned_to,title:event.task.title,dueAt:event.task.due_at});
+ }else if(event.kind==="reminder")actions='<button type="button" data-calendar-reminder="'+esc(event.id)+'">Deschide reamintirea</button>';
+ else if(event.kind==="intervention"||event.kind==="milestone"){
   if(event.project)actions='<button type="button" data-calendar-open-project="'+esc(event.project.id)+'">Deschide proiectul</button>';
-  if(event.project)actions+=reminderButton({entity_type:"project",source_type:"project",entity_id:event.project.id,client_id:event.project.client_id,project_id:event.project.id,assigned_to:event.assignedTo,title:event.title});
+  if(event.project)actions+=reminderButton({entity_type:"project",source_type:"project",entity_id:event.project.id,client_id:event.project.client_id,project_id:event.project.id,assigned_to:event.assignedTo,title:event.title,dueAt:event.date.toISOString()});
  }
- return '<article class="calendar-event-card"><div class="calendar-event-top"><span class="calendar-event-type '+(classes[event.kind]||"")+'">'+(labels[event.kind]||"Activitate")+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
+ return '<article class="calendar-event-card '+cardClass+'"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+(event.kind==="task"?stateLabel:labels[event.kind])+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
 }
 function calendarDayCell(date,events,todayKey,selectedKey,outside){
  const key=dateKey(date),items=events.filter(e=>dateKey(e.date)===key);
+ const overdue=items.some(e=>e.kind==="task"&&e.date<new Date()&&e.status!=="finalizata");
  const preview=items.slice(0,3).map(e=>{
-  const typeClass=e.kind==="reminder"?calendarReminderClass(e).replace("calendar-event-type--","calendar-day-event--"):e.kind==="intervention"?"calendar-day-event--intervention":e.kind==="milestone"?"calendar-day-event--milestone":"";
+  let typeClass="";
+  if(e.kind==="task")typeClass=e.status==="finalizata"?"calendar-day-event--done":e.priority==="urgenta"?"calendar-day-event--urgent":e.status==="in_lucru"?"calendar-day-event--progress":"calendar-day-event--task";
+  else if(e.kind==="reminder")typeClass=calendarReminderClass(e).replace("calendar-event-type--","calendar-day-event--");
+  else if(e.kind==="intervention")typeClass="calendar-day-event--intervention";
+  else if(e.kind==="milestone")typeClass="calendar-day-event--milestone";
   const time=e.allDay?"":e.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"})+" · ";
   const label=e.kind==="reminder"?calendarReminderLabel(e):e.title;
   return '<span class="calendar-day-event '+typeClass+'"><span>'+esc(time+label)+'</span></span>';
  }).join("");
- return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(key===todayKey?" is-today":"")+(key===selectedKey?" is-selected":"")+'" data-calendar-date="'+key+'" aria-pressed="'+(key===selectedKey)+'" aria-label="'+esc(calendarText(date,{weekday:"long",day:"numeric",month:"long"}))+", "+items.length+" activități"+'"><span class="calendar-day-top"><b class="calendar-day-number">'+date.getDate()+'</b>'+(items.length?'<small class="calendar-day-count">'+items.length+'</small>':"")+'</span><span class="calendar-day-events">'+preview+(items.length>3?'<span class="calendar-day-more">+'+(items.length-3)+" activități</span>":"")+'</span></button>';
+ return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(key===todayKey?" is-today":"")+(key===selectedKey?" is-selected":"")+'" data-calendar-date="'+key+'" aria-pressed="'+(key===selectedKey)+'" aria-label="'+esc(calendarText(date,{weekday:"long",day:"numeric",month:"long"}))+", "+items.length+" activități"+'"><span class="calendar-day-top"><b class="calendar-day-number">'+date.getDate()+'</b>'+(items.length?'<small class="calendar-day-count">'+items.length+'</small>':"")+'</span><span class="calendar-day-events">'+preview+(items.length>3?'<span class="calendar-day-more">+'+(items.length-3)+'</span>':"")+'</span>'+(overdue?'<i class="calendar-day-overdue" aria-label="Termen întârziat"></i>':"")+'</button>';
 }
 function renderCalendar(taskList,reminderList){
  const grid=$("calendarGrid"),agenda=$("calendarAgendaList");if(!grid||!agenda)return;
@@ -750,6 +496,7 @@ function render(){
  $("countAll").textContent=scoped.length;
  $("countNew").textContent=scoped.filter(t=>t.status==="nou").length;
  $("countWork").textContent=scoped.filter(t=>t.status==="in_lucru").length;
+ $("countToday").textContent=scoped.filter(t=>t.due_at&&dateKey(new Date(t.due_at))===dateKey(now)&&!isClosedTask(t)).length;
  $("countLate").textContent=scoped.filter(t=>t.due_at&&new Date(t.due_at)<now&&!isClosedTask(t)).length;
  $("countNoDeadline").textContent=scoped.filter(t=>!t.due_at&&!isClosedTask(t)).length;
  renderTaskList(list);
@@ -1021,7 +768,25 @@ async function openTaskComments(task){
   .on("postgres_changes",{event:"*",schema:"public",table:"task_comments",filter:"task_id=eq."+task.id},async()=>{if(!overlay.isConnected)return;try{await loadComments();await loadTaskCommentCounts();render();}catch(error){list.innerHTML='<div class="task-comment-empty">Actualizarea comentariilor a eșuat: '+esc(error.message||error)+'</div>'}})
   .subscribe();
 }
-function openTask(t=null){if(!canManageTasks&&!t){msg("Contul nu are permisiune de creare a sarcinilor.");return}if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return} $("form").reset();$("taskId").value=t?.id||"";$("formTitle").textContent=t?"Editează sarcina":"Sarcină nouă";$("title").value=t?.title||"";$("desc").value=t?.description||"";$("project").value=t?.project_id||"";$("assigned").value=t?.assigned_to||"";$("due").value=t?.due_at?localDateTimeInput(t.due_at):"";$("priority").value=t?.priority||"normala";$("status").value=t?.status||"nou";$("assigned").disabled=!canManageTasks;$("project").disabled=!canManageTasks;$("overlay").classList.add("show")}
+function openTask(t=null){
+ if(!canManageTasks&&!t){msg("Contul nu are permisiune de creare a sarcinilor.");return}
+ if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return}
+ $("form").reset();$("taskId").value=t?.id||"";$("formTitle").textContent=t?"Editează sarcina":"Sarcină nouă";
+ $("title").value=t?.title||"";$("desc").value=t?.description||"";$("project").value=t?.project_id||"";
+ $("assigned").value=t?.assigned_to||"";$("due").value=t?.due_at?localDateTimeInput(t.due_at):"";
+ $("priority").value=t?.priority||"normala";$("status").value=t?.status||"nou";
+ $("assigned").disabled=!canManageTasks;$("project").disabled=!canManageTasks;$("taskReminder").hidden=!t;
+ $("overlay").classList.add("show");
+}
+async function openTaskReminder(){
+ const taskId=$("taskId").value,task=tasks.find(x=>x.id===taskId);
+ if(!task){msg("Salvează sarcina înainte de a seta alarma.");return}
+ if(!window.VALMEX_REMINDERS){msg("Modulul de reamintiri nu este disponibil.");return}
+ try{
+  window.VALMEX_REMINDERS.init({db,userId:user.id});
+  await window.VALMEX_REMINDERS.open({entityType:"task",sourceType:"task",entityId:task.id,clientId:task.client_id,projectId:task.project_id,assignedTo:task.assigned_to||user.id,entityLabel:"Sarcină",recordLabel:task.title,dueAt:task.due_at||null});
+ }catch(error){msg("Alarma nu a putut fi deschisă: "+(error.message||String(error)))}
+}
 function close(){ $("overlay").classList.remove("show")}
 async function saveTask(e){e.preventDefault();const id=$("taskId").value,t=tasks.find(x=>x.id===id);if(!canManageTasks&&!t){msg("Permisiune insuficientă.");return}if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return}const payload={title:$("title").value.trim(),description:$("desc").value.trim()||null,priority:$("priority").value,status:$("status").value,due_at:$("due").value?new Date($("due").value).toISOString():null};
 try{$("save").disabled=true;if(canManageTasks){payload.project_id=$("project").value||null;payload.client_id=payload.project_id?(projects.find(p=>p.id===payload.project_id)?.client_id||null):null;payload.assigned_to=$("assigned").value||null}
@@ -1050,7 +815,7 @@ async function removeTask(id){
   await init();
  }catch(error){msg("Ștergere eșuată: "+(error.message||String(error)));}
 }
-$("add").onclick=()=>openTask();$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=init;$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=render;document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
+$("add").onclick=()=>openTask();$("addFromList").onclick=()=>openTask();$("taskReminder").onclick=openTaskReminder;$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=init;$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=render;document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
 let taskLiveChannel=null,taskLiveTimer=null;
 function scheduleTaskLiveRefresh(){
  if(taskLiveTimer)clearTimeout(taskLiveTimer);
@@ -1069,6 +834,9 @@ async function setupTaskLiveSync(){
   .on("postgres_changes",{event:"*",schema:"public",table:"quotations"},scheduleTaskLiveRefresh)
   .subscribe();
 }
+window.addEventListener("valmex:reminders-updated",()=>{
+ loadCalendarContext().then(()=>{render();if(activeView==="calendar")renderCalendar(filteredTasks(),visibleReminders());}).catch(error=>console.warn("Calendar reminder refresh:",error));
+});
 init().then(setupTaskLiveSync).catch(error=>msg("Sincronizarea sarcinilor nu a pornit: "+error.message));
 </script><script src="components/persistent-nav.js?v=20261225-video-studio3"></script><script src="action-icons.js?v=20261222-refresh-icon2" defer></script>
 <link rel="stylesheet" href="ui-components.css?v=20261206-3">
