@@ -148,7 +148,8 @@
   const key=routeKey(url),existingIndex=stack.findIndex(x=>x.routeKey===key);
   if(existingIndex>=0){activateExisting(existingIndex);return;}
   const file=url.pathname.split('/').pop().toLowerCase();
-  const entry={frame:stack.length?createFrame():firstFrame,label:moduleNames[file]||label||'Modul VALMEX',dirty:false,routeKey:key};
+  const isCalendarView=file==='sarcini.html'&&url.searchParams.get('view')==='calendar'&&url.searchParams.get('full')==='1';
+  const entry={frame:stack.length?createFrame():firstFrame,label:isCalendarView?'Calendar VALMEX':(moduleNames[file]||label||'Modul VALMEX'),dirty:false,routeKey:key};
   stack.forEach((x,i)=>{x.frame.style.display='block';x.frame.style.inset='0';x.frame.style.width='100%';x.frame.style.height='100%';x.frame.style.borderRadius='0';x.frame.style.boxShadow='none';x.frame.style.zIndex=String(i+1);x.frame.style.filter='brightness(.58)';x.frame.style.transform='scale(.975)';x.frame.style.pointerEvents='none'});
   entry.frame.style.display='block';entry.frame.style.position='absolute';
   if(stack.length){entry.frame.style.inset='14px';entry.frame.style.width='calc(100% - 28px)';entry.frame.style.height='calc(100% - 28px)';entry.frame.style.borderRadius='16px';entry.frame.style.boxShadow='0 18px 55px rgba(0,0,0,.28)';entry.frame.style.zIndex=String(stack.length+1)}
@@ -163,7 +164,7 @@
   if(file==='oferte.html')target.searchParams.set('ui_version','20261206-offer-unaccept-1');
   if(file==='oferte.html'||file==='fisa-proiect.html')target.searchParams.set('document_center','20261213-flow17');
   if(file==='calculator-live.html')target.searchParams.set('ui_version','20261223-offer-handoff1');
-  if(file==='sarcini.html')target.searchParams.set('ui_version','20261229-task-calendar-fix1');
+  if(file==='sarcini.html')target.searchParams.set('ui_version','20261229-task-calendar-fix2');
   if(file==='calendar.html')target.searchParams.set('ui_version','20261229-calendar-direct1');
   entry.frame.onload=()=>{loading.hidden=false;decorateFrame(entry);loading.hidden=true};
   entry.frame.src=target.href;closeButton.focus({preventScroll:true});
