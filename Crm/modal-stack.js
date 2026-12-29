@@ -127,7 +127,7 @@
     if(file==='index.html')style.textContent+='.phone-app .workspace{grid-template-columns:minmax(0,1fr)!important}.phone-app .sidebar{display:none!important}.phone-app .content{max-width:none!important;padding:22px 26px!important}.phone-app .topbar{padding:0 22px!important}';
     doc.head.appendChild(style);
    }
-   if(stack[stack.length-1]===entry&&doc.title)title.textContent=doc.title.replace(/^VALMEX(?: CRM)?\s*[–|:]\s*/i,'').trim()||entry.label;
+   if(stack[stack.length-1]===entry&&doc.title){const isCalendarEntry=entry.label==='Calendar VALMEX';title.textContent=isCalendarEntry?entry.label:(doc.title.replace(/^VALMEX(?: CRM)?\s*[–|:]\s*/i,'').trim()||entry.label);}
   }catch(err){console.warn('VALMEX popup bridge:',err)}
  }
 
