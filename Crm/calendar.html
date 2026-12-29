@@ -30,7 +30,7 @@ body{font:14px Arial,sans-serif}
  target.searchParams.set("full","1");
  target.searchParams.set("calendar_embed","20261229");
  const date=params.get("date");
- if(date&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date))target.searchParams.set("date",date);
+ if(date&&/^\d{4}-\d{2}-\d{2}$/.test(date))target.searchParams.set("date",date);
  const reminder=params.get("crm_reminder");
  if(reminder)target.searchParams.set("crm_reminder",reminder);
  frame.addEventListener("load",()=>{
