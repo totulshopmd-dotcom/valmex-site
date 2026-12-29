@@ -33,14 +33,14 @@ h1{margin:0;color:#182230;font-size:29px;line-height:1.12;font-weight:850;letter
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:31px repeat(6,minmax(73px,1fr));gap:4px;width:100%;min-width:0;min-height:0}.calendar-weekday{display:grid;place-items:center;padding:5px 2px;color:#8993a0;font-size:10px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}
 .calendar-day{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:73px;padding:6px;border:1px solid #edf0f3;border-radius:9px;background:#fff;color:#273344;text-align:left;cursor:pointer;transition:border-color .14s,background .14s,box-shadow .14s}.calendar-day:hover{border-color:#e8b1b6;background:#fffafa}.calendar-day.is-outside{background:#f8f9fb;color:#aab2bd}.calendar-day.is-selected{border-color:#e30613;background:#fff6f6;box-shadow:inset 0 0 0 1px #e3061312}.calendar-day.is-today .calendar-day-number{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--red);color:#fff}
 .calendar-day-top{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:1px}.calendar-day-number{display:grid;place-items:center;min-width:25px;height:25px;font-size:11px;font-weight:850}.calendar-day-count{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#f0f2f5;color:#677383;font-size:8px;font-weight:850}.calendar-day.is-selected .calendar-day-count{background:#fbe1e3;color:#a81722}.calendar-day-events{display:grid;align-content:start;gap:3px;min-width:0;overflow:hidden}
-.calendar-day-event{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 4px;border-radius:5px;background:#edf3ff;color:#315fae;font-size:8px;line-height:1.2}.calendar-day-event:before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:currentColor}.calendar-day-event span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-day-event--task{background:#edf3ff;color:#315fae}.calendar-day-event--progress{background:#fff4df;color:#98620b}.calendar-day-event--urgent{background:#ffeded;color:#bd1723}.calendar-day-event--done{background:#eaf7ef;color:#16804b}.calendar-day-event--reminder{background:#fff6e8;color:#95610a}.calendar-day-event--intervention{background:#f2edfc;color:#7044ad}.calendar-day-event--milestone{background:#eaf7f4;color:#0d796e}.calendar-day-more{padding-left:3px;color:#7c8795;font-size:8px;font-weight:750}.calendar-day-overdue{position:absolute;right:5px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#d72d3a;box-shadow:0 0 0 2px #fff}
+.calendar-day-event{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 4px;border-radius:5px;background:#edf3ff;color:#315fae;font-size:8px;line-height:1.2}.calendar-day-event:before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:currentColor}.calendar-day-event span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-day-event--task{background:#edf3ff;color:#315fae}.calendar-day-event--progress{background:#fff4df;color:#98620b}.calendar-day-event--urgent{background:#ffeded;color:#bd1723}.calendar-day-event--done{background:#eaf7ef;color:#16804b}.calendar-day-event--reminder{background:#fff6e8;color:#95610a}.calendar-day-event--visit{background:#f2edfc;color:#7044ad}.calendar-day-event--call{background:#edf3ff;color:#315fae}.calendar-day-event--offer{background:#eaf7f4;color:#0d796d}.calendar-day-event--project-reminder{background:#fff4df;color:#98620b}.calendar-day-event--intervention{background:#f2edfc;color:#7044ad}.calendar-day-event--milestone{background:#eaf7f4;color:#0d796e}.calendar-day-more{padding-left:3px;color:#7c8795;font-size:8px;font-weight:750}.calendar-day-overdue{position:absolute;right:5px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#d72d3a;box-shadow:0 0 0 2px #fff}
 .calendar-grid.is-week{grid-template-rows:31px minmax(300px,1fr)}.calendar-grid.is-day{grid-template-columns:minmax(0,1fr);grid-template-rows:31px minmax(300px,1fr)}.calendar-grid.is-agenda{display:block;min-height:100%;padding:5px;overflow:auto}
 .calendar-day-timeline{display:grid;gap:6px;padding:5px}.calendar-day-all-day,.calendar-hour-row{display:grid;grid-template-columns:75px minmax(0,1fr);gap:9px;padding:8px 0;border-bottom:1px solid #edf0f4}.calendar-day-all-day>b,.calendar-hour-row>time{padding:5px 3px;color:#748092;font-size:10px;font-weight:800}.calendar-hour-events{display:grid;gap:5px;min-width:0}.calendar-hour-empty{display:block;min-height:18px;border-bottom:1px dashed #edf0f4}
 .calendar-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:12px;padding:9px 3px 0;border-top:1px solid #edf0f4;color:#778292;font-size:9px}.calendar-legend span{display:inline-flex;align-items:center;gap:6px}.calendar-legend i{width:8px;height:8px;border-radius:3px;background:#315fae}.calendar-legend i.legend-task-progress{background:#d58c17}.calendar-legend i.legend-task-done{background:#16804b}.calendar-legend i.legend-reminder{background:#d29422}.calendar-legend i.legend-intervention{background:#7044ad}.calendar-legend i.legend-milestone{background:#0d8276}
 .calendar-agenda{display:flex;flex-direction:column;min-width:0;min-height:0;padding:13px;border:1px solid #e8ecf1;border-radius:12px;background:#fafbfc}.calendar-agenda-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid #e8ecf1}.calendar-agenda-head strong{display:block;color:#263244;font-size:13px;font-weight:850;text-transform:capitalize}.calendar-agenda-head small{display:block;margin-top:4px;color:#87919e;font-size:10px;line-height:1.4}.calendar-agenda-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border:1px solid #e5e9ef;border-radius:20px;background:#fff;color:#647080;font-size:10px;font-weight:850}.calendar-agenda-list{display:grid;align-content:start;gap:8px;flex:1 1 auto;min-height:150px;padding-top:10px}
 .calendar-agenda-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:150px;padding:18px;text-align:center;color:#8a929e;font-size:11px;line-height:1.5}.calendar-agenda-empty strong{color:#4b5665;font-size:12px}
-.calendar-event-card{min-width:0;padding:10px;border:1px solid #e6eaf0;border-left:3px solid #4776cf;border-radius:9px;background:#fff}.calendar-event-card--task-progress{border-left-color:#d58c17}.calendar-event-card--task-urgent{border-left-color:#c92e3b}.calendar-event-card--task-done{border-left-color:#16804b}.calendar-event-card--reminder{border-left-color:#d29422}.calendar-event-card--intervention{border-left-color:#7044ad}.calendar-event-card--milestone{border-left-color:#0d8276}
-.calendar-event-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}.calendar-event-type{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:20px;background:#edf3ff;color:#315fae;font-size:8px;font-weight:850}.calendar-event-type--progress{background:#fff4df;color:#98620b}.calendar-event-type--urgent{background:#ffeded;color:#bd1723}.calendar-event-type--done{background:#eaf7ef;color:#16804b}.calendar-event-type--reminder{background:#fff6e8;color:#98630a}.calendar-event-type--intervention{background:#f2edfc;color:#7044ad}.calendar-event-type--milestone{background:#eaf7f4;color:#0e796d}.calendar-event-time{margin-left:auto;color:#737f8e;font-size:9px;font-weight:850;white-space:nowrap}.calendar-event-card strong{display:block;color:#253142;font-size:11px;line-height:1.35;overflow-wrap:anywhere}.calendar-event-detail{margin-top:5px;color:#778291;font-size:9px;line-height:1.4;overflow-wrap:anywhere}.calendar-event-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.calendar-event-actions button{min-height:28px;padding:5px 8px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;color:#354152;font-size:9px;font-weight:800}.calendar-event-actions button:hover{border-color:#e30613;color:#bd1723}
+.calendar-event-card{min-width:0;padding:10px;border:1px solid #e6eaf0;border-left:3px solid #4776cf;border-radius:9px;background:#fff}.calendar-event-card--task-progress{border-left-color:#d58c17}.calendar-event-card--task-urgent{border-left-color:#c92e3b}.calendar-event-card--task-done{border-left-color:#16804b}.calendar-event-card--reminder{border-left-color:#d29422}.calendar-event-card--reminder-done{border-left-color:#16804b;background:#fcfffd}.calendar-event-card--intervention{border-left-color:#7044ad}.calendar-event-card--milestone{border-left-color:#0d8276}
+.calendar-event-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}.calendar-event-type{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:20px;background:#edf3ff;color:#315fae;font-size:8px;font-weight:850}.calendar-event-type--progress{background:#fff4df;color:#98620b}.calendar-event-type--urgent{background:#ffeded;color:#bd1723}.calendar-event-type--done{background:#eaf7ef;color:#16804b}.calendar-event-type--reminder{background:#fff6e8;color:#98630a}.calendar-event-type--visit{background:#f2edfc;color:#7044ad}.calendar-event-type--call{background:#edf3ff;color:#315fae}.calendar-event-type--offer{background:#eaf7f4;color:#0d796d}.calendar-event-type--project-reminder{background:#fff4df;color:#98620b}.calendar-event-type--intervention{background:#f2edfc;color:#7044ad}.calendar-event-type--milestone{background:#eaf7f4;color:#0e796d}.calendar-event-time{margin-left:auto;color:#737f8e;font-size:9px;font-weight:850;white-space:nowrap}.calendar-event-card strong{display:block;color:#253142;font-size:11px;line-height:1.35;overflow-wrap:anywhere}.calendar-event-detail{margin-top:5px;color:#778291;font-size:9px;line-height:1.4;overflow-wrap:anywhere}.calendar-event-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.calendar-event-actions button{min-height:28px;padding:5px 8px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;color:#354152;font-size:9px;font-weight:800}.calendar-event-actions button:hover{border-color:#e30613;color:#bd1723}
 .calendar-agenda-add{display:block;width:100%;height:36px;flex:none;margin-top:9px;border:1px solid #edc7ca;border-radius:9px;background:#fff8f8;color:#b42330;font-size:10px;font-weight:850}.calendar-agenda-add:hover{background:#ffecef}.task-reminder-action{border-color:#f0dcae!important;background:#fffaf0!important;color:#936309!important}.task-reminder-action:hover{border-color:#d29422!important;background:#fff4dc!important}
 #taskListViews{margin:0 0 14px}.list-panel{padding:15px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:var(--shadow)}.list-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.list-panel-head h2{margin:0;color:#253142;font-size:15px;font-weight:850}.list-panel-head p{margin:4px 0 0;color:#87919e;font-size:10px}
 .tablebox{width:100%;overflow:auto;border:1px solid #e9edf2;border-radius:10px;background:#fff}table{width:100%;min-width:850px;border-collapse:collapse}th,td{padding:12px 11px;border-bottom:1px solid #edf0f3;text-align:left;vertical-align:middle}th{background:#f8f9fb;color:#788393;font-size:9px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}td{color:#384454;font-size:11px}tr:last-child td{border-bottom:0}
@@ -134,7 +134,7 @@ async function permission(key){
 function canEditTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id)}
 async function loadCalendarContext(){
  reminders=[];quotes=[];
- const loaded=await withTimeout(pages("crm_reminders","id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,template_key,target_url",[["eq",["status","pending"]]]),"Încărcarea reamintirilor",12000);
+ const loaded=await withTimeout(pages("crm_reminders","id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,template_key,target_url,notification_sent,notified_at",[["in",["status",["pending","completed"]]]]),"Încărcarea reamintirilor",12000);
  const quoteIds=[...new Set(loaded.map(r=>r.quotation_id).filter(Boolean))];
  if(quoteIds.length){
   const {data:quoteRows,error:quoteError}=await withTimeout(db.from("quotations").select("id,quotation_code,title,client_id,project_id,deleted_at").in("id",quoteIds),"Încărcarea ofertelor asociate",12000);
@@ -150,7 +150,8 @@ async function loadCalendarContext(){
   if(r.entity_type==="offer"&&!r.quotation_id)return false;
   if(r.entity_type==="task"){
    const linked=taskById.get(r.entity_id);
-   if(!linked||["finalizata","anulata"].includes(String(linked.status||"")))return false;
+   if(!linked||String(linked.status||"")==="anulata")return false;
+   if(String(linked.status||"")==="finalizata"&&r.status==="pending")return false;
   }
   return true;
  });
@@ -297,6 +298,7 @@ function parseDateKey(key){
 }
 function dayStart(date){return new Date(date.getFullYear(),date.getMonth(),date.getDate())}
 function addCalendarDays(date,amount){const next=new Date(date);next.setDate(next.getDate()+amount);return next}
+function shiftCalendarMonth(amount){const year=selectedCalendarDate.getFullYear(),month=selectedCalendarDate.getMonth()+amount,day=selectedCalendarDate.getDate(),first=new Date(year,month,1),last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();return new Date(first.getFullYear(),first.getMonth(),Math.min(day,last))}
 function mondayOf(date){const d=dayStart(date);d.setDate(d.getDate()-(d.getDay()+6)%7);return d}
 function calendarText(date,options){return date.toLocaleDateString("ro-RO",options||{day:"numeric",month:"long",year:"numeric"})}
 function reminderContext(r){
@@ -359,11 +361,11 @@ function calendarEvents(taskList,reminderList){
   const context=[relation,assigned?.full_name?"Responsabil: "+assigned.full_name:""].filter(Boolean).join(" · ");
   events.push({kind:"task",id:t.id,title:t.title||"Sarcină",date:date,status:t.status,priority:t.priority,assignedTo:t.assigned_to,task:t,context:context});
  });
- reminderList.filter(r=>r.due_at&&r.status==="pending").forEach(r=>{
+ reminderList.filter(r=>r.due_at&&["pending","completed"].includes(r.status)).forEach(r=>{
   const date=new Date(r.due_at);if(Number.isNaN(date.getTime()))return;
   const type=String(r.reminder_kind||"").toLowerCase();
   const kind=type.includes("visit")||type.includes("measurement")||type.includes("call")?"reminder": "reminder";
-  events.push({kind:kind,id:r.id,title:r.title||"Reamintire",message:r.message||"",templateKey:r.template_key||"",date:date,status:r.status,assignedTo:r.assigned_to,reminder:r,context:reminderContext(r)});
+  events.push({kind:kind,id:r.id,title:r.title||"Reamintire",message:r.message||"",templateKey:r.template_key||"",date:date,status:r.status,notificationSent:!!r.notification_sent,notifiedAt:r.notified_at||null,assignedTo:r.assigned_to,reminder:r,context:reminderContext(r)});
  });
  const closedInterventions=["rezolvata","rezolvată","anulata","anulată","finalizata","finalizată","completed","cancelled"];
  interventions.filter(x=>x.scheduled_at&&!closedInterventions.includes(String(x.status||"").toLocaleLowerCase("ro"))).forEach(x=>{
@@ -409,12 +411,13 @@ function calendarReminderClass(event){
 function calendarEventCard(event){
  const labels={task:"Sarcină",reminder:calendarReminderLabel(event),intervention:"Intervenție programată",milestone:event.milestoneType==="start"?"Început proiect":"Finalizare proiect"};
  const taskState=event.kind==="task"?(event.status==="finalizata"?"done":event.priority==="urgenta"?"urgent":event.status==="in_lucru"?"progress":"task"):"";
- const typeClass=event.kind==="task"?(taskState==="task"?"":"calendar-event-type--"+taskState):event.kind==="reminder"?"calendar-event-type--reminder":event.kind==="intervention"?"calendar-event-type--intervention":"calendar-event-type--milestone";
- const cardClass=event.kind==="task"?"calendar-event-card--task-"+taskState:event.kind==="reminder"?"calendar-event-card--reminder":event.kind==="intervention"?"calendar-event-card--intervention":"calendar-event-card--milestone";
+ const typeClass=event.kind==="task"?(taskState==="task"?"":"calendar-event-type--"+taskState):event.kind==="reminder"?(event.status==="completed"?"calendar-event-type--done":calendarReminderClass(event)):event.kind==="intervention"?"calendar-event-type--intervention":"calendar-event-type--milestone";
+ const cardClass=event.kind==="task"?"calendar-event-card--task-"+taskState:event.kind==="reminder"?(event.status==="completed"?"calendar-event-card--reminder-done":"calendar-event-card--reminder"):event.kind==="intervention"?"calendar-event-card--intervention":"calendar-event-card--milestone";
  const time=event.allDay?"Toată ziua":event.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
  const detail=[event.context,event.kind==="task"?(prior[event.priority]||event.priority||"Prioritate normală"):event.kind==="intervention"?((event.priority||"Prioritate normală")+" · "+(event.status||"Programată")):event.kind==="milestone"?(event.project?.address||"Etapă estimată"):event.message].filter(Boolean).join(" · ");
  let stateLabel="";
  if(event.kind==="task")stateLabel=event.status==="finalizata"?"Finalizată":event.status==="in_lucru"?"În lucru":event.date<new Date()?"Întârziată":"De făcut";
+ else if(event.kind==="reminder")stateLabel=event.status==="completed"?"Efectuată":event.notificationSent?"Notificare trimisă":"Programată";
  let actions="";
  if(event.kind==="task"){
   actions='<button type="button" data-calendar-task="'+esc(event.id)+'">Detalii</button>';
@@ -425,7 +428,7 @@ function calendarEventCard(event){
   if(event.project)actions='<button type="button" data-calendar-open-project="'+esc(event.project.id)+'">Deschide proiectul</button>';
   if(event.project)actions+=reminderButton({entity_type:"project",source_type:"project",entity_id:event.project.id,client_id:event.project.client_id,project_id:event.project.id,assigned_to:event.assignedTo,title:event.title,dueAt:event.date.toISOString()});
  }
- return '<article class="calendar-event-card '+cardClass+'"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+(event.kind==="task"?stateLabel:labels[event.kind])+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
+ return '<article class="calendar-event-card '+cardClass+'"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+(event.kind==="task"||event.kind==="reminder"?stateLabel:labels[event.kind])+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
 }
 function calendarDayCell(date,events,todayKey,selectedKey,outside){
  const key=dateKey(date),items=events.filter(e=>dateKey(e.date)===key);
@@ -433,11 +436,11 @@ function calendarDayCell(date,events,todayKey,selectedKey,outside){
  const preview=items.slice(0,3).map(e=>{
   let typeClass="";
   if(e.kind==="task")typeClass=e.status==="finalizata"?"calendar-day-event--done":e.priority==="urgenta"?"calendar-day-event--urgent":e.status==="in_lucru"?"calendar-day-event--progress":"calendar-day-event--task";
-  else if(e.kind==="reminder")typeClass=calendarReminderClass(e).replace("calendar-event-type--","calendar-day-event--");
+  else if(e.kind==="reminder")typeClass=e.status==="completed"?"calendar-day-event--done":calendarReminderClass(e).replace("calendar-event-type--","calendar-day-event--");
   else if(e.kind==="intervention")typeClass="calendar-day-event--intervention";
   else if(e.kind==="milestone")typeClass="calendar-day-event--milestone";
   const time=e.allDay?"":e.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"})+" · ";
-  const label=e.kind==="reminder"?calendarReminderLabel(e):e.title;
+  const label=e.kind==="reminder"?(e.status==="completed"?"Reamintire efectuată":calendarReminderLabel(e)):e.title;
   return '<span class="calendar-day-event '+typeClass+'"><span>'+esc(time+label)+'</span></span>';
  }).join("");
  return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(key===todayKey?" is-today":"")+(key===selectedKey?" is-selected":"")+'" data-calendar-date="'+key+'" aria-pressed="'+(key===selectedKey)+'" aria-label="'+esc(calendarText(date,{weekday:"long",day:"numeric",month:"long"}))+", "+items.length+" activități"+'"><span class="calendar-day-top"><b class="calendar-day-number">'+date.getDate()+'</b>'+(items.length?'<small class="calendar-day-count">'+items.length+'</small>':"")+'</span><span class="calendar-day-events">'+preview+(items.length>3?'<span class="calendar-day-more">+'+(items.length-3)+'</span>':"")+'</span>'+(overdue?'<i class="calendar-day-overdue" aria-label="Termen întârziat"></i>':"")+'</button>';
@@ -539,17 +542,17 @@ $("calendarDay").addEventListener("click",()=>setCalendarMode("day"));
 $("calendarAgendaMode").addEventListener("click",()=>setCalendarMode("agenda"));
 $("calendarToday").addEventListener("click",()=>{selectedCalendarDate=new Date();renderCalendar(filteredTasks(),visibleReminders())});
 $("calendarPrev").addEventListener("click",()=>{
- if(calendarMode==="month")selectedCalendarDate=new Date(selectedCalendarDate.getFullYear(),selectedCalendarDate.getMonth()-1,1);
+ if(calendarMode==="month")selectedCalendarDate=shiftCalendarMonth(-1);
  else if(calendarMode==="week")selectedCalendarDate=addCalendarDays(selectedCalendarDate,-7);
  else if(calendarMode==="day")selectedCalendarDate=addCalendarDays(selectedCalendarDate,-1);
- else selectedCalendarDate=addCalendarDays(selectedCalendarDate,-14);
+ else selectedCalendarDate=addCalendarDays(selectedCalendarDate,-31);
  renderCalendar(filteredTasks(),visibleReminders());
 });
 $("calendarNext").addEventListener("click",()=>{
- if(calendarMode==="month")selectedCalendarDate=new Date(selectedCalendarDate.getFullYear(),selectedCalendarDate.getMonth()+1,1);
+ if(calendarMode==="month")selectedCalendarDate=shiftCalendarMonth(1);
  else if(calendarMode==="week")selectedCalendarDate=addCalendarDays(selectedCalendarDate,7);
  else if(calendarMode==="day")selectedCalendarDate=addCalendarDays(selectedCalendarDate,1);
- else selectedCalendarDate=addCalendarDays(selectedCalendarDate,14);
+ else selectedCalendarDate=addCalendarDays(selectedCalendarDate,31);
  renderCalendar(filteredTasks(),visibleReminders());
 });
 function handleCalendarEventAction(event){
