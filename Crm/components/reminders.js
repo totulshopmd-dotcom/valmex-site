@@ -98,6 +98,16 @@
       </div>
       <div style="grid-column:1/-1"><label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px">Responsabil</label><select id="vmx-reminder-assignee" style="width:100%;padding:11px;border:1px solid #d7dce3;border-radius:9px;background:#fff"></select></div>
      </div>
+     <div id="vmx-reminder-presets" hidden style="margin:12px 0 2px;padding:11px;border:1px solid #edf0f4;border-radius:10px;background:#fafbfc">
+      <div style="margin-bottom:8px;color:#475467;font-size:11px;font-weight:800">Când trebuie să sune alarma?</div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+       <button type="button" data-minutes-before="0" style="min-height:34px;padding:6px 4px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#475467;font-size:10px;font-weight:800">La termen</button>
+       <button type="button" data-minutes-before="15" style="min-height:34px;padding:6px 4px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#475467;font-size:10px;font-weight:800">−15 min</button>
+       <button type="button" data-minutes-before="60" style="min-height:34px;padding:6px 4px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#475467;font-size:10px;font-weight:800">−1 oră</button>
+       <button type="button" data-minutes-before="1440" style="min-height:34px;padding:6px 4px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#475467;font-size:10px;font-weight:800">−1 zi</button>
+      </div>
+      <small id="vmx-reminder-preset-hint" style="display:block;margin-top:7px;color:#7a8593;font-size:10px">Alarma se calculează față de termenul sarcinii. Data și ora pot fi modificate manual.</small>
+     </div>
           <style>
       #vmx-reminder-modal .vmx-reminder-date-field input,#vmx-reminder-modal .vmx-time-input-wrap input{width:100%;height:52px;box-sizing:border-box;padding:0 13px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:#202938;font:600 17px Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s;accent-color:#e30613}
       #vmx-reminder-modal .vmx-reminder-date-field input:focus,#vmx-reminder-modal .vmx-time-input-wrap input:focus{border-color:#e30613;box-shadow:0 0 0 3px #e3061318}
@@ -120,6 +130,28 @@
   modal.querySelector('#vmx-reminder-form').addEventListener('submit',save);
   modal.querySelector('#vmx-reminder-save').addEventListener('click',save);
   modal.querySelector('#vmx-reminder-existing').addEventListener('click',updateExisting);
+  modal.querySelector('#vmx-reminder-presets').addEventListener('click',event=>{
+   const button=event.target.closest('[data-minutes-before]');
+   if(!button||!modal.__vmxReminderBaseDue)return;
+   const minutes=Number(button.dataset.minutesBefore||0);
+   const alarmAt=new Date(modal.__vmxReminderBaseDue.getTime()-minutes*60000);
+   if(alarmAt<=new Date()){
+    modal.querySelector('#vmx-reminder-error').style.color='#b42318';
+    modal.querySelector('#vmx-reminder-error').textContent='Momentul ales este deja în trecut. Alege o alarmă mai apropiată sau „La termen”.';
+    return;
+   }
+   const value=localInputValue(alarmAt).split('T');
+   modal.querySelector('#vmx-reminder-date').value=value[0]||'';
+   modal.querySelector('#vmx-reminder-time-value').value=(value[1]||'10:00').slice(0,5);
+   modal.querySelectorAll('#vmx-reminder-presets [data-minutes-before]').forEach(item=>{
+    const active=item===button;
+    item.style.borderColor=active?'#e30613':'#dce2e9';
+    item.style.background=active?'#fff1f2':'#fff';
+    item.style.color=active?'#b42330':'#475467';
+    item.setAttribute('aria-pressed',String(active));
+   });
+   modal.querySelector('#vmx-reminder-error').textContent='';
+  });
  }
  async function loadProfiles(){
   const {data,error}=await db.from('profiles').select('id,full_name,role,active').eq('active',true).order('full_name');
@@ -138,7 +170,21 @@
   modal.querySelector('#vmx-reminder-context').textContent=(activeContext.entityLabel||({client:'Client',offer:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină',general:'Calendar VALMEX'}[t]||'CRM'))+' · '+(activeContext.recordLabel||activeContext.entityId||'Înregistrare nouă');
   fillTemplates(t);
   const presetDue=activeContext.dueAt?new Date(activeContext.dueAt):null;
-  modal.__vmxReminderDateTimeGetter=initReminderDateTime(presetDue&&!Number.isNaN(presetDue.getTime())?localInputValue(presetDue):defaultDue());
+  const usableBaseDue=presetDue&&!Number.isNaN(presetDue.getTime())&&presetDue>new Date()?presetDue:null;
+  const presets=modal.querySelector('#vmx-reminder-presets');
+  modal.__vmxReminderBaseDue=t==='task'?usableBaseDue:null;
+  presets.hidden=!modal.__vmxReminderBaseDue;
+  let defaultOffset=usableBaseDue&&usableBaseDue.getTime()-3600000>new Date().getTime()?60:0;
+  let initialAlarm=usableBaseDue?new Date(usableBaseDue.getTime()-defaultOffset*60000):null;
+  if(initialAlarm&&initialAlarm<=new Date()){defaultOffset=0;initialAlarm=new Date(usableBaseDue);}
+  modal.__vmxReminderDateTimeGetter=initReminderDateTime(initialAlarm?localInputValue(initialAlarm):defaultDue());
+  presets.querySelectorAll('[data-minutes-before]').forEach(button=>{
+   const active=Number(button.dataset.minutesBefore||0)===defaultOffset;
+   button.style.borderColor=active?'#e30613':'#dce2e9';
+   button.style.background=active?'#fff1f2':'#fff';
+   button.style.color=active?'#b42330':'#475467';
+   button.setAttribute('aria-pressed',String(active));
+  });
   if(activeContext.templateKey){
    const template=modal.querySelector('#vmx-reminder-template');
    if(Array.from(template.options).some(option=>option.value===activeContext.templateKey)){
@@ -185,6 +231,7 @@
    const {error}=await db.from('crm_reminders').insert(row);if(error)throw error;
    w.dispatchEvent(new CustomEvent('valmex:reminders-updated',{detail:{entityType:t,entityId:ctx.entityId||null}}));
    await loadExisting();errorBox.style.color='#16803c';errorBox.textContent='Reamintirea a fost salvată.';
+   modal.__vmxReminderBaseDue=null;modal.querySelector('#vmx-reminder-presets').hidden=true;
    modal.__vmxReminderDateTimeGetter=initReminderDateTime(defaultDue());
   }catch(err){errorBox.style.color='#b42318';errorBox.textContent=err.message||String(err)}
   finally{busy=false;saveBtn.disabled=false;saveBtn.textContent='Salvează reamintirea'}
