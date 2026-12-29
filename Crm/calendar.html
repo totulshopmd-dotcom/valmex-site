@@ -27,6 +27,7 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;col
  const reminder=params.get("crm_reminder");
  if(reminder)target.searchParams.set("crm_reminder",reminder);
  target.searchParams.set("calendar_route","direct-20261229");
+ target.searchParams.set("ui_version","20261229-calendar-direct1");
  location.replace(target.href);
 })();
 </script>
