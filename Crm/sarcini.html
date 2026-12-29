@@ -368,7 +368,7 @@ const URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",KEY="sb_publishable_xbF3ggF
 const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getItem(SK))location.replace("index.html");
 const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
+let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
 let activeView="list",calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
 let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
