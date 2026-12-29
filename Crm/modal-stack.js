@@ -164,7 +164,7 @@
   if(file==='oferte.html')target.searchParams.set('ui_version','20261206-offer-unaccept-1');
   if(file==='oferte.html'||file==='fisa-proiect.html')target.searchParams.set('document_center','20261213-flow17');
   if(file==='calculator-live.html')target.searchParams.set('ui_version','20261223-offer-handoff1');
-  if(file==='sarcini.html')target.searchParams.set('ui_version','20261229-task-planner2');
+  if(file==='sarcini.html')target.searchParams.set('ui_version','20261229-task-planner3');
   if(file==='calendar.html')target.searchParams.set('ui_version','20261229-calendar-direct1');
   entry.frame.onload=()=>{loading.hidden=false;decorateFrame(entry);loading.hidden=true};
   entry.frame.src=target.href;closeButton.focus({preventScroll:true});
