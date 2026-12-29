@@ -23,7 +23,7 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;col
  target.searchParams.set("view","calendar");
  target.searchParams.set("full","1");
  const date=params.get("date");
- if(date&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date))target.searchParams.set("date",date);
+ if(date&&/^\d{4}-\d{2}-\d{2}$/.test(date))target.searchParams.set("date",date);
  const reminder=params.get("crm_reminder");
  if(reminder)target.searchParams.set("crm_reminder",reminder);
  target.searchParams.set("calendar_route","direct-20261229");
