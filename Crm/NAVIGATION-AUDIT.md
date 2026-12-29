@@ -663,3 +663,14 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Verificate relațiile: `task_comments.task_id` are ON DELETE CASCADE; bucketul `valmex-task-comments` este privat, cu limită 10 MB și tipuri JPEG/PNG/WebP/PDF. Politicile Storage sunt prezente.
 - Scripturile inline din `sarcini.html` și `modal-stack.js` trec verificarea de sintaxă; verificările statice pentru toate traseele de calendar au trecut. Nu s-au creat/șters date în Supabase. Testarea efectivă în browser și verificarea interacțiunilor pe telefon rămân necesare înainte de a declara modulul complet validat.
 - Commit-uri finale de remediere: Dashboard `dd3fa409`, modal stack `668e125a`, calendar redirect `77929856`, layout și acțiuni Sarcini `a964db78`.
+
+
+## Remediere modul Sarcini și calendar — 29.12.2026
+- În `Crm/components/operational-ui.css`, regula globală pentru butoane impune o lățime minimă de 132 px. Calendarul folosește butoane pentru fiecare zi; această regulă afecta grila de 7 coloane și putea forța elementele să depășească zona vizibilă, în timp ce containerul calendarului ascunde overflow-ul orizontal.
+- În `Crm/sarcini.html` au fost adăugate suprascrieri CSS limitate la calendar: celulele zilelor au lățime minimă zero și ocupă coloana, iar controalele, acțiunile din evenimente și butoanele de creare nu mai moștenesc lățimea minimă globală.
+- Eliminată interceptarea click-urilor în faza capture de la nivelul documentului. Aceasta concura cu handler-ele locale deja existente și oprea propagarea evenimentelor; acțiunile rămân gestionate de handler-ele directe sau delegate pe containere.
+- Eliminat atributul `data-view` de pe comutatoarele Calendar/Listă, pentru a separa aceste controale de acțiunile „Detalii” ale sarcinilor.
+- Grila calendarului este randată imediat cu zilele lunii înainte de terminarea încărcării datelor din Supabase. Datele reale înlocuiesc apoi starea inițială la finalizarea inițializării.
+- Verificări statice după publicare: fără ID-uri HTML duplicate, fără referințe `$()` către elemente inexistente, JavaScript inline compilat fără erori; handler-ele de creare/salvare și delegarea pe calendar sunt prezente.
+- Commit: `ae6fdb05b9337bfba11ef77589633fd861e1b188`.
+- **Limită de validare:** nu a fost efectuat test interactiv în browser cu sesiune CRM reală. Nu se declară încă verificată salvarea efectivă în Supabase, fluxul complet de reamintiri sau afișarea pe dispozitive reale.
