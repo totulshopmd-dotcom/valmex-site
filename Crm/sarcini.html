@@ -787,7 +787,16 @@ async function openTaskReminder(){
  if(!window.VALMEX_REMINDERS){msg("Modulul de reamintiri nu este disponibil.");return}
  try{
   window.VALMEX_REMINDERS.init({db,userId:user.id});
-  await window.VALMEX_REMINDERS.open({entityType:"task",sourceType:"task",entityId:task.id,clientId:task.client_id,projectId:task.project_id,assignedTo:task.assigned_to||user.id,entityLabel:"Sarcină",recordLabel:task.title,dueAt:task.due_at||null});
+  const projectId=$("project").value||task.project_id||null;
+  const project=projects.find(item=>item.id===projectId);
+  const dueValue=$("due").value;
+  const dueAt=dueValue?new Date(dueValue).toISOString():(task.due_at||null);
+  await window.VALMEX_REMINDERS.open({
+   entityType:"task",sourceType:"task",entityId:task.id,
+   clientId:project?.client_id||task.client_id||null,projectId:projectId,
+   assignedTo:$("assigned").value||task.assigned_to||user.id,
+   entityLabel:"Sarcină",recordLabel:$("title").value.trim()||task.title,dueAt:dueAt
+  });
  }catch(error){msg("Alarma nu a putut fi deschisă: "+(error.message||String(error)))}
 }
 function close(){ $("overlay").classList.remove("show")}
