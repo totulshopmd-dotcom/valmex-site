@@ -252,7 +252,7 @@
  }
  async function showOpenedReminder(reminderId){
   if(!reminderId||!db||!userId)return;
-  const {data:r,error}=await db.from('crm_reminders').select('id,title,message,due_at,status,reminder_kind,entity_type,entity_id,source_type,target_url,project_id,quotation_id,client_id,lead_event_id').eq('id',reminderId).maybeSingle();
+  const {data:r,error}=await db.from('crm_reminders').select('id,title,message,due_at,status,reminder_kind,entity_type,entity_id,source_type,target_url,project_id,quotation_id,client_id,lead_event_id,notification_sent,notified_at,completed_at').eq('id',reminderId).maybeSingle();
   if(error||!r)return;
   // A previously delivered deep link must not reopen a reminder for an archived CRM record.
   if(r.client_id){
@@ -269,7 +269,7 @@
   }
   if(r.entity_type==='task'&&r.entity_id){
    const {data:task,error:taskError}=await db.from('tasks').select('id,status,project_id,client_id').eq('id',r.entity_id).maybeSingle();
-   if(taskError||!task||['finalizata','anulata'].includes(String(task.status||'')))return;
+   if(taskError||!task||String(task.status||'')==='anulata')return;
    if(task.project_id){
     const {data:taskProject,error:taskProjectError}=await db.from('projects').select('id,deleted_at,client_id').eq('id',task.project_id).maybeSingle();
     if(taskProjectError||!taskProject||taskProject.deleted_at)return;
@@ -318,11 +318,48 @@
    d.body.appendChild(panel);
   }
   const due=r.due_at?new Date(r.due_at).toLocaleString('ro-RO'):'';
-  panel.innerHTML='<button type="button" class="modal-close" aria-label="Închide reamintirea" title="Închide" id="vmx-opened-reminder-close" style="position:absolute;right:10px;top:10px;width:36px;height:36px;cursor:pointer;font-size:21px">×</button><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#e30613;text-transform:uppercase">'+esc(reminderKindLabel(r))+'</div><div style="font-weight:800;font-size:16px;margin:4px 0 6px">'+esc(r.title||'Reamintire VALMEX')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.message||'')+'</div><div style="font-size:12px;color:#667085;margin-top:8px">'+esc(due)+(r.status==='completed'?' · Efectuată':r.status==='cancelled'?' · Anulată':' · În așteptare')+'</div>';
-  panel.querySelector('#vmx-opened-reminder-close').addEventListener('click',()=>{
-   panel.remove();
-   try{const u=new URL(location.href);u.searchParams.delete('crm_reminder');history.replaceState({},'',u.pathname+u.search+u.hash)}catch{}
-  });
+  const renderPanel=()=>{
+   const completed=r.status==='completed',cancelled=r.status==='cancelled';
+   const state=completed?'Efectuată':cancelled?'Anulată':r.notification_sent?'Notificare trimisă':'În așteptare';
+   const stateColor=completed?'#16804b':cancelled?'#778292':r.notification_sent?'#16804b':'#98630a';
+   const actions=!completed&&!cancelled
+    ?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" id="vmx-opened-reminder-complete" style="min-height:36px;padding:7px 12px;border:1px solid #b9dfc7;border-radius:8px;background:#effaf3;color:#176b3e;font-size:11px;font-weight:800">✓ Efectuată</button><button type="button" id="vmx-opened-reminder-cancel" style="min-height:36px;padding:7px 12px;border:1px solid #e2e6eb;border-radius:8px;background:#fff;color:#667085;font-size:11px;font-weight:800">Anulează</button></div>'
+    :'';
+   panel.innerHTML='<button type="button" class="modal-close" aria-label="Închide reamintirea" title="Închide" id="vmx-opened-reminder-close" style="position:absolute;right:10px;top:10px;width:36px;height:36px;cursor:pointer;font-size:21px">×</button><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#e30613;text-transform:uppercase">'+esc(reminderKindLabel(r))+'</div><div style="font-weight:800;font-size:16px;margin:4px 0 6px;padding-right:20px">'+esc(r.title||'Reamintire VALMEX')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.message||'')+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:12px;color:#667085;margin-top:9px"><span>'+esc(due)+'</span><b style="color:'+stateColor+'">· '+esc(state)+'</b></div><div id="vmx-opened-reminder-error" role="status" style="min-height:0;margin-top:5px;color:#b42318;font-size:11px"></div>'+actions;
+   panel.querySelector('#vmx-opened-reminder-close').addEventListener('click',()=>{
+    panel.remove();
+    try{const u=new URL(location.href);u.searchParams.delete('crm_reminder');history.replaceState({},'',u.pathname+u.search+u.hash)}catch{}
+   });
+   const completeButton=panel.querySelector('#vmx-opened-reminder-complete');
+   const cancelButton=panel.querySelector('#vmx-opened-reminder-cancel');
+   const updateStatus=async status=>{
+    const buttons=[completeButton,cancelButton].filter(Boolean);
+    buttons.forEach(button=>button.disabled=true);
+    const errorBox=panel.querySelector('#vmx-opened-reminder-error');
+    errorBox.textContent='';
+    const now=new Date().toISOString();
+    const payload=status==='completed'
+     ?{status:'completed',completed_at:now,updated_at:now,claimed_at:null}
+     :{status:'cancelled',completed_at:null,updated_at:now,claimed_at:null};
+    const {error:updateError}=await db.from('crm_reminders').update(payload).eq('id',r.id);
+    if(updateError){
+     errorBox.textContent='Actualizarea nu a reușit: '+updateError.message;
+     buttons.forEach(button=>button.disabled=false);
+     return;
+    }
+    r.status=status;
+    if(status==='completed')r.completed_at=now;
+    w.dispatchEvent(new CustomEvent('valmex:reminders-updated',{detail:{id:r.id,status:status}}));
+    renderPanel();
+   };
+   completeButton?.addEventListener('click',()=>updateStatus('completed').catch(error=>{
+    const box=panel.querySelector('#vmx-opened-reminder-error');if(box)box.textContent=error.message||String(error);
+   }));
+   cancelButton?.addEventListener('click',()=>updateStatus('cancelled').catch(error=>{
+    const box=panel.querySelector('#vmx-opened-reminder-error');if(box)box.textContent=error.message||String(error);
+   }));
+  };
+  renderPanel();
  }
  function init(options){
   db=options?.db||w.VALMEX_DB||w.supabaseDb||null;userId=options?.userId||null;
