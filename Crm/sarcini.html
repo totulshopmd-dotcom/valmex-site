@@ -104,6 +104,21 @@ const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
 let activeView="calendar",calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
+let calendarUiReady=false,calendarUiLastError="";
+function calendarUiDiagnostic(error,source){
+ const detail=error?.message||String(error||"Eroare necunoscută");
+ calendarUiLastError=detail;
+ console.error("VALMEX Calendar ["+source+"]:",error);
+ const feedback=$("feedback"),hint=$("calendarAgendaHint");
+ if(feedback)feedback.textContent="Calendar: "+detail;
+ if(hint)hint.textContent="Calendarul a întâmpinat o eroare. Apasă Actualizează pentru reîncărcare.";
+}
+window.addEventListener("error",event=>{
+ if(event?.filename&&/sarcini\.html|reminders\.js/.test(event.filename))calendarUiDiagnostic(event.error||event.message,"JavaScript");
+});
+window.addEventListener("unhandledrejection",event=>{
+ calendarUiDiagnostic(event.reason,"Operație asincronă");
+});
 let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
 const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
 function msg(s){$("feedback").textContent=s}
@@ -165,6 +180,7 @@ async function loadCalendarContext(){
  }catch(error){calendarInterventionError=error.message||String(error);interventions=[];console.warn("Intervențiile nu au putut fi încărcate în calendar:",error);}
 }
 async function init(){
+ calendarUiLastError="";
  calendarOffers=[];
  $("feedback").textContent="Se încarcă registrul sarcinilor…";
  $("rows").innerHTML='<tr><td colspan="7" class="empty">Se încarcă sarcinile…</td></tr>';
@@ -532,7 +548,7 @@ function setView(view){
 }
 function setCalendarMode(mode){
  calendarMode=["month","week","day","agenda"].includes(mode)?mode:"month";
- renderCalendar(filteredTasks(),visibleReminders());
+ try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Schimbare vizualizare")}
 }
 $("viewList").onclick=event=>{event.preventDefault();setView("list");};
 $("viewCalendar").onclick=event=>{event.preventDefault();setView("calendar");};
@@ -540,20 +556,20 @@ $("calendarMonth").addEventListener("click",()=>setCalendarMode("month"));
 $("calendarWeek").addEventListener("click",()=>setCalendarMode("week"));
 $("calendarDay").addEventListener("click",()=>setCalendarMode("day"));
 $("calendarAgendaMode").addEventListener("click",()=>setCalendarMode("agenda"));
-$("calendarToday").addEventListener("click",()=>{selectedCalendarDate=new Date();renderCalendar(filteredTasks(),visibleReminders())});
+$("calendarToday").addEventListener("click",()=>{selectedCalendarDate=new Date();try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Astăzi")}});
 $("calendarPrev").addEventListener("click",()=>{
  if(calendarMode==="month")selectedCalendarDate=shiftCalendarMonth(-1);
  else if(calendarMode==="week")selectedCalendarDate=addCalendarDays(selectedCalendarDate,-7);
  else if(calendarMode==="day")selectedCalendarDate=addCalendarDays(selectedCalendarDate,-1);
  else selectedCalendarDate=addCalendarDays(selectedCalendarDate,-31);
- renderCalendar(filteredTasks(),visibleReminders());
+ try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Navigare calendar")}
 });
 $("calendarNext").addEventListener("click",()=>{
  if(calendarMode==="month")selectedCalendarDate=shiftCalendarMonth(1);
  else if(calendarMode==="week")selectedCalendarDate=addCalendarDays(selectedCalendarDate,7);
  else if(calendarMode==="day")selectedCalendarDate=addCalendarDays(selectedCalendarDate,1);
  else selectedCalendarDate=addCalendarDays(selectedCalendarDate,31);
- renderCalendar(filteredTasks(),visibleReminders());
+ try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Navigare calendar")}
 });
 function handleCalendarEventAction(event){
  const taskBtn=event.target.closest("[data-calendar-task]");
@@ -643,7 +659,7 @@ function openCalendarReminderChooser(){
 $("calendarAddTask").addEventListener("click",openCalendarTask);
 $("calendarAddReminder").addEventListener("click",openCalendarReminderChooser);
 $("calendarAgendaAdd").addEventListener("click",openCalendarReminderChooser);
-$("calendarTypeFilter").addEventListener("change",event=>{calendarTypeFilter=event.target.value||"all";renderCalendar(filteredTasks(),visibleReminders());});
+$("calendarTypeFilter").addEventListener("change",event=>{calendarTypeFilter=event.target.value||"all";try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru activități")}});
 $("calendarAssigneeFilter").addEventListener("change",()=>renderCalendar(filteredTasks(),visibleReminders()));
 $("calendarSearch").addEventListener("input",event=>{calendarSearch=event.target.value||"";renderCalendar(filteredTasks(),visibleReminders());});
 function canCommentTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id||task.created_by===user?.id)}
@@ -827,7 +843,8 @@ async function removeTask(id){
   await init();
  }catch(error){msg("Ștergere eșuată: "+(error.message||String(error)));}
 }
-$("add").onclick=()=>openTask();$("addFromList").onclick=()=>openTask();$("taskReminder").onclick=openTaskReminder;$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=init;$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=render;document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
+$("add").onclick=()=>openTask();$("addFromList").onclick=()=>openTask();$("taskReminder").onclick=openTaskReminder;$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=()=>init().catch(error=>calendarUiDiagnostic(error,"Actualizare"));
+$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=()=>{render();if(activeView==="calendar")try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru responsabil")}};document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
 let taskLiveChannel=null,taskLiveTimer=null;
 function scheduleTaskLiveRefresh(){
  if(taskLiveTimer)clearTimeout(taskLiveTimer);
