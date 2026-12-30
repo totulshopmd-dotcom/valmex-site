@@ -338,7 +338,7 @@ function showClientSaveToast(message,type="success"){
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
   ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const statusNames = {nou:"Nou",contactat:"Contactat",in_lucru:"În lucru",finalizat:"Finalizat",pierdut:"Pierdut"};
-const clientActivityTypes={task:"Sarcină generală",client_call:"Apel client",meeting:"Întâlnire",measurement_visit:"Vizită pentru măsurări",offer_preparation:"Pregătire ofertă",offer_presentation:"Prezentare ofertă",contract:"Contract",material_delivery:"Livrare materiale",work_start:"Începere lucrare",work_in_progress:"Lucrări în desfășurare",work_acceptance:"Recepție lucrare",intervention:"Intervenție",warranty_check:"Verificare garanție",other:"Altă activitate"};
+const clientActivityTypes={task:"Sarcină generală",client_call:"Apel client",whatsapp_message:"Mesaj WhatsApp",email:"Email",meeting:"Întâlnire",visit:"Vizită la obiect",note:"Notă internă",client_created:"Client înregistrat",measurement_visit:"Vizită pentru măsurări",offer_preparation:"Pregătire ofertă",offer_presentation:"Prezentare ofertă",contract:"Contract",material_delivery:"Livrare materiale",work_start:"Începere lucrare",work_in_progress:"Lucrări în desfășurare",work_acceptance:"Recepție lucrare",intervention:"Intervenție",warranty_check:"Verificare garanție",other:"Altă activitate"};
 
 function enableDashboardCreateOnly(){
  document.body.classList.add("dashboard-create-only");
@@ -481,9 +481,10 @@ function clientHistoryDayKey(value){
 function clientHistoryStatus(type,status){
  const task={nou:"De făcut",in_lucru:"În lucru",amanata:"Amânată",finalizata:"Finalizată",anulata:"Anulată"};
  const reminder={pending:"Programată",completed:"Efectuată",cancelled:"Anulată"};
+ const activity={nou:"Înregistrată",completed:"Efectuată",finalizata:"Efectuată",in_lucru:"În lucru"};
  if(type==="task")return task[String(status||"")]||String(status||"Sarcină");
  if(type==="reminder")return reminder[String(status||"")]||String(status||"Reamintire");
- return String(status||"Înregistrată");
+ return activity[String(status||"")]||String(status||"Înregistrată");
 }
 function renderClientHistory(){
  const host=$("clientHistoryFeed");if(!host)return;
@@ -518,6 +519,7 @@ async function openClientHistory(clientId){
  $("clientHistoryTaskCount").textContent="…";$("clientHistoryReminderCount").textContent="…";$("clientHistoryActivityCount").textContent="…";
  $("clientHistoryWarning").hidden=true;$("clientHistoryWarning").textContent="";
  $("clientHistorySearch").value="";$("clientHistoryFilter").value="all";
+ $("clientHistoryLogForm").reset();$("clientHistoryLogForm").hidden=true;$("clientHistoryLogFeedback").textContent="";
  $("clientHistoryFeed").innerHTML='<div class="client-history-loading">Se încarcă istoricul clientului…</div>';
  $("clientHistoryOverlay").classList.add("show");$("clientHistoryOverlay").setAttribute("aria-hidden","false");
  const warnings=[];
