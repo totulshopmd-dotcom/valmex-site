@@ -1475,7 +1475,7 @@ async function loadTodayItems(){
  tomorrow.setDate(tomorrow.getDate()+1);limit.setDate(limit.getDate()+7);
  try{
   const [tasks,projects,activeClients]=await Promise.all([
-   dashboardFetchAll(()=>db.from("tasks").select("id,title,status,priority,starts_at,due_at,project_id,client_id,assigned_to").order("starts_at",{ascending:true,nullsFirst:false})),
+   dashboardFetchAll(()=>db.from("tasks").select("id,title,status,priority,starts_at,due_at,project_id,client_id,assigned_to,archived_at").is("archived_at",null).order("starts_at",{ascending:true,nullsFirst:false})),
    dashboardFetchAll(()=>db.from("projects").select("id,client_id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null)),
    dashboardFetchAll(()=>db.from("clients").select("id,first_name,last_name,client_code").is("deleted_at",null))
   ]);
@@ -2015,7 +2015,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   const title=document.getElementById("dashboardCalendarTitle");if(title)title.textContent=now.toLocaleDateString("ro-RO",{month:"long",year:"numeric"});
   try{
    const start=new Date(year,month,1).toISOString(),end=new Date(year,month+1,1).toISOString();
-   const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,starts_at,due_at,status").or("and(starts_at.gte."+start+",starts_at.lt."+end+"),and(due_at.gte."+start+",due_at.lt."+end+")"));
+   const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,starts_at,due_at,status,archived_at").is("archived_at",null).or("and(starts_at.gte."+start+",starts_at.lt."+end+"),and(due_at.gte."+start+",due_at.lt."+end+")"));
    const dayCounts=new Map();tasks.forEach(x=>{const value=x.starts_at||x.due_at;if(!value)return;const day=new Date(value).getDate();dayCounts.set(day,(dayCounts.get(day)||0)+1);});
    const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),todayNum=now.getDate();
    const names=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];
@@ -3565,7 +3565,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   try{
    const start=new Date(year,month,1),end=new Date(year,month+1,1),from=start.toISOString(),to=end.toISOString();
    const results=await Promise.all([
-    W.all(()=>db.from("tasks").select("id,title,status,priority,starts_at,due_at,project_id,client_id,assigned_to").or("and(starts_at.gte."+from+",starts_at.lt."+to+"),and(due_at.gte."+from+",due_at.lt."+to+")").order("starts_at",{ascending:true,nullsFirst:false})),
+    W.all(()=>db.from("tasks").select("id,title,status,priority,starts_at,due_at,project_id,client_id,assigned_to,archived_at").is("archived_at",null).or("and(starts_at.gte."+from+",starts_at.lt."+to+"),and(due_at.gte."+from+",due_at.lt."+to+")").order("starts_at",{ascending:true,nullsFirst:false})),
     W.all(()=>db.from("crm_reminders").select("id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,target_url").eq("status","pending").gte("due_at",from).lt("due_at",to).order("due_at",{ascending:true})).catch(error=>{console.warn("Calendar reminders unavailable:",error);return [];}),
     W.all(()=>db.from("projects").select("id,project_code,title,client_id").is("deleted_at",null)),
     W.all(()=>db.from("clients").select("id,client_code,first_name,last_name").is("deleted_at",null))
