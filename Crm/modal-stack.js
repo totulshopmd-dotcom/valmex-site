@@ -160,7 +160,7 @@
   overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
   const target=new URL(url.href);target.searchParams.set('popup','1');
   // Invalidă URL-ul iframe-ului Clienți pentru a evita reutilizarea unei pagini HTML vechi din cache.
-  if(file==='clienti.html')target.searchParams.set('ui_version','20261230-client-history2');
+  if(file==='clienti.html')target.searchParams.set('ui_version','20261230-client-history3');
   if(file==='oferte.html')target.searchParams.set('ui_version','20261206-offer-unaccept-1');
   if(file==='oferte.html'||file==='fisa-proiect.html')target.searchParams.set('document_center','20261213-flow17');
   if(file==='calculator-live.html')target.searchParams.set('ui_version','20261223-offer-handoff1');
