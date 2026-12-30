@@ -11,8 +11,10 @@
   const $=id=>document.getElementById(id);
   const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const label=(d,o)=>d.toLocaleDateString("ro-RO",o);
-  let cursor=new Date(),selected=new Date(),mode="month",active=true;
-  cursor.setDate(1);
+  const savedDate=window.__valmexSelectedCalendarDate;
+  let selected=/^\d{4}-\d{2}-\d{2}$/.test(savedDate||"")?new Date(savedDate+"T00:00:00"):new Date();
+  if(Number.isNaN(selected.getTime()))selected=new Date();
+  let cursor=new Date(selected.getFullYear(),selected.getMonth(),1),mode="month",active=true;
   function draw(){
    if(!active||window.__valmexCalendarRuntimeReady)return;
    const weekdays=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];
@@ -51,19 +53,20 @@
    const day=event.target.closest("[data-fallback-date]");
    if(!day)return;
    selected=new Date(day.dataset.fallbackDate+"T00:00:00");
+   window.__valmexSelectedCalendarDate=key(selected);
    if(mode==="month")cursor=new Date(selected.getFullYear(),selected.getMonth(),1);
    draw();
   });
-  $("calendarToday")?.addEventListener("click",()=>{selected=new Date();cursor=new Date(selected.getFullYear(),selected.getMonth(),1);draw();});
+  $("calendarToday")?.addEventListener("click",()=>{selected=new Date();cursor=new Date(selected.getFullYear(),selected.getMonth(),1);window.__valmexSelectedCalendarDate=key(selected);draw();});
   $("calendarPrev")?.addEventListener("click",()=>{
    if(mode==="month")cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);
    else selected.setDate(selected.getDate()-(mode==="week"?7:mode==="day"?1:31));
-   draw();
+   window.__valmexSelectedCalendarDate=key(selected);draw();
   });
   $("calendarNext")?.addEventListener("click",()=>{
    if(mode==="month")cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);
    else selected.setDate(selected.getDate()+(mode==="week"?7:mode==="day"?1:31));
-   draw();
+   window.__valmexSelectedCalendarDate=key(selected);draw();
   });
   ["month","week","day","agenda"].forEach(m=>$("calendar"+(m==="agenda"?"AgendaMode":m[0].toUpperCase()+m.slice(1)))?.addEventListener("click",()=>{mode=m;draw();}));
   const feedback=$("feedback");
