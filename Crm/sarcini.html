@@ -581,7 +581,14 @@ function calendarDayCell(date,events,todayKey,selectedKey,outside){
   const drag=e.kind==="task"&&canEditTask(e.task)?' draggable="true" data-calendar-task-drag="'+esc(e.id)+'" title="Trage activitatea în altă zi pentru reprogramare"':"";
   return '<span class="calendar-day-event '+typeClass+'"'+drag+'><span>'+esc(time+label)+'</span></span>';
  }).join("");
- return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(key===todayKey?" is-today":"")+(key===selectedKey?" is-selected":"")+'" data-calendar-date="'+key+'" aria-pressed="'+(key===selectedKey)+'" aria-label="'+esc(calendarText(date,{weekday:"long",day:"numeric",month:"long"}))+", "+items.length+" activități"><span class="calendar-day-top"><b class="calendar-day-number">'+date.getDate()+'</b>'+(items.length?'<small class="calendar-day-count">'+items.length+'</small>':"")+'</span><span class="calendar-day-events">'+preview+(items.length>3?'<span class="calendar-day-more">+'+(items.length-3)+'</span>':"")+'</span>'+(overdue?'<i class="calendar-day-overdue" aria-label="Termen întârziat"></i>':"")+'</button>';
+ return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(key===todayKey?" is-today":"")+(key===selectedKey?" is-selected":"")+
+ '" data-calendar-date="'+key+'" aria-pressed="'+(key===selectedKey)+
+ '" aria-label="'+esc(calendarText(date,{weekday:"long",day:"numeric",month:"long"}))+' · '+items.length+' activități">'+
+ '<span class="calendar-day-top"><b class="calendar-day-number">'+date.getDate()+'</b>'+
+ (items.length?'<small class="calendar-day-count">'+items.length+'</small>':"")+
+ '</span><span class="calendar-day-events">'+preview+
+ (items.length>3?'<span class="calendar-day-more">+'+(items.length-3)+'</span>':"")+
+ '</span>'+(overdue?'<i class="calendar-day-overdue" aria-label="Termen întârziat"></i>':"")+'</button>';
 }
 
 function renderCalendar(taskList,reminderList){
@@ -827,7 +834,7 @@ function taskDateLabel(value){
 }
 function openTaskDetails(task){
  const assigned=profiles.find(p=>p.id===task.assigned_to),creator=profiles.find(p=>p.id===task.created_by),canEdit=canEditTask(task);
- const checklist=Array.isArray(task.checklist)?task.checklist:[];
+ let checklist=Array.isArray(task.checklist)?task.checklist:[];
  const checklistMarkup=checklist.length
   ?'<div class="task-checklist"><div class="task-checklist-title">LISTĂ DE VERIFICARE · '+checklist.filter(x=>x.done).length+'/'+checklist.length+'</div>'+checklist.map((item,index)=>'<label class="task-checklist-item"><input type="checkbox" data-checklist-index="'+index+'" '+(item.done?'checked':'')+(!canEdit?' disabled':'')+'><span>'+esc(item.text||"Pas de verificat")+'</span></label>').join("")+'</div>'
   :'<div class="task-checklist"><div class="task-checklist-title">LISTĂ DE VERIFICARE</div><span class="muted">Nu au fost adăugați pași. Editează sarcina pentru a crea lista.</span></div>';
@@ -846,7 +853,7 @@ function openTaskDetails(task){
   input.disabled=true;
   const {error}=await db.from("tasks").update({checklist:next}).eq("id",task.id);
   if(error){input.checked=!input.checked;input.disabled=false;msg("Pasul checklist-ului nu a putut fi actualizat: "+error.message);return;}
-  task.checklist=next;const taskIndex=tasks.findIndex(x=>x.id===task.id);if(taskIndex>=0)tasks[taskIndex]={...tasks[taskIndex],checklist:next};
+  checklist=next;task.checklist=next;const taskIndex=tasks.findIndex(x=>x.id===task.id);if(taskIndex>=0)tasks[taskIndex]={...tasks[taskIndex],checklist:next};
   const done=next.filter(x=>x.done).length;overlay.querySelector(".task-checklist-title").textContent="LISTĂ DE VERIFICARE · "+done+"/"+next.length;
   input.disabled=false;render();
  }));
