@@ -1056,8 +1056,8 @@ function openCalendarReminderChooser(){
       (links||[]).filter(link=>link.quotation_id===quote.id).forEach(link=>ids.add(link.project_id));
       calendarOfferProjectIds.set(quote.id,[...ids]);
       const clientIds=new Set();
-      if(quote.client_id)clientIds.add(quote.client_id);
-      [...ids].forEach(projectId=>{const project=projects.find(item=>item.id===projectId);if(project?.client_id)clientIds.add(project.client_id);});
+      if(quote.client_id&&activeClientIds.has(quote.client_id))clientIds.add(quote.client_id);
+      [...ids].forEach(projectId=>{const project=projects.find(item=>item.id===projectId);if(activeProjectIds.has(projectId)&&project?.client_id&&activeClientIds.has(project.client_id))clientIds.add(project.client_id);});
       calendarOfferClientIds.set(quote.id,[...clientIds]);
      }
     }
@@ -1096,7 +1096,7 @@ function openCalendarReminderChooser(){
    const offer=calendarOffers.find(x=>x.id===selected);if(!offer)return;
    const client=clients.find(x=>x.id===offer.client_id);
    const linkedProjectIds=calendarOfferProjectIds.get(offer.id)||[];
-   const matchingProjectId=linkedProjectIds.find(projectId=>projects.find(item=>item.id===projectId)?.client_id===selectedReminderClientId)||null;
+   const matchingProjectId=linkedProjectIds.find(projectId=>activeProjectIds.has(projectId)&&projects.find(item=>item.id===projectId)?.client_id===selectedReminderClientId)||null;
    context={entityType:"offer",sourceType:"quotation",entityId:offer.id,quotationId:offer.id,clientId:selectedReminderClientId,projectId:matchingProjectId,entityLabel:"Ofertă",recordLabel:[offer.quotation_code,offer.title,client?[client.first_name,client.last_name].filter(Boolean).join(" "):""].filter(Boolean).join(" · "),templateKey:type};
   }else{
    const project=projects.find(x=>x.id===selected);if(!project)return;
