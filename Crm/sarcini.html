@@ -205,6 +205,8 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <div class="field"><label for="starts">Data și ora începerii</label><input id="starts" type="datetime-local"></div>
 <div class="field"><label for="due">Termen / data limită</label><input id="due" type="datetime-local"></div>
 <div class="field"><label for="duration">Durata estimată (minute)</label><input id="duration" type="number" min="1" max="1440" step="5" placeholder="Ex.: 90"></div>
+<div class="field"><label for="recurrence">Repetare</label><select id="recurrence"><option value="none">Nu se repetă</option><option value="daily">Zilnic</option><option value="weekly">Săptămânal</option><option value="monthly">Lunar</option></select></div>
+<div class="field" id="recurrenceEndField" hidden><label for="recurrenceEnd">Repetă până la</label><input id="recurrenceEnd" type="date"><small class="muted">Maximum 90 de apariții în serie.</small></div>
 <div class="field"><label for="location">Locație</label><input id="location" maxlength="500" placeholder="Adresă șantier / întâlnire"></div>
 <div class="field"><label for="priority">Prioritate</label><select id="priority"><option value="scazuta">Scăzută</option><option value="normala" selected>Normală</option><option value="ridicata">Ridicată</option><option value="urgenta">Urgentă</option></select></div>
 <div class="field"><label for="status">Status</label><select id="status"><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="amanata">Amânată</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select></div>
@@ -433,6 +435,27 @@ function localDateTimeInput(value){
  const date=new Date(value);if(Number.isNaN(date.getTime()))return "";
  const local=new Date(date.getTime()-date.getTimezoneOffset()*60000);
  return local.toISOString().slice(0,16);
+}
+function shiftRecurrenceDateTime(value,frequency,index){
+ if(!value||!index)return value||null;
+ const date=new Date(value);if(Number.isNaN(date.getTime()))throw new Error("Data activității nu este validă.");
+ if(frequency==="daily")date.setDate(date.getDate()+index);
+ else if(frequency==="weekly")date.setDate(date.getDate()+7*index);
+ else if(frequency==="monthly"){
+  const day=date.getDate(),hours=date.getHours(),minutes=date.getMinutes(),seconds=date.getSeconds(),millis=date.getMilliseconds();
+  date.setDate(1);date.setMonth(date.getMonth()+index);
+  const last=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+  date.setDate(Math.min(day,last));date.setHours(hours,minutes,seconds,millis);
+ }
+ return date.toISOString();
+}
+function recurrenceLabel(rule){
+ return ({daily:"Zilnic",weekly:"Săptămânal",monthly:"Lunar"})[rule?.frequency]||"Nu se repetă";
+}
+function syncRecurrenceFields(){
+ const frequency=$("recurrence").value,field=$("recurrenceEndField");
+ field.hidden=frequency==="none";
+ $("recurrenceEnd").required=frequency!=="none";
 }
 function dateKey(value){
  const date=value instanceof Date?value:new Date(value);
@@ -863,7 +886,7 @@ function openTaskDetails(task){
  const duration=task.duration_minutes?task.duration_minutes+" minute":"Nespecificată";
  const canViewAudit=profile?.role==="administrator";
  const overlay=document.createElement("div");overlay.className="overlay show task-detail-overlay";
- overlay.innerHTML='<section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · FIȘĂ ACTIVITATE</div><h2 class="task-detail-title" id="taskDetailTitle">'+esc(task.title)+'</h2></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-detail-grid"><div class="task-detail-field"><small>Tip activitate</small><b>'+esc(activityTypes[task.activity_type]||activityTypes.task)+'</b></div><div class="task-detail-field"><small>Proiect / client</small><b>'+esc(taskProjectLabel(task))+'</b></div><div class="task-detail-field"><small>Responsabil</small><b>'+esc(assigned?.full_name||"Neatribuit")+'</b></div><div class="task-detail-field"><small>Început programat</small><b>'+esc(taskDateLabel(task.starts_at))+'</b></div><div class="task-detail-field"><small>Termen</small><b>'+esc(taskDateLabel(task.due_at))+'</b></div><div class="task-detail-field"><small>Durată estimată</small><b>'+esc(duration)+'</b></div><div class="task-detail-field"><small>Locație</small><b>'+esc(task.location||"Nespecificată")+'</b></div><div class="task-detail-field"><small>Prioritate</small><b>'+esc(prior[task.priority]||task.priority)+'</b></div><div class="task-detail-field"><small>Status</small><b>'+esc(names[task.status]||task.status)+'</b></div><div class="task-detail-field"><small>Creată de</small><b>'+esc(creator?.full_name||"Utilizator CRM")+'</b></div></div><div class="task-detail-kicker" style="margin:0 0 7px">Descriere</div><div class="task-detail-description">'+(task.description?esc(task.description):'<span class="muted">Nu a fost adăugată o descriere.</span>')+'</div>'+checklistMarkup+'<div class="task-detail-actions"><button type="button" class="btn" data-detail-comments>Comentarii ('+(taskCommentCounts.get(task.id)||0)+')</button>'+(canViewAudit?'<button type="button" class="btn" data-detail-history>Istoric modificări</button>':'')+(canEdit?'<button type="button" class="btn primary" data-detail-edit>Editează activitatea</button>':'')+'</div>'+(canViewAudit?'<div class="task-history-panel" data-task-history hidden><div class="task-detail-kicker">ISTORIC · AUDIT CRM</div><div class="task-history-content" aria-live="polite"><div class="task-comment-empty">Apasă „Istoric modificări” pentru a încărca istoricul.</div></div></div>':'')+'</section>';
+ overlay.innerHTML='<section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · FIȘĂ ACTIVITATE</div><h2 class="task-detail-title" id="taskDetailTitle">'+esc(task.title)+'</h2></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-detail-grid"><div class="task-detail-field"><small>Tip activitate</small><b>'+esc(activityTypes[task.activity_type]||activityTypes.task)+'</b></div><div class="task-detail-field"><small>Proiect / client</small><b>'+esc(taskProjectLabel(task))+'</b></div><div class="task-detail-field"><small>Responsabil</small><b>'+esc(assigned?.full_name||"Neatribuit")+'</b></div><div class="task-detail-field"><small>Început programat</small><b>'+esc(taskDateLabel(task.starts_at))+'</b></div><div class="task-detail-field"><small>Termen</small><b>'+esc(taskDateLabel(task.due_at))+'</b></div><div class="task-detail-field"><small>Durată estimată</small><b>'+esc(duration)+'</b></div><div class="task-detail-field"><small>Repetare</small><b>'+esc(recurrenceLabel(task.recurrence_rule))+(task.recurrence_rule?.until?' · până la '+esc(task.recurrence_rule.until):'')+'</b></div><div class="task-detail-field"><small>Locație</small><b>'+esc(task.location||"Nespecificată")+'</b></div><div class="task-detail-field"><small>Prioritate</small><b>'+esc(prior[task.priority]||task.priority)+'</b></div><div class="task-detail-field"><small>Status</small><b>'+esc(names[task.status]||task.status)+'</b></div><div class="task-detail-field"><small>Creată de</small><b>'+esc(creator?.full_name||"Utilizator CRM")+'</b></div></div><div class="task-detail-kicker" style="margin:0 0 7px">Descriere</div><div class="task-detail-description">'+(task.description?esc(task.description):'<span class="muted">Nu a fost adăugată o descriere.</span>')+'</div>'+checklistMarkup+'<div class="task-detail-actions"><button type="button" class="btn" data-detail-comments>Comentarii ('+(taskCommentCounts.get(task.id)||0)+')</button>'+(canViewAudit?'<button type="button" class="btn" data-detail-history>Istoric modificări</button>':'')+(canEdit?'<button type="button" class="btn primary" data-detail-edit>Editează activitatea</button>':'')+'</div>'+(canViewAudit?'<div class="task-history-panel" data-task-history hidden><div class="task-detail-kicker">ISTORIC · AUDIT CRM</div><div class="task-history-content" aria-live="polite"><div class="task-comment-empty">Apasă „Istoric modificări” pentru a încărca istoricul.</div></div></div>':'')+'</section>';
  document.body.appendChild(overlay);
  const close=()=>overlay.remove();
  overlay.querySelector(".modal-close").addEventListener("click",close);
@@ -1026,6 +1049,8 @@ function openTask(t=null){
  $("priority").value=t?.priority||"normala";$("status").value=t?.status||"nou";
  $("checklist").value=(Array.isArray(t?.checklist)?t.checklist:[]).map(item=>item.text||"").join("\n");
  $("assigned").disabled=!canManageTasks;$("project").disabled=!canManageTasks;$("client").disabled=!canManageTasks;
+ $("recurrence").value=t?.recurrence_rule?.frequency||"none";$("recurrenceEnd").value=t?.recurrence_rule?.until||"";
+ $("recurrence").disabled=!!t;$("recurrenceEnd").disabled=!!t;syncRecurrenceFields();
  $("activityType").disabled=false;$("starts").disabled=false;$("due").disabled=false;$("duration").disabled=false;$("location").disabled=false;$("checklist").disabled=false;
  $("taskReminder").hidden=!t;
  $("overlay").classList.add("show");
@@ -1110,13 +1135,43 @@ async function saveTask(e){
  try{
   $("save").disabled=true;
   if(id){
+   payload.recurrence_series_id=t.recurrence_series_id||null;
+   payload.recurrence_index=Number(t.recurrence_index||0);
+   payload.recurrence_rule=t.recurrence_rule||{};
    const {error}=await db.from("tasks").update(payload).eq("id",id);
    if(error)throw error;
   }else{
    if(!canManageTasks)throw Error("Contul nu are permisiune de creare a sarcinilor.");
    payload.created_by=user.id;
-   const {error}=await db.from("tasks").insert(payload);
-   if(error)throw error;
+   const frequency=$("recurrence").value||"none";
+   if(frequency==="none"){
+    payload.recurrence_series_id=null;payload.recurrence_index=0;payload.recurrence_rule={};
+    const {error}=await db.from("tasks").insert(payload);
+    if(error)throw error;
+   }else{
+    const endValue=$("recurrenceEnd").value,baseValue=startsValue||dueValue;
+    if(!baseValue)throw Error("Pentru o activitate repetitivă, stabilește data și ora începerii sau termenul.");
+    if(!endValue)throw Error("Alege data până la care se repetă activitatea.");
+    const endDate=new Date(endValue+"T23:59:59"),baseDate=new Date(baseValue);
+    if(Number.isNaN(endDate.getTime())||endDate<=baseDate)throw Error("Data finală a recurenței trebuie să fie ulterioară primei apariții.");
+    const rule={frequency,until:endValue},seriesId=crypto.randomUUID(),occurrences=[];
+    for(let index=0;index<90;index++){
+     const startAt=shiftRecurrenceDateTime(startsValue,frequency,index);
+     const dueAt=shiftRecurrenceDateTime(dueValue,frequency,index);
+     const eventDate=new Date(startAt||dueAt);
+     if(Number.isNaN(eventDate.getTime())||eventDate>endDate)break;
+     occurrences.push({...payload,starts_at:startAt,due_at:dueAt,recurrence_series_id:seriesId,recurrence_index:index,recurrence_rule:rule});
+    }
+    if(!occurrences.length)throw Error("Intervalul selectat nu conține nicio apariție.");
+    if(occurrences.length===90){
+     const nextStart=shiftRecurrenceDateTime(startsValue,frequency,90),nextDue=shiftRecurrenceDateTime(dueValue,frequency,90);
+     const nextDate=new Date(nextStart||nextDue);
+     if(!Number.isNaN(nextDate.getTime())&&nextDate<=endDate)throw Error("Seria depășește limita de 90 de apariții. Alege o dată finală mai apropiată.");
+    }
+    const {error}=await db.from("tasks").insert(occurrences);
+    if(error)throw error;
+    msg("Au fost create "+occurrences.length+" apariții ale activității.");
+   }
   }
   close();msg("Activitatea a fost salvată.");
   await init();
@@ -1148,6 +1203,7 @@ async function removeTask(id){
  }catch(error){msg("Ștergere eșuată: "+(error.message||String(error)));}
 }
 $("add").onclick=()=>openTask();$("addFromList").onclick=()=>openTask();$("taskReminder").onclick=openTaskReminder;$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=()=>init().catch(error=>calendarUiDiagnostic(error,"Actualizare"));
+$("recurrence").addEventListener("change",syncRecurrenceFields);
 $("search").oninput=render;$("filter").onchange=render;$("activityTypeFilter").onchange=render;$("project").addEventListener("change",()=>{const project=projects.find(item=>item.id===$("project").value);if(project?.client_id)$("client").value=project.client_id;});$("scope").onchange=()=>{render();if(activeView==="calendar")try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru responsabil")}};document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
 let taskLiveChannel=null,taskLiveTimer=null;
 function scheduleTaskLiveRefresh(){
