@@ -325,6 +325,40 @@ body{min-height:0}
  .settings-drawer{animation:none}
 }
 </style>
+
+<style id="VALMEX_SOCIAL_INBOX_V1">
+.conversation-list{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:auto;background:#fff}
+.conversation-item{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px 13px;border:0;border-bottom:1px solid #f0f2f5;background:#fff;text-align:left;cursor:pointer;transition:background .15s}
+.conversation-item:hover{background:#fafbfc}
+.conversation-item.active{background:#fff4f5;box-shadow:inset 3px 0 0 var(--red)}
+.conversation-avatar{display:grid;place-items:center;flex:none;width:35px;height:35px;border-radius:11px;background:#edf5ff;color:#3d6eaa;font-size:11px;font-weight:850}
+.conversation-main{flex:1;min-width:0}
+.conversation-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.conversation-name{overflow:hidden;color:#303b4b;font-size:10px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+.conversation-time{flex:none;color:#9ba4af;font-size:8px}
+.conversation-preview{display:block;overflow:hidden;margin-top:5px;color:#87919f;font-size:9px;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+.conversation-meta{display:flex;align-items:center;gap:6px;margin-top:7px}
+.conversation-channel{padding:3px 6px;border-radius:5px;background:#f1f4f7;color:#677386;font-size:7px;font-weight:850;text-transform:uppercase}
+.conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#e30613;color:#fff;font-size:8px;font-weight:850}
+.conversation-none{padding:23px 14px;color:#929ba7;font-size:9px;text-align:center}
+#threadContent.has-messages{align-items:stretch;justify-content:flex-start;overflow:auto;padding:16px 18px;text-align:left}
+.message-day{align-self:center;margin:0 0 14px;padding:5px 9px;border:1px solid #e9edf1;border-radius:20px;background:#fff;color:#8993a0;font-size:8px}
+.message-line{display:flex;width:100%;margin:4px 0}
+.message-line.inbound{justify-content:flex-start}
+.message-line.outbound{justify-content:flex-end}
+.message-bubble{max-width:min(78%,520px);padding:9px 11px;border:1px solid #e7ebf0;border-radius:12px 12px 12px 4px;background:#fff;color:#384354;font-size:10px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.message-line.outbound .message-bubble{border-color:#f2d6d9;border-radius:12px 12px 4px 12px;background:#fff2f3}
+.message-time{display:block;margin-top:5px;color:#9aa3ae;font-size:7px;text-align:right}
+.thread-loading{align-self:center;margin:auto;color:#8e98a5;font-size:10px}
+#contactName,#contactPhone,#contactChannel,#contactAssigned{color:#485467}
+.channel-card.wa .channel-state{color:#16835b}
+.inbox-footer .live-dot{background:#16835b;box-shadow:0 0 0 3px #16835b18}
+@media(max-width:680px){
+ .conversation-item{padding:10px 11px}
+ #threadContent.has-messages{padding:12px}
+ .message-bubble{max-width:88%}
+}
+</style>
 </head>
 <body>
 <main class="msg-main">
@@ -378,12 +412,13 @@ body{min-height:0}
    <button type="button" data-channel="messenger">Messenger</button>
    <button type="button" data-channel="viber">Viber</button>
   </div>
-  <div class="inbox-empty">
+  <div class="conversation-list" id="conversationList"><div class="inbox-empty">
    <span class="empty-symbol"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 3z"/><path d="M8 9h8M8 12.5h5"/></svg></span>
    <b>Inbox-ul este pregătit</b>
    <p>Conversațiile vor apărea automat aici după conectarea și verificarea canalelor de mesagerie.</p>
   </div>
-  <div class="inbox-footer"><span><i></i> Așteaptă conectarea API</span><span>Live · în pregătire</span></div>
+  </div>
+  <div class="inbox-footer"><span><i class="live-dot"></i> Inbox Supabase</span><span id="inboxSyncState">Se verifică...</span></div>
  </aside>
 
  <section class="thread-panel">
@@ -391,22 +426,22 @@ body{min-height:0}
    <div class="thread-person"><span class="thread-avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span><b>Nicio conversație selectată</b><small>Detaliile mesajelor vor apărea aici</small></span></div>
    <div class="thread-tools"><button class="icon-btn" type="button" aria-label="Caută în conversație" disabled><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><button class="icon-btn" type="button" aria-label="Mai multe acțiuni" disabled><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
   </header>
-  <div class="thread-empty">
+  <div class="thread-empty" id="threadContent">
    <div class="thread-illustration"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 3z"/><path d="M8 9h8M8 12h5"/></svg></div>
    <h3>Toate conversațiile, într-un singur loc.</h3>
    <p>Selectează o conversație din inbox pentru a vedea istoricul, datele clientului și opțiunile de răspuns. Mesajele vor fi sincronizate direct prin API-urile oficiale ale canalelor.</p>
    <span class="thread-note">WHATSAPP · MESSENGER · VIBER</span>
   </div>
   <div class="composer">
-   <textarea disabled rows="2" placeholder="Composerul de mesaje se activează după conectarea canalelor..."></textarea>
+   <textarea disabled rows="2" placeholder="Mesajele primite se afișează aici. Trimiterea din CRM va fi activată după configurarea tokenului de producție."></textarea>
    <div class="composer-bottom"><div class="composer-tools"><button type="button" aria-label="Atașează fișier" disabled><svg viewBox="0 0 24 24"><path d="m8 12 6.5-6.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8-8"/></svg></button><button type="button" aria-label="Adaugă emoji" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.2 2 4 2 4-2 4-2M9 9h.1M15 9h.1"/></svg></button></div><button class="send-btn" type="button" disabled>Trimite mesaj <span>↗</span></button></div>
   </div>
  </section>
 
  <aside class="contact-panel">
   <div class="contact-head"><h2>Fișa clientului</h2><span>CRM</span></div>
-  <div class="contact-empty"><span class="contact-person-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><b>Client neidentificat</b><p>După selectarea unei conversații, aici vor fi afișate datele de contact și legăturile CRM.</p></div>
-  <div class="contact-section"><h3>Informații client</h3><div class="contact-field"><span>Telefon</span><strong>—</strong></div><div class="contact-field"><span>Localitate</span><strong>—</strong></div><div class="contact-field"><span>Responsabil</span><strong>—</strong></div></div>
+  <div class="contact-empty"><span class="contact-person-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><b id="contactName">Niciun client selectat</b><p id="contactChannel">Selectează o conversație pentru a vedea datele contactului.</p></div>
+  <div class="contact-section"><h3>Informații client</h3><div class="contact-field"><span>Telefon</span><strong id="contactPhone">—</strong></div><div class="contact-field"><span>Localitate</span><strong>—</strong></div><div class="contact-field"><span>Responsabil</span><strong id="contactAssigned">—</strong></div></div>
   <div class="contact-section"><h3>Legături CRM</h3><div class="contact-field"><span>Client existent</span><strong>—</strong></div><div class="contact-field"><span>Oferte</span><strong>—</strong></div><div class="contact-field"><span>Proiecte</span><strong>—</strong></div></div>
  </aside>
 </section>
@@ -463,24 +498,100 @@ body{min-height:0}
  document.addEventListener('keydown',function(event){if(event.key==='Escape'&&!drawer.hidden)closeDrawer();});
  document.querySelectorAll('.filter-btn').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('.filter-btn').forEach(function(x){x.classList.toggle('active',x===button);});});});
  document.querySelectorAll('[data-channel]').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('[data-channel]').forEach(function(x){x.classList.toggle('active',x===button);});});});
- $('conversationSearch').addEventListener('keydown',function(event){if(event.key==='Enter'&&this.value.trim())toast('Căutarea se activează după conectarea inbox-ului.');});
+
  document.querySelectorAll('[data-copy]').forEach(function(button){button.addEventListener('click',async function(){var value=button.getAttribute('data-copy')||'';try{await navigator.clipboard.writeText(value);toast('Lista variabilelor a fost copiată.');}catch(error){toast('Copierea nu este disponibilă în acest browser.');}});});
+ var currentProfile=null, conversations=[], selectedConversation=null, socialChannel='all', inboxFilter='all', inboxChannel='all', realtimeChannel=null;
+ function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+ function dateLabel(value){if(!value)return '';var d=new Date(value);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('ro-MD',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}).format(d);}
+ function channelLabel(value){return value==='whatsapp'?'WhatsApp':value==='instagram'?'Instagram':value==='messenger'?'Messenger':value||'Canal';}
+ function currentList(){var q=($('conversationSearch').value||'').trim().toLowerCase();return conversations.filter(function(c){var text=[c.external_contact_name,c.external_contact_phone,c.external_contact_id,c.last_message_preview].join(' ').toLowerCase();if(q&&!text.includes(q))return false;if(inboxChannel!=='all'&&c.channel!==inboxChannel)return false;if(inboxFilter==='unread'&&Number(c.unread_count||0)<1)return false;if(inboxFilter==='mine'&&c.assigned_to!==currentProfile.id)return false;if(inboxFilter==='waiting'&&c.status!=='pending')return false;return true;});}
+ function renderConversations(){
+  var list=$('conversationList'),items=currentList();
+  if(!items.length){list.innerHTML='<div class="conversation-none">'+(conversations.length?'Nu există conversații pentru filtrul selectat.':'Inbox-ul este pregătit. Mesajele WhatsApp vor apărea aici după ce clientul scrie pe numărul conectat.')+'</div>';return;}
+  list.innerHTML=items.map(function(c){
+   var name=c.external_contact_name||c.external_contact_phone||c.external_contact_id||'Contact WhatsApp';
+   var unread=Number(c.unread_count||0);
+   var initials=name.trim().split(/\s+/).slice(0,2).map(function(x){return x.charAt(0);}).join('').toUpperCase()||'V';
+   return '<button type="button" class="conversation-item'+(selectedConversation===c.id?' active':'')+'" data-conversation-id="'+esc(c.id)+'">'+
+    '<span class="conversation-avatar">'+esc(initials)+'</span><span class="conversation-main"><span class="conversation-top"><span class="conversation-name">'+esc(name)+'</span><span class="conversation-time">'+esc(dateLabel(c.last_message_at))+'</span></span>'+
+    '<span class="conversation-preview">'+esc(c.last_message_preview||'Conversație nouă')+'</span><span class="conversation-meta"><span class="conversation-channel">'+esc(channelLabel(c.channel))+'</span>'+(unread?'<span class="conversation-unread">'+unread+'</span>':'')+'</span></span></button>';
+  }).join('');
+ }
+ function renderContact(c){
+  $('contactName').textContent=c?(c.external_contact_name||c.external_contact_phone||'Contact fără nume'):'Niciun client selectat';
+  $('contactChannel').textContent=c?channelLabel(c.channel)+' · contact extern':'Selectează o conversație pentru a vedea datele contactului.';
+  $('contactPhone').textContent=c?(c.external_contact_phone||c.external_contact_id||'—'):'—';
+  $('contactAssigned').textContent=c?(c.assigned_to===currentProfile.id?'Atribuit mie':(c.assigned_to?'Atribuit altui operator':'Neatribuit')):'—';
+ }
+ async function loadMessages(conversationId){
+  var area=$('threadContent');
+  area.classList.add('has-messages');
+  area.innerHTML='<div class="thread-loading">Se încarcă mesajele...</div>';
+  var result=await window.VALMEX_DB.from('social_messages').select('id,direction,message_type,content,provider_status,occurred_at').eq('conversation_id',conversationId).order('occurred_at',{ascending:true}).limit(300);
+  if(result.error)throw result.error;
+  var rows=result.data||[];
+  if(!rows.length){area.innerHTML='<div class="thread-loading">Nu există încă mesaje în această conversație.</div>';return;}
+  area.innerHTML=rows.map(function(m){
+   var side=m.direction==='outbound'?'outbound':'inbound';
+   return '<div class="message-line '+side+'"><div class="message-bubble">'+esc(m.content||('[Mesaj '+(m.message_type||'necunoscut')+']'))+'<span class="message-time">'+esc(dateLabel(m.occurred_at))+(m.provider_status?' · '+esc(m.provider_status):'')+'</span></div></div>';
+  }).join('');
+  area.scrollTop=area.scrollHeight;
+ }
+ async function selectConversation(id){
+  selectedConversation=id;
+  var c=conversations.find(function(x){return x.id===id;});if(!c)return;
+  renderConversations();renderContact(c);
+  var header=document.querySelector('.thread-person');
+  if(header)header.innerHTML='<span class="thread-avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span><b>'+esc(c.external_contact_name||c.external_contact_phone||'Contact')+'</b><small>'+esc(channelLabel(c.channel))+' · '+esc(c.external_contact_id)+'</small></span>';
+  await loadMessages(id);
+  if(Number(c.unread_count||0)>0){
+   var update=await window.VALMEX_DB.from('social_conversations').update({unread_count:0}).eq('id',id);
+   if(!update.error){c.unread_count=0;renderConversations();}
+  }
+ }
+ async function loadConversations(){
+  var result=await window.VALMEX_DB.from('social_conversations').select('id,channel,external_account_id,external_contact_id,external_contact_name,external_contact_phone,status,assigned_to,last_message_at,last_message_preview,unread_count,created_at').order('last_message_at',{ascending:false,nullsFirst:false}).limit(200);
+  if(result.error)throw result.error;
+  conversations=result.data||[];
+  $('inboxSyncState').textContent=conversations.length+' conversații';
+  renderConversations();
+  var channelCard=document.querySelector('.channel-card.wa .channel-state');
+  if(channelCard)channelCard.textContent='Webhook verificat';
+  var channelCardCaption=document.querySelector('.channel-card.wa .channel-info small');
+  if(channelCardCaption)channelCardCaption.textContent='WhatsApp Cloud API · recepționare pregătită';
+  if(selectedConversation&&!conversations.some(function(c){return c.id===selectedConversation;})){selectedConversation=null;$('threadContent').classList.remove('has-messages');$('threadContent').innerHTML='<div class="thread-illustration"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 3z"/><path d="M8 9h8M8 12h5"/></svg></div><h3>Selectează o conversație</h3><p>Alege un contact din inbox pentru a vedea mesajele.</p>';}
+  else if(selectedConversation){var c=conversations.find(function(x){return x.id===selectedConversation;});renderContact(c);}
+  var metric=document.querySelector('.metric.unread .metric-value');if(metric)metric.textContent=String(conversations.reduce(function(n,c){return n+Number(c.unread_count||0);},0));
+  var active=document.querySelectorAll('.metric:not(.unread) .metric-value');if(active[0])active[0].textContent=String(conversations.filter(function(c){return c.status!=='closed';}).length);
+ }
+ function bindInbox(){
+  $('conversationSearch').addEventListener('input',renderConversations);
+  $('conversationList').addEventListener('click',function(event){var button=event.target.closest('[data-conversation-id]');if(button)selectConversation(button.getAttribute('data-conversation-id')).catch(function(e){console.error(e);toast('Nu am putut încărca mesajele.');});});
+  document.querySelectorAll('.filter-btn').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('.filter-btn').forEach(function(x){x.classList.toggle('active',x===button);});inboxFilter=button.dataset.filter||'all';renderConversations();});});
+  document.querySelectorAll('[data-channel]').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('[data-channel]').forEach(function(x){x.classList.toggle('active',x===button);});inboxChannel=button.dataset.channel||'all';renderConversations();});});
+ }
  async function init(){
   try{
    if(!window.VALMEX_DB||!window.VALMEX_AUTH||!window.VALMEX_PERMISSIONS)throw new Error('Serviciile CRM nu sunt disponibile.');
    var context=await window.VALMEX_AUTH.requireSession();if(!context)return;
-   var profile=context.profile;
-   if(!window.VALMEX_PERMISSIONS.canSeeModule('messages',profile)){location.replace('dashboard.html');return;}
-   var fullName=profile.full_name||'Utilizator VALMEX';
+   currentProfile=context.profile;
+   if(!window.VALMEX_PERMISSIONS.canSeeModule('messages',currentProfile)){location.replace('dashboard.html');return;}
+   var fullName=currentProfile.full_name||'Utilizator VALMEX';
    $('identityName').textContent=fullName;
-   $('identityRole').textContent=profile.role||'Cont CRM';
+   $('identityRole').textContent=currentProfile.role||'Cont CRM';
    $('identityAvatar').textContent=fullName.trim().split(/\s+/).slice(0,2).map(function(part){return part.charAt(0);}).join('').toUpperCase()||'V';
-   var isAdmin=window.VALMEX_PERMISSIONS.isAdmin(profile);
-   $('openConnections').hidden=!isAdmin;
+   $('openConnections').hidden=!window.VALMEX_PERMISSIONS.isAdmin(currentProfile);
+   bindInbox();
+   await loadConversations();
+   realtimeChannel=window.VALMEX_DB.channel('valmex-social-inbox')
+    .on('postgres_changes',{event:'*',schema:'public',table:'social_conversations'},function(){loadConversations().catch(console.error);})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'social_messages'},function(payload){if(selectedConversation&&payload.new&&payload.new.conversation_id===selectedConversation)loadMessages(selectedConversation).catch(console.error);})
+    .subscribe();
    document.body.classList.add('page-ready');
   }catch(error){
    console.error('VALMEX Mesaje initialization failed:',error);
    document.body.classList.add('page-ready');
+   $('inboxSyncState').textContent='Eroare sincronizare';
    toast(error&&error.message?error.message:'Pagina nu a putut fi inițializată.');
   }
  }
