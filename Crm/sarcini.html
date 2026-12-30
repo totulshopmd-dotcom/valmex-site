@@ -950,7 +950,7 @@ function openCalendarReminderChooser(){
  overlay.innerHTML='<section class="calendar-create-dialog" role="dialog" aria-modal="true" aria-labelledby="calendarCreateTitle">'+
   '<div class="calendar-create-head"><div><small>VALMEX CRM · PLANIFICARE</small><h2 id="calendarCreateTitle">Programează o activitate</h2><p>'+esc(calendarText(selectedCalendarDate,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</p></div><button type="button" class="calendar-create-close" aria-label="Închide">×</button></div>'+
   '<label>Tip de activitate<select id="calendarReminderType">'+
-   '<option value="client_call">Apel către client</option><option value="client_visit">Vizită la obiect</option><option value="client_measurement">Măsurare la obiect</option><option value="project_site">Verificare la obiect</option><option value="project_deadline">Termen de proiect</option><option value="offer_followup">Urmărire ofertă</option>'+
+   '<option value="general">Reamintire generală</option><option value="client_call">Apel către client</option><option value="client_visit">Vizită la obiect</option><option value="client_measurement">Măsurare la obiect</option><option value="project_site">Verificare la obiect</option><option value="project_deadline">Termen de proiect</option><option value="offer_followup">Urmărire ofertă</option>'+
   '</select></label><label id="calendarReminderRecordLabel">Asociază cu<select id="calendarReminderRecord"></select></label>'+
   '<div class="calendar-create-note">Activitatea va fi legată de un client, proiect sau ofertă existentă și salvată ca reamintire CRM. Data zilei selectate este precompletată.</div>'+
   '<div class="calendar-create-actions"><button type="button" class="calendar-create-cancel">Anulează</button><button type="button" class="calendar-create-continue">Continuă</button></div></section>';
@@ -962,6 +962,9 @@ function openCalendarReminderChooser(){
  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
  async function fillRecords(){
   const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
+  const recordLabel=overlay.querySelector("#calendarReminderRecordLabel");
+  if(type==="general"){recordLabel.hidden=true;recordSelect.innerHTML="";return;}
+  recordLabel.hidden=false;
   if(isClient)recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
   else if(isOffer){
    recordSelect.innerHTML='<option value="">Se încarcă ofertele…</option>';
@@ -977,9 +980,12 @@ function openCalendarReminderChooser(){
  fillRecords().catch(error=>{recordSelect.innerHTML='<option value="">Nu s-au putut încărca înregistrările</option>';msg("Nu s-au putut încărca înregistrările calendarului: "+(error.message||error));});
  overlay.querySelector(".calendar-create-continue").addEventListener("click",async()=>{
   const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
-  const selected=recordSelect.value;if(!selected){recordSelect.focus();return;}
+  const selected=recordSelect.value;
+  if(type!=="general"&&!selected){recordSelect.focus();return;}
   let context;
-  if(isClient){
+  if(type==="general"){
+   context={entityType:"general",sourceType:"general",entityLabel:"Calendar VALMEX",recordLabel:"Reamintire generală",templateKey:"general_followup"};
+  }else if(isClient){
    const client=clients.find(x=>x.id===selected);if(!client)return;
    context={entityType:"client",sourceType:"client",entityId:client.id,clientId:client.id,entityLabel:"Client",recordLabel:[client.first_name,client.last_name].filter(Boolean).join(" ")||client.client_code,templateKey:type};
   }else if(isOffer){
