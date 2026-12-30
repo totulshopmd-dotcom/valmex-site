@@ -503,7 +503,7 @@ async function init(){
     if(canManageTasks){
      enableDashboardCreateOnly();openTask();
      const requestedDate=params.get("date"),requestedProject=params.get("project_id"),requestedClient=params.get("client_id");
-     if(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate))$("starts").value=requestedDate+"T09:00";
+     if(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)){$("starts").value=requestedDate+"T09:00";selectedCalendarDate=parseDateKey(requestedDate);window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);}
      if(requestedProject&&activeProjectIds.has(requestedProject)){
       $("project").value=requestedProject;
       const linkedProject=projects.find(item=>item.id===requestedProject);
