@@ -3,7 +3,41 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f6f8">
 <link rel="stylesheet" href="components/operational-ui.css?v=20261229-task-planner1">
-<title>VALMEX CRM – Sarcini</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>VALMEX CRM – Sarcini</title><script>
+(function(){
+ const grid=document.getElementById("calendarGrid");if(!grid)return;
+ let cursor=new Date(),selected=new Date(),mode="month";
+ const $=id=>document.getElementById(id);
+ const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const label=(d,o)=>d.toLocaleDateString("ro-RO",o);
+ function draw(){
+  const weekdays=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];let dates=[];
+  if(mode==="month"){const first=new Date(cursor.getFullYear(),cursor.getMonth(),1);first.setDate(first.getDate()-(first.getDay()+6)%7);dates=Array.from({length:42},(_,i)=>{const d=new Date(first);d.setDate(first.getDate()+i);return d;});}
+  else if(mode==="week"){const first=new Date(selected);first.setDate(first.getDate()-(first.getDay()+6)%7);dates=Array.from({length:7},(_,i)=>{const d=new Date(first);d.setDate(first.getDate()+i);return d;});}
+  else if(mode==="day")dates=[new Date(selected)];
+  else dates=Array.from({length:31},(_,i)=>{const d=new Date(selected);d.setDate(selected.getDate()+i);return d;});
+  const today=key(new Date()),chosen=key(selected);
+  $("calendarPeriod").textContent=mode==="month"?label(cursor,{month:"long",year:"numeric"}):mode==="week"?label(dates[0],{day:"numeric",month:"long"})+" – "+label(dates[6],{day:"numeric",month:"long",year:"numeric"}):mode==="day"?label(selected,{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"Agendă · "+label(selected,{day:"numeric",month:"long"});
+  $("calendarSubperiod").textContent="Sarcini · reamintiri · intervenții · etape de proiect";
+  grid.className="calendar-grid"+(mode==="week"?" is-week":"")+(mode==="day"?" is-day":"")+(mode==="agenda"?" is-agenda":"");
+  if(mode==="agenda")grid.innerHTML='<div class="calendar-agenda-empty"><strong>Calendarul se încarcă.</strong><span>Activitățile vor apărea după conectarea la CRM.</span></div>';
+  else grid.innerHTML+(mode==="day"?"":weekdays.map(d=>'<div class="calendar-weekday">'+d+'</div>').join(""))+dates.map(d=>{const k=key(d),outside=mode==="month"&&d.getMonth()!==cursor.getMonth();return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(k===today?" is-today":"")+(k===chosen?" is-selected":"")+'" data-fallback-date="'+k+'"><span class="calendar-day-top"><b class="calendar-day-number">'+d.getDate()+'</b></span></button>';}).join("");
+  $("calendarAgendaDate").textContent=label(selected,{weekday:"long",day:"numeric",month:"long"});
+  $("calendarAgendaHint").textContent="Calendarul se conectează la datele CRM.";
+  $("calendarAgendaCount").textContent="0";
+  $("calendarAgendaList").innerHTML='<div class="calendar-agenda-empty"><strong>Nu sunt activități încărcate.</strong><span>Verifică conexiunea CRM dacă acest mesaj persistă.</span></div>';
+  ["month","week","day","agenda"].forEach(m=>{const el=$("calendar"+(m==="agenda"?"AgendaMode":m[0].toUpperCase()+m.slice(1)));if(el){el.classList.toggle("active",mode===m);el.setAttribute("aria-pressed",String(mode===m));}});
+ }
+ grid.addEventListener("click",e=>{if(window.__valmexCalendarRuntimeReady)return;const day=e.target.closest("[data-fallback-date]");if(day){selected=new Date(day.dataset.fallbackDate+"T00:00:00");draw();}});
+ $("calendarToday").addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;cursor=new Date();selected=new Date();draw();});
+ $("calendarPrev").addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;if(mode==="month")cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);else selected.setDate(selected.getDate()+(mode==="week"?-7:mode==="day"?-1:-31));draw();});
+ $("calendarNext").addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;if(mode==="month")cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);else selected.setDate(selected.getDate()+(mode==="week"?7:mode==="day"?1:31));draw();});
+ ["month","week","day","agenda"].forEach(m=>$( "calendar"+(m==="agenda"?"AgendaMode":m[0].toUpperCase()+m.slice(1))).addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;mode=m;draw();}));
+ ["calendarAddTask","add"].forEach(id=>$(id)?.addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;const overlay=$("overlay");if(!overlay)return;$("form")?.reset();$("taskId").value="";$("formTitle").textContent="Sarcină nouă";const due=$("due");if(due){const d=new Date(selected);d.setHours(9,0,0,0);due.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}overlay.classList.add("show");$("title")?.focus();}));
+ draw();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--red:#e30613;--ink:#182230;--muted:#778292;--line:#e6eaf0;--bg:#f4f6f8;--green:#16824b;--amber:#b97808;--blue:#2863b8;--purple:#7442b8;--teal:#0d8276;--shadow:0 8px 26px rgba(18,30,46,.055)}
 *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.4 Inter,Arial,sans-serif;overflow-x:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}
@@ -299,6 +333,7 @@ async function init(){
   setView(activeView);
   await loadTaskCommentCounts();
   render();
+  window.__valmexCalendarRuntimeReady=true;
   $("feedback").textContent=tasks.length
    ?("Au fost încărcate "+tasks.length+" sarcini.")
    :(canViewAllTasks?"Nu există încă sarcini în registrul CRM.":"Nu ai sarcini atribuite sau create. Verifică filtrul de vizibilitate.");
