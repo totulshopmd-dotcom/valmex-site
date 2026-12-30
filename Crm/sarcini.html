@@ -215,6 +215,7 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <div class="field"><label for="duration">Durata estimată (minute)</label><input id="duration" type="number" min="1" max="1440" step="5" placeholder="Ex.: 90"></div>
 <div class="field"><label for="recurrence">Repetare</label><select id="recurrence"><option value="none">Nu se repetă</option><option value="daily">Zilnic</option><option value="weekly">Săptămânal</option><option value="monthly">Lunar</option></select></div>
 <div class="field" id="recurrenceEndField" hidden><label for="recurrenceEnd">Repetă până la</label><input id="recurrenceEnd" type="date"><small class="muted">Maximum 30 de apariții în serie.</small></div>
+<div class="field full" id="seriesScopeField" hidden><label for="seriesScope">Aplică modificările recurente</label><select id="seriesScope"><option value="single">Doar această apariție</option><option value="future">Această apariție și toate cele viitoare</option></select><small class="muted">Frecvența și data finală a seriei rămân neschimbate.</small></div>
 <div class="field"><label for="location">Locație</label><input id="location" maxlength="500" placeholder="Adresă șantier / întâlnire"></div>
 <div class="field"><label for="priority">Prioritate</label><select id="priority"><option value="scazuta">Scăzută</option><option value="normala" selected>Normală</option><option value="ridicata">Ridicată</option><option value="urgenta">Urgentă</option></select></div>
 <div class="field"><label for="status">Status</label><select id="status"><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="amanata">Amânată</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select></div>
@@ -1113,6 +1114,8 @@ function openTask(t=null){
  $("participantSearch").disabled=!canManageTasks;
  $("recurrence").value=t?.recurrence_rule?.frequency||"none";$("recurrenceEnd").value=t?.recurrence_rule?.until||"";
  $("recurrence").disabled=!!t;$("recurrenceEnd").disabled=!!t;syncRecurrenceFields();
+ $("seriesScope").value="single";
+ $("seriesScopeField").hidden=!t?.recurrence_series_id||!canManageTasks||!!t?.archived_at;
  $("activityType").disabled=false;$("starts").disabled=false;$("due").disabled=false;$("duration").disabled=false;$("location").disabled=false;$("checklist").disabled=false;
  $("taskReminder").hidden=!t;
  $("overlay").classList.add("show");
@@ -1200,14 +1203,32 @@ async function saveTask(e){
   payload.participant_ids=selectedTaskParticipantIds().filter(id=>id!==payload.assigned_to);
   if(payload.participant_ids.length>10){msg("Poți selecta maximum 10 participanți.");return;}
  }
+ let successMessage="Activitatea a fost salvată.";
  try{
   $("save").disabled=true;
   if(id){
-   payload.recurrence_series_id=t.recurrence_series_id||null;
-   payload.recurrence_index=Number(t.recurrence_index||0);
-   payload.recurrence_rule=t.recurrence_rule||{};
-   const {error}=await db.from("tasks").update(payload).eq("id",id);
-   if(error)throw error;
+   if(t.recurrence_series_id&&canManageTasks&&$("seriesScope").value==="future"){
+    if(Boolean(t.starts_at)!==Boolean(payload.starts_at)||Boolean(t.due_at)!==Boolean(payload.due_at)){
+     throw Error("Pentru modificarea seriei păstrează aceleași câmpuri de programare: început și termen. Pentru această apariție le poți modifica separat.");
+    }
+    const shiftMinutes=(nextValue,oldValue)=>nextValue&&oldValue
+      ?Math.round((new Date(nextValue).getTime()-new Date(oldValue).getTime())/60000):0;
+    const {data:updatedCount,error}=await db.rpc("valmex_update_task_series",{
+      p_series_id:t.recurrence_series_id,
+      p_from_index:Number(t.recurrence_index||0),
+      p_payload:payload,
+      p_starts_shift_minutes:shiftMinutes(payload.starts_at,t.starts_at),
+      p_due_shift_minutes:shiftMinutes(payload.due_at,t.due_at)
+    });
+    if(error)throw error;
+    successMessage="Au fost actualizate "+Number(updatedCount||0)+" apariții din serie.";
+   }else{
+    payload.recurrence_series_id=t.recurrence_series_id||null;
+    payload.recurrence_index=Number(t.recurrence_index||0);
+    payload.recurrence_rule=t.recurrence_rule||{};
+    const {error}=await db.from("tasks").update(payload).eq("id",id);
+    if(error)throw error;
+   }
   }else{
    if(!canManageTasks)throw Error("Contul nu are permisiune de creare a sarcinilor.");
    payload.created_by=user.id;
@@ -1241,7 +1262,7 @@ async function saveTask(e){
     msg("Au fost create "+occurrences.length+" apariții ale activității.");
    }
   }
-  close();msg("Activitatea a fost salvată.");
+  close();msg(successMessage);
   await init();
  }catch(err){msg("Salvare eșuată: "+(err.message||String(err)));}
  finally{$("save").disabled=false;}
