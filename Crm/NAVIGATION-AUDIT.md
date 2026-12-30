@@ -682,3 +682,12 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - În modul de rezervă, butonul Sarcină deschide formularul cu data selectată; acțiunile de reamintire afișează un mesaj clar dacă serviciul CRM nu este disponibil. Salvarea unei sarcini depinde în continuare de inițializarea CRM/Supabase.
 - Scripturile inline au fost compilate static după modificări; nu s-a efectuat test browser cu sesiune autentificată. Cauza exactă a opririi scriptului principal trebuie confirmată din browser/console dacă calendarul de rezervă apare, dar acțiunile CRM nu se inițializează.
 - Commit-uri: `6594db7e581fa399a6c58b0016877fed7ffc8c97`, `bfc2ea27e7e16ac4d0582861b3c886123940996a`, `333f41963ebc3004a85b2d55e240c64c6063cd4b`.
+
+
+## Unificare navigare Sarcini / Calendar — 30.12.2026
+- Verificarea `Crm/calendar.html` confirmă că fișierul nu implementează un calendar separat: este doar o pagină de redirecționare către `sarcini.html?view=calendar&full=1`.
+- Registry-ul avea două module distincte (`tasks` și `calendar`) deși ambele deschideau aceeași interfață. Acest lucru afișa două intrări redundante în sidebar și putea crea confuzie privind existența a două module.
+- Registry-ul are acum o singură intrare „Sarcini și Calendar”, către `sarcini.html`; intrarea duplicată `calendar` a fost eliminată. `calendar.html` rămâne ca rută veche compatibilă și redirecționează către calendarul din Sarcini.
+- Eliminată maparea de permisiuni separată pentru `calendar`; modulul unificat folosește permisiunea existentă `tasks.manage` / `tasks.view_all` prin id-ul `tasks`.
+- Actualizate denumirile din modal stack pentru a afișa același titlu la ambele rute legacy.
+- Verificare statică: registry-ul conține doar un modul relevant (`tasks`), iar calendar.html rămâne redirect către sarcini.html. Browser test încă neefectuat.
