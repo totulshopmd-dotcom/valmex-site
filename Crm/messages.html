@@ -340,7 +340,7 @@ body{min-height:0}
 .conversation-meta{display:flex;align-items:center;gap:6px;margin-top:7px}
 .conversation-channel{padding:3px 6px;border-radius:5px;background:#f1f4f7;color:#677386;font-size:7px;font-weight:850;text-transform:uppercase}
 .conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#e30613;color:#fff;font-size:8px;font-weight:850}
-.conversation-none{padding:23px 14px;color:#929ba7;font-size:9px;text-align:center}
+.conversation-none{margin:auto;padding:23px 14px;max-width:235px;color:#929ba7;font-size:9px;line-height:1.65;text-align:center}
 #threadContent.has-messages{align-items:stretch;justify-content:flex-start;overflow:auto;padding:16px 18px;text-align:left}
 .message-day{align-self:center;margin:0 0 14px;padding:5px 9px;border:1px solid #e9edf1;border-radius:20px;background:#fff;color:#8993a0;font-size:8px}
 .message-line{display:flex;width:100%;margin:4px 0}
@@ -433,7 +433,7 @@ body{min-height:0}
    <span class="thread-note">WHATSAPP · MESSENGER · VIBER</span>
   </div>
   <div class="composer">
-   <textarea disabled rows="2" placeholder="Mesajele primite se afișează aici. Trimiterea din CRM va fi activată după configurarea tokenului de producție."></textarea>
+   <textarea disabled rows="2" placeholder="Mesajele primite vor apărea aici după abonarea numărului la evenimentul messages. Trimiterea din CRM urmează separat."></textarea>
    <div class="composer-bottom"><div class="composer-tools"><button type="button" aria-label="Atașează fișier" disabled><svg viewBox="0 0 24 24"><path d="m8 12 6.5-6.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8-8"/></svg></button><button type="button" aria-label="Adaugă emoji" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.2 2 4 2 4-2 4-2M9 9h.1M15 9h.1"/></svg></button></div><button class="send-btn" type="button" disabled>Trimite mesaj <span>↗</span></button></div>
   </div>
  </section>
@@ -558,7 +558,7 @@ body{min-height:0}
   var channelCard=document.querySelector('.channel-card.wa .channel-state');
   if(channelCard)channelCard.textContent='Webhook verificat';
   var channelCardCaption=document.querySelector('.channel-card.wa .channel-info small');
-  if(channelCardCaption)channelCardCaption.textContent='WhatsApp Cloud API · recepționare pregătită';
+  if(channelCardCaption)channelCardCaption.textContent='WhatsApp Cloud API · webhook verificat';
   if(selectedConversation&&!conversations.some(function(c){return c.id===selectedConversation;})){selectedConversation=null;$('threadContent').classList.remove('has-messages');$('threadContent').innerHTML='<div class="thread-illustration"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 3z"/><path d="M8 9h8M8 12h5"/></svg></div><h3>Selectează o conversație</h3><p>Alege un contact din inbox pentru a vedea mesajele.</p>';}
   else if(selectedConversation){var c=conversations.find(function(x){return x.id===selectedConversation;});renderContact(c);}
   var metric=document.querySelector('.metric.unread .metric-value');if(metric)metric.textContent=String(conversations.reduce(function(n,c){return n+Number(c.unread_count||0);},0));
@@ -585,7 +585,7 @@ body{min-height:0}
    await loadConversations();
    realtimeChannel=window.VALMEX_DB.channel('valmex-social-inbox')
     .on('postgres_changes',{event:'*',schema:'public',table:'social_conversations'},function(){loadConversations().catch(console.error);})
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'social_messages'},function(payload){if(selectedConversation&&payload.new&&payload.new.conversation_id===selectedConversation)loadMessages(selectedConversation).catch(console.error);})
+    .on('postgres_changes',{event:'*',schema:'public',table:'social_messages'},function(payload){if(selectedConversation&&payload.new&&payload.new.conversation_id===selectedConversation)loadMessages(selectedConversation).catch(console.error);})
     .subscribe();
    document.body.classList.add('page-ready');
   }catch(error){
