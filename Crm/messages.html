@@ -386,7 +386,7 @@ body{min-height:0}
 </section>
 
 <section class="channel-strip" aria-label="Starea canalelor">
- <article class="channel-card meta"><div class="channel-info"><span class="channel-logo"><svg viewBox="0 0 24 24"><path d="M4 18.5 5.2 15a7.5 7.5 0 1 1 3.1 3.1L4 19z"/><path d="M8 10h8M8 13h5"/></svg></span><span><b>Messenger</b><small>Facebook Page · Meta Platform</small></span></div><span class="channel-state">Neconfigurat</span></article>
+ <article class="channel-card meta"><div class="channel-info"><span class="channel-logo"><svg viewBox="0 0 24 24"><path d="M4 18.5 5.2 15a7.5 7.5 0 1 1 3.1 3.1L4 19z"/><path d="M8 10h8M8 13h5"/></svg></span><span><b>Messenger</b><small>Facebook Page · Meta Platform</small></span></div><span class="channel-state">Parser CRM activ</span></article>
  <article class="channel-card wa"><div class="channel-info"><span class="channel-logo"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.4 2.7 2 4.4 4.8 5.2l1.1-1.2 2 .8-.2 1.8c-.1.7-.8 1.1-1.5 1-4.8-.8-7.6-3.6-8.4-8.3-.1-.7.3-1.4 1-1.5l1.8-.2.8 2z"/></svg></span><span><b>WhatsApp Business</b><small>WhatsApp Cloud API</small></span></div><span class="channel-state">Neconfigurat</span></article>
  <article class="channel-card viber"><div class="channel-info"><span class="channel-logo"><svg viewBox="0 0 24 24"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2h7A3.5 3.5 0 0 1 19 5.5v8a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4.1A3.5 3.5 0 0 1 5 13.5z"/><path d="M9 7.5c.4 2 1.6 3.3 3.5 4M13.5 6.5a4 4 0 0 1 3 3"/></svg></span><span><b>Viber</b><small>Viber Bot API</small></span></div><span class="channel-state">Neconfigurat</span></article>
 </section>
@@ -477,7 +477,7 @@ body{min-height:0}
     <div class="integration-card-body"><p>Necesită un bot comercial activ, tokenul de autentificare și un webhook public cu certificat HTTPS valid.</p><div class="credential-title"><span>Secrete / identificatori necesari</span><button class="copy-vars" type="button" data-copy="VIBER_AUTH_TOKEN">Copiază lista</button></div><div class="credential-list"><code>VIBER_AUTH_TOKEN</code></div><div class="provider-foot"><small>Utilizatorii trebuie să fie abonați la bot pentru mesaje directe.</small><a href="https://developers.viber.com/docs/" target="_blank" rel="noopener">Documentație Viber ↗</a></div></div>
    </article>
 
-   <div class="drawer-note"><b>Unde vor fi adăugate cheile?</b><p>În proiectul Supabase, în zona Edge Function Secrets. După publicarea funcțiilor webhook și API, CRM va putea verifica starea fiecărui canal și va permite testarea conexiunii. În această etapă, endpoint-urile și salvarea mesajelor nu sunt încă publicate.</p></div>
+   <div class="drawer-note"><b>Unde vor fi adăugate cheile?</b><p>În proiectul Supabase, în zona Edge Function Secrets. Webhook-ul Meta este publicat și procesează acum evenimente WhatsApp și Messenger. Pentru Messenger mai trebuie configurată aplicația Meta: abonarea paginii VALMEX la webhook-ul <code>messages</code> și confirmarea permisiunilor și tokenului Page Access. Trimiterea mesajelor din CRM nu este încă activă.</p></div>
   </div>
  </aside>
 </div>
