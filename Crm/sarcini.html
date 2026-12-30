@@ -21,7 +21,7 @@
   $("calendarSubperiod").textContent="Sarcini · reamintiri · intervenții · etape de proiect";
   grid.className="calendar-grid"+(mode==="week"?" is-week":"")+(mode==="day"?" is-day":"")+(mode==="agenda"?" is-agenda":"");
   if(mode==="agenda")grid.innerHTML='<div class="calendar-agenda-empty"><strong>Calendarul se încarcă.</strong><span>Activitățile vor apărea după conectarea la CRM.</span></div>';
-  else grid.innerHTML+(mode==="day"?"":weekdays.map(d=>'<div class="calendar-weekday">'+d+'</div>').join(""))+dates.map(d=>{const k=key(d),outside=mode==="month"&&d.getMonth()!==cursor.getMonth();return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(k===today?" is-today":"")+(k===chosen?" is-selected":"")+'" data-fallback-date="'+k+'"><span class="calendar-day-top"><b class="calendar-day-number">'+d.getDate()+'</b></span></button>';}).join("");
+  else grid.innerHTML=(mode==="day"?"":weekdays.map(d=>'<div class="calendar-weekday">'+d+'</div>').join(""))+dates.map(d=>{const k=key(d),outside=mode==="month"&&d.getMonth()!==cursor.getMonth();return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(k===today?" is-today":"")+(k===chosen?" is-selected":"")+'" data-fallback-date="'+k+'"><span class="calendar-day-top"><b class="calendar-day-number">'+d.getDate()+'</b></span></button>';}).join("");
   $("calendarAgendaDate").textContent=label(selected,{weekday:"long",day:"numeric",month:"long"});
   $("calendarAgendaHint").textContent="Calendarul se conectează la datele CRM.";
   $("calendarAgendaCount").textContent="0";
