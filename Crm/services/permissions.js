@@ -13,7 +13,6 @@
     chat:'chat.access',
     phone:'phone.access',
     tasks:['tasks.manage','tasks.view_all'],
-    calendar:['tasks.manage','tasks.view_all'],
     timesheet:'projects.view',
     documents:{all:['documents.view','clients.view','projects.view']},
     contracts:'documents.manage',
