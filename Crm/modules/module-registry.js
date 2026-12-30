@@ -14,6 +14,7 @@
     // COMUNICARE
     { id:'chat', title:'Chat VALMEX', href:'chat.html', group:'Comunicare', desc:'Conversații și solicitări de pe website.' },
     { id:'phone', title:'Telefonie', href:'phone/index.html', group:'Comunicare', desc:'Apeluri, contacte și istoric telefonic.' },
+    { id:'messages', title:'Mesaje', href:'messages.html', group:'Comunicare', desc:'Inbox comun pentru WhatsApp, Messenger și Viber.' },
 
     // OPERAȚIUNI
     { id:'projects', title:'Proiecte', href:'proiecte.html', group:'Operațiuni', desc:'Lucrări, responsabilități și dosare.' },
@@ -70,6 +71,7 @@
     'project-file': '<path d="M6 2.8h8l4.5 4.5v13.9H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 2.8v4.8h4.5M8 12h8M8 15.7h8M8 19.2h5"/>',
     'quotations': '<path d="M6 2.8h8l4.5 4.5v13.9H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 2.8v4.8h4.5M8 12h6M8 16l2.2 2.2L15.5 13"/>',
     phone: '<path d="M7 3.5h3l1.5 4-2 1.5a14 14 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 5 5.7 2 2 0 0 1 7 3.5Z"/>',
+    messages: '<path d="M4 5.5h13a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-5 3v-3H7a3 3 0 0 1-3-3Z"/><path d="M8 10h8M8 13h5"/>',
     chat: '<path d="M20.5 11.5a7.8 7.8 0 0 1-8 7.5 8.8 8.8 0 0 1-3.4-.7L4 20l1.2-4.1a7.2 7.2 0 0 1-1-3.9A7.8 7.8 0 0 1 12.5 4a7.8 7.8 0 0 1 8 7.5Z"/><path d="M8.5 11.5h8M8.5 14.5h5"/>',
     forms: '<rect x="5" y="4.2" width="14" height="17" rx="2"/><path d="M9 4.2V3.4A1.4 1.4 0 0 1 10.4 2h3.2A1.4 1.4 0 0 1 15 3.4v.8M8.5 10h7M8.5 13.7h7M8.5 17.4h4.5"/>',
     tasks: '<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.8h6v.7M7.8 11.5l2.2 2.2 4.8-5M7.8 17.5h8.4"/>',
