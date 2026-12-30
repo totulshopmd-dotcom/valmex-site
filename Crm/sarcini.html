@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f6f8">
-<link rel="stylesheet" href="components/operational-ui.css?v=20261229-task-planner1">
+<link rel="stylesheet" href="components/operational-ui.css?v=20261230-calendar-planner2">
 <title>VALMEX CRM – Sarcini</title><script>
 (function(){
  const grid=document.getElementById("calendarGrid");if(!grid)return;
@@ -148,6 +148,11 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
  #calendarPanel .calendar-controls button{min-height:32px!important;padding:5px 7px!important}
  #calendarPanel .calendar-create-button{flex:1 1 42%!important;min-height:34px!important;padding:6px!important}
 }
+@media(min-width:1101px){.filterbar{grid-template-columns:minmax(220px,1.45fr) minmax(145px,.75fr) minmax(150px,.85fr) minmax(155px,.9fr) auto}}
+@media(max-width:1100px){.filterbar{grid-template-columns:repeat(2,minmax(0,1fr))}.filterbar .search-control{grid-column:1/-1}.filterbar .refresh-button{width:100%}}
+@media(max-width:560px){.filterbar{grid-template-columns:1fr}.filterbar .search-control{grid-column:auto}}
+.calendar-day-event[draggable="true"]{cursor:grab}.calendar-day-event[draggable="true"]:active{cursor:grabbing}.calendar-day.is-drop-target{border-color:#e30613;background:#fff0f1;box-shadow:inset 0 0 0 2px #e3061320}
+.task-checklist{display:grid;gap:8px;margin:12px 0 16px;padding:12px;border:1px solid #e6eaf0;border-radius:11px;background:#fafbfc}.task-checklist-title{font-size:11px;font-weight:850;color:#475467}.task-checklist-item{display:flex;align-items:flex-start;gap:9px;color:#344054;font-size:12px}.task-checklist-item input{margin:2px 0 0;accent-color:#e30613}.task-checklist-item input:checked+span{text-decoration:line-through;color:#8993a0}
 </style></head>
 <body>
 <main class="wrap">
@@ -162,7 +167,8 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 </section>
 <section class="filterbar" aria-label="Filtre sarcini">
 <label class="control-wrap search-control"><input type="search" id="search" placeholder="Caută sarcină, proiect, client sau responsabil…" aria-label="Caută sarcină, proiect, client sau responsabil"></label>
-<label class="control-wrap"><select id="filter" aria-label="Filtrează după status"><option value="">Toate statusurile</option><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="finalizata">Finalizate</option><option value="anulata">Anulate</option></select></label>
+<label class="control-wrap"><select id="filter" aria-label="Filtrează după status"><option value="">Toate statusurile</option><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="amanata">Amânate</option><option value="finalizata">Finalizate</option><option value="anulata">Anulate</option></select></label>
+<label class="control-wrap"><select id="activityTypeFilter" aria-label="Filtrează după tipul activității"><option value="">Toate tipurile</option><option value="task">Sarcină generală</option><option value="client_call">Apel client</option><option value="meeting">Întâlnire</option><option value="measurement_visit">Vizită / măsurări</option><option value="offer_preparation">Pregătire ofertă</option><option value="offer_presentation">Prezentare ofertă</option><option value="contract">Contract</option><option value="material_delivery">Livrare</option><option value="work_start">Începere lucrare</option><option value="work_in_progress">Lucrare</option><option value="work_acceptance">Recepție</option><option value="intervention">Intervenție</option><option value="warranty_check">Verificare garanție</option><option value="other">Altele</option></select></label>
 <label class="control-wrap"><select id="scope" aria-label="Alege sarcinile vizibile"><option value="mine">Sarcinile mele</option><option value="visible">Toate vizibile</option></select></label>
 <button class="btn refresh-button" id="reload" type="button" aria-label="Actualizează datele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></svg> Actualizează</button>
 </section>
@@ -181,11 +187,22 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="modalhead"><h2 id="formTitle">Sarcină nouă</h2><button class="btn" id="close" type="button">Închide</button></div><form id="form"><input type="hidden" id="taskId"><div class="grid">
 <div class="field full"><label for="title">Titlu sarcină *</label><input id="title" maxlength="250" required placeholder="Ex.: Verificare măsurători acoperiș"></div>
 <div class="field full"><label for="desc">Descriere</label><textarea id="desc" rows="3" placeholder="Detalii, materiale, informații necesare…"></textarea></div>
-<div class="field full"><label for="project">Proiect asociat</label><select id="project"><option value="">Sarcină fără proiect</option></select></div>
+<div class="field"><label for="activityType">Tip activitate</label><select id="activityType">
+<option value="task">Sarcină generală</option><option value="client_call">Apel client</option><option value="meeting">Întâlnire</option>
+<option value="measurement_visit">Vizită pentru măsurări</option><option value="offer_preparation">Pregătire ofertă</option><option value="offer_presentation">Prezentare ofertă</option>
+<option value="contract">Contract</option><option value="material_delivery">Livrare materiale</option><option value="work_start">Începere lucrare</option>
+<option value="work_in_progress">Lucrări în desfășurare</option><option value="work_acceptance">Recepție lucrare</option><option value="intervention">Intervenție</option>
+<option value="warranty_check">Verificare garanție</option><option value="other">Altă activitate</option></select></div>
+<div class="field"><label for="client">Client asociat</label><select id="client"><option value="">Fără client asociat</option></select></div>
+<div class="field full"><label for="project">Proiect asociat</label><select id="project"><option value="">Fără proiect asociat</option></select></div>
 <div class="field"><label for="assigned">Responsabil</label><select id="assigned"><option value="">Neatribuit</option></select></div>
-<div class="field"><label for="due">Data și ora termenului</label><input id="due" type="datetime-local"></div>
+<div class="field"><label for="starts">Data și ora începerii</label><input id="starts" type="datetime-local"></div>
+<div class="field"><label for="due">Termen / data limită</label><input id="due" type="datetime-local"></div>
+<div class="field"><label for="duration">Durata estimată (minute)</label><input id="duration" type="number" min="1" max="1440" step="5" placeholder="Ex.: 90"></div>
+<div class="field"><label for="location">Locație</label><input id="location" maxlength="500" placeholder="Adresă șantier / întâlnire"></div>
 <div class="field"><label for="priority">Prioritate</label><select id="priority"><option value="scazuta">Scăzută</option><option value="normala" selected>Normală</option><option value="ridicata">Ridicată</option><option value="urgenta">Urgentă</option></select></div>
-<div class="field"><label for="status">Status</label><select id="status"><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select></div>
+<div class="field"><label for="status">Status</label><select id="status"><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="amanata">Amânată</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select></div>
+<div class="field full"><label for="checklist">Listă de verificare</label><textarea id="checklist" rows="4" maxlength="5000" placeholder="Câte un pas pe fiecare rând&#10;Ex.: Confirmă măsurătorile&#10;Pregătește materialele&#10;Verifică lucrarea"></textarea><small class="muted">Pașii pot fi bifați separat după salvarea sarcinii.</small></div>
 </div><div class="formactions"><button type="button" class="btn" id="taskReminder" hidden>◷ Setează alarmă</button><div class="formactions-right"><button type="button" class="btn" id="cancel">Renunță</button><button type="submit" class="btn primary" id="save">Salvează sarcina</button></div></div></form></section></div>
 <script src="components/reminders.js?v=20261229-calendar-alarm2"></script>
 <script>
@@ -213,7 +230,8 @@ window.addEventListener("unhandledrejection",event=>{
 let activeClientIds=new Set(),activeProjectIds=new Set(),calendarContextError="",calendarInterventionError="";
 /* Comenzile sunt gestionate de handler-ele locale și de delegarea pe containere.
    Nu interceptăm click-urile în faza capture: fiecare acțiune rulează o singură dată. */
-const names={nou:"Nouă",in_lucru:"În lucru",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
+const names={nou:"De făcut",in_lucru:"În lucru",amanata:"Amânată",finalizata:"Finalizată",anulata:"Anulată"},prior={scazuta:"Scăzută",normala:"Normală",ridicata:"Ridicată",urgenta:"Urgentă"};
+const activityTypes={task:"Sarcină generală",client_call:"Apel client",meeting:"Întâlnire",measurement_visit:"Vizită pentru măsurări",offer_preparation:"Pregătire ofertă",offer_presentation:"Prezentare ofertă",contract:"Contract",material_delivery:"Livrare materiale",work_start:"Începere lucrare",work_in_progress:"Lucrări în desfășurare",work_acceptance:"Recepție lucrare",intervention:"Intervenție",warranty_check:"Verificare garanție",other:"Altă activitate"};
 function msg(s){$("feedback").textContent=s}
 async function pages(table,select,filters=[]){let arr=[],start=0,size=500;while(true){let q=db.from(table).select(select);filters.forEach(([method,args])=>q=q[method](...args));q=q.order("created_at",{ascending:false}).range(start,start+size-1);const {data,error}=await q;if(error)throw error;arr.push(...data);if(!data||data.length<size)break;start+=size}return arr}
 function enableDashboardCreateOnly(){
@@ -308,7 +326,7 @@ async function init(){
    withTimeout(db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),"Încărcarea utilizatorilor CRM"),
    withTimeout(pages("projects","id,project_code,title,client_id,status,deleted_at,estimated_start,estimated_end,address,manager_id"),"Încărcarea proiectelor"),
    withTimeout(pages("clients","id,client_code,first_name,last_name,locality,deleted_at",[["is",["deleted_at",null]]]),"Încărcarea clienților"),
-   withTimeout(pages("tasks","id,project_id,client_id,title,description,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
+   withTimeout(pages("tasks","id,project_id,client_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
   ]);
   if(profilesResult.error)throw profilesResult.error;
   profiles=profilesResult.data||[];
@@ -318,7 +336,8 @@ async function init(){
   activeProjectIds=new Set(projects.filter(p=>!p.deleted_at&&activeClientIds.has(p.client_id)).map(p=>p.id));
   tasks=taskRows.filter(t=>t.project_id?activeProjectIds.has(t.project_id):t.client_id?activeClientIds.has(t.client_id):true);
   $("assigned").innerHTML='<option value="">Neatribuit</option>'+profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||"Utilizator CRM")+'</option>').join("");
-  $("project").innerHTML='<option value="">Sarcină fără proiect</option>'+projects.filter(p=>activeProjectIds.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
+  $("client").innerHTML='<option value="">Fără client asociat</option>'+clients.map(c=>'<option value="'+esc(c.id)+'">'+esc([c.client_code,[c.first_name,c.last_name].filter(Boolean).join(" "),c.locality].filter(Boolean).join(" · "))+'</option>').join("");
+  $("project").innerHTML='<option value="">Fără proiect asociat</option>'+projects.filter(p=>activeProjectIds.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
   calendarContextError="";calendarInterventionError="";interventions=[];
   reminders=[];quotes=[];
   const params=new URLSearchParams(location.search);
@@ -374,11 +393,12 @@ function scopedTasks(){
  return tasks.filter(t=>!mine||t.assigned_to===user.id||t.created_by===user.id);
 }
 function filteredTasks(){
- const base=scopedTasks(),q=$("search").value.trim().toLocaleLowerCase("ro"),st=$("filter").value;
+ const base=scopedTasks(),q=$("search").value.trim().toLocaleLowerCase("ro"),st=$("filter").value,type=$("activityTypeFilter")?.value||"";
  return base.filter(t=>{
   if(st&&t.status!==st)return false;
+  if(type&&(t.activity_type||"task")!==type)return false;
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
-  const hay=[t.title,t.description,p?.title,p?.project_code,c?.first_name,c?.last_name,c?.client_code,a?.full_name].join(" ").toLocaleLowerCase("ro");
+  const hay=[t.title,t.description,t.location,activityTypes[t.activity_type]||"Sarcină generală",p?.title,p?.project_code,c?.first_name,c?.last_name,c?.client_code,a?.full_name].join(" ").toLocaleLowerCase("ro");
   return !q||hay.includes(q);
  });
 }
@@ -447,13 +467,13 @@ function renderTaskList(list){
   const late=t.due_at&&new Date(t.due_at)<new Date()&&!isClosedTask(t),canEdit=canEditTask(t),commentCount=taskCommentCounts.get(t.id)||0;
   const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):(t.project_id?"Proiect arhivat sau fără acces":"—"));
   const due=t.due_at?calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
-  return '<tr><td><b>'+esc(t.title)+'</b><div class="muted" style="margin-top:4px">'+esc(t.description||"")+'</div></td><td>'+esc(relation)+'</td><td>'+esc(a?.full_name||"Neatribuit")+'</td><td>'+esc(due)+(late?' <span class="badge b-urgenta">Întârziată</span>':"")+'</td><td><span class="badge '+(t.priority==="urgenta"?"b-urgenta":"")+'">'+esc(prior[t.priority]||t.priority)+'</span></td><td><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></td><td><div class="actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></td></tr>';
+  return '<tr><td><b>'+esc(t.title)+'</b><div class="muted" style="margin-top:3px"><span class="badge">'+esc(activityTypes[t.activity_type]||activityTypes.task)+'</span></div><div class="muted" style="margin-top:4px">'+esc(t.description||"")+'</div></td><td>'+esc(relation)+'</td><td>'+esc(a?.full_name||"Neatribuit")+'</td><td>'+esc(due)+(late?' <span class="badge b-urgenta">Întârziată</span>':"")+'</td><td><span class="badge '+(t.priority==="urgenta"?"b-urgenta":"")+'">'+esc(prior[t.priority]||t.priority)+'</span></td><td><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></td><td><div class="actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></td></tr>';
  }).join("");
  $("taskCards").innerHTML=list.map(t=>{
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
   const late=t.due_at&&new Date(t.due_at)<new Date()&&!isClosedTask(t),canEdit=canEditTask(t);
   const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):"—");
-  return '<article class="task-card"><div class="task-card-top"><div><div class="task-card-title">'+esc(t.title)+'</div>'+(t.description?'<div class="task-card-desc">'+esc(t.description)+'</div>':"")+'</div><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></div><div class="task-card-meta"><div><small>Proiect / client</small><b>'+esc(relation)+'</b></div><div><small>Responsabil</small><b>'+esc(a?.full_name||"Neatribuit")+'</b></div><div><small>Termen</small><b>'+(t.due_at?esc(calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})):"Fără termen")+(late?' · <span style="color:#b0000b">Întârziată</span>':"")+'</b></div><div><small>Prioritate</small><b>'+esc(prior[t.priority]||t.priority)+'</b></div></div><div class="task-card-actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></article>';
+  return '<article class="task-card"><div class="task-card-top"><div><div class="task-card-title">'+esc(t.title)+'</div><div class="muted" style="margin-top:4px">'+esc(activityTypes[t.activity_type]||activityTypes.task)+'</div>'+(t.description?'<div class="task-card-desc">'+esc(t.description)+'</div>':"")+'</div><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></div><div class="task-card-meta"><div><small>Proiect / client</small><b>'+esc(relation)+'</b></div><div><small>Responsabil</small><b>'+esc(a?.full_name||"Neatribuit")+'</b></div><div><small>Termen</small><b>'+(t.due_at?esc(calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})):"Fără termen")+(late?' · <span style="color:#b0000b">Întârziată</span>':"")+'</b></div><div><small>Prioritate</small><b>'+esc(prior[t.priority]||t.priority)+'</b></div></div><div class="task-card-actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></article>';
  }).join("");
  ["taskCards","rows"].forEach(hostId=>{
   const host=$(hostId);
@@ -465,18 +485,16 @@ function renderTaskList(list){
 }
 function calendarEvents(taskList,reminderList){
  const events=[];
- taskList.filter(t=>t.due_at&&String(t.status||"")!=="anulata").forEach(t=>{
-  const date=new Date(t.due_at);if(Number.isNaN(date.getTime()))return;
+ taskList.filter(t=>(t.starts_at||t.due_at)&&String(t.status||"")!=="anulata").forEach(t=>{
+  const date=new Date(t.starts_at||t.due_at);if(Number.isNaN(date.getTime()))return;
   const assigned=profiles.find(p=>p.id===t.assigned_to);
   const relation=reminderContext({entity_type:"task",project_id:t.project_id,client_id:t.client_id});
-  const context=[relation,assigned?.full_name?"Responsabil: "+assigned.full_name:""].filter(Boolean).join(" · ");
-  events.push({kind:"task",id:t.id,title:t.title||"Sarcină",date:date,status:t.status,priority:t.priority,assignedTo:t.assigned_to,task:t,context:context});
+  const context=[activityTypes[t.activity_type]||activityTypes.task,relation,assigned?.full_name?"Responsabil: "+assigned.full_name:"",t.location||""].filter(Boolean).join(" · ");
+  events.push({kind:"task",id:t.id,title:t.title||"Sarcină",date:date,deadline:t.due_at?new Date(t.due_at):null,durationMinutes:t.duration_minutes||null,status:t.status,priority:t.priority,activityType:t.activity_type||"task",assignedTo:t.assigned_to,task:t,context:context});
  });
  reminderList.filter(r=>r.due_at&&["pending","completed"].includes(r.status)).forEach(r=>{
   const date=new Date(r.due_at);if(Number.isNaN(date.getTime()))return;
-  const type=String(r.reminder_kind||"").toLowerCase();
-  const kind=type.includes("visit")||type.includes("measurement")||type.includes("call")?"reminder": "reminder";
-  events.push({kind:kind,id:r.id,title:r.title||"Reamintire",message:r.message||"",templateKey:r.template_key||"",date:date,status:r.status,notificationSent:!!r.notification_sent,notifiedAt:r.notified_at||null,assignedTo:r.assigned_to,reminder:r,context:reminderContext(r)});
+  events.push({kind:"reminder",id:r.id,title:r.title||"Reamintire",message:r.message||"",templateKey:r.template_key||"",date:date,status:r.status,notificationSent:!!r.notification_sent,notifiedAt:r.notified_at||null,assignedTo:r.assigned_to,reminder:r,context:reminderContext(r)});
  });
  const closedInterventions=["rezolvata","rezolvată","anulata","anulată","finalizata","finalizată","completed","cancelled"];
  interventions.filter(x=>x.scheduled_at&&!closedInterventions.includes(String(x.status||"").toLocaleLowerCase("ro"))).forEach(x=>{
@@ -499,8 +517,8 @@ function calendarEvents(taskList,reminderList){
  return events.sort((a,b)=>a.date-b.date);
 }
 function calendarEventMatches(event){
- if(calendarTypeFilter==="visit"&&!((event.kind==="reminder"&&["client_visit","client_measurement","project_site"].includes(event.templateKey))||event.kind==="intervention"))return false;
- if(calendarTypeFilter==="offer"&&!(event.kind==="reminder"&&["offer_followup","offer_decision","offer_clarify","offer_negotiation","offer_validity"].includes(event.templateKey)))return false;
+ if(calendarTypeFilter==="visit"&&!((event.kind==="task"&&event.activityType==="measurement_visit")||(event.kind==="reminder"&&["client_visit","client_measurement","project_site"].includes(event.templateKey))||event.kind==="intervention"))return false;
+ if(calendarTypeFilter==="offer"&&!((event.kind==="task"&&["offer_preparation","offer_presentation"].includes(event.activityType))||(event.kind==="reminder"&&["offer_followup","offer_decision","offer_clarify","offer_negotiation","offer_validity"].includes(event.templateKey))))return false;
  if(calendarTypeFilter!=="all"&&calendarTypeFilter!=="visit"&&calendarTypeFilter!=="offer"&&event.kind!==calendarTypeFilter)return false;
  const owner=$("calendarAssigneeFilter")?.value||"all";
  if(owner!=="all"&&event.assignedTo!==owner)return false;
@@ -524,26 +542,34 @@ function calendarEventCard(event){
  const taskState=event.kind==="task"?(event.status==="finalizata"?"done":event.priority==="urgenta"?"urgent":event.status==="in_lucru"?"progress":"task"):"";
  const typeClass=event.kind==="task"?(taskState==="task"?"":"calendar-event-type--"+taskState):event.kind==="reminder"?(event.status==="completed"?"calendar-event-type--done":calendarReminderClass(event)):event.kind==="intervention"?"calendar-event-type--intervention":"calendar-event-type--milestone";
  const cardClass=event.kind==="task"?"calendar-event-card--task-"+taskState:event.kind==="reminder"?(event.status==="completed"?"calendar-event-card--reminder-done":"calendar-event-card--reminder"):event.kind==="intervention"?"calendar-event-card--intervention":"calendar-event-card--milestone";
- const time=event.allDay?"Toată ziua":event.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
- const detail=[event.context,event.kind==="task"?(prior[event.priority]||event.priority||"Prioritate normală"):event.kind==="intervention"?((event.priority||"Prioritate normală")+" · "+(event.status||"Programată")):event.kind==="milestone"?(event.project?.address||"Etapă estimată"):event.message].filter(Boolean).join(" · ");
+ const timeStart=event.allDay?"Toată ziua":event.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
+ let time=timeStart;
+ if(event.kind==="task"&&event.durationMinutes&&!event.allDay){
+  const end=new Date(event.date.getTime()+Number(event.durationMinutes)*60000);
+  time+=" – "+end.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
+ }
+ const detail=[event.kind==="task"?(activityTypes[event.activityType]||activityTypes.task):"",event.context,event.kind==="task"?(prior[event.priority]||event.priority||"Prioritate normală"):event.kind==="intervention"?((event.priority||"Prioritate normală")+" · "+(event.status||"Programată")):event.kind==="milestone"?(event.project?.address||"Etapă estimată"):event.message].filter(Boolean).join(" · ");
  let stateLabel="";
- if(event.kind==="task")stateLabel=event.status==="finalizata"?"Finalizată":event.status==="in_lucru"?"În lucru":event.date<new Date()?"Întârziată":"De făcut";
- else if(event.kind==="reminder")stateLabel=event.status==="completed"?"Efectuată":event.notificationSent?"Notificare trimisă":"Programată";
+ if(event.kind==="task"){
+  const overdue=event.deadline&&event.deadline<new Date()&&!isClosedTask(event.task);
+  stateLabel=event.status==="finalizata"?"Finalizată":event.status==="amanata"?"Amânată":event.status==="in_lucru"?"În lucru":overdue?"Întârziată":"De făcut";
+ }else if(event.kind==="reminder")stateLabel=event.status==="completed"?"Efectuată":event.notificationSent?"Notificare trimisă":"Programată";
  let actions="";
  if(event.kind==="task"){
   actions='<button type="button" data-calendar-task="'+esc(event.id)+'">Detalii</button>';
   if(canEditTask(event.task))actions+='<button type="button" data-calendar-edit-task="'+esc(event.id)+'">Editează</button>';
-  actions+=reminderButton({entity_type:"task",source_type:"task",entity_id:event.task.id,client_id:event.task.client_id,project_id:event.task.project_id,assigned_to:event.task.assigned_to,title:event.task.title,dueAt:event.task.due_at});
+  actions+=reminderButton({entity_type:"task",source_type:"task",entity_id:event.task.id,client_id:event.task.client_id,project_id:event.task.project_id,assigned_to:event.task.assigned_to,title:event.task.title,dueAt:event.task.due_at||event.task.starts_at});
  }else if(event.kind==="reminder")actions='<button type="button" data-calendar-reminder="'+esc(event.id)+'">Deschide reamintirea</button>';
  else if(event.kind==="intervention"||event.kind==="milestone"){
   if(event.project)actions='<button type="button" data-calendar-open-project="'+esc(event.project.id)+'">Deschide proiectul</button>';
   if(event.project)actions+=reminderButton({entity_type:"project",source_type:"project",entity_id:event.project.id,client_id:event.project.client_id,project_id:event.project.id,assigned_to:event.assignedTo,title:event.title,dueAt:event.date.toISOString()});
  }
- return '<article class="calendar-event-card '+cardClass+'"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+(event.kind==="task"||event.kind==="reminder"?stateLabel:labels[event.kind])+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
+ return '<article class="calendar-event-card '+cardClass+'"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+(event.kind==="task"?esc(stateLabel)+" · "+esc(activityTypes[event.activityType]||activityTypes.task):event.kind==="reminder"?esc(stateLabel):labels[event.kind])+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(event.kind==="task"&&event.deadline?'<div class="calendar-event-detail">Termen: '+esc(calendarText(event.deadline,{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}))+'</div>':"")+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
 }
+
 function calendarDayCell(date,events,todayKey,selectedKey,outside){
  const key=dateKey(date),items=events.filter(e=>dateKey(e.date)===key);
- const overdue=items.some(e=>e.kind==="task"&&e.date<new Date()&&e.status!=="finalizata");
+ const overdue=items.some(e=>e.kind==="task"&&e.deadline&&e.deadline<new Date()&&!isClosedTask(e.task));
  const preview=items.slice(0,3).map(e=>{
   let typeClass="";
   if(e.kind==="task")typeClass=e.status==="finalizata"?"calendar-day-event--done":e.priority==="urgenta"?"calendar-day-event--urgent":e.status==="in_lucru"?"calendar-day-event--progress":"calendar-day-event--task";
@@ -551,11 +577,13 @@ function calendarDayCell(date,events,todayKey,selectedKey,outside){
   else if(e.kind==="intervention")typeClass="calendar-day-event--intervention";
   else if(e.kind==="milestone")typeClass="calendar-day-event--milestone";
   const time=e.allDay?"":e.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"})+" · ";
-  const label=e.kind==="reminder"?(e.status==="completed"?"Reamintire efectuată":calendarReminderLabel(e)):e.title;
-  return '<span class="calendar-day-event '+typeClass+'"><span>'+esc(time+label)+'</span></span>';
+  const label=e.kind==="task"?e.title:e.kind==="reminder"?(e.status==="completed"?"Reamintire efectuată":calendarReminderLabel(e)):e.title;
+  const drag=e.kind==="task"&&canEditTask(e.task)?' draggable="true" data-calendar-task-drag="'+esc(e.id)+'" title="Trage activitatea în altă zi pentru reprogramare"':"";
+  return '<span class="calendar-day-event '+typeClass+'"'+drag+'><span>'+esc(time+label)+'</span></span>';
  }).join("");
- return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(key===todayKey?" is-today":"")+(key===selectedKey?" is-selected":"")+'" data-calendar-date="'+key+'" aria-pressed="'+(key===selectedKey)+'" aria-label="'+esc(calendarText(date,{weekday:"long",day:"numeric",month:"long"}))+", "+items.length+" activități"+'"><span class="calendar-day-top"><b class="calendar-day-number">'+date.getDate()+'</b>'+(items.length?'<small class="calendar-day-count">'+items.length+'</small>':"")+'</span><span class="calendar-day-events">'+preview+(items.length>3?'<span class="calendar-day-more">+'+(items.length-3)+'</span>':"")+'</span>'+(overdue?'<i class="calendar-day-overdue" aria-label="Termen întârziat"></i>':"")+'</button>';
+ return '<button type="button" class="calendar-day'+(outside?" is-outside":"")+(key===todayKey?" is-today":"")+(key===selectedKey?" is-selected":"")+'" data-calendar-date="'+key+'" aria-pressed="'+(key===selectedKey)+'" aria-label="'+esc(calendarText(date,{weekday:"long",day:"numeric",month:"long"}))+", "+items.length+" activități"><span class="calendar-day-top"><b class="calendar-day-number">'+date.getDate()+'</b>'+(items.length?'<small class="calendar-day-count">'+items.length+'</small>':"")+'</span><span class="calendar-day-events">'+preview+(items.length>3?'<span class="calendar-day-more">+'+(items.length-3)+'</span>':"")+'</span>'+(overdue?'<i class="calendar-day-overdue" aria-label="Termen întârziat"></i>':"")+'</button>';
 }
+
 function renderCalendar(taskList,reminderList){
  const grid=$("calendarGrid"),agenda=$("calendarAgendaList");if(!grid||!agenda)return;
  const allEvents=calendarEvents(taskList,reminderList),events=allEvents.filter(calendarEventMatches),todayKey=dateKey(new Date()),selectedKey=dateKey(selectedCalendarDate);
@@ -689,12 +717,43 @@ $("calendarGrid").addEventListener("click",event=>{
  if(calendarMode==="agenda")calendarMode="day";
  renderCalendar(filteredTasks(),visibleReminders());
 });
+let draggedCalendarTaskId=null;
+$("calendarGrid").addEventListener("dragstart",event=>{
+ const chip=event.target.closest("[data-calendar-task-drag]");if(!chip)return;
+ const task=tasks.find(item=>item.id===chip.dataset.calendarTaskDrag);
+ if(!task||!canEditTask(task)){event.preventDefault();return;}
+ draggedCalendarTaskId=task.id;
+ event.dataTransfer?.setData("text/plain",task.id);
+ if(event.dataTransfer)event.dataTransfer.effectAllowed="move";
+});
+$("calendarGrid").addEventListener("dragover",event=>{
+ const day=event.target.closest("[data-calendar-date]");if(!day||!draggedCalendarTaskId)return;
+ event.preventDefault();if(event.dataTransfer)event.dataTransfer.dropEffect="move";day.classList.add("is-drop-target");
+});
+$("calendarGrid").addEventListener("dragleave",event=>{
+ const day=event.target.closest("[data-calendar-date]");if(day&&!day.contains(event.relatedTarget))day.classList.remove("is-drop-target");
+});
+$("calendarGrid").addEventListener("drop",async event=>{
+ const day=event.target.closest("[data-calendar-date]");if(!day)return;
+ event.preventDefault();day.classList.remove("is-drop-target");
+ const id=event.dataTransfer?.getData("text/plain")||draggedCalendarTaskId;draggedCalendarTaskId=null;
+ const task=tasks.find(item=>item.id===id);if(!task||!canEditTask(task))return;
+ const fromValue=task.starts_at||task.due_at;if(!fromValue)return;
+ const fromDay=parseDateKey(dateKey(fromValue)),toDay=parseDateKey(day.dataset.calendarDate);
+ const dayShift=Math.round((toDay.getTime()-fromDay.getTime())/86400000);if(!dayShift)return;
+ const shiftValue=value=>{if(!value)return value;const next=new Date(value);next.setDate(next.getDate()+dayShift);return next.toISOString();};
+ const update={};if(task.starts_at)update.starts_at=shiftValue(task.starts_at);if(task.due_at)update.due_at=shiftValue(task.due_at);
+ try{
+  const {error}=await db.from("tasks").update(update).eq("id",task.id);if(error)throw error;
+  msg("Activitatea a fost reprogramată.");selectedCalendarDate=toDay;await init();
+ }catch(error){msg("Reprogramarea nu a reușit: "+(error.message||String(error)));renderCalendar(filteredTasks(),visibleReminders());}
+});
 $("calendarAgendaList").addEventListener("click",handleCalendarEventAction);
 function openCalendarTask(){
  if(!canManageTasks){msg("Contul nu are permisiune pentru crearea sarcinilor.");return;}
  openTask();
- const due=new Date(selectedCalendarDate);due.setHours(9,0,0,0);
- $("due").value=localDateTimeInput(due);
+ const start=new Date(selectedCalendarDate);start.setHours(9,0,0,0);
+ $("starts").value=localDateTimeInput(start);
  $("title").focus();
 }
 function openCalendarReminderChooser(){
@@ -768,16 +827,31 @@ function taskDateLabel(value){
 }
 function openTaskDetails(task){
  const assigned=profiles.find(p=>p.id===task.assigned_to),creator=profiles.find(p=>p.id===task.created_by),canEdit=canEditTask(task);
+ const checklist=Array.isArray(task.checklist)?task.checklist:[];
+ const checklistMarkup=checklist.length
+  ?'<div class="task-checklist"><div class="task-checklist-title">LISTĂ DE VERIFICARE · '+checklist.filter(x=>x.done).length+'/'+checklist.length+'</div>'+checklist.map((item,index)=>'<label class="task-checklist-item"><input type="checkbox" data-checklist-index="'+index+'" '+(item.done?'checked':'')+(!canEdit?' disabled':'')+'><span>'+esc(item.text||"Pas de verificat")+'</span></label>').join("")+'</div>'
+  :'<div class="task-checklist"><div class="task-checklist-title">LISTĂ DE VERIFICARE</div><span class="muted">Nu au fost adăugați pași. Editează sarcina pentru a crea lista.</span></div>';
+ const duration=task.duration_minutes?task.duration_minutes+" minute":"Nespecificată";
  const overlay=document.createElement("div");overlay.className="overlay show task-detail-overlay";
- overlay.innerHTML='<section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · FIȘĂ SARCINĂ</div><h2 class="task-detail-title" id="taskDetailTitle">'+esc(task.title)+'</h2></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-detail-grid"><div class="task-detail-field"><small>Proiect / client</small><b>'+esc(taskProjectLabel(task))+'</b></div><div class="task-detail-field"><small>Responsabil</small><b>'+esc(assigned?.full_name||"Neatribuit")+'</b></div><div class="task-detail-field"><small>Termen</small><b>'+esc(taskDateLabel(task.due_at))+'</b></div><div class="task-detail-field"><small>Prioritate</small><b>'+esc(prior[task.priority]||task.priority)+'</b></div><div class="task-detail-field"><small>Status</small><b>'+esc(names[task.status]||task.status)+'</b></div><div class="task-detail-field"><small>Creată de</small><b>'+esc(creator?.full_name||"Utilizator CRM")+'</b></div></div><div class="task-detail-kicker" style="margin:0 0 7px">Descriere</div><div class="task-detail-description">'+(task.description?esc(task.description):'<span class="muted">Nu a fost adăugată o descriere.</span>')+'</div><div class="task-detail-actions"><button type="button" class="btn" data-detail-comments>Comentarii ('+(taskCommentCounts.get(task.id)||0)+')</button>'+(canEdit?'<button type="button" class="btn primary" data-detail-edit>Editează sarcina</button>':'')+'</div></section>';
+ overlay.innerHTML='<section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · FIȘĂ ACTIVITATE</div><h2 class="task-detail-title" id="taskDetailTitle">'+esc(task.title)+'</h2></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-detail-grid"><div class="task-detail-field"><small>Tip activitate</small><b>'+esc(activityTypes[task.activity_type]||activityTypes.task)+'</b></div><div class="task-detail-field"><small>Proiect / client</small><b>'+esc(taskProjectLabel(task))+'</b></div><div class="task-detail-field"><small>Responsabil</small><b>'+esc(assigned?.full_name||"Neatribuit")+'</b></div><div class="task-detail-field"><small>Început programat</small><b>'+esc(taskDateLabel(task.starts_at))+'</b></div><div class="task-detail-field"><small>Termen</small><b>'+esc(taskDateLabel(task.due_at))+'</b></div><div class="task-detail-field"><small>Durată estimată</small><b>'+esc(duration)+'</b></div><div class="task-detail-field"><small>Locație</small><b>'+esc(task.location||"Nespecificată")+'</b></div><div class="task-detail-field"><small>Prioritate</small><b>'+esc(prior[task.priority]||task.priority)+'</b></div><div class="task-detail-field"><small>Status</small><b>'+esc(names[task.status]||task.status)+'</b></div><div class="task-detail-field"><small>Creată de</small><b>'+esc(creator?.full_name||"Utilizator CRM")+'</b></div></div><div class="task-detail-kicker" style="margin:0 0 7px">Descriere</div><div class="task-detail-description">'+(task.description?esc(task.description):'<span class="muted">Nu a fost adăugată o descriere.</span>')+'</div>'+checklistMarkup+'<div class="task-detail-actions"><button type="button" class="btn" data-detail-comments>Comentarii ('+(taskCommentCounts.get(task.id)||0)+')</button>'+(canEdit?'<button type="button" class="btn primary" data-detail-edit>Editează activitatea</button>':'')+'</div></section>';
  document.body.appendChild(overlay);
- let commentsLiveChannel=null;
- const close=()=>{if(commentsLiveChannel){db.removeChannel(commentsLiveChannel);commentsLiveChannel=null;}overlay.remove();};
+ const close=()=>overlay.remove();
  overlay.querySelector(".modal-close").addEventListener("click",close);
  overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
  overlay.querySelector("[data-detail-comments]").addEventListener("click",()=>{close();openTaskComments(task)});
  overlay.querySelector("[data-detail-edit]")?.addEventListener("click",()=>{close();openTask(task)});
+ overlay.querySelectorAll("[data-checklist-index]").forEach(input=>input.addEventListener("change",async()=>{
+  if(!canEdit){input.checked=!input.checked;return;}
+  const index=Number(input.dataset.checklistIndex),next=checklist.map((item,i)=>({...item,done:i===index?input.checked:!!item.done,completed_at:i===index?(input.checked?new Date().toISOString():null):(item.completed_at||null)}));
+  input.disabled=true;
+  const {error}=await db.from("tasks").update({checklist:next}).eq("id",task.id);
+  if(error){input.checked=!input.checked;input.disabled=false;msg("Pasul checklist-ului nu a putut fi actualizat: "+error.message);return;}
+  task.checklist=next;const taskIndex=tasks.findIndex(x=>x.id===task.id);if(taskIndex>=0)tasks[taskIndex]={...tasks[taskIndex],checklist:next};
+  const done=next.filter(x=>x.done).length;overlay.querySelector(".task-checklist-title").textContent="LISTĂ DE VERIFICARE · "+done+"/"+next.length;
+  input.disabled=false;render();
+ }));
 }
+
 function safeTaskFileName(name){
  return String(name||"atasament").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(-90)||"atasament";
 }
@@ -885,13 +959,25 @@ async function openTaskComments(task){
 function openTask(t=null){
  if(!canManageTasks&&!t){msg("Contul nu are permisiune de creare a sarcinilor.");return}
  if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return}
- $("form").reset();$("taskId").value=t?.id||"";$("formTitle").textContent=t?"Editează sarcina":"Sarcină nouă";
- $("title").value=t?.title||"";$("desc").value=t?.description||"";$("project").value=t?.project_id||"";
- $("assigned").value=t?.assigned_to||"";$("due").value=t?.due_at?localDateTimeInput(t.due_at):"";
+ $("form").reset();$("taskId").value=t?.id||"";$("formTitle").textContent=t?"Editează activitatea":"Activitate nouă";
+ $("title").value=t?.title||"";$("desc").value=t?.description||"";
+ $("activityType").value=t?.activity_type||"task";
+ $("project").value=t?.project_id||"";
+ const relatedProject=projects.find(x=>x.id===(t?.project_id||""));
+ $("client").value=t?.client_id||relatedProject?.client_id||"";
+ $("assigned").value=t?.assigned_to||"";
+ $("starts").value=t?.starts_at?localDateTimeInput(t.starts_at):"";
+ $("due").value=t?.due_at?localDateTimeInput(t.due_at):"";
+ $("duration").value=t?.duration_minutes||"";
+ $("location").value=t?.location||"";
  $("priority").value=t?.priority||"normala";$("status").value=t?.status||"nou";
- $("assigned").disabled=!canManageTasks;$("project").disabled=!canManageTasks;$("taskReminder").hidden=!t;
+ $("checklist").value=(Array.isArray(t?.checklist)?t.checklist:[]).map(item=>item.text||"").join("\n");
+ $("assigned").disabled=!canManageTasks;$("project").disabled=!canManageTasks;$("client").disabled=!canManageTasks;
+ $("activityType").disabled=false;$("starts").disabled=false;$("due").disabled=false;$("duration").disabled=false;$("location").disabled=false;$("checklist").disabled=false;
+ $("taskReminder").hidden=!t;
  $("overlay").classList.add("show");
 }
+
 async function openTaskReminder(){
  const taskId=$("taskId").value,task=tasks.find(x=>x.id===taskId);
  if(!task){msg("Salvează sarcina înainte de a seta alarma.");return}
@@ -900,8 +986,8 @@ async function openTaskReminder(){
   window.VALMEX_REMINDERS.init({db,userId:user.id});
   const projectId=$("project").value||task.project_id||null;
   const project=projects.find(item=>item.id===projectId);
-  const dueValue=$("due").value;
-  const dueAt=dueValue?new Date(dueValue).toISOString():(task.due_at||null);
+  const dueValue=$("due").value,startsValue=$("starts").value;
+  const dueAt=dueValue?new Date(dueValue).toISOString():(startsValue?new Date(startsValue).toISOString():(task.due_at||task.starts_at||null));
   await window.VALMEX_REMINDERS.open({
    entityType:"task",sourceType:"task",entityId:task.id,
    clientId:project?.client_id||task.client_id||null,projectId:projectId,
@@ -911,10 +997,60 @@ async function openTaskReminder(){
  }catch(error){msg("Alarma nu a putut fi deschisă: "+(error.message||String(error)))}
 }
 function close(){ $("overlay").classList.remove("show")}
-async function saveTask(e){e.preventDefault();const id=$("taskId").value,t=tasks.find(x=>x.id===id);if(!canManageTasks&&!t){msg("Permisiune insuficientă.");return}if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return}const payload={title:$("title").value.trim(),description:$("desc").value.trim()||null,priority:$("priority").value,status:$("status").value,due_at:$("due").value?new Date($("due").value).toISOString():null};
-try{$("save").disabled=true;if(canManageTasks){payload.project_id=$("project").value||null;payload.client_id=payload.project_id?(projects.find(p=>p.id===payload.project_id)?.client_id||null):null;payload.assigned_to=$("assigned").value||null}
-if(id){let upd=db.from("tasks").update(payload).eq("id",id);const {error}=await upd;if(error)throw error}else{payload.created_by=user.id;if(!canManageTasks)throw Error("Contul nu are permisiune de creare a sarcinilor.");payload.project_id=$("project").value||null;payload.client_id=payload.project_id?(projects.find(p=>p.id===payload.project_id)?.client_id||null):null;payload.assigned_to=$("assigned").value||null;const {error}=await db.from("tasks").insert(payload);if(error)throw error}
-close();msg("Sarcina a fost salvată.");await init()}catch(err){msg("Salvare eșuată: "+err.message)}finally{$("save").disabled=false}}
+async function saveTask(e){
+ e.preventDefault();
+ const id=$("taskId").value,t=tasks.find(x=>x.id===id);
+ if(!canManageTasks&&!t){msg("Permisiune insuficientă.");return}
+ if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această activitate.");return}
+ const selectedProject=$("project").value||null,selectedClient=$("client").value||null;
+ const project=selectedProject?projects.find(p=>p.id===selectedProject):null;
+ if(selectedProject&&!project) {msg("Proiectul selectat nu mai este disponibil.");return;}
+ if(project&&selectedClient&&project.client_id&&selectedClient!==project.client_id){msg("Clientul selectat nu corespunde proiectului ales.");return;}
+ const clientId=project?.client_id||selectedClient||null;
+ const startsValue=$("starts").value,dueValue=$("due").value,durationValue=$("duration").value.trim();
+ const duration=durationValue?Number(durationValue):null;
+ if(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>1440)){msg("Durata trebuie să fie un număr întreg între 1 și 1440 de minute.");return;}
+ const oldChecklist=Array.isArray(t?.checklist)?t.checklist:[];
+ const oldByText=new Map(oldChecklist.map(item=>[String(item.text||"").trim(),item]));
+ const checklist=$("checklist").value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).map((text,index)=>{
+  const old=oldByText.get(text)||oldChecklist[index];
+  return {id:old?.id||"step-"+(index+1),text,done:!!old?.done,completed_at:old?.completed_at||null};
+ });
+ const payload={
+  title:$("title").value.trim(),
+  description:$("desc").value.trim()||null,
+  activity_type:$("activityType").value||"task",
+  starts_at:startsValue?new Date(startsValue).toISOString():null,
+  due_at:dueValue?new Date(dueValue).toISOString():null,
+  duration_minutes:duration,
+  location:$("location").value.trim()||null,
+  checklist,
+  priority:$("priority").value,
+  status:$("status").value
+ };
+ if(!payload.title){msg("Introdu denumirea activității.");$("title").focus();return;}
+ if(canManageTasks){
+  payload.project_id=selectedProject;
+  payload.client_id=clientId;
+  payload.assigned_to=$("assigned").value||null;
+ }
+ try{
+  $("save").disabled=true;
+  if(id){
+   const {error}=await db.from("tasks").update(payload).eq("id",id);
+   if(error)throw error;
+  }else{
+   if(!canManageTasks)throw Error("Contul nu are permisiune de creare a sarcinilor.");
+   payload.created_by=user.id;
+   const {error}=await db.from("tasks").insert(payload);
+   if(error)throw error;
+  }
+  close();msg("Activitatea a fost salvată.");
+  await init();
+ }catch(err){msg("Salvare eșuată: "+(err.message||String(err)));}
+ finally{$("save").disabled=false;}
+}
+
 async function removeTask(id){
  if(!manager)return;
  if(!confirm("Ștergi definitiv această sarcină, comentariile și atașamentele asociate? Acțiunea nu poate fi anulată."))return;
@@ -939,7 +1075,7 @@ async function removeTask(id){
  }catch(error){msg("Ștergere eșuată: "+(error.message||String(error)));}
 }
 $("add").onclick=()=>openTask();$("addFromList").onclick=()=>openTask();$("taskReminder").onclick=openTaskReminder;$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=()=>init().catch(error=>calendarUiDiagnostic(error,"Actualizare"));
-$("search").oninput=render;$("filter").onchange=render;$("scope").onchange=()=>{render();if(activeView==="calendar")try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru responsabil")}};document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
+$("search").oninput=render;$("filter").onchange=render;$("activityTypeFilter").onchange=render;$("project").addEventListener("change",()=>{const project=projects.find(item=>item.id===$("project").value);if(project?.client_id)$("client").value=project.client_id;});$("scope").onchange=()=>{render();if(activeView==="calendar")try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru responsabil")}};document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
 let taskLiveChannel=null,taskLiveTimer=null;
 function scheduleTaskLiveRefresh(){
  if(taskLiveTimer)clearTimeout(taskLiveTimer);
