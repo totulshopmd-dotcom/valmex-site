@@ -14,7 +14,7 @@
 
  const moduleNames={
   'clienti.html':'Clienți și solicitări','oferte.html':'Oferte','proiecte.html':'Proiecte',
-  'sarcini.html':'Sarcini și Calendar','calendar.html':'Sarcini și Calendar','chat.html':'Chat VALMEX','lead-tracker.html':'Solicitări website',
+  'sarcini.html':'Sarcini și Calendar','chat.html':'Chat VALMEX','lead-tracker.html':'Solicitări website',
   'calculator-live.html':'Calculator LIVE','rapoarte.html':'Rapoarte și analiză',
   'financiar.html':'Financiar','materiale.html':'Materiale și aprovizionare',
   'pontaj.html':'Pontaj','garantii.html':'Garanții',
@@ -164,8 +164,7 @@
   if(file==='oferte.html')target.searchParams.set('ui_version','20261206-offer-unaccept-1');
   if(file==='oferte.html'||file==='fisa-proiect.html')target.searchParams.set('document_center','20261213-flow17');
   if(file==='calculator-live.html')target.searchParams.set('ui_version','20261223-offer-handoff1');
-  if(file==='sarcini.html')target.searchParams.set('ui_version','20261229-task-planner4');
-  if(file==='calendar.html')target.searchParams.set('ui_version','20261229-calendar-direct1');
+  if(file==='sarcini.html')target.searchParams.set('ui_version','20261230-unified-calendar1');
   entry.frame.onload=()=>{loading.hidden=false;decorateFrame(entry);loading.hidden=true};
   entry.frame.src=target.href;closeButton.focus({preventScroll:true});
  }
