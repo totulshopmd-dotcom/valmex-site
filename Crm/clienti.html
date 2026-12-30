@@ -165,8 +165,10 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
 .client-history-tools{display:flex;align-items:center;gap:9px;padding:12px 22px;border-bottom:1px solid #edf0f4}
 .client-history-tools input{min-width:0;flex:1;height:39px;font-size:12px}
 .client-history-tools select{width:auto;min-width:150px;height:39px;font-size:12px}
-.client-history-log-toggle{min-height:39px;padding:0 12px;border:1px solid #e30613;border-radius:9px;background:#e30613;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.client-history-log-toggle,.client-history-create-task,.client-history-create-reminder{min-height:39px;padding:0 11px;border:1px solid #e1e6ed;border-radius:9px;background:#fff;color:#354152;font-size:10px;font-weight:800;white-space:nowrap}
+.client-history-log-toggle{border-color:#e30613;background:#e30613;color:#fff;font-size:11px}
 .client-history-log-toggle:hover{background:#bd0711}
+.client-history-create-task:hover,.client-history-create-reminder:hover{border-color:#e30613;color:#bd1723}
 .client-history-log-form{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(150px,.8fr) minmax(200px,1.5fr) auto;align-items:end;gap:8px;padding:12px 22px;border-bottom:1px solid #edf0f4;background:#fffafa}
 .client-history-log-form[hidden]{display:none!important}
 .client-history-log-field label{display:block;margin:0 0 5px;color:#657184;font-size:10px;font-weight:800}
@@ -294,7 +296,7 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
    <div class="client-history-stat"><strong id="clientHistoryReminderCount">0</strong><span>Reamintiri</span></div>
    <div class="client-history-stat"><strong id="clientHistoryActivityCount">0</strong><span>Interacțiuni</span></div>
   </div>
-  <div class="client-history-tools"><input id="clientHistorySearch" type="search" placeholder="Caută în istoric..." aria-label="Caută în istoricul clientului"><select id="clientHistoryFilter" aria-label="Filtrează istoricul"><option value="all">Toate înregistrările</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="activity">Interacțiuni</option></select><button type="button" class="client-history-log-toggle" id="clientHistoryLogToggle">＋ Înregistrează interacțiune</button></div>
+  <div class="client-history-tools"><input id="clientHistorySearch" type="search" placeholder="Caută în istoric..." aria-label="Caută în istoricul clientului"><select id="clientHistoryFilter" aria-label="Filtrează istoricul"><option value="all">Toate înregistrările</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="activity">Interacțiuni</option></select><button type="button" class="client-history-create-task" id="clientHistoryCreateTask">＋ Sarcină</button><button type="button" class="client-history-create-reminder" id="clientHistoryCreateReminder">◷ Reamintire</button><button type="button" class="client-history-log-toggle" id="clientHistoryLogToggle">＋ Înregistrează interacțiune</button></div>
   <form id="clientHistoryLogForm" class="client-history-log-form" hidden><div class="client-history-log-field"><label for="clientHistoryLogType">Tip interacțiune</label><select id="clientHistoryLogType"><option value="client_call">Apel telefonic</option><option value="whatsapp_message">Mesaj WhatsApp</option><option value="email">Email</option><option value="meeting">Întâlnire</option><option value="visit">Vizită la obiect</option><option value="note">Notă internă</option></select></div><div class="client-history-log-field"><label for="clientHistoryLogProject">Proiect asociat</label><select id="clientHistoryLogProject"><option value="">Fișa clientului</option></select></div><div class="client-history-log-field note"><label for="clientHistoryLogDescription">Rezultat / detalii</label><textarea id="clientHistoryLogDescription" maxlength="3000" required placeholder="Ce s-a discutat, ce s-a stabilit sau care este rezultatul?"></textarea></div><div class="client-history-log-actions"><button type="button" id="clientHistoryLogCancel">Anulează</button><button type="submit" class="save" id="clientHistoryLogSave">Salvează</button></div><div class="client-history-log-feedback" id="clientHistoryLogFeedback" role="status" aria-live="polite"></div></form>
   <div class="client-history-feed" id="clientHistoryFeed" aria-live="polite"><div class="client-history-loading">Se încarcă istoricul clientului…</div></div>
   <div class="client-history-warning" id="clientHistoryWarning" hidden></div>
@@ -514,6 +516,7 @@ function renderClientHistory(){
 async function openClientHistory(clientId){
  const client=clients.find(item=>item.id===clientId);if(!client)return;
  clientHistoryActiveClient=client;clientHistoryEvents=[];clientHistoryProjects=[];
+ $("clientHistoryCreateTask").hidden=!canManageTasks;
  $("clientHistoryTitle").textContent=[client.first_name,client.last_name].filter(Boolean).join(" ")||"Istoricul clientului";
  $("clientHistorySubtitle").textContent=(client.client_code||"Client")+" · "+(client.phone||"Fără telefon")+" · "+(client.locality||"Localitate nespecificată");
  $("clientHistoryTaskCount").textContent="…";$("clientHistoryReminderCount").textContent="…";$("clientHistoryActivityCount").textContent="…";
@@ -580,6 +583,24 @@ async function openClientHistory(clientId){
   $("clientHistoryFeed").innerHTML='<div class="client-history-empty">Istoricul nu a putut fi încărcat: '+escapeHtml(error.message||String(error))+'</div>';
   $("clientHistoryWarning").hidden=true;
  }
+}
+function createTaskFromClientHistory(){
+ const client=clientHistoryActiveClient;if(!client||!canManageTasks)return;
+ const url="sarcini.html?action=create&client_id="+encodeURIComponent(client.id);
+ if(window.parent!==window)window.parent.postMessage({type:"VALMEX_MODAL_OPEN",url:new URL(url,location.href).href,label:"Sarcină nouă"},location.origin);
+ else location.href=url;
+}
+async function createReminderFromClientHistory(){
+ const client=clientHistoryActiveClient;if(!client||!currentUser)return;
+ if(!window.VALMEX_REMINDERS){$("clientHistoryWarning").hidden=false;$("clientHistoryWarning").textContent="Modulul de reamintiri nu este disponibil. Reîncarcă pagina și încearcă din nou.";return;}
+ try{
+  await window.VALMEX_REMINDERS.open({
+   entityType:"client",sourceType:"client",entityId:client.id,clientId:client.id,
+   assignedTo:client.assigned_to||currentUser.id,
+   entityLabel:"Client",recordLabel:[client.first_name,client.last_name].filter(Boolean).join(" ")||client.client_code,
+   targetUrl:location.origin+location.pathname+"?client="+encodeURIComponent(client.id)
+  });
+ }catch(error){$("clientHistoryWarning").hidden=false;$("clientHistoryWarning").textContent="Reamintirea nu a putut fi deschisă: "+(error.message||String(error));}
 }
 async function saveClientHistoryInteraction(event){
  event.preventDefault();
@@ -819,6 +840,8 @@ $("clientHistoryOverlay").addEventListener("click",event=>{if(event.target===$("
 $("clientHistorySearch").addEventListener("input",renderClientHistory);
 $("clientHistoryFilter").addEventListener("change",renderClientHistory);
 $("clientHistoryLogToggle").addEventListener("click",()=>{$("clientHistoryLogForm").hidden=!$("clientHistoryLogForm").hidden;if(!$("clientHistoryLogForm").hidden)$("clientHistoryLogDescription").focus();});
+$("clientHistoryCreateTask").addEventListener("click",createTaskFromClientHistory);
+$("clientHistoryCreateReminder").addEventListener("click",createReminderFromClientHistory);
 $("clientHistoryLogCancel").addEventListener("click",()=>{$("clientHistoryLogForm").reset();$("clientHistoryLogForm").hidden=true;$("clientHistoryLogFeedback").textContent="";});
 $("clientHistoryLogForm").addEventListener("submit",saveClientHistoryInteraction);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("clientHistoryOverlay").classList.contains("show"))closeClientHistory();});
