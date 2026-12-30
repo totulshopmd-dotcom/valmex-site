@@ -51,3 +51,22 @@ Tokenurile și secretele NU se introduc în HTML/JavaScript, nu se salvează în
 - Meta Messenger: https://developers.facebook.com/docs/messenger-platform/
 - WhatsApp Cloud API: https://developers.facebook.com/docs/whatsapp/cloud-api/
 - Viber Bot API: https://developers.viber.com/docs/
+
+
+## Implementare efectuată — 30.12.2026
+- Webhook-ul `valmex-meta-webhook` este activ, versiunea 5. Verificarea GET a callback-ului Meta a fost confirmată anterior cu HTTP 200.
+- Webhook-ul verifică semnătura `X-Hub-Signature-256` cu `META_APP_SECRET`; respinge POST-urile fără semnătură validă.
+- Pentru evenimente `whatsapp_business_account`, procesează câmpul `messages`, salvează conversațiile și mesajele text/media în tabelele `social_conversations` și `social_messages`, și actualizează stările mesajelor cunoscute.
+- Tabelul brut `meta_webhook_events` păstrează evenimentul original cu deduplicare SHA-256; evenimentele procesate sunt marcate cu `processed_at`.
+- Triggerul bazei de date actualizează ultima activitate, previzualizarea și numărul necitit. EXECUTE pentru trigger a fost revocat de la `public`, `anon` și `authenticated`.
+- RLS: vizualizarea inbox-ului este permisă doar utilizatorilor autentificați cu `chat.access`; actualizarea conversației este limitată de aceeași permisiune. Scrierea mesajelor externe se face server-side.
+- `Crm/messages.html` citește conversațiile și mesajele din Supabase, oferă filtre, afișează istoricul conversației și ascultă schimbările Realtime.
+- Migrațiile create: `create_meta_webhook_event_inbox`, `create_valmex_social_inbox_tables`, `social_inbox_message_activity_trigger`, `lock_social_message_trigger_function`.
+
+## Ce nu este încă confirmat / implementat
+- Nu există încă evenimente POST Meta în loguri și tabelele sunt goale (0 evenimente, 0 conversații, 0 mesaje la verificarea din 30.12.2026).
+- `META_APP_SECRET` trebuie să fie prezent în Supabase Secrets pentru validarea POST; webhook-ul returnează 503 dacă lipsește.
+- Trebuie confirmată abonarea aplicației/numărului WhatsApp la evenimentul `messages`.
+- Trimiterea mesajelor din CRM nu este implementată încă. Necesită `WHATSAPP_ACCESS_TOKEN` și `WHATSAPP_PHONE_NUMBER_ID`.
+- Conectarea Messenger și Instagram nu este încă procesată; în această etapă webhook-ul doar păstrează payloadurile Meta brute pentru alte obiecte.
+- Testarea completă trebuie făcută după setarea `META_APP_SECRET` și abonarea la eveniment: un mesaj real trimis dintr-un alt telefon către numărul WhatsApp Business VALMEX.
