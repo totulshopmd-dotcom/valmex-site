@@ -296,10 +296,10 @@ function renderParticipantsPicker(selectedIds){
   return '<label class="participant-option'+(checked?' is-selected':'')+'"><input type="checkbox" data-task-participant value="'+esc(person.id)+'" '+(checked?'checked':'')+(!canManageTasks?' disabled':'')+'><span>'+esc(person.full_name||"Utilizator CRM")+'</span></label>';
  }).join("");
  host.querySelectorAll("[data-task-participant]").forEach(input=>input.addEventListener("change",()=>{
-  const count=selectedTaskParticipantIds().length;
-  if(count>10){input.checked=false;participantSelection.delete(input.value);msg("Poți selecta maximum 10 participanți.");}
-  else if(input.checked)participantSelection.add(input.value);
-  else participantSelection.delete(input.value);
+  if(input.checked){
+   if(participantSelection.size>=10){input.checked=false;msg("Poți selecta maximum 10 participanți.");return;}
+   participantSelection.add(input.value);
+  }else participantSelection.delete(input.value);
   input.closest(".participant-option")?.classList.toggle("is-selected",input.checked);
  }));
 }
@@ -417,8 +417,7 @@ async function init(){
    const targetId=params.get("task");
    if(targetId){
     const targetTask=tasks.find(t=>t.id===targetId);
-    if(targetTask&&canEditTask(targetTask))openTask(targetTask);
-    else if(targetTask)msg("Sarcina este vizibilă, dar contul are acces doar pentru citire.");
+    if(targetTask){if(canEditTask(targetTask))openTask(targetTask);else openTaskDetails(targetTask);}
     else msg("Sarcina nu este disponibilă pentru acest cont.");
    }else if(["create","new"].includes(params.get("action"))){
     if(canManageTasks){
@@ -1139,11 +1138,14 @@ async function openTaskReminder(){
 }
 function close(){ $("overlay").classList.remove("show")}
 function findTaskScheduleConflicts(candidate,excludeId,responsibleId){
- if(!candidate.starts_at||!responsibleId||isClosedTask({status:candidate.status}))return [];
+ const people=new Set([responsibleId,...(Array.isArray(candidate.participant_ids)?candidate.participant_ids:[])].filter(Boolean));
+ if(!candidate.starts_at||!people.size||isClosedTask({status:candidate.status}))return [];
  const start=new Date(candidate.starts_at),end=new Date(start.getTime()+Math.max(1,Number(candidate.duration_minutes)||60)*60000);
  if(Number.isNaN(start.getTime()))return [];
  return tasks.filter(other=>{
-  if(other.id===excludeId||other.assigned_to!==responsibleId||!other.starts_at||isClosedTask(other))return false;
+  if(other.id===excludeId||!other.starts_at||isClosedTask(other))return false;
+  const otherPeople=new Set([other.assigned_to,...taskParticipantIds(other)].filter(Boolean));
+  if(![...people].some(id=>otherPeople.has(id)))return false;
   const otherStart=new Date(other.starts_at);
   if(Number.isNaN(otherStart.getTime()))return false;
   const otherEnd=new Date(otherStart.getTime()+Math.max(1,Number(other.duration_minutes)||60)*60000);
@@ -1183,6 +1185,7 @@ async function saveTask(e){
  };
  if(!payload.title){msg("Introdu denumirea activității.");$("title").focus();return;}
  const targetResponsible=canManageTasks?($("assigned").value||null):(t?.assigned_to||null);
+ if(canManageTasks)payload.participant_ids=selectedTaskParticipantIds().filter(id=>id!==targetResponsible);
  const conflicts=findTaskScheduleConflicts(payload,id,targetResponsible);
  if(conflicts.length){
   const namesList=conflicts.slice(0,3).map(item=>item.title||"Activitate fără titlu").join(", ");
