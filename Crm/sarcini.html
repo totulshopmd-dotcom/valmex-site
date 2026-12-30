@@ -157,6 +157,13 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 .task-history-panel[hidden]{display:none!important}
 .task-history-panel .task-comment{margin-top:8px}
 .task-history-panel .task-comment:first-child{margin-top:0}
+.participants-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px;max-height:190px;overflow:auto;padding:9px;border:1px solid #e5e7eb;border-radius:11px;background:#fafbfc}
+.participant-option{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 9px;border:1px solid #e7e9ee;border-radius:9px;background:#fff;font-size:12px;color:#344054}
+.participant-option input{accent-color:#e30613;flex:0 0 auto}
+.participant-option span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.participant-option.is-selected{border-color:#f2a1a6;background:#fff7f7}
+.participants-picker-empty{grid-column:1/-1;padding:9px;color:#697586;font-size:12px}
+@media(max-width:560px){.participants-picker{grid-template-columns:1fr}}
 
 </style></head>
 <body>
@@ -202,6 +209,7 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <div class="field"><label for="client">Client asociat</label><select id="client"><option value="">Fără client asociat</option></select></div>
 <div class="field full"><label for="project">Proiect asociat</label><select id="project"><option value="">Fără proiect asociat</option></select></div>
 <div class="field"><label for="assigned">Responsabil</label><select id="assigned"><option value="">Neatribuit</option></select></div>
+<div class="field full" id="participantsField"><label>Participanți suplimentari</label><input id="participantSearch" type="search" placeholder="Caută angajat după nume…" autocomplete="off"><div id="participantsPicker" class="participants-picker" aria-label="Selectează participanții"></div><small class="muted">Poți selecta maximum 10 persoane. Responsabilul este separat și nu se dublează.</small></div>
 <div class="field"><label for="starts">Data și ora începerii</label><input id="starts" type="datetime-local"></div>
 <div class="field"><label for="due">Termen / data limită</label><input id="due" type="datetime-local"></div>
 <div class="field"><label for="duration">Durata estimată (minute)</label><input id="duration" type="number" min="1" max="1440" step="5" placeholder="Ex.: 90"></div>
@@ -266,6 +274,32 @@ async function permission(key){
  }catch(error){console.warn("Nu s-a putut verifica permisiunea",key,error);return false}
 }
 function canEditTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id)}
+function taskParticipantIds(task){return Array.isArray(task?.participant_ids)?task.participant_ids:[]}
+function selectedTaskParticipantIds(){
+ const host=$("participantsPicker");
+ return host?[...host.querySelectorAll("[data-task-participant]:checked")].map(input=>input.value):[];
+}
+function renderParticipantsPicker(selectedIds){
+ const host=$("participantsPicker");if(!host)return;
+ const selected=new Set((selectedIds===undefined?selectedTaskParticipantIds():selectedIds)||[]);
+ const assignedId=$("assigned")?.value||"";
+ const query=($("participantSearch")?.value||"").trim().toLocaleLowerCase("ro");
+ const people=profiles.filter(person=>person.id!==assignedId&&
+  (!query||String(person.full_name||"Utilizator CRM").toLocaleLowerCase("ro").includes(query)));
+ if(!people.length){
+  host.innerHTML='<div class="participants-picker-empty">'+(profiles.filter(p=>p.id!==assignedId).length?"Nu există rezultate pentru căutare.":"Nu există alți utilizatori activi.")+'</div>';
+  return;
+ }
+ host.innerHTML=people.map(person=>{
+  const checked=selected.has(person.id);
+  return '<label class="participant-option'+(checked?' is-selected':'')+'"><input type="checkbox" data-task-participant value="'+esc(person.id)+'" '+(checked?'checked':'')+(!canManageTasks?' disabled':'')+'><span>'+esc(person.full_name||"Utilizator CRM")+'</span></label>';
+ }).join("");
+ host.querySelectorAll("[data-task-participant]").forEach(input=>input.addEventListener("change",()=>{
+  const count=selectedTaskParticipantIds().length;
+  if(count>10){input.checked=false;msg("Poți selecta maximum 10 participanți.");}
+  input.closest(".participant-option")?.classList.toggle("is-selected",input.checked);
+ }));
+}
 async function loadCalendarContext(){
  reminders=[];quotes=[];
  const loaded=await withTimeout(pages("crm_reminders","id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,template_key,target_url,notification_sent,notified_at",[["in",["status",["pending","completed"]]]]),"Încărcarea reamintirilor",12000);
@@ -335,7 +369,7 @@ async function init(){
    withTimeout(db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),"Încărcarea utilizatorilor CRM"),
    withTimeout(pages("projects","id,project_code,title,client_id,status,deleted_at,estimated_start,estimated_end,address,manager_id"),"Încărcarea proiectelor"),
    withTimeout(pages("clients","id,client_code,first_name,last_name,locality,deleted_at",[["is",["deleted_at",null]]]),"Încărcarea clienților"),
-   withTimeout(pages("tasks","id,project_id,client_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,recurrence_series_id,recurrence_index,recurrence_rule,archived_at,archived_by,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
+   withTimeout(pages("tasks","id,project_id,client_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,participant_ids,recurrence_series_id,recurrence_index,recurrence_rule,archived_at,archived_by,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
   ]);
   if(profilesResult.error)throw profilesResult.error;
   profiles=profilesResult.data||[];
@@ -420,7 +454,8 @@ function filteredTasks(){
   if(st&&t.status!==st)return false;
   if(type&&(t.activity_type||"task")!==type)return false;
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
-  const hay=[t.title,t.description,t.location,activityTypes[t.activity_type]||"Sarcină generală",p?.title,p?.project_code,c?.first_name,c?.last_name,c?.client_code,a?.full_name].join(" ").toLocaleLowerCase("ro");
+  const participantNames=profiles.filter(person=>taskParticipantIds(t).includes(person.id)).map(person=>person.full_name||"").join(" ");
+  const hay=[t.title,t.description,t.location,activityTypes[t.activity_type]||"Sarcină generală",p?.title,p?.project_code,c?.first_name,c?.last_name,c?.client_code,a?.full_name,participantNames].join(" ").toLocaleLowerCase("ro");
   return !q||hay.includes(q);
  });
 }
@@ -537,7 +572,8 @@ function calendarEvents(taskList,reminderList){
   const date=new Date(t.starts_at||t.due_at);if(Number.isNaN(date.getTime()))return;
   const assigned=profiles.find(p=>p.id===t.assigned_to);
   const relation=reminderContext({entity_type:"task",project_id:t.project_id,client_id:t.client_id});
-  const context=[activityTypes[t.activity_type]||activityTypes.task,relation,assigned?.full_name?"Responsabil: "+assigned.full_name:"",t.location||""].filter(Boolean).join(" · ");
+  const participantNames=profiles.filter(person=>taskParticipantIds(t).includes(person.id)).map(person=>person.full_name||"").join(", ");
+  const context=[activityTypes[t.activity_type]||activityTypes.task,relation,assigned?.full_name?"Responsabil: "+assigned.full_name:"",participantNames?"Participanți: "+participantNames:"",t.location||""].filter(Boolean).join(" · ");
   events.push({kind:"task",id:t.id,title:t.title||"Sarcină",date:date,deadline:t.due_at?new Date(t.due_at):null,durationMinutes:t.duration_minutes||null,status:t.status,priority:t.priority,activityType:t.activity_type||"task",assignedTo:t.assigned_to,task:t,context:context});
  });
  reminderList.filter(r=>r.due_at&&["pending","completed"].includes(r.status)).forEach(r=>{
@@ -886,7 +922,7 @@ $("calendarTypeFilter").addEventListener("change",event=>{calendarTypeFilter=eve
 $("calendarAssigneeFilter").addEventListener("change",()=>renderCalendar(filteredTasks(),visibleReminders()));
 $("calendarTaskTypeFilter").addEventListener("change",()=>renderCalendar(filteredTasks(),visibleReminders()));
 $("calendarSearch").addEventListener("input",event=>{calendarSearch=event.target.value||"";renderCalendar(filteredTasks(),visibleReminders());});
-function canCommentTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id||task.created_by===user?.id)}
+function canCommentTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id||task.created_by===user?.id||taskParticipantIds(task).includes(user?.id))}
 function taskProjectLabel(task){
  const project=projects.find(x=>x.id===task.project_id),client=clients.find(x=>x.id===task.client_id);
  return project?(project.project_code+" · "+project.title):client?[client.first_name,client.last_name].filter(Boolean).join(" "):"Fără proiect asociat";
@@ -897,6 +933,8 @@ function taskDateLabel(value){
 }
 function openTaskDetails(task){
  const assigned=profiles.find(p=>p.id===task.assigned_to),creator=profiles.find(p=>p.id===task.created_by),canEdit=canEditTask(task);
+ const participants=profiles.filter(person=>taskParticipantIds(task).includes(person.id));
+ const participantLabel=participants.length?participants.map(person=>person.full_name||"Utilizator CRM").join(", "):"Nu sunt participanți suplimentari";
  let checklist=Array.isArray(task.checklist)?task.checklist:[];
  const checklistMarkup=checklist.length
   ?'<div class="task-checklist"><div class="task-checklist-title">LISTĂ DE VERIFICARE · '+checklist.filter(x=>x.done).length+'/'+checklist.length+'</div>'+checklist.map((item,index)=>'<label class="task-checklist-item"><input type="checkbox" data-checklist-index="'+index+'" '+(item.done?'checked':'')+(!canEdit?' disabled':'')+'><span>'+esc(item.text||"Pas de verificat")+'</span></label>').join("")+'</div>'
@@ -904,7 +942,7 @@ function openTaskDetails(task){
  const duration=task.duration_minutes?task.duration_minutes+" minute":"Nespecificată";
  const canViewAudit=profile?.role==="administrator";
  const overlay=document.createElement("div");overlay.className="overlay show task-detail-overlay";
- overlay.innerHTML='<section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · FIȘĂ ACTIVITATE</div><h2 class="task-detail-title" id="taskDetailTitle">'+esc(task.title)+'</h2></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-detail-grid"><div class="task-detail-field"><small>Tip activitate</small><b>'+esc(activityTypes[task.activity_type]||activityTypes.task)+'</b></div><div class="task-detail-field"><small>Proiect / client</small><b>'+esc(taskProjectLabel(task))+'</b></div><div class="task-detail-field"><small>Responsabil</small><b>'+esc(assigned?.full_name||"Neatribuit")+'</b></div><div class="task-detail-field"><small>Început programat</small><b>'+esc(taskDateLabel(task.starts_at))+'</b></div><div class="task-detail-field"><small>Termen</small><b>'+esc(taskDateLabel(task.due_at))+'</b></div><div class="task-detail-field"><small>Durată estimată</small><b>'+esc(duration)+'</b></div><div class="task-detail-field"><small>Repetare</small><b>'+esc(recurrenceLabel(task.recurrence_rule))+(task.recurrence_rule?.until?' · până la '+esc(task.recurrence_rule.until):'')+'</b></div><div class="task-detail-field"><small>Locație</small><b>'+esc(task.location||"Nespecificată")+'</b></div><div class="task-detail-field"><small>Prioritate</small><b>'+esc(prior[task.priority]||task.priority)+'</b></div><div class="task-detail-field"><small>Status</small><b>'+esc(names[task.status]||task.status)+'</b></div>'+(task.archived_at?'<div class="task-detail-field"><small>Arhivată la</small><b>'+esc(taskDateLabel(task.archived_at))+'</b></div>':'')+'<div class="task-detail-field"><small>Creată de</small><b>'+esc(creator?.full_name||"Utilizator CRM")+'</b></div></div><div class="task-detail-kicker" style="margin:0 0 7px">Descriere</div><div class="task-detail-description">'+(task.description?esc(task.description):'<span class="muted">Nu a fost adăugată o descriere.</span>')+'</div>'+checklistMarkup+'<div class="task-detail-actions"><button type="button" class="btn" data-detail-comments>Comentarii ('+(taskCommentCounts.get(task.id)||0)+')</button>'+(canViewAudit?'<button type="button" class="btn" data-detail-history>Istoric modificări</button>':'')+(canEdit?'<button type="button" class="btn primary" data-detail-edit>Editează activitatea</button>':'')+'</div>'+(canViewAudit?'<div class="task-history-panel" data-task-history hidden><div class="task-detail-kicker">ISTORIC · AUDIT CRM</div><div class="task-history-content" aria-live="polite"><div class="task-comment-empty">Apasă „Istoric modificări” pentru a încărca istoricul.</div></div></div>':'')+'</section>';
+ overlay.innerHTML='<section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle"><div class="modalhead"><div><div class="task-detail-kicker">VALMEX · FIȘĂ ACTIVITATE</div><h2 class="task-detail-title" id="taskDetailTitle">'+esc(task.title)+'</h2></div><button type="button" class="modal-close btn" aria-label="Închide" title="Închide">×</button></div><div class="task-detail-grid"><div class="task-detail-field"><small>Tip activitate</small><b>'+esc(activityTypes[task.activity_type]||activityTypes.task)+'</b></div><div class="task-detail-field"><small>Proiect / client</small><b>'+esc(taskProjectLabel(task))+'</b></div><div class="task-detail-field"><small>Responsabil</small><b>'+esc(assigned?.full_name||"Neatribuit")+'</b></div><div class="task-detail-field"><small>Participanți</small><b>'+esc(participantLabel)+'</b></div><div class="task-detail-field"><small>Început programat</small><b>'+esc(taskDateLabel(task.starts_at))+'</b></div><div class="task-detail-field"><small>Termen</small><b>'+esc(taskDateLabel(task.due_at))+'</b></div><div class="task-detail-field"><small>Durată estimată</small><b>'+esc(duration)+'</b></div><div class="task-detail-field"><small>Repetare</small><b>'+esc(recurrenceLabel(task.recurrence_rule))+(task.recurrence_rule?.until?' · până la '+esc(task.recurrence_rule.until):'')+'</b></div><div class="task-detail-field"><small>Locație</small><b>'+esc(task.location||"Nespecificată")+'</b></div><div class="task-detail-field"><small>Prioritate</small><b>'+esc(prior[task.priority]||task.priority)+'</b></div><div class="task-detail-field"><small>Status</small><b>'+esc(names[task.status]||task.status)+'</b></div>'+(task.archived_at?'<div class="task-detail-field"><small>Arhivată la</small><b>'+esc(taskDateLabel(task.archived_at))+'</b></div>':'')+'<div class="task-detail-field"><small>Creată de</small><b>'+esc(creator?.full_name||"Utilizator CRM")+'</b></div></div><div class="task-detail-kicker" style="margin:0 0 7px">Descriere</div><div class="task-detail-description">'+(task.description?esc(task.description):'<span class="muted">Nu a fost adăugată o descriere.</span>')+'</div>'+checklistMarkup+'<div class="task-detail-actions"><button type="button" class="btn" data-detail-comments>Comentarii ('+(taskCommentCounts.get(task.id)||0)+')</button>'+(canViewAudit?'<button type="button" class="btn" data-detail-history>Istoric modificări</button>':'')+(canEdit?'<button type="button" class="btn primary" data-detail-edit>Editează activitatea</button>':'')+'</div>'+(canViewAudit?'<div class="task-history-panel" data-task-history hidden><div class="task-detail-kicker">ISTORIC · AUDIT CRM</div><div class="task-history-content" aria-live="polite"><div class="task-comment-empty">Apasă „Istoric modificări” pentru a încărca istoricul.</div></div></div>':'')+'</section>';
  document.body.appendChild(overlay);
  const close=()=>overlay.remove();
  overlay.querySelector(".modal-close").addEventListener("click",close);
@@ -1060,6 +1098,8 @@ function openTask(t=null){
  const relatedProject=projects.find(x=>x.id===(t?.project_id||""));
  $("client").value=t?.client_id||relatedProject?.client_id||"";
  $("assigned").value=t?.assigned_to||"";
+ $("participantSearch").value="";
+ renderParticipantsPicker(taskParticipantIds(t));
  $("starts").value=t?.starts_at?localDateTimeInput(t.starts_at):"";
  $("due").value=t?.due_at?localDateTimeInput(t.due_at):"";
  $("duration").value=t?.duration_minutes||"";
@@ -1067,6 +1107,7 @@ function openTask(t=null){
  $("priority").value=t?.priority||"normala";$("status").value=t?.status||"nou";
  $("checklist").value=(Array.isArray(t?.checklist)?t.checklist:[]).map(item=>item.text||"").join("\n");
  $("assigned").disabled=!canManageTasks;$("project").disabled=!canManageTasks;$("client").disabled=!canManageTasks;
+ $("participantSearch").disabled=!canManageTasks;
  $("recurrence").value=t?.recurrence_rule?.frequency||"none";$("recurrenceEnd").value=t?.recurrence_rule?.until||"";
  $("recurrence").disabled=!!t;$("recurrenceEnd").disabled=!!t;syncRecurrenceFields();
  $("activityType").disabled=false;$("starts").disabled=false;$("due").disabled=false;$("duration").disabled=false;$("location").disabled=false;$("checklist").disabled=false;
@@ -1149,6 +1190,8 @@ async function saveTask(e){
   payload.project_id=selectedProject;
   payload.client_id=clientId;
   payload.assigned_to=$("assigned").value||null;
+  payload.participant_ids=selectedTaskParticipantIds().filter(id=>id!==payload.assigned_to);
+  if(payload.participant_ids.length>10){msg("Poți selecta maximum 10 participanți.");return;}
  }
  try{
   $("save").disabled=true;
@@ -1235,6 +1278,8 @@ async function removeTask(id){
 }
 $("add").onclick=()=>openTask();$("addFromList").onclick=()=>openTask();$("taskReminder").onclick=openTaskReminder;$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=()=>init().catch(error=>calendarUiDiagnostic(error,"Actualizare"));
 $("recurrence").addEventListener("change",syncRecurrenceFields);
+$("participantSearch").addEventListener("input",()=>renderParticipantsPicker());
+$("assigned").addEventListener("change",()=>renderParticipantsPicker(selectedTaskParticipantIds().filter(id=>id!==$("assigned").value)));
 $("search").oninput=render;$("filter").onchange=render;$("activityTypeFilter").onchange=render;$("project").addEventListener("change",()=>{const project=projects.find(item=>item.id===$("project").value);if(project?.client_id)$("client").value=project.client_id;});$("scope").onchange=()=>{render();if(activeView==="calendar")try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru responsabil")}};document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
 let taskLiveChannel=null,taskLiveTimer=null;
 function scheduleTaskLiveRefresh(){
