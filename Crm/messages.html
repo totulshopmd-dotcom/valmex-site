@@ -171,6 +171,160 @@ body:not(.page-ready) .msg-main{visibility:hidden}
 @media(max-width:680px){.msg-main{padding:62px 12px 22px}.page-top{display:block;margin-bottom:15px}.page-actions{margin-top:14px;justify-content:space-between}.identity-chip{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{min-height:86px;padding:12px}.metric-value{font-size:22px}.metric-icon{width:34px;height:34px}.channel-strip{grid-template-columns:1fr;gap:7px}.channel-card{padding:9px 11px}.workspace{display:flex;flex-direction:column;min-height:0}.inbox-panel{min-height:320px;border-right:0;border-bottom:1px solid var(--line)}.thread-panel{min-height:475px}.thread-empty{min-height:315px}.contact-panel{display:none}.integration-footer{align-items:flex-start}.integration-footer a{white-space:normal;text-align:right}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
+
+<style id="messages-workspace-pro-v2">
+/* VALMEX Messages — compact, conversation-first CRM workspace */
+:root{--msg-red:#e30613;--msg-ink:#192332;--msg-muted:#738091;--msg-line:#e5e9ef;--msg-soft:#f6f8fa}
+html,body{width:100%;height:100%;overflow:hidden}
+body{min-height:0}
+.msg-main{
+ width:100%;max-width:none;height:100dvh;min-height:0;margin:0;
+ padding:13px 18px 11px;display:flex;flex-direction:column;gap:10px;
+ overflow:hidden
+}
+.page-top{flex:none;min-height:60px;align-items:center;margin:0;gap:14px}
+.page-top>div:first-child{min-width:0}
+.eyebrow{margin-bottom:5px;font-size:8px;letter-spacing:1.35px}
+.eyebrow:before{width:15px}
+.page-title{font-size:23px;letter-spacing:-.8px;line-height:1.05}
+.page-subtitle{margin-top:5px;font-size:10px;line-height:1.35}
+.page-actions{gap:7px}
+.identity-chip{padding:6px 9px;border-radius:9px;font-size:10px}
+.identity-avatar{width:25px;height:25px;border-radius:8px}
+.status-pill{padding:6px 9px;font-size:8px;letter-spacing:.3px}
+.primary-btn,.secondary-btn{min-height:36px;padding:0 11px;border-radius:9px;font-size:10px}
+.metrics{display:none!important}
+.channel-strip{
+ flex:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0
+}
+.channel-card{
+ min-height:45px;padding:6px 11px;border-radius:10px;
+ box-shadow:0 2px 8px rgba(20,32,52,.025)
+}
+.channel-info{gap:8px}
+.channel-logo{width:30px;height:30px;border-radius:9px}
+.channel-logo svg{width:17px;height:17px;stroke-width:1.9}
+.channel-info b{font-size:10px;letter-spacing:-.1px}
+.channel-info small{margin-top:2px;font-size:8px}
+.channel-state{font-size:8px}
+.channel-state:before{width:5px;height:5px}
+.workspace{
+ flex:1 1 auto;min-height:0;height:auto;
+ grid-template-columns:minmax(265px,29%) minmax(0,1fr) minmax(225px,23%);
+ border-radius:13px;box-shadow:0 5px 20px rgba(20,32,52,.045)
+}
+.inbox-panel,.thread-panel,.contact-panel{min-height:0}
+.inbox-panel{background:#fff}
+.inbox-top{padding:13px 14px 10px}
+.inbox-heading{margin-bottom:10px}
+.inbox-heading h2{font-size:13px}
+.inbox-heading span{font-size:7px;letter-spacing:.5px}
+.search-input{height:36px;font-size:10px;border-radius:8px}
+.filter-row{gap:3px;padding:8px 11px}
+.filter-btn{padding:6px 7px;font-size:8px}
+.channel-filter{gap:4px;padding:8px 11px}
+.channel-filter button{padding:5px 7px;font-size:8px}
+.inbox-empty{min-height:0;padding:18px 16px}
+.empty-symbol{width:46px;height:46px;margin-bottom:10px;border-radius:14px}
+.empty-symbol svg{width:21px;height:21px}
+.inbox-empty b{font-size:11px}
+.inbox-empty p{font-size:9px;line-height:1.5}
+.inbox-footer{padding:8px 11px;font-size:8px}
+.thread-header{min-height:57px;padding:10px 14px}
+.thread-avatar{width:32px;height:32px;border-radius:10px}
+.thread-person b{font-size:10px}
+.thread-person small{font-size:8px;margin-top:3px}
+.icon-btn{width:29px;height:29px;border-radius:7px}
+.thread-empty{min-height:0;padding:18px 20px}
+.thread-illustration{width:94px;height:76px;margin-bottom:13px}
+.thread-illustration:before{width:59px;height:43px;left:4px;top:7px;border-radius:13px}
+.thread-illustration:after{width:62px;height:44px;right:3px;bottom:5px;border-radius:13px}
+.thread-illustration svg{width:52px;height:52px;padding:13px;border-radius:15px}
+.thread-empty h3{font-size:14px}
+.thread-empty p{max-width:350px;margin-top:7px;font-size:9px;line-height:1.55}
+.thread-empty .thread-note{margin-top:12px;padding:6px 9px;font-size:8px}
+.composer{padding:10px 12px 11px}
+.composer textarea{min-height:40px;max-height:76px;padding:10px;border-radius:8px;font-size:10px}
+.composer-bottom{margin-top:7px}
+.composer-tools button{width:27px;height:27px}
+.send-btn{min-height:30px;padding:0 11px;font-size:9px}
+.contact-panel{padding:14px 12px}
+.contact-head{margin-bottom:11px}
+.contact-head h2{font-size:11px}
+.contact-empty{padding:16px 10px}
+.contact-person-icon{width:36px;height:36px;margin-bottom:8px}
+.contact-empty b{font-size:9px}
+.contact-empty p{font-size:8px}
+.contact-section{margin-top:13px}
+.contact-section h3{margin-bottom:6px;font-size:7px}
+.contact-field{padding:7px 0;font-size:8px}
+.integration-footer{
+ flex:none;min-height:38px;margin:0;padding:7px 12px;border-radius:9px;
+ box-shadow:none
+}
+.integration-footer-copy b{font-size:9px}
+.integration-footer-copy small{margin-top:2px;font-size:8px}
+.integration-footer a{font-size:9px}
+.settings-drawer{width:min(570px,100vw)}
+.drawer-head{padding:16px 18px}
+.drawer-head h2{font-size:17px}
+.drawer-body{padding:13px 15px 20px}
+.integration-card{margin-top:9px}
+.integration-card-head{padding:10px 12px}
+.integration-card-body{padding:10px 12px 11px}
+.integration-card-body p{font-size:8px}
+.credential-list code{font-size:7px}
+.drawer-note{margin-top:11px;padding:10px}
+.drawer-note p{font-size:8px}
+#msgToast{font-size:9px}
+@media(max-width:1240px){
+ .workspace{grid-template-columns:minmax(245px,29%) minmax(0,1fr)}
+ .contact-panel{display:none!important}
+}
+@media(max-width:900px){
+ .msg-main{padding:11px 12px 10px;gap:8px}
+ .page-top{min-height:55px}
+ .identity-chip{display:none}
+ .workspace{grid-template-columns:minmax(225px,30%) minmax(0,1fr)}
+ .inbox-top{padding:11px 10px 9px}
+ .filter-row,.channel-filter{padding-left:8px;padding-right:8px}
+ .filter-btn,.channel-filter button{font-size:7px;padding-left:6px;padding-right:6px}
+}
+@media(max-width:680px){
+ html,body{height:auto;min-height:100%;overflow:auto}
+ .msg-main{height:auto;min-height:100dvh;padding:58px 11px 14px;overflow:visible;gap:9px}
+ .page-top{display:flex;align-items:flex-start;flex-direction:column;gap:8px}
+ .page-title{font-size:22px}
+ .page-actions{width:100%;margin-top:0;justify-content:space-between}
+ .identity-chip{display:none}
+ .status-pill{font-size:7px}
+ .channel-strip{grid-template-columns:1fr;gap:5px}
+ .channel-card{min-height:41px}
+ .workspace{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(245px,auto) minmax(390px,auto);flex:none;min-height:650px}
+ .inbox-panel{min-height:245px;border:0;border-bottom:1px solid var(--msg-line)}
+ .thread-panel{min-height:390px}
+ .thread-empty{min-height:240px}
+ .contact-panel{display:none!important}
+ .integration-footer{align-items:center}
+ .integration-footer-copy small{max-width:250px}
+}
+@media(max-height:720px) and (min-width:681px){
+ .msg-main{padding-top:8px;padding-bottom:8px;gap:7px}
+ .page-top{min-height:48px}
+ .eyebrow{margin-bottom:3px}
+ .page-title{font-size:21px}
+ .page-subtitle{margin-top:3px}
+ .channel-card{min-height:39px}
+ .workspace{min-height:0}
+ .integration-footer{min-height:32px}
+ .thread-empty{padding:10px 16px}
+ .thread-illustration{width:76px;height:60px;margin-bottom:8px}
+ .thread-illustration svg{width:44px;height:44px;padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .settings-drawer{animation:none}
+}
+</style>
 </head>
 <body>
 <main class="msg-main">
@@ -182,9 +336,9 @@ body:not(.page-ready) .msg-main{visibility:hidden}
  </div>
  <div class="page-actions">
   <div class="identity-chip"><span class="identity-avatar" id="identityAvatar">V</span><span><b id="identityName">Cont CRM</b><br><small id="identityRole">Sesiune în verificare</small></span></div>
-  <span class="status-pill"><i></i> API ÎN AȘTEPTAREA CONFIGURĂRII</span>
+  <span class="status-pill"><i></i> API NECONFIGURAT</span>
   <button class="primary-btn" id="openConnections" type="button" hidden>
-   <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><path d="M5 5h14v14H5z"/></svg>
+   <svg viewBox="0 0 24 24"><path d="M4 7h6M14 7h6M4 17h10M18 17h2M10 4v6M14 14v6"/></svg>
    Conexiuni API
   </button>
  </div>
@@ -309,7 +463,7 @@ body:not(.page-ready) .msg-main{visibility:hidden}
  document.addEventListener('keydown',function(event){if(event.key==='Escape'&&!drawer.hidden)closeDrawer();});
  document.querySelectorAll('.filter-btn').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('.filter-btn').forEach(function(x){x.classList.toggle('active',x===button);});});});
  document.querySelectorAll('[data-channel]').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('[data-channel]').forEach(function(x){x.classList.toggle('active',x===button);});});});
- $('conversationSearch').addEventListener('input',function(){if(this.value.trim())toast('Căutarea va funcționa după conectarea inbox-ului.');});
+ $('conversationSearch').addEventListener('keydown',function(event){if(event.key==='Enter'&&this.value.trim())toast('Căutarea se activează după conectarea inbox-ului.');});
  document.querySelectorAll('[data-copy]').forEach(function(button){button.addEventListener('click',async function(){var value=button.getAttribute('data-copy')||'';try{await navigator.clipboard.writeText(value);toast('Lista variabilelor a fost copiată.');}catch(error){toast('Copierea nu este disponibilă în acest browser.');}});});
  async function init(){
   try{
