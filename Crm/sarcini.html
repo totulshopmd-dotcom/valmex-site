@@ -226,7 +226,7 @@ const URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",KEY="sb_publishable_xbF3ggF
 const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getItem(SK))location.replace("index.html");
 const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
+let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map(),participantSelection=new Set();
 let activeView="calendar",archiveView=false,calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
 let calendarUiReady=false,calendarUiLastError="";
 function calendarUiDiagnostic(error,source){
@@ -276,13 +276,14 @@ async function permission(key){
 function canEditTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id)}
 function taskParticipantIds(task){return Array.isArray(task?.participant_ids)?task.participant_ids:[]}
 function selectedTaskParticipantIds(){
- const host=$("participantsPicker");
- return host?[...host.querySelectorAll("[data-task-participant]:checked")].map(input=>input.value):[];
+ return [...participantSelection];
 }
 function renderParticipantsPicker(selectedIds){
  const host=$("participantsPicker");if(!host)return;
- const selected=new Set((selectedIds===undefined?selectedTaskParticipantIds():selectedIds)||[]);
+ if(selectedIds!==undefined)participantSelection=new Set(selectedIds||[]);
+ const selected=participantSelection;
  const assignedId=$("assigned")?.value||"";
+ if(assignedId)participantSelection.delete(assignedId);
  const query=($("participantSearch")?.value||"").trim().toLocaleLowerCase("ro");
  const people=profiles.filter(person=>person.id!==assignedId&&
   (!query||String(person.full_name||"Utilizator CRM").toLocaleLowerCase("ro").includes(query)));
@@ -296,7 +297,9 @@ function renderParticipantsPicker(selectedIds){
  }).join("");
  host.querySelectorAll("[data-task-participant]").forEach(input=>input.addEventListener("change",()=>{
   const count=selectedTaskParticipantIds().length;
-  if(count>10){input.checked=false;msg("Poți selecta maximum 10 participanți.");}
+  if(count>10){input.checked=false;participantSelection.delete(input.value);msg("Poți selecta maximum 10 participanți.");}
+  else if(input.checked)participantSelection.add(input.value);
+  else participantSelection.delete(input.value);
   input.closest(".participant-option")?.classList.toggle("is-selected",input.checked);
  }));
 }
@@ -1099,7 +1102,8 @@ function openTask(t=null){
  $("client").value=t?.client_id||relatedProject?.client_id||"";
  $("assigned").value=t?.assigned_to||"";
  $("participantSearch").value="";
- renderParticipantsPicker(taskParticipantIds(t));
+ participantSelection=new Set(taskParticipantIds(t));
+ renderParticipantsPicker();
  $("starts").value=t?.starts_at?localDateTimeInput(t.starts_at):"";
  $("due").value=t?.due_at?localDateTimeInput(t.due_at):"";
  $("duration").value=t?.duration_minutes||"";
@@ -1279,7 +1283,7 @@ async function removeTask(id){
 $("add").onclick=()=>openTask();$("addFromList").onclick=()=>openTask();$("taskReminder").onclick=openTaskReminder;$("close").onclick=close;$("cancel").onclick=close;$("form").onsubmit=saveTask;$("reload").onclick=()=>init().catch(error=>calendarUiDiagnostic(error,"Actualizare"));
 $("recurrence").addEventListener("change",syncRecurrenceFields);
 $("participantSearch").addEventListener("input",()=>renderParticipantsPicker());
-$("assigned").addEventListener("change",()=>renderParticipantsPicker(selectedTaskParticipantIds().filter(id=>id!==$("assigned").value)));
+$("assigned").addEventListener("change",()=>{participantSelection.delete($("assigned").value);renderParticipantsPicker();});
 $("search").oninput=render;$("filter").onchange=render;$("activityTypeFilter").onchange=render;$("project").addEventListener("change",()=>{const project=projects.find(item=>item.id===$("project").value);if(project?.client_id)$("client").value=project.client_id;});$("scope").onchange=()=>{render();if(activeView==="calendar")try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru responsabil")}};document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
 let taskLiveChannel=null,taskLiveTimer=null;
 function scheduleTaskLiveRefresh(){
