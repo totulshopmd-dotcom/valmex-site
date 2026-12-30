@@ -385,7 +385,10 @@ async function init(){
   projects=projectRows;clients=clientRows;
   activeClientIds=new Set(clients.map(c=>c.id));
   activeProjectIds=new Set(projects.filter(p=>!p.deleted_at&&activeClientIds.has(p.client_id)).map(p=>p.id));
-  tasks=taskRows.filter(t=>t.project_id?activeProjectIds.has(t.project_id):t.client_id?activeClientIds.has(t.client_id):true);
+  tasks=taskRows.filter(t=>
+    taskParticipantIds(t).includes(user.id)
+    ||(t.project_id?activeProjectIds.has(t.project_id):t.client_id?activeClientIds.has(t.client_id):true)
+   );
   $("assigned").innerHTML='<option value="">Neatribuit</option>'+profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||"Utilizator CRM")+'</option>').join("");
   $("client").innerHTML='<option value="">Fără client asociat</option>'+clients.map(c=>'<option value="'+esc(c.id)+'">'+esc([c.client_code,[c.first_name,c.last_name].filter(Boolean).join(" "),c.locality].filter(Boolean).join(" · "))+'</option>').join("");
   $("project").innerHTML='<option value="">Fără proiect asociat</option>'+projects.filter(p=>activeProjectIds.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
@@ -452,7 +455,7 @@ function scopedTasks(){
  const mine=$("scope").value==="mine";
  return tasks.filter(t=>
   (!!t.archived_at)===archiveView
-  &&(!mine||t.assigned_to===user.id||t.created_by===user.id)
+  &&(!mine||t.assigned_to===user.id||t.created_by===user.id||taskParticipantIds(t).includes(user.id))
  );
 }
 function filteredTasks(){
