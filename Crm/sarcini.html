@@ -334,7 +334,7 @@ async function init(){
    withTimeout(db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),"Încărcarea utilizatorilor CRM"),
    withTimeout(pages("projects","id,project_code,title,client_id,status,deleted_at,estimated_start,estimated_end,address,manager_id"),"Încărcarea proiectelor"),
    withTimeout(pages("clients","id,client_code,first_name,last_name,locality,deleted_at",[["is",["deleted_at",null]]]),"Încărcarea clienților"),
-   withTimeout(pages("tasks","id,project_id,client_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
+   withTimeout(pages("tasks","id,project_id,client_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,recurrence_series_id,recurrence_index,recurrence_rule,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
   ]);
   if(profilesResult.error)throw profilesResult.error;
   profiles=profilesResult.data||[];
