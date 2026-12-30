@@ -153,6 +153,11 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 @media(max-width:560px){.filterbar{grid-template-columns:1fr}.filterbar .search-control{grid-column:auto}}
 .calendar-day-event[draggable="true"]{cursor:grab}.calendar-day-event[draggable="true"]:active{cursor:grabbing}.calendar-day.is-drop-target{border-color:#e30613;background:#fff0f1;box-shadow:inset 0 0 0 2px #e3061320}
 .task-checklist{display:grid;gap:8px;margin:12px 0 16px;padding:12px;border:1px solid #e6eaf0;border-radius:11px;background:#fafbfc}.task-checklist-title{font-size:11px;font-weight:850;color:#475467}.task-checklist-item{display:flex;align-items:flex-start;gap:9px;color:#344054;font-size:12px}.task-checklist-item input{margin:2px 0 0;accent-color:#e30613}.task-checklist-item input:checked+span{text-decoration:line-through;color:#8993a0}
+.task-history-panel{margin-top:14px;padding:12px;border:1px solid #e6eaf0;border-radius:11px;background:#fafbfc}
+.task-history-panel[hidden]{display:none!important}
+.task-history-panel .task-comment{margin-top:8px}
+.task-history-panel .task-comment:first-child{margin-top:0}
+
 </style></head>
 <body>
 <main class="wrap">
@@ -182,7 +187,7 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <aside class="calendar-agenda" id="calendarAgenda"><div class="calendar-agenda-head"><div><strong id="calendarAgendaDate">Agenda zilei</strong><small id="calendarAgendaHint">Alege o zi pentru a vedea activitățile programate.</small></div><span class="calendar-agenda-count" id="calendarAgendaCount">0</span></div><div class="calendar-agenda-list" id="calendarAgendaList" aria-live="polite"></div><button type="button" class="calendar-agenda-add" id="calendarAgendaAdd">＋ Adaugă reamintire pentru ziua selectată</button></aside>
 </div></div></section>
 <section id="taskListViews" hidden><div class="list-panel"><div class="list-panel-head"><div><h2>Registrul sarcinilor</h2><p>Termenele sarcinilor apar automat în calendar.</p></div><button type="button" class="btn primary" id="addFromList" hidden>＋ Sarcină nouă</button></div>
-<div class="tablebox"><table><thead><tr><th>Sarcină</th><th>Proiect / client</th><th>Responsabil</th><th>Termen</th><th>Prioritate</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Se încarcă sarcinile…</td></tr></tbody></table></div><div class="task-cards" id="taskCards" aria-live="polite"><div class="task-card-empty">Se încarcă sarcinile…</div></div></div></section>
+<div class="tablebox"><table><thead><tr><th>Sarcină</th><th>Proiect / client</th><th>Responsabil</th><th>Programare / termen</th><th>Prioritate</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Se încarcă sarcinile…</td></tr></tbody></table></div><div class="task-cards" id="taskCards" aria-live="polite"><div class="task-card-empty">Se încarcă sarcinile…</div></div></div></section>
 <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 </main>
 <div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="modalhead"><h2 id="formTitle">Sarcină nouă</h2><button class="btn" id="close" type="button">Închide</button></div><form id="form"><input type="hidden" id="taskId"><div class="grid">
