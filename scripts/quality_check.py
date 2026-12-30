@@ -20,6 +20,7 @@ REQUIRED = [
     "Crm/admin.html",
     "Crm/dashboard.html",
     "Crm/chat.html",
+    "Crm/messages.html",
     "Crm/angajati.html",
     "Crm/calculator-live.html",
     "chat-widget.js",
