@@ -64,7 +64,7 @@ Deno.serve(async(req:Request)=>{
       auth:{persistSession:false,autoRefreshToken:false}
     });
 
-    let title="",message="",targetUrl="",data:Record<string,unknown>={event_id:eventId};
+    let title="",message="",targetUrl="",data:Record<string,unknown>={event_id:eventId},recipientScope:string[]|undefined;
     if(category==="offer"){
       const {data:offer,error}=await admin.from("quotations")
         .select("id,quotation_code,title,client_id,project_id,status,is_current,version")
@@ -85,15 +85,23 @@ Deno.serve(async(req:Request)=>{
       data={...data,offer_id:offer.id};
     }else if(category==="task"){
       const {data:task,error}=await admin.from("tasks")
-        .select("id,title,assigned_to,project_id,client_id,status,due_at").eq("id",recordId).maybeSingle();
+        .select("id,title,assigned_to,participant_ids,project_id,client_id,status,due_at,starts_at").eq("id",recordId).maybeSingle();
       if(error)throw error;
-      if(!task||!task.assigned_to)return json({success:true,skipped:"Task is unassigned or no longer exists"});
+      if(!task)return json({success:true,skipped:"Task no longer exists"});
       if(task.project_id&&!(await isActiveProject(admin,task.project_id)))return json({success:true,skipped:"Task belongs to an archived project"});
       if(task.client_id&&!(await isActiveClient(admin,task.client_id)))return json({success:true,skipped:"Task belongs to an archived client"});
+      const actualRecipients=[...new Set([task.assigned_to,...(Array.isArray(task.participant_ids)?task.participant_ids:[])].filter((id):id is string=>typeof id==="string"&&/^[0-9a-f-]{36}$/i.test(id)))];
+      if(Array.isArray(body.recipient_ids)){
+        const requested=body.recipient_ids.filter((id:unknown):id is string=>typeof id==="string"&&/^[0-9a-f-]{36}$/i.test(id));
+        recipientScope=actualRecipients.filter(id=>requested.includes(id));
+      }else{
+        recipientScope=task.assigned_to?[task.assigned_to]:[];
+      }
+      if(!recipientScope.length)return json({success:true,skipped:"No eligible task recipients"});
       title=operation==="INSERT"?"Sarcină nouă VALMEX":"Actualizare sarcină VALMEX";
-      message=(operation==="INSERT"?"Sarcină nouă: ":"Sarcină actualizată: ")+(task.title||"Sarcină");
+      message=(operation==="INSERT"?"Sarcină nouă: ":"Actualizare programare: ")+(task.title||"Sarcină");
       targetUrl="https://valmex.md/Crm/sarcini.html?task="+encodeURIComponent(task.id);
-      data={...data,task_id:task.id,project_id:task.project_id||""};
+      data={...data,task_id:task.id,project_id:task.project_id||"",starts_at:task.starts_at||""};
     }else{
       const {data:project,error}=await admin.from("projects")
         .select("id,title,manager_id,status,deleted_at,client_id").eq("id",recordId).maybeSingle();
@@ -106,7 +114,7 @@ Deno.serve(async(req:Request)=>{
       data={...data,project_id:project.id};
     }
 
-    const result=await sendValmexFcm(admin,category,title,message,targetUrl,data);
+    const result=await sendValmexFcm(admin,category,title,message,targetUrl,data,recipientScope);
     return json({success:true,category,record_id:recordId,...result});
   }catch(error){
     const message=error instanceof Error?error.message:"Internal server error";
