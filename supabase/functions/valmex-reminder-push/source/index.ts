@@ -138,12 +138,16 @@ Deno.serve(async(req:Request)=>{
         const clientLabel=clientName||"Client neidentificat";
         const offerLabel=quote?[quote.quotation_code,quote.title].filter(Boolean).join(" · "):"";
         const projectLabel=project?[project.project_code,project.title].filter(Boolean).join(" · "):"";
-        const contextLabel=quote
-          ? "Ofertă: "+(offerLabel||"Ofertă fără cod")
-          : project
-            ? "Proiect: "+(projectLabel||"Proiect fără denumire")
-            : "Solicitare VALMEX";
-        const title=clientLabel+" · "+contextLabel;
+        const contextLabel=reminder.entity_type==="general"
+          ? "Reamintire generală"
+          : quote
+            ? "Ofertă: "+(offerLabel||"Ofertă fără cod")
+            : project
+              ? "Proiect: "+(projectLabel||"Proiect fără denumire")
+              : "Solicitare VALMEX";
+        const title=reminder.entity_type==="general"
+          ? "VALMEX CRM · Reamintire generală"
+          : clientLabel+" · "+contextLabel;
         const body=reminderTitle+" — "+reminderMessage;
         const payload={
           reminder_id:reminder.id,
