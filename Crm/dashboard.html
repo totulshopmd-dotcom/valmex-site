@@ -1535,7 +1535,7 @@ async function loadTodayItems(){
     const linkedClient=linkedClientId?clientById.get(linkedClientId):null;
     const quoteLabel=linkedQuote?.quotation_code||"";
     const projectLabel=linkedProject?.project_code||"";
-    rows.push({kind:"reminder",id:r.id,title:r.title||"Reamintire VALMEX",body:r.message||"",clientLabel:clientDisplay(linkedClient),quoteLabel,projectLabel,date,status:r.status,href:reminderHref(r),overdue:date<now});
+    rows.push({kind:"reminder",id:r.id,title:r.title||"Reamintire VALMEX",body:r.message||"",clientLabel:r.entity_type==="general"?"Reamintire generală":clientDisplay(linkedClient),quoteLabel,projectLabel,date,status:r.status,href:reminderHref(r),overdue:date<now});
    }
   });
   activeQuotes.filter(q=>!reminderQuoteIds.has(q.id)).forEach(q=>{
