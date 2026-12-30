@@ -165,6 +165,19 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
 .client-history-tools{display:flex;align-items:center;gap:9px;padding:12px 22px;border-bottom:1px solid #edf0f4}
 .client-history-tools input{min-width:0;flex:1;height:39px;font-size:12px}
 .client-history-tools select{width:auto;min-width:150px;height:39px;font-size:12px}
+.client-history-log-toggle{min-height:39px;padding:0 12px;border:1px solid #e30613;border-radius:9px;background:#e30613;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.client-history-log-toggle:hover{background:#bd0711}
+.client-history-log-form{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(150px,.8fr) minmax(200px,1.5fr) auto;align-items:end;gap:8px;padding:12px 22px;border-bottom:1px solid #edf0f4;background:#fffafa}
+.client-history-log-form[hidden]{display:none!important}
+.client-history-log-field label{display:block;margin:0 0 5px;color:#657184;font-size:10px;font-weight:800}
+.client-history-log-field select,.client-history-log-field textarea{width:100%;min-width:0;min-height:39px;padding:9px 10px;border:1px solid #dfe4ea;border-radius:8px;background:#fff;font-size:11px}
+.client-history-log-field textarea{height:39px;min-height:39px;resize:vertical}
+.client-history-log-actions{display:flex;gap:6px}
+.client-history-log-actions button{min-height:39px;padding:0 11px;border:1px solid #e1e6ed;border-radius:8px;background:#fff;color:#475467;font-size:10px;font-weight:800}
+.client-history-log-actions .save{border-color:#e30613;background:#e30613;color:#fff}
+.client-history-log-feedback{grid-column:1/-1;min-height:0;color:#b42330;font-size:10px}
+@media(max-width:760px){.client-history-log-form{grid-template-columns:1fr 1fr;padding:10px 12px}.client-history-log-field.note{grid-column:1/-1}.client-history-log-actions{grid-column:1/-1}.client-history-log-actions button{flex:1}}
+@media(max-width:620px){.client-history-tools{align-items:stretch;flex-direction:column}.client-history-tools input,.client-history-tools select,.client-history-log-toggle{width:100%}}
 .client-history-feed{flex:1 1 auto;min-height:150px;overflow:auto;padding:17px 22px 22px;overscroll-behavior:contain}
 .client-history-item{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:0 0 18px}
 .client-history-item:not(:last-child):before{position:absolute;top:36px;bottom:0;left:18px;width:1px;background:#e8ecf1;content:""}
@@ -281,7 +294,8 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
    <div class="client-history-stat"><strong id="clientHistoryReminderCount">0</strong><span>Reamintiri</span></div>
    <div class="client-history-stat"><strong id="clientHistoryActivityCount">0</strong><span>Interacțiuni</span></div>
   </div>
-  <div class="client-history-tools"><input id="clientHistorySearch" type="search" placeholder="Caută în istoric..." aria-label="Caută în istoricul clientului"><select id="clientHistoryFilter" aria-label="Filtrează istoricul"><option value="all">Toate înregistrările</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="activity">Interacțiuni</option></select></div>
+  <div class="client-history-tools"><input id="clientHistorySearch" type="search" placeholder="Caută în istoric..." aria-label="Caută în istoricul clientului"><select id="clientHistoryFilter" aria-label="Filtrează istoricul"><option value="all">Toate înregistrările</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="activity">Interacțiuni</option></select><button type="button" class="client-history-log-toggle" id="clientHistoryLogToggle">＋ Înregistrează interacțiune</button></div>
+  <form id="clientHistoryLogForm" class="client-history-log-form" hidden><div class="client-history-log-field"><label for="clientHistoryLogType">Tip interacțiune</label><select id="clientHistoryLogType"><option value="client_call">Apel telefonic</option><option value="whatsapp_message">Mesaj WhatsApp</option><option value="email">Email</option><option value="meeting">Întâlnire</option><option value="visit">Vizită la obiect</option><option value="note">Notă internă</option></select></div><div class="client-history-log-field"><label for="clientHistoryLogProject">Proiect asociat</label><select id="clientHistoryLogProject"><option value="">Fișa clientului</option></select></div><div class="client-history-log-field note"><label for="clientHistoryLogDescription">Rezultat / detalii</label><textarea id="clientHistoryLogDescription" maxlength="3000" required placeholder="Ce s-a discutat, ce s-a stabilit sau care este rezultatul?"></textarea></div><div class="client-history-log-actions"><button type="button" id="clientHistoryLogCancel">Anulează</button><button type="submit" class="save" id="clientHistoryLogSave">Salvează</button></div><div class="client-history-log-feedback" id="clientHistoryLogFeedback" role="status" aria-live="polite"></div></form>
   <div class="client-history-feed" id="clientHistoryFeed" aria-live="polite"><div class="client-history-loading">Se încarcă istoricul clientului…</div></div>
   <div class="client-history-warning" id="clientHistoryWarning" hidden></div>
   <footer class="client-history-foot">Istoricul folosește înregistrările CRM existente. Sunt afișate numai datele permise contului autentificat.</footer>
@@ -454,7 +468,7 @@ function renderClients() {
     }));
 }
 
-let clientHistoryActiveClient=null,clientHistoryEvents=[];
+let clientHistoryActiveClient=null,clientHistoryEvents=[],clientHistoryProjects=[];
 function clientHistoryDate(value){
  const date=value?new Date(value):null;
  return date&&!Number.isNaN(date.getTime())?date.toLocaleString("ro-RO",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Dată nespecificată";
@@ -498,7 +512,7 @@ function renderClientHistory(){
 }
 async function openClientHistory(clientId){
  const client=clients.find(item=>item.id===clientId);if(!client)return;
- clientHistoryActiveClient=client;clientHistoryEvents=[];
+ clientHistoryActiveClient=client;clientHistoryEvents=[];clientHistoryProjects=[];
  $("clientHistoryTitle").textContent=[client.first_name,client.last_name].filter(Boolean).join(" ")||"Istoricul clientului";
  $("clientHistorySubtitle").textContent=(client.client_code||"Client")+" · "+(client.phone||"Fără telefon")+" · "+(client.locality||"Localitate nespecificată");
  $("clientHistoryTaskCount").textContent="…";$("clientHistoryReminderCount").textContent="…";$("clientHistoryActivityCount").textContent="…";
@@ -512,6 +526,8 @@ async function openClientHistory(clientId){
    .select("id,project_code,title").eq("client_id",client.id).is("deleted_at",null);
   if(projectError)throw new Error("Proiectele asociate nu au putut fi verificate: "+projectError.message);
   const linkedProjects=projectRows||[],projectIds=linkedProjects.map(item=>item.id);
+  clientHistoryProjects=linkedProjects;
+  $("clientHistoryLogProject").innerHTML='<option value="">Fișa clientului</option>'+linkedProjects.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml([item.project_code,item.title].filter(Boolean).join(" · "))+"</option>").join("");
   const projectById=new Map(linkedProjects.map(item=>[item.id,item]));
   const taskQueries=[
    db.from("tasks").select("id,title,description,activity_type,starts_at,due_at,status,priority,assigned_to,created_at,project_id,client_id,archived_at").eq("client_id",client.id).is("archived_at",null).order("created_at",{ascending:false}).limit(150)
@@ -562,6 +578,25 @@ async function openClientHistory(clientId){
   $("clientHistoryFeed").innerHTML='<div class="client-history-empty">Istoricul nu a putut fi încărcat: '+escapeHtml(error.message||String(error))+'</div>';
   $("clientHistoryWarning").hidden=true;
  }
+}
+async function saveClientHistoryInteraction(event){
+ event.preventDefault();
+ const client=clientHistoryActiveClient;if(!client||!currentUser)return;
+ const description=$("clientHistoryLogDescription").value.trim();
+ if(!description){$("clientHistoryLogFeedback").textContent="Descrie rezultatul interacțiunii.";return;}
+ const button=$("clientHistoryLogSave");button.disabled=true;button.textContent="Se salvează…";
+ $("clientHistoryLogFeedback").textContent="";
+ try{
+  const payload={client_id:client.id,project_id:$("clientHistoryLogProject").value||null,activity_type:$("clientHistoryLogType").value||"note",description,scheduled_at:new Date().toISOString(),status:"nou",created_by:currentUser.id,assigned_to:currentUser.id};
+  const {error}=await db.from("activities").insert(payload);
+  if(error)throw error;
+  $("clientHistoryLogDescription").value="";
+  $("clientHistoryLogForm").hidden=true;
+  await openClientHistory(client.id);
+  feedback("Interacțiunea a fost adăugată în istoricul clientului.");
+ }catch(error){
+  $("clientHistoryLogFeedback").textContent="Interacțiunea nu a putut fi salvată: "+(error.message||String(error));
+ }finally{button.disabled=false;button.textContent="Salvează";}
 }
 function closeClientHistory(){
  $("clientHistoryOverlay").classList.remove("show");$("clientHistoryOverlay").setAttribute("aria-hidden","true");clientHistoryActiveClient=null;
@@ -781,6 +816,9 @@ $("clientHistoryClose").addEventListener("click",closeClientHistory);
 $("clientHistoryOverlay").addEventListener("click",event=>{if(event.target===$("clientHistoryOverlay"))closeClientHistory();});
 $("clientHistorySearch").addEventListener("input",renderClientHistory);
 $("clientHistoryFilter").addEventListener("change",renderClientHistory);
+$("clientHistoryLogToggle").addEventListener("click",()=>{$("clientHistoryLogForm").hidden=!$("clientHistoryLogForm").hidden;if(!$("clientHistoryLogForm").hidden)$("clientHistoryLogDescription").focus();});
+$("clientHistoryLogCancel").addEventListener("click",()=>{$("clientHistoryLogForm").reset();$("clientHistoryLogForm").hidden=true;$("clientHistoryLogFeedback").textContent="";});
+$("clientHistoryLogForm").addEventListener("submit",saveClientHistoryInteraction);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("clientHistoryOverlay").classList.contains("show"))closeClientHistory();});
 $("addBtn").addEventListener("click", () => {
   if (["administrator","vanzari"].includes(currentProfile.role)) openModal();
