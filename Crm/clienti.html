@@ -324,6 +324,7 @@ function showClientSaveToast(message,type="success"){
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
   ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const statusNames = {nou:"Nou",contactat:"Contactat",in_lucru:"În lucru",finalizat:"Finalizat",pierdut:"Pierdut"};
+const clientActivityTypes={task:"Sarcină generală",client_call:"Apel client",meeting:"Întâlnire",measurement_visit:"Vizită pentru măsurări",offer_preparation:"Pregătire ofertă",offer_presentation:"Prezentare ofertă",contract:"Contract",material_delivery:"Livrare materiale",work_start:"Începere lucrare",work_in_progress:"Lucrări în desfășurare",work_acceptance:"Recepție lucrare",intervention:"Intervenție",warranty_check:"Verificare garanție",other:"Altă activitate"};
 
 function enableDashboardCreateOnly(){
  document.body.classList.add("dashboard-create-only");
@@ -484,7 +485,7 @@ function renderClientHistory(){
  host.innerHTML=rows.map(item=>{
   const kindClass=item.kind==="task"?"task":item.kind==="reminder"?"reminder":"activity";
   const icon=item.kind==="task"?"✓":item.kind==="reminder"?"◷":"↗";
-  const chips=[item.typeLabel,item.statusLabel,item.assignedName,item.projectLabel].filter(Boolean).map(v=>'<span class="client-history-chip">'+escapeHtml(v)+'</span>').join("");
+  const chips=[item.typeLabel,item.statusLabel,item.priorityLabel,item.assignedName,item.projectLabel].filter(Boolean).map(v=>'<span class="client-history-chip">'+escapeHtml(v)+'</span>').join("");
   const description=item.description?'<div class="client-history-desc">'+escapeHtml(item.description)+'</div>':"";
   const open=item.href?'<button type="button" class="client-history-open" data-history-open="'+escapeHtml(item.href)+'">Deschide în CRM</button>':"";
   return '<article class="client-history-item"><div class="client-history-icon '+kindClass+'">'+icon+'</div><div class="client-history-card"><div class="client-history-top"><strong>'+escapeHtml(item.title)+'</strong><time class="client-history-date">'+escapeHtml(clientHistoryDate(item.date))+'</time></div>'+description+'<div class="client-history-meta">'+chips+'</div>'+open+'</div></article>';
@@ -541,11 +542,11 @@ async function openClientHistory(clientId){
   clientHistoryEvents=[
    ...taskRows.map(row=>{
     const date=row.starts_at||row.due_at||row.created_at,project=projectById.get(row.project_id),person=profileById.get(row.assigned_to);
-    return {kind:"task",date,title:row.title||"Sarcină fără denumire",description:row.description||"",typeLabel:row.activity_type||"Sarcină",statusLabel:clientHistoryStatus("task",row.status),assignedName:person?.full_name||"",projectLabel:project?((project.project_code||"")+" "+(project.title||"")).trim():"",href:"sarcini.html?task="+encodeURIComponent(row.id)};
+    return {kind:"task",date,title:row.title||"Sarcină fără denumire",description:row.description||"",typeLabel:clientActivityTypes[row.activity_type]||"Sarcină",statusLabel:clientHistoryStatus("task",row.status),priorityLabel:row.priority==="urgenta"?"Prioritate urgentă":row.priority==="ridicata"?"Prioritate ridicată":"",assignedName:person?.full_name||"",projectLabel:project?((project.project_code||"")+" "+(project.title||"")).trim():"",href:"sarcini.html?task="+encodeURIComponent(row.id)};
    }),
    ...activityRows.map(row=>{
     const date=row.scheduled_at||row.created_at,project=projectById.get(row.project_id),person=profileById.get(row.assigned_to);
-    return {kind:"activity",date,title:row.activity_type||"Interacțiune CRM",description:row.description||"",typeLabel:"Interacțiune",statusLabel:clientHistoryStatus("activity",row.status),assignedName:person?.full_name||"",projectLabel:project?((project.project_code||"")+" "+(project.title||"")).trim():"",href:""};
+    return {kind:"activity",date,title:clientActivityTypes[row.activity_type]||"Interacțiune CRM",description:row.description||"",typeLabel:"Interacțiune",statusLabel:clientHistoryStatus("activity",row.status),assignedName:person?.full_name||"",projectLabel:project?((project.project_code||"")+" "+(project.title||"")).trim():"",href:""};
    }),
    ...reminderRows.map(row=>{
     const date=row.due_at||row.created_at,project=projectById.get(row.project_id),person=profileById.get(row.assigned_to);
