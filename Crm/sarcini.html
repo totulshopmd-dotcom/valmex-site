@@ -965,12 +965,14 @@ function openCalendarTask(){
  window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
  if(!canManageTasks){msg("Contul nu are permisiune pentru crearea sarcinilor.");return;}
  openTask();
- const start=new Date(selectedCalendarDate);start.setHours(9,0,0,0);
+ const start=new Date(selectedCalendarDate),now=new Date();
+ if(dateKey(start)===dateKey(now))start.setHours(now.getHours()+1,0,0,0);else start.setHours(9,0,0,0);
  $("starts").value=localDateTimeInput(start);
  $("title").focus();
 }
 function openCalendarReminderChooser(){
  window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
+ if(dateKey(selectedCalendarDate)<dateKey(new Date())){msg("Reamintirile pot fi programate numai pentru astăzi sau pentru o dată viitoare. Pentru activități din trecut, creează o sarcină și marcheaz-o ca finalizată.");return;}
  if(!window.VALMEX_REMINDERS){msg("Formularul de reamintiri nu este disponibil.");return;}
  const overlay=document.createElement("div");overlay.className="calendar-create-overlay";
  overlay.innerHTML='<section class="calendar-create-dialog" role="dialog" aria-modal="true" aria-labelledby="calendarCreateTitle">'+
@@ -989,8 +991,9 @@ function openCalendarReminderChooser(){
  async function fillRecords(){
   const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
   const recordLabel=overlay.querySelector("#calendarReminderRecordLabel");
-  if(type==="general"){recordLabel.hidden=true;recordSelect.innerHTML="";return;}
+  if(type==="general"){recordLabel.hidden=true;recordSelect.innerHTML="";overlay.querySelector(".calendar-create-note").textContent="Reamintirea va apărea în agenda CRM și poate fi atribuită unui angajat, fără asociere obligatorie cu un client sau proiect.";return;}
   recordLabel.hidden=false;
+  overlay.querySelector(".calendar-create-note").textContent="Activitatea va fi legată de un client, proiect sau ofertă existentă și salvată ca reamintire CRM. Data zilei selectate este precompletată.";
   if(isClient)recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
   else if(isOffer){
    recordSelect.innerHTML='<option value="">Se încarcă ofertele…</option>';
