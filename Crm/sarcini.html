@@ -1024,7 +1024,7 @@ function openCalendarReminderChooser(){
   recordLabel.hidden=false;
   note.textContent="Activitatea va fi legată de înregistrarea CRM selectată și salvată ca reamintire. Data zilei selectate este precompletată.";
   if(isClient){
-   clientLabel.hidden=true;recordLabel.querySelector("label")?.replaceChildren();
+   clientLabel.hidden=true;
    recordLabel.firstChild.textContent="Client asociat";
    recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
    return;
@@ -1075,7 +1075,7 @@ function openCalendarReminderChooser(){
  clientSelect.addEventListener("change",()=>{recordSelect.value="";fillRecords().catch(error=>msg("Ofertele clientului nu au putut fi încărcate: "+(error.message||error)));});
  fillRecords().catch(error=>{recordSelect.innerHTML='<option value="">Nu s-au putut încărca înregistrările</option>';msg("Nu s-au putut încărca înregistrările calendarului: "+(error.message||error));});
  overlay.querySelector(".calendar-create-continue").addEventListener("click",async()=>{
-  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
+  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup",isProject=["project_site","project_deadline"].includes(type);
   const selected=recordSelect.value,selectedReminderClientId=clientSelect.value||null;
   if(type!=="general"&&!selected){recordSelect.focus();return;}
   if((isOffer||isProject)&&!selectedReminderClientId){clientSelect.focus();msg("Selectează mai întâi clientul.");return;}
