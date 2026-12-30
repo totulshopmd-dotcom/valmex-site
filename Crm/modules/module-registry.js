@@ -18,8 +18,7 @@
     // OPERAȚIUNI
     { id:'projects', title:'Proiecte', href:'proiecte.html', group:'Operațiuni', desc:'Lucrări, responsabilități și dosare.' },
     { id:'project-file', title:'Fișa proiectului', href:'fisa-proiect.html', group:'Operațiuni', desc:'Detalii, documente și cronologia lucrării.' },
-    { id:'tasks', title:'Sarcini', href:'sarcini.html', group:'Operațiuni', desc:'Responsabili, termene și stări.' },
-    { id:'calendar', title:'Calendar', href:'calendar.html', group:'Operațiuni', desc:'Programări, reamintiri, vizite și termene proiecte.' },
+    { id:'tasks', title:'Sarcini și Calendar', href:'sarcini.html?view=calendar&full=1', group:'Operațiuni', desc:'Sarcini, programări, reamintiri și termene într-un singur calendar și registru.' },
     { id:'materials', title:'Materiale', href:'materiale.html', group:'Operațiuni', desc:'Catalog, aprovizionare și consum.' },
     { id:'auto', title:'Auto', href:'auto.html', group:'Operațiuni', desc:'Parc auto, curse, combustibil și monitorizare.' },
     { id:'timesheet', title:'Pontaj', href:'pontaj.html', group:'Operațiuni', desc:'Sesiuni de lucru și corectări.' },
