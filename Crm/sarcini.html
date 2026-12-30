@@ -151,6 +151,10 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 @media(min-width:1101px){.filterbar{grid-template-columns:minmax(220px,1.45fr) minmax(145px,.75fr) minmax(150px,.85fr) minmax(155px,.9fr) auto}}
 @media(max-width:1100px){.filterbar{grid-template-columns:repeat(2,minmax(0,1fr))}.filterbar .search-control{grid-column:1/-1}.filterbar .refresh-button{width:100%}}
 @media(max-width:560px){.filterbar{grid-template-columns:1fr}.filterbar .search-control{grid-column:auto}.workspace-viewbar{flex-wrap:wrap;align-items:flex-start}.task-view-switch button{min-width:auto;padding:7px 9px;font-size:10px}}
+.calendar-event-type--deadline{color:#b4232b;background:#fff1f2;border-color:#fac6cb}
+.calendar-event-card--deadline{border-left:3px solid #e30613}
+.calendar-day-event--deadline{background:#fff1f2;color:#b4232b;border-left:3px solid #e30613}
+.legend-task-deadline{background:#e30613;border:2px dashed #e30613}
 .calendar-day-event[draggable="true"]{cursor:grab}.calendar-day-event[draggable="true"]:active{cursor:grabbing}.calendar-day.is-drop-target{border-color:#e30613;background:#fff0f1;box-shadow:inset 0 0 0 2px #e3061320}
 .task-checklist{display:grid;gap:8px;margin:12px 0 16px;padding:12px;border:1px solid #e6eaf0;border-radius:11px;background:#fafbfc}.task-checklist-title{font-size:11px;font-weight:850;color:#475467}.task-checklist-item{display:flex;align-items:flex-start;gap:9px;color:#344054;font-size:12px}.task-checklist-item input{margin:2px 0 0;accent-color:#e30613}.task-checklist-item input:checked+span{text-decoration:line-through;color:#8993a0}
 .task-history-panel{margin-top:14px;padding:12px;border:1px solid #e6eaf0;border-radius:11px;background:#fafbfc}
@@ -190,7 +194,7 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <div class="calendar-controls"><button type="button" id="calendarToday" class="calendar-today">Astăzi</button><button type="button" id="calendarPrev" class="calendar-arrow" aria-label="Perioada precedentă">‹</button><button type="button" id="calendarNext" class="calendar-arrow" aria-label="Perioada următoare">›</button><div class="calendar-mode-switch" role="group" aria-label="Mod calendar"><button type="button" id="calendarMonth" class="active" aria-pressed="true">Lună</button><button type="button" id="calendarWeek" aria-pressed="false">Săptămână</button><button type="button" id="calendarDay" aria-pressed="false">Zi</button><button type="button" id="calendarAgendaMode" aria-pressed="false">Agendă</button></div></div></div>
 <div class="calendar-filterbar"><label class="calendar-searchbox"><span aria-hidden="true">⌕</span><input type="search" id="calendarSearch" placeholder="Caută în calendar…" aria-label="Caută în calendar"></label><select id="calendarTypeFilter" aria-label="Categorie activitate"><option value="all">Toate activitățile</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="visit">Vizite / măsurări</option><option value="offer">Urmăriri oferte</option><option value="intervention">Intervenții</option><option value="milestone">Etape proiecte</option></select>
 <select id="calendarTaskTypeFilter" aria-label="Tipul sarcinii"><option value="all">Toate tipurile de sarcini</option><option value="task">Sarcină generală</option><option value="client_call">Apel client</option><option value="meeting">Întâlnire</option><option value="measurement_visit">Vizită pentru măsurări</option><option value="offer_preparation">Pregătire ofertă</option><option value="offer_presentation">Prezentare ofertă</option><option value="contract">Contract</option><option value="material_delivery">Livrare materiale</option><option value="work_start">Începere lucrare</option><option value="work_in_progress">Lucrări în desfășurare</option><option value="work_acceptance">Recepție lucrare</option><option value="intervention">Intervenție</option><option value="warranty_check">Verificare garanție</option><option value="other">Altă activitate</option></select><select id="calendarAssigneeFilter" aria-label="Responsabil"><option value="all">Toți responsabilii</option></select><button type="button" class="calendar-create-button" id="calendarAddTask">＋ Sarcină</button><button type="button" class="calendar-create-button calendar-create-reminder" id="calendarAddReminder">◷ Reamintire</button></div>
-<div class="calendar-layout" id="calendarLayout"><div class="calendar-main"><div class="calendar-scroll"><div class="calendar-grid" id="calendarGrid" aria-label="Calendar activități VALMEX"></div></div><div class="calendar-legend"><span><i class="legend-task"></i>De făcut</span><span><i class="legend-task-progress"></i>În lucru</span><span><i class="legend-task-done"></i>Finalizată</span><span><i class="legend-reminder"></i>Reamintire</span><span><i class="legend-intervention"></i>Intervenție</span><span><i class="legend-milestone"></i>Termen proiect</span></div></div>
+<div class="calendar-layout" id="calendarLayout"><div class="calendar-main"><div class="calendar-scroll"><div class="calendar-grid" id="calendarGrid" aria-label="Calendar activități VALMEX"></div></div><div class="calendar-legend"><span><i class="legend-task"></i>De făcut</span><span><i class="legend-task-progress"></i>În lucru</span><span><i class="legend-task-done"></i>Finalizată</span><span><i class="legend-task-deadline"></i>Termen sarcină</span><span><i class="legend-reminder"></i>Reamintire</span><span><i class="legend-intervention"></i>Intervenție</span><span><i class="legend-milestone"></i>Termen proiect</span></div></div>
 <aside class="calendar-agenda" id="calendarAgenda"><div class="calendar-agenda-head"><div><strong id="calendarAgendaDate">Agenda zilei</strong><small id="calendarAgendaHint">Alege o zi pentru a vedea activitățile programate.</small></div><span class="calendar-agenda-count" id="calendarAgendaCount">0</span></div><div class="calendar-agenda-list" id="calendarAgendaList" aria-live="polite"></div><button type="button" class="calendar-agenda-add" id="calendarAgendaAdd">＋ Adaugă reamintire pentru ziua selectată</button></aside>
 </div></div></section>
 <section id="taskListViews" hidden><div class="list-panel"><div class="list-panel-head"><div><h2 id="taskListHeading">Registrul sarcinilor</h2><p>Termenele sarcinilor apar automat în calendar.</p></div><button type="button" class="btn primary" id="addFromList" hidden>＋ Sarcină nouă</button></div>
@@ -579,7 +583,14 @@ function calendarEvents(taskList,reminderList){
   const relation=reminderContext({entity_type:"task",project_id:t.project_id,client_id:t.client_id});
   const participantNames=profiles.filter(person=>taskParticipantIds(t).includes(person.id)).map(person=>person.full_name||"").join(", ");
   const context=[activityTypes[t.activity_type]||activityTypes.task,relation,assigned?.full_name?"Responsabil: "+assigned.full_name:"",participantNames?"Participanți: "+participantNames:"",t.location||""].filter(Boolean).join(" · ");
-  events.push({kind:"task",id:t.id,title:t.title||"Sarcină",date:date,deadline:t.due_at?new Date(t.due_at):null,durationMinutes:t.duration_minutes||null,status:t.status,priority:t.priority,activityType:t.activity_type||"task",assignedTo:t.assigned_to,task:t,context:context});
+  const base={id:t.id,title:t.title||"Sarcină",deadline:t.due_at?new Date(t.due_at):null,durationMinutes:t.duration_minutes||null,status:t.status,priority:t.priority,activityType:t.activity_type||"task",assignedTo:t.assigned_to,task:t,context:context};
+  events.push({...base,kind:"task",date:date});
+  if(t.starts_at&&t.due_at){
+   const dueDate=new Date(t.due_at);
+   if(!Number.isNaN(dueDate.getTime())&&dateKey(dueDate)!==dateKey(date)){
+    events.push({...base,kind:"task_deadline",id:t.id+"-deadline",date:dueDate,durationMinutes:null});
+   }
+  }
  });
  reminderList.filter(r=>r.due_at&&["pending","completed"].includes(r.status)).forEach(r=>{
   const date=new Date(r.due_at);if(Number.isNaN(date.getTime()))return;
@@ -605,18 +616,24 @@ function calendarEvents(taskList,reminderList){
  });
  return events.sort((a,b)=>a.date-b.date);
 }
+
 function calendarEventMatches(event){
- if(calendarTypeFilter==="visit"&&!((event.kind==="task"&&event.activityType==="measurement_visit")||(event.kind==="reminder"&&["client_visit","client_measurement","project_site"].includes(event.templateKey))||event.kind==="intervention"))return false;
- if(calendarTypeFilter==="offer"&&!((event.kind==="task"&&["offer_preparation","offer_presentation"].includes(event.activityType))||(event.kind==="reminder"&&["offer_followup","offer_decision","offer_clarify","offer_negotiation","offer_validity"].includes(event.templateKey))))return false;
- if(calendarTypeFilter!=="all"&&calendarTypeFilter!=="visit"&&calendarTypeFilter!=="offer"&&event.kind!==calendarTypeFilter)return false;
+ const isTask=event.kind==="task"||event.kind==="task_deadline";
+ if(calendarTypeFilter==="visit"&&!((isTask&&event.activityType==="measurement_visit")||(event.kind==="reminder"&&["client_visit","client_measurement","project_site"].includes(event.templateKey))||event.kind==="intervention"))return false;
+ if(calendarTypeFilter==="offer"&&!((isTask&&["offer_preparation","offer_presentation"].includes(event.activityType))||(event.kind==="reminder"&&["offer_followup","offer_decision","offer_clarify","offer_negotiation","offer_validity"].includes(event.templateKey))))return false;
+ if(calendarTypeFilter!=="all"&&calendarTypeFilter!=="visit"&&calendarTypeFilter!=="offer"){
+  if(calendarTypeFilter==="task"){if(!isTask)return false;}
+  else if(event.kind!==calendarTypeFilter)return false;
+ }
  const taskType=$("calendarTaskTypeFilter")?.value||"all";
- if(taskType!=="all"&&(event.kind!=="task"||event.activityType!==taskType))return false;
+ if(taskType!=="all"&&(!isTask||event.activityType!==taskType))return false;
  const owner=$("calendarAssigneeFilter")?.value||"all";
  if(owner!=="all"&&event.assignedTo!==owner)return false;
  const query=calendarSearch.trim().toLocaleLowerCase("ro");
  if(!query)return true;
  return [event.title,event.message,event.context,event.status,event.priority,event.project?.project_code,event.project?.title,event.client?.first_name,event.client?.last_name].join(" ").toLocaleLowerCase("ro").includes(query);
 }
+
 function calendarReminderLabel(event){
  const labels={client_call:"Apel client",client_visit:"Vizită la obiect",client_measurement:"Măsurare",offer_followup:"Urmărire ofertă",offer_decision:"Decizie ofertă",offer_clarify:"Clarificare ofertă",offer_negotiation:"Negociere ofertă",offer_validity:"Valabilitate ofertă",project_site:"Verificare la obiect",project_deadline:"Termen proiect",project_materials:"Materiale proiect",project_client:"Informare client"};
  return labels[event.templateKey]||"Reamintire";
@@ -629,46 +646,49 @@ function calendarReminderClass(event){
  return "calendar-event-type--reminder";
 }
 function calendarEventCard(event){
- const labels={task:"Sarcină",reminder:calendarReminderLabel(event),intervention:"Intervenție programată",milestone:event.milestoneType==="start"?"Început proiect":"Finalizare proiect"};
- const taskState=event.kind==="task"?(event.status==="finalizata"?"done":event.priority==="urgenta"?"urgent":event.status==="in_lucru"?"progress":"task"):"";
- const typeClass=event.kind==="task"?(taskState==="task"?"":"calendar-event-type--"+taskState):event.kind==="reminder"?(event.status==="completed"?"calendar-event-type--done":calendarReminderClass(event)):event.kind==="intervention"?"calendar-event-type--intervention":"calendar-event-type--milestone";
- const cardClass=event.kind==="task"?"calendar-event-card--task-"+taskState:event.kind==="reminder"?(event.status==="completed"?"calendar-event-card--reminder-done":"calendar-event-card--reminder"):event.kind==="intervention"?"calendar-event-card--intervention":"calendar-event-card--milestone";
+ const isTask=event.kind==="task"||event.kind==="task_deadline";
+ const isDeadline=event.kind==="task_deadline";
+ const labels={task:"Sarcină",task_deadline:"Termen sarcină",reminder:calendarReminderLabel(event),intervention:"Intervenție programată",milestone:event.milestoneType==="start"?"Început proiect":"Finalizare proiect"};
+ const taskState=isTask?(event.status==="finalizata"?"done":event.priority==="urgenta"?"urgent":event.status==="in_lucru"?"progress":"task"):"";
+ const typeClass=isDeadline?"calendar-event-type--deadline":event.kind==="task"?(taskState==="task"?"":"calendar-event-type--"+taskState):event.kind==="reminder"?(event.status==="completed"?"calendar-event-type--done":calendarReminderClass(event)):event.kind==="intervention"?"calendar-event-type--intervention":"calendar-event-type--milestone";
+ const cardClass=isDeadline?"calendar-event-card--deadline":event.kind==="task"?"calendar-event-card--task-"+taskState:event.kind==="reminder"?(event.status==="completed"?"calendar-event-card--reminder-done":"calendar-event-card--reminder"):event.kind==="intervention"?"calendar-event-card--intervention":"calendar-event-card--milestone";
  const timeStart=event.allDay?"Toată ziua":event.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
  let time=timeStart;
  if(event.kind==="task"&&event.durationMinutes&&!event.allDay){
   const end=new Date(event.date.getTime()+Number(event.durationMinutes)*60000);
   time+=" – "+end.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
  }
- const detail=[event.kind==="task"?(activityTypes[event.activityType]||activityTypes.task):"",event.context,event.kind==="task"?(prior[event.priority]||event.priority||"Prioritate normală"):event.kind==="intervention"?((event.priority||"Prioritate normală")+" · "+(event.status||"Programată")):event.kind==="milestone"?(event.project?.address||"Etapă estimată"):event.message].filter(Boolean).join(" · ");
+ const detail=[isTask?(activityTypes[event.activityType]||activityTypes.task):"",event.context,isTask?(prior[event.priority]||event.priority||"Prioritate normală"):event.kind==="intervention"?((event.priority||"Prioritate normală")+" · "+(event.status||"Programată")):event.kind==="milestone"?(event.project?.address||"Etapă estimată"):event.message].filter(Boolean).join(" · ");
  let stateLabel="";
- if(event.kind==="task"){
+ if(isTask){
   const overdue=event.deadline&&event.deadline<new Date()&&!isClosedTask(event.task);
-  stateLabel=event.status==="finalizata"?"Finalizată":event.status==="amanata"?"Amânată":event.status==="in_lucru"?"În lucru":overdue?"Întârziată":"De făcut";
+  stateLabel=isDeadline?(overdue?"Termen întârziat":"Termen"):event.status==="finalizata"?"Finalizată":event.status==="amanata"?"Amânată":event.status==="in_lucru"?"În lucru":overdue?"Întârziată":"De făcut";
  }else if(event.kind==="reminder")stateLabel=event.status==="completed"?"Efectuată":event.notificationSent?"Notificare trimisă":"Programată";
  let actions="";
- if(event.kind==="task"){
-  actions='<button type="button" data-calendar-task="'+esc(event.id)+'">Detalii</button>';
-  if(canEditTask(event.task))actions+='<button type="button" data-calendar-edit-task="'+esc(event.id)+'">Editează</button>';
-  actions+=reminderButton({entity_type:"task",source_type:"task",entity_id:event.task.id,client_id:event.task.client_id,project_id:event.task.project_id,assigned_to:event.task.assigned_to,title:event.task.title,dueAt:event.task.due_at||event.task.starts_at});
+ if(isTask){
+  actions='<button type="button" data-calendar-task="'+esc(event.task.id)+'">Detalii</button>';
+  if(canEditTask(event.task))actions+='<button type="button" data-calendar-edit-task="'+esc(event.task.id)+'">Editează</button>';
  }else if(event.kind==="reminder")actions='<button type="button" data-calendar-reminder="'+esc(event.id)+'">Deschide reamintirea</button>';
  else if(event.kind==="intervention"||event.kind==="milestone"){
   if(event.project)actions='<button type="button" data-calendar-open-project="'+esc(event.project.id)+'">Deschide proiectul</button>';
   if(event.project)actions+=reminderButton({entity_type:"project",source_type:"project",entity_id:event.project.id,client_id:event.project.client_id,project_id:event.project.id,assigned_to:event.assignedTo,title:event.title,dueAt:event.date.toISOString()});
  }
- return '<article class="calendar-event-card '+cardClass+'"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+(event.kind==="task"?esc(stateLabel)+" · "+esc(activityTypes[event.activityType]||activityTypes.task):event.kind==="reminder"?esc(stateLabel):labels[event.kind])+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(event.kind==="task"&&event.deadline?'<div class="calendar-event-detail">Termen: '+esc(calendarText(event.deadline,{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}))+'</div>':"")+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
+ const badgeText=isTask?esc(stateLabel)+(isDeadline?"":" · "+esc(activityTypes[event.activityType]||activityTypes.task)):event.kind==="reminder"?esc(stateLabel):labels[event.kind];
+ return '<article class="calendar-event-card '+cardClass+'"><div class="calendar-event-top"><span class="calendar-event-type '+typeClass+'">'+badgeText+'</span><time class="calendar-event-time">'+esc(time)+'</time></div><strong>'+esc(isDeadline?"Termen · "+event.title:event.title)+'</strong><div class="calendar-event-detail">'+esc(detail||"Fără detalii suplimentare")+'</div>'+(event.kind==="task"&&event.deadline?'<div class="calendar-event-detail">Termen: '+esc(calendarText(event.deadline,{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}))+'</div>':"")+(actions?'<div class="calendar-event-actions">'+actions+'</div>':"")+'</article>';
 }
 
 function calendarDayCell(date,events,todayKey,selectedKey,outside){
  const key=dateKey(date),items=events.filter(e=>dateKey(e.date)===key);
- const overdue=items.some(e=>e.kind==="task"&&e.deadline&&e.deadline<new Date()&&!isClosedTask(e.task));
+ const overdue=items.some(e=>(e.kind==="task"||e.kind==="task_deadline")&&e.deadline&&e.deadline<new Date()&&!isClosedTask(e.task));
  const preview=items.slice(0,3).map(e=>{
   let typeClass="";
   if(e.kind==="task")typeClass=e.status==="finalizata"?"calendar-day-event--done":e.priority==="urgenta"?"calendar-day-event--urgent":e.status==="in_lucru"?"calendar-day-event--progress":"calendar-day-event--task";
+  else if(e.kind==="task_deadline")typeClass="calendar-day-event--deadline";
   else if(e.kind==="reminder")typeClass=e.status==="completed"?"calendar-day-event--done":calendarReminderClass(e).replace("calendar-event-type--","calendar-day-event--");
   else if(e.kind==="intervention")typeClass="calendar-day-event--intervention";
   else if(e.kind==="milestone")typeClass="calendar-day-event--milestone";
   const time=e.allDay?"":e.date.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"})+" · ";
-  const label=e.kind==="task"?e.title:e.kind==="reminder"?(e.status==="completed"?"Reamintire efectuată":calendarReminderLabel(e)):e.title;
+  const label=e.kind==="task"?e.title:e.kind==="task_deadline"?"Termen · "+e.title:e.kind==="reminder"?(e.status==="completed"?"Reamintire efectuată":calendarReminderLabel(e)):e.title;
   const drag=e.kind==="task"&&canEditTask(e.task)?' draggable="true" data-calendar-task-drag="'+esc(e.id)+'" title="Trage activitatea în altă zi pentru reprogramare"':"";
   return '<span class="calendar-day-event '+typeClass+'"'+drag+'><span>'+esc(time+label)+'</span></span>';
  }).join("");
