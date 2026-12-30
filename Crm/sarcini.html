@@ -209,12 +209,18 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 .task-history-panel .task-comment{margin-top:8px}
 .task-history-panel .task-comment:first-child{margin-top:0}
 .participants-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px;max-height:190px;overflow:auto;padding:9px;border:1px solid #e5e7eb;border-radius:11px;background:#fafbfc}
-.participant-option{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 9px;border:1px solid #e7e9ee;border-radius:9px;background:#fff;font-size:12px;color:#344054}
-.participant-option input{accent-color:#e30613;flex:0 0 auto}
-.participant-option span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.participant-option.is-selected{border-color:#f2a1a6;background:#fff7f7}
+.participant-option{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:46px;padding:9px 11px;border:1px solid #e7e9ee;border-radius:10px;background:#fff;font-size:12px;color:#344054;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.participant-option input[type="checkbox"]{appearance:none;-webkit-appearance:none;display:grid;place-content:center;flex:0 0 21px;width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;max-width:21px!important;margin:0!important;padding:0!important;border:1.5px solid #c8ced8;border-radius:6px;background:#fff;box-shadow:none;cursor:pointer}
+.participant-option input[type="checkbox"]::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .12s}
+.participant-option input[type="checkbox"]:checked{border-color:#e30613;background:#e30613}
+.participant-option input[type="checkbox"]:checked::after{transform:rotate(45deg) scale(1)}
+.participant-option input[type="checkbox"]:focus-visible{outline:3px solid rgba(227,6,19,.18);outline-offset:2px}
+.participant-option input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
+.participant-option span{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.participant-option.is-selected{border-color:#f2a1a6;background:#fff7f7;box-shadow:inset 0 0 0 1px rgba(227,6,19,.04)}
 .participants-picker-empty{grid-column:1/-1;padding:9px;color:#697586;font-size:12px}
 @media(max-width:560px){.participants-picker{grid-template-columns:1fr}}
+
 
 </style></head>
 <body>
@@ -984,38 +990,82 @@ function openCalendarReminderChooser(){
   '<div class="calendar-create-head"><div><small>VALMEX CRM · PLANIFICARE</small><h2 id="calendarCreateTitle">Programează o activitate</h2><p>'+esc(calendarText(selectedCalendarDate,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</p></div><button type="button" class="calendar-create-close" aria-label="Închide">×</button></div>'+
   '<label>Tip de activitate<select id="calendarReminderType">'+
    '<option value="general">Reamintire generală</option><option value="client_call">Apel către client</option><option value="client_visit">Vizită la obiect</option><option value="client_measurement">Măsurare la obiect</option><option value="project_site">Verificare la obiect</option><option value="project_deadline">Termen de proiect</option><option value="offer_followup">Urmărire ofertă</option>'+
-  '</select></label><label id="calendarReminderRecordLabel">Asociază cu<select id="calendarReminderRecord"></select></label>'+
+  '</select></label><label id="calendarReminderClientLabel" hidden>Client asociat<select id="calendarReminderClient"><option value="">Selectează clientul…</option></select></label><label id="calendarReminderRecordLabel">Asociază cu<select id="calendarReminderRecord"></select></label>'+
   '<div class="calendar-create-note">Activitatea va fi legată de un client, proiect sau ofertă existentă și salvată ca reamintire CRM. Data zilei selectate este precompletată.</div>'+
   '<div class="calendar-create-actions"><button type="button" class="calendar-create-cancel">Anulează</button><button type="button" class="calendar-create-continue">Continuă</button></div></section>';
  document.body.appendChild(overlay);
  const typeSelect=overlay.querySelector("#calendarReminderType"),recordSelect=overlay.querySelector("#calendarReminderRecord");
+ const clientSelect=overlay.querySelector("#calendarReminderClient"),clientLabel=overlay.querySelector("#calendarReminderClientLabel");
+ const recordLabel=overlay.querySelector("#calendarReminderRecordLabel");
+ let calendarOfferClientIds=new Map(),calendarOfferProjectIds=new Map();
+ clientSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
  const close=()=>overlay.remove();
  overlay.querySelector(".calendar-create-close").addEventListener("click",close);
  overlay.querySelector(".calendar-create-cancel").addEventListener("click",close);
  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
  async function fillRecords(){
   const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
-  const recordLabel=overlay.querySelector("#calendarReminderRecordLabel");
-  if(type==="general"){recordLabel.hidden=true;recordSelect.innerHTML="";overlay.querySelector(".calendar-create-note").textContent="Reamintirea va apărea în agenda CRM și poate fi atribuită unui angajat, fără asociere obligatorie cu un client sau proiect.";return;}
+  const note=overlay.querySelector(".calendar-create-note");
+  if(type==="general"){
+   clientLabel.hidden=true;recordLabel.hidden=true;recordSelect.innerHTML="";
+   note.textContent="Reamintirea va apărea în agenda CRM și poate fi atribuită unui angajat, fără asociere obligatorie cu un client sau proiect.";
+   return;
+  }
   recordLabel.hidden=false;
-  overlay.querySelector(".calendar-create-note").textContent="Activitatea va fi legată de un client, proiect sau ofertă existentă și salvată ca reamintire CRM. Data zilei selectate este precompletată.";
-  if(isClient)recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
-  else if(isOffer){
-   recordSelect.innerHTML='<option value="">Se încarcă ofertele…</option>';
-   if(!calendarOffers.length){
-    const loaded=await withTimeout(pages("quotations","id,quotation_code,title,client_id,project_id,status,deleted_at,created_at",[["is",["deleted_at",null]]]),"Încărcarea ofertelor pentru calendar",12000);
-    calendarOffers=loaded.filter(x=>!x.deleted_at&&(!x.client_id||activeClientIds.has(x.client_id))&&(!x.project_id||activeProjectIds.has(x.project_id)));
+  note.textContent="Activitatea va fi legată de înregistrarea CRM selectată și salvată ca reamintire. Data zilei selectate este precompletată.";
+  if(isClient){
+   clientLabel.hidden=true;recordLabel.querySelector("label")?.replaceChildren();
+   recordLabel.firstChild.textContent="Client asociat";
+   recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
+   return;
+  }
+  if(isOffer){
+   clientLabel.hidden=false;
+   recordLabel.firstChild.textContent="Ofertă asociată";
+   const selectedClientId=clientSelect.value;
+   if(!selectedClientId){
+    recordSelect.innerHTML='<option value="">Selectează mai întâi clientul…</option>';
+    return;
    }
-   if(type!==typeSelect.value)return;
-   recordSelect.innerHTML='<option value="">Selectează oferta…</option>'+calendarOffers.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.quotation_code,x.title].filter(Boolean).join(" · ")||"Ofertă")+'</option>').join("");
-  }else recordSelect.innerHTML='<option value="">Selectează proiectul…</option>'+projects.filter(x=>activeProjectIds.has(x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc([x.project_code,x.title].filter(Boolean).join(" · "))+'</option>').join("");
+   recordSelect.innerHTML='<option value="">Se încarcă ofertele clientului…</option>';
+   if(!calendarOffers.length){
+    calendarOffers=await withTimeout(pages("quotations","id,quotation_code,title,client_id,project_id,status,deleted_at,created_at",[["is",["deleted_at",null]]]),"Încărcarea ofertelor pentru calendar",12000);
+    calendarOffers=calendarOffers.filter(x=>!x.deleted_at);
+    if(calendarOffers.length){
+     const quoteIds=calendarOffers.map(x=>x.id);
+     const {data:links,error:linksError}=await withTimeout(db.from("quotation_projects").select("quotation_id,project_id").in("quotation_id",quoteIds),"Încărcarea proiectelor ofertelor",12000);
+     if(linksError)throw linksError;
+     for(const quote of calendarOffers){
+      const ids=new Set();
+      if(quote.project_id)ids.add(quote.project_id);
+      (links||[]).filter(link=>link.quotation_id===quote.id).forEach(link=>ids.add(link.project_id));
+      calendarOfferProjectIds.set(quote.id,[...ids]);
+      const clientIds=new Set();
+      if(quote.client_id)clientIds.add(quote.client_id);
+      [...ids].forEach(projectId=>{const project=projects.find(item=>item.id===projectId);if(project?.client_id)clientIds.add(project.client_id);});
+      calendarOfferClientIds.set(quote.id,[...clientIds]);
+     }
+    }
+   }
+   if(type!==typeSelect.value||selectedClientId!==clientSelect.value)return;
+   const scopedOffers=calendarOffers.filter(quote=>calendarOfferClientIds.get(quote.id)?.includes(selectedClientId));
+   recordSelect.innerHTML='<option value="">'+(scopedOffers.length?"Selectează oferta clientului…":"Nu există oferte pentru acest client")+'</option>'+scopedOffers.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.quotation_code,x.title].filter(Boolean).join(" · ")||"Ofertă")+'</option>').join("");
+   return;
+  }
+  clientLabel.hidden=true;
+  recordLabel.firstChild.textContent="Proiect asociat";
+  recordSelect.innerHTML='<option value="">Selectează proiectul…</option>'+projects.filter(x=>activeProjectIds.has(x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc([x.project_code,x.title].filter(Boolean).join(" · "))+'</option>').join("");
  }
- typeSelect.addEventListener("change",()=>fillRecords().catch(error=>msg("Ofertele nu au putut fi încărcate: "+(error.message||error))));
+ typeSelect.addEventListener("change",()=>fillRecords().catch(error=>msg("Înregistrările nu au putut fi încărcate: "+(error.message||error))));
+ clientSelect.addEventListener("change",()=>{recordSelect.value="";fillRecords().catch(error=>msg("Ofertele clientului nu au putut fi încărcate: "+(error.message||error)));});
  fillRecords().catch(error=>{recordSelect.innerHTML='<option value="">Nu s-au putut încărca înregistrările</option>';msg("Nu s-au putut încărca înregistrările calendarului: "+(error.message||error));});
  overlay.querySelector(".calendar-create-continue").addEventListener("click",async()=>{
   const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
-  const selected=recordSelect.value;
+  const selected=recordSelect.value,selectedReminderClientId=clientSelect.value||null;
   if(type!=="general"&&!selected){recordSelect.focus();return;}
+  if(isOffer&&(!selectedReminderClientId||!calendarOfferClientIds.get(selected)?.includes(selectedReminderClientId))){
+   clientSelect.focus();msg("Selectează clientul și o ofertă care îi aparține.");return;
+  }
   let context;
   if(type==="general"){
    context={entityType:"general",sourceType:"general",entityLabel:"Calendar VALMEX",recordLabel:"Reamintire generală",templateKey:"general_followup"};
@@ -1025,7 +1075,9 @@ function openCalendarReminderChooser(){
   }else if(isOffer){
    const offer=calendarOffers.find(x=>x.id===selected);if(!offer)return;
    const client=clients.find(x=>x.id===offer.client_id);
-   context={entityType:"offer",sourceType:"quotation",entityId:offer.id,quotationId:offer.id,clientId:offer.client_id||null,projectId:offer.project_id||null,entityLabel:"Ofertă",recordLabel:[offer.quotation_code,offer.title,client?[client.first_name,client.last_name].filter(Boolean).join(" "):""].filter(Boolean).join(" · "),templateKey:type};
+   const linkedProjectIds=calendarOfferProjectIds.get(offer.id)||[];
+   const matchingProjectId=linkedProjectIds.find(projectId=>projects.find(item=>item.id===projectId)?.client_id===selectedReminderClientId)||null;
+   context={entityType:"offer",sourceType:"quotation",entityId:offer.id,quotationId:offer.id,clientId:selectedReminderClientId,projectId:matchingProjectId,entityLabel:"Ofertă",recordLabel:[offer.quotation_code,offer.title,client?[client.first_name,client.last_name].filter(Boolean).join(" "):""].filter(Boolean).join(" · "),templateKey:type};
   }else{
    const project=projects.find(x=>x.id===selected);if(!project)return;
    const client=clients.find(x=>x.id===project.client_id);
