@@ -206,7 +206,7 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <div class="field"><label for="due">Termen / data limită</label><input id="due" type="datetime-local"></div>
 <div class="field"><label for="duration">Durata estimată (minute)</label><input id="duration" type="number" min="1" max="1440" step="5" placeholder="Ex.: 90"></div>
 <div class="field"><label for="recurrence">Repetare</label><select id="recurrence"><option value="none">Nu se repetă</option><option value="daily">Zilnic</option><option value="weekly">Săptămânal</option><option value="monthly">Lunar</option></select></div>
-<div class="field" id="recurrenceEndField" hidden><label for="recurrenceEnd">Repetă până la</label><input id="recurrenceEnd" type="date"><small class="muted">Maximum 90 de apariții în serie.</small></div>
+<div class="field" id="recurrenceEndField" hidden><label for="recurrenceEnd">Repetă până la</label><input id="recurrenceEnd" type="date"><small class="muted">Maximum 30 de apariții în serie.</small></div>
 <div class="field"><label for="location">Locație</label><input id="location" maxlength="500" placeholder="Adresă șantier / întâlnire"></div>
 <div class="field"><label for="priority">Prioritate</label><select id="priority"><option value="scazuta">Scăzută</option><option value="normala" selected>Normală</option><option value="ridicata">Ridicată</option><option value="urgenta">Urgentă</option></select></div>
 <div class="field"><label for="status">Status</label><select id="status"><option value="nou">De făcut</option><option value="in_lucru">În lucru</option><option value="amanata">Amânată</option><option value="finalizata">Finalizată</option><option value="anulata">Anulată</option></select></div>
@@ -1155,7 +1155,7 @@ async function saveTask(e){
     const endDate=new Date(endValue+"T23:59:59"),baseDate=new Date(baseValue);
     if(Number.isNaN(endDate.getTime())||endDate<=baseDate)throw Error("Data finală a recurenței trebuie să fie ulterioară primei apariții.");
     const rule={frequency,until:endValue},seriesId=crypto.randomUUID(),occurrences=[];
-    for(let index=0;index<90;index++){
+    for(let index=0;index<30;index++){
      const startAt=shiftRecurrenceDateTime(startsValue,frequency,index);
      const dueAt=shiftRecurrenceDateTime(dueValue,frequency,index);
      const eventDate=new Date(startAt||dueAt);
@@ -1163,10 +1163,10 @@ async function saveTask(e){
      occurrences.push({...payload,starts_at:startAt,due_at:dueAt,recurrence_series_id:seriesId,recurrence_index:index,recurrence_rule:rule});
     }
     if(!occurrences.length)throw Error("Intervalul selectat nu conține nicio apariție.");
-    if(occurrences.length===90){
-     const nextStart=shiftRecurrenceDateTime(startsValue,frequency,90),nextDue=shiftRecurrenceDateTime(dueValue,frequency,90);
+    if(occurrences.length===30){
+     const nextStart=shiftRecurrenceDateTime(startsValue,frequency,30),nextDue=shiftRecurrenceDateTime(dueValue,frequency,30);
      const nextDate=new Date(nextStart||nextDue);
-     if(!Number.isNaN(nextDate.getTime())&&nextDate<=endDate)throw Error("Seria depășește limita de 90 de apariții. Alege o dată finală mai apropiată.");
+     if(!Number.isNaN(nextDate.getTime())&&nextDate<=endDate)throw Error("Seria depășește limita de 30 de apariții. Alege o dată finală mai apropiată.");
     }
     const {error}=await db.from("tasks").insert(occurrences);
     if(error)throw error;
