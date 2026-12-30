@@ -700,3 +700,14 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - `modal-stack.js` nu mai conține aliasul sau versiunea de cache pentru `calendar.html`; versiunea paginii unificate a fost actualizată la `20261230-unified-calendar1`.
 - Mini-calendarul Dashboard deschide direct `sarcini.html?view=calendar&full=1`; titlul modalului a fost unificat.
 - Commit-uri: `babf2586cbc895cbfd4e54761193a88157b6ab4c`, `1b7599dca2e1c31450eb4f41c1bd9dabc67cbaa8`, `7cb26e44857ee4a95e9c617e1ad28740e3d54191`.
+
+
+## Modul nou — Mesaje multicanal (30.12.2026)
+- A fost creată pagina `Crm/messages.html` pentru inbox central WhatsApp Business, Facebook Messenger și Viber.
+- În registrul `Crm/modules/module-registry.js`, „Mesaje” apare imediat după „Telefonie”, în grupul Comunicare.
+- Modulul reutilizează permisiunea CRM existentă `chat.access`; administratorul vede panoul pentru configurarea canalelor.
+- Fișierul `Crm/MESSAGES-INTEGRATION.md` documentează numele secretelor, webhook-urile și arhitectura backend planificată.
+- Cheile furnizorilor nu sunt colectate în browser și nu sunt comise în GitHub; acestea trebuie adăugate ulterior în Supabase Edge Function Secrets.
+- Interfața și navigarea sunt publicate în repository. Recepționarea/trimiterea mesajelor externe, migrarea bazei de date și Edge Functions nu sunt încă implementate sau testate.
+- Chat VALMEX pentru conversațiile website rămâne separat și nemodificat.
+- Verificare statică a fișierelor și referințelor; test browser, autentificare runtime, RLS și conexiuni reale API nu au fost efectuate.
