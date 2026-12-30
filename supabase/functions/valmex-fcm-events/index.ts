@@ -85,9 +85,10 @@ Deno.serve(async(req:Request)=>{
       data={...data,offer_id:offer.id};
     }else if(category==="task"){
       const {data:task,error}=await admin.from("tasks")
-        .select("id,title,assigned_to,participant_ids,project_id,client_id,status,due_at,starts_at").eq("id",recordId).maybeSingle();
+        .select("id,title,assigned_to,participant_ids,project_id,client_id,status,due_at,starts_at,archived_at").eq("id",recordId).maybeSingle();
       if(error)throw error;
       if(!task)return json({success:true,skipped:"Task no longer exists"});
+      if(task.archived_at)return json({success:true,skipped:"Task is archived"});
       if(task.project_id&&!(await isActiveProject(admin,task.project_id)))return json({success:true,skipped:"Task belongs to an archived project"});
       if(task.client_id&&!(await isActiveClient(admin,task.client_id)))return json({success:true,skipped:"Task belongs to an archived client"});
       const actualRecipients=[...new Set([task.assigned_to,...(Array.isArray(task.participant_ids)?task.participant_ids:[])].filter((id):id is string=>typeof id==="string"&&/^[0-9a-f-]{36}$/i.test(id)))];
