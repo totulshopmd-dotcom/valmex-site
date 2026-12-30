@@ -278,7 +278,7 @@ const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getIt
 const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map(),participantSelection=new Set();
-let activeView="calendar",archiveView=false,calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
+let activeView="calendar",archiveView=false,calendarMode="month",selectedCalendarDate=(()=>{const value=window.__valmexSelectedCalendarDate;if(/^\d{4}-\d{2}-\d{2}$/.test(value||"")){const parsed=new Date(value+"T00:00:00");if(!Number.isNaN(parsed.getTime()))return parsed;}return new Date();})(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
 let calendarUiReady=false,calendarUiLastError="";
 function calendarUiDiagnostic(error,source){
  const detail=error?.message||String(error||"Eroare necunoscută");
@@ -448,7 +448,7 @@ async function init(){
   const requestedDate=params.get("date");
   if(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)){
    const parsed=new Date(requestedDate+"T00:00:00");
-   if(!Number.isNaN(parsed.getTime()))selectedCalendarDate=parsed;
+   if(!Number.isNaN(parsed.getTime())){selectedCalendarDate=parsed;window.__valmexSelectedCalendarDate=dateKey(parsed);}
   }
   setView(activeView);
   await loadTaskCommentCounts();
@@ -862,12 +862,13 @@ $("calendarMonth").addEventListener("click",()=>setCalendarMode("month"));
 $("calendarWeek").addEventListener("click",()=>setCalendarMode("week"));
 $("calendarDay").addEventListener("click",()=>setCalendarMode("day"));
 $("calendarAgendaMode").addEventListener("click",()=>setCalendarMode("agenda"));
-$("calendarToday").addEventListener("click",()=>{selectedCalendarDate=new Date();try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Astăzi")}});
+$("calendarToday").addEventListener("click",()=>{selectedCalendarDate=new Date();window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Astăzi")}});
 $("calendarPrev").addEventListener("click",()=>{
  if(calendarMode==="month")selectedCalendarDate=shiftCalendarMonth(-1);
  else if(calendarMode==="week")selectedCalendarDate=addCalendarDays(selectedCalendarDate,-7);
  else if(calendarMode==="day")selectedCalendarDate=addCalendarDays(selectedCalendarDate,-1);
  else selectedCalendarDate=addCalendarDays(selectedCalendarDate,-31);
+ window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Navigare calendar")}
 });
 $("calendarNext").addEventListener("click",()=>{
@@ -875,6 +876,7 @@ $("calendarNext").addEventListener("click",()=>{
  else if(calendarMode==="week")selectedCalendarDate=addCalendarDays(selectedCalendarDate,7);
  else if(calendarMode==="day")selectedCalendarDate=addCalendarDays(selectedCalendarDate,1);
  else selectedCalendarDate=addCalendarDays(selectedCalendarDate,31);
+ window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Navigare calendar")}
 });
 function handleCalendarEventAction(event){
@@ -897,6 +899,7 @@ $("calendarGrid").addEventListener("click",event=>{
  if(handleCalendarEventAction(event))return;
  const day=event.target.closest("[data-calendar-date]");if(!day)return;
  selectedCalendarDate=parseDateKey(day.dataset.calendarDate);
+ window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
  if(calendarMode==="agenda")calendarMode="day";
  renderCalendar(filteredTasks(),visibleReminders());
 });
@@ -928,11 +931,12 @@ $("calendarGrid").addEventListener("drop",async event=>{
  const update={};if(task.starts_at)update.starts_at=shiftValue(task.starts_at);if(task.due_at)update.due_at=shiftValue(task.due_at);
  try{
   const {error}=await db.from("tasks").update(update).eq("id",task.id);if(error)throw error;
-  msg("Activitatea a fost reprogramată.");selectedCalendarDate=toDay;await init();
+  msg("Activitatea a fost reprogramată.");selectedCalendarDate=toDay;window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);await init();
  }catch(error){msg("Reprogramarea nu a reușit: "+(error.message||String(error)));renderCalendar(filteredTasks(),visibleReminders());}
 });
 $("calendarAgendaList").addEventListener("click",handleCalendarEventAction);
 function openCalendarTask(){
+ window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
  if(!canManageTasks){msg("Contul nu are permisiune pentru crearea sarcinilor.");return;}
  openTask();
  const start=new Date(selectedCalendarDate);start.setHours(9,0,0,0);
@@ -940,6 +944,7 @@ function openCalendarTask(){
  $("title").focus();
 }
 function openCalendarReminderChooser(){
+ window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
  if(!window.VALMEX_REMINDERS){msg("Formularul de reamintiri nu este disponibil.");return;}
  const overlay=document.createElement("div");overlay.className="calendar-create-overlay";
  overlay.innerHTML='<section class="calendar-create-dialog" role="dialog" aria-modal="true" aria-labelledby="calendarCreateTitle">'+
@@ -994,6 +999,7 @@ function openCalendarReminderChooser(){
  });
 }
 $("calendarAddTask").addEventListener("click",openCalendarTask);
+$("calendarAgendaAddTask").addEventListener("click",openCalendarTask);
 $("calendarAddReminder").addEventListener("click",openCalendarReminderChooser);
 $("calendarAgendaAdd").addEventListener("click",openCalendarReminderChooser);
 $("calendarTypeFilter").addEventListener("change",event=>{calendarTypeFilter=event.target.value||"all";try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru activități")}});
