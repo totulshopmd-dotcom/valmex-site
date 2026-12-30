@@ -674,3 +674,11 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Verificări statice după publicare: fără ID-uri HTML duplicate, fără referințe `$()` către elemente inexistente, JavaScript inline compilat fără erori; handler-ele de creare/salvare și delegarea pe calendar sunt prezente.
 - Commit: `ae6fdb05b9337bfba11ef77589633fd861e1b188`.
 - **Limită de validare:** nu a fost efectuat test interactiv în browser cu sesiune CRM reală. Nu se declară încă verificată salvarea efectivă în Supabase, fluxul complet de reamintiri sau afișarea pe dispozitive reale.
+
+
+## Continuare — calendarul rămâne gol în ecranul modal (30.12.2026)
+- Captura transmisă arată că zona grilei este complet goală, iar Agenda zilei păstrează textele HTML inițiale. Asta indică faptul că randarea JavaScript nu a ajuns să actualizeze calendarul; problema nu este lipsa sarcinilor din tabel.
+- În `Crm/sarcini.html` a fost adăugat un renderer de rezervă, independent de inițializarea Supabase, care afișează imediat zilele lunii și permite navigarea lună/săptămână/zi/agendă și selectarea unei date. Dacă aplicația CRM pornește normal, randarea reală înlocuiește calendarul de rezervă.
+- În modul de rezervă, butonul Sarcină deschide formularul cu data selectată; acțiunile de reamintire afișează un mesaj clar dacă serviciul CRM nu este disponibil. Salvarea unei sarcini depinde în continuare de inițializarea CRM/Supabase.
+- Scripturile inline au fost compilate static după modificări; nu s-a efectuat test browser cu sesiune autentificată. Cauza exactă a opririi scriptului principal trebuie confirmată din browser/console dacă calendarul de rezervă apare, dar acțiunile CRM nu se inițializează.
+- Commit-uri: `6594db7e581fa399a6c58b0016877fed7ffc8c97`, `bfc2ea27e7e16ac4d0582861b3c886123940996a`, `333f41963ebc3004a85b2d55e240c64c6063cd4b`.
