@@ -691,3 +691,12 @@ Navigarea nu va fi declarată finalizată până când paginile, linkurile, perm
 - Eliminată maparea de permisiuni separată pentru `calendar`; modulul unificat folosește permisiunea existentă `tasks.manage` / `tasks.view_all` prin id-ul `tasks`.
 - Actualizate denumirile din modal stack pentru a afișa același titlu la ambele rute legacy.
 - Verificare statică: registry-ul conține doar un modul relevant (`tasks`), iar calendar.html rămâne redirect către sarcini.html. Browser test încă neefectuat.
+
+
+## Fuziune completă Sarcini + Calendar — 30.12.2026
+- Funcționalitățile calendarului (lună/săptămână/zi/agendă, navigare, selectare dată, agendă, filtre și creare) rămân în `Crm/sarcini.html`, împreună cu registrul de sarcini și reamintiri.
+- Fișierul separat `Crm/calendar.html` era exclusiv un redirect către `sarcini.html?view=calendar&full=1`; nu conținea funcții sau date distincte. A fost eliminat complet.
+- Sidebar-ul păstrează o singură intrare „Sarcini și Calendar”, cu id-ul `tasks` și permisiunile existente pentru sarcini.
+- `modal-stack.js` nu mai conține aliasul sau versiunea de cache pentru `calendar.html`; versiunea paginii unificate a fost actualizată la `20261230-unified-calendar1`.
+- Mini-calendarul Dashboard deschide direct `sarcini.html?view=calendar&full=1`; titlul modalului a fost unificat.
+- Commit-uri: `babf2586cbc895cbfd4e54761193a88157b6ab4c`, `1b7599dca2e1c31450eb4f41c1bd9dabc67cbaa8`, `7cb26e44857ee4a95e9c617e1ad28740e3d54191`.
