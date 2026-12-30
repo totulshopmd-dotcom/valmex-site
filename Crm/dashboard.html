@@ -3368,10 +3368,10 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
    const day=e.target.closest(".mock-cal-date");
    let dateKey=W.dayKey(new Date());
    if(day){
-    try{const url=new URL(day.getAttribute("href")||"calendar.html",location.href);dateKey=url.searchParams.get("date")||dateKey;}catch{}
+    try{const url=new URL(day.getAttribute("href")||"sarcini.html?view=calendar&full=1",location.href);dateKey=url.searchParams.get("date")||dateKey;}catch{}
    }
    const href="sarcini.html?view=calendar&full=1&date="+encodeURIComponent(dateKey);
-   if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function")window.VALMEX_OPEN_MODAL_MODULE(href,"Calendar VALMEX");
+   if(typeof window.VALMEX_OPEN_MODAL_MODULE==="function")window.VALMEX_OPEN_MODAL_MODULE(href,"Sarcini și Calendar");
    else location.href=href;
    return;
   }
