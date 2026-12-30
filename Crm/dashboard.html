@@ -2016,7 +2016,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   try{
    const start=new Date(year,month,1).toISOString(),end=new Date(year,month+1,1).toISOString();
    const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,starts_at,due_at,status,archived_at").is("archived_at",null).or("and(starts_at.gte."+start+",starts_at.lt."+end+"),and(due_at.gte."+start+",due_at.lt."+end+")"));
-   const dayCounts=new Map();tasks.forEach(x=>{const value=x.starts_at||x.due_at;if(!value)return;const day=new Date(value).getDate();dayCounts.set(day,(dayCounts.get(day)||0)+1);});
+   const dayCounts=new Map(),addTaskDate=value=>{if(!value)return;const date=new Date(value);if(Number.isNaN(date.getTime())||date.getFullYear()!==year||date.getMonth()!==month)return;const day=date.getDate();dayCounts.set(day,(dayCounts.get(day)||0)+1);};tasks.forEach(x=>{addTaskDate(x.starts_at||(!x.due_at?null:x.due_at));if(x.starts_at&&x.due_at&&new Date(x.starts_at).toDateString()!==new Date(x.due_at).toDateString())addTaskDate(x.due_at);});
    const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),todayNum=now.getDate();
    const names=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];
    host.innerHTML=names.map(x=>'<b class="mock-cal-day">'+x+'</b>').join("")+Array.from({length:offset},()=>'<span></span>').join("")+Array.from({length:total},(_,i)=>{const d=i+1,count=dayCounts.get(d)||0;return '<a class="mock-cal-date '+(d===todayNum?'is-today':'')+(count?' has-task':'')+'" href="sarcini.html?date='+year+'-'+String(month+1).padStart(2,"0")+'-'+String(d).padStart(2,"0")+'" aria-label="'+d+' '+(title?.textContent||"")+', '+count+' sarcini">' +d+(count?'<span class="mock-cal-count">'+count+'</span>':'')+'</a>';}).join("");
@@ -3578,7 +3578,12 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
     if(x.project_id&&!activeProjects.has(x.project_id))return;
     const scheduled=x.starts_at?new Date(x.starts_at):new Date(x.due_at);
     if(Number.isNaN(scheduled.getTime()))return;
-    events.push({kind:"task",id:x.id,title:x.title||"Sarcină",date:scheduled,deadline:x.due_at?new Date(x.due_at):null,priority:x.priority,status:x.status,project:projectMap.get(x.project_id),client:clientMap.get(x.client_id),href:"sarcini.html?task="+encodeURIComponent(x.id)});
+    const taskEvent={id:x.id,title:x.title||"Sarcină",deadline:x.due_at?new Date(x.due_at):null,priority:x.priority,status:x.status,project:projectMap.get(x.project_id),client:clientMap.get(x.client_id),href:"sarcini.html?task="+encodeURIComponent(x.id)};
+    events.push({...taskEvent,kind:"task",date:scheduled});
+    if(x.starts_at&&x.due_at&&W.dayKey(new Date(x.starts_at))!==W.dayKey(new Date(x.due_at))){
+     const deadline=new Date(x.due_at);
+     if(!Number.isNaN(deadline.getTime()))events.push({...taskEvent,kind:"task_deadline",id:x.id+"-deadline",title:"Termen · "+taskEvent.title,date:deadline});
+    }
    });
    reminders.filter(x=>x.due_at&&x.status==="pending"&&x.reminder_kind!=="test").forEach(x=>{
     if(x.client_id&&!activeClients.has(x.client_id))return;
@@ -3600,19 +3605,20 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   const today=W.dayKey(new Date());
   const dayHtml=dates.map(d=>{
    const key=W.dayKey(d),rows=groups.get(key)||[],outside=d.getMonth()!==state.month;
-   const taskCount=rows.filter(x=>x.kind==="task").length,reminderCount=rows.filter(x=>x.kind==="reminder").length;
+   const taskCount=rows.filter(x=>x.kind==="task"||x.kind==="task_deadline").length,reminderCount=rows.filter(x=>x.kind==="reminder").length;
    return '<button type="button" class="vmx-calendar-day '+(outside?"is-outside ":"")+(key===today?"is-today ":"")+(key===state.selected?"is-selected":"")+'" data-calendar-day="'+key+'"><span class="vmx-calendar-day-number">'+d.getDate()+'</span>'+(rows.length?'<span class="vmx-calendar-badges">'+rows.length+'</span>':'')+'<span class="vmx-calendar-dots">'+(taskCount?'<i class="task-dot"></i>':'')+(reminderCount?'<i class="reminder-dot"></i>':'')+'</span></button>';
   }).join("");
   const selectedDate=new Date(state.selected+"T12:00:00"),items=(groups.get(state.selected)||[]).sort((a,b)=>a.date-b.date);
   const eventHtml=items.length?items.map(x=>{
    const client=x.client?([x.client.first_name,x.client.last_name].filter(Boolean).join(" ")||x.client.client_code):"";
    const project=x.project?((x.project.project_code||"Proiect")+" · "+(x.project.title||"")):"";
-   const detail=[client,project,x.kind==="task"?(x.priority||"Prioritate normală"):(x.message||"Reamintire")].filter(Boolean).join(" · ");
-   return '<a class="vmx-widget-event" href="'+W.esc(x.href)+'"><span class="vmx-widget-event-time">'+W.esc(W.time(x.date))+'</span><span class="vmx-widget-event-copy"><b>'+W.esc(x.title)+'</b><small>'+W.esc(detail)+'</small></span><em>'+(x.kind==="task"?"Sarcină":"Reamintire")+'</em></a>';
+   const isTask=x.kind==="task"||x.kind==="task_deadline";
+   const detail=[client,project,isTask?(x.priority||"Prioritate normală"):(x.message||"Reamintire")].filter(Boolean).join(" · ");
+   return '<a class="vmx-widget-event" href="'+W.esc(x.href)+'"><span class="vmx-widget-event-time">'+W.esc(W.time(x.date))+'</span><span class="vmx-widget-event-copy"><b>'+W.esc(x.title)+'</b><small>'+W.esc(detail)+'</small></span><em>'+(x.kind==="task_deadline"?"Termen":isTask?"Sarcină":"Reamintire")+'</em></a>';
   }).join(""):'<div class="vmx-widget-empty">Nu sunt activități în această zi.</div>';
   document.getElementById("vmx-widget-content").innerHTML=
    '<div class="vmx-widget-calendar-toolbar"><button type="button" data-calendar-move="-1" aria-label="Luna precedentă">‹</button><strong>'+W.esc(W.monthTitle(new Date(state.year,state.month,1)))+'</strong><button type="button" data-calendar-move="1" aria-label="Luna următoare">›</button></div>'+
-   '<div class="vmx-widget-calendar-legend"><span><i class="task-dot"></i>Sarcini</span><span><i class="reminder-dot"></i>Reamintiri</span><span>'+state.events.length+' activități în lună</span></div>'+
+   '<div class="vmx-widget-calendar-legend"><span><i class="task-dot"></i>Sarcini și termene</span><span><i class="reminder-dot"></i>Reamintiri</span><span>'+state.events.length+' activități în lună</span></div>'+
    '<div class="vmx-calendar-layout"><div class="vmx-calendar-grid">'+["Lu","Ma","Mi","Jo","Vi","Sâ","Du"].map(x=>'<b>'+x+'</b>').join("")+dayHtml+'</div>'+
    '<aside class="vmx-calendar-agenda"><div class="vmx-widget-section-title"><b>'+W.esc(selectedDate.toLocaleDateString("ro-RO",{weekday:"long",day:"numeric",month:"long"}))+'</b><span>'+items.length+' activități</span></div>'+eventHtml+'</aside></div>';
   document.getElementById("vmx-widget-actions").innerHTML=
