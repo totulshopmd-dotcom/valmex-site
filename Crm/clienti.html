@@ -93,6 +93,7 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
   .table-scroll tbody td.client-actions::before{grid-column:1/-1}
   .table-scroll tbody td.client-actions .action{width:100%;min-width:0;min-height:40px;padding:9px 7px;font-size:12px;white-space:normal}
   .table-scroll tbody td.client-actions .action[style*="border-color"]{grid-column:1/-1}
+  .table-scroll tbody td.client-actions [data-client-history]{grid-column:1/-1}
   .table-scroll tbody td.empty{display:block;padding:22px 10px;text-align:center}
   .table-scroll tbody td.empty::before{content:none}
 }
@@ -147,6 +148,60 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
 .client-archive-confirm{background:#e30613!important;color:#fff!important}
 .client-archive-actions button:active{transform:translateY(1px)}
 @media(max-width:480px){#deleteConfirmOverlay{padding:16px!important}#deleteConfirmOverlay .client-archive-dialog{padding:22px!important;border-radius:18px!important}.client-archive-title{font-size:20px!important}.client-archive-message{font-size:14px!important}.client-archive-actions{display:grid!important;grid-template-columns:1fr 1.2fr!important;gap:8px!important}.client-archive-actions button{padding:0 10px!important;font-size:13px!important;min-width:0!important}}
+</style>
+<style id="client-history-styles">
+#clientHistoryOverlay{position:fixed;inset:0;z-index:2147482990;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#clientHistoryOverlay.show{display:flex}
+#clientHistoryDialog{display:flex;flex-direction:column;width:min(900px,100%);max-height:calc(100dvh - 36px);margin:auto;border:1px solid #e5e9ef;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.24);overflow:hidden}
+.client-history-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:21px 23px 17px;border-bottom:1px solid #edf0f4}
+.client-history-kicker{font-size:10px;font-weight:850;letter-spacing:.13em;color:#9b3440;text-transform:uppercase}
+.client-history-title{margin:5px 0 4px;color:#182230;font-size:21px;font-weight:850;letter-spacing:-.4px}
+.client-history-sub{color:#7b8592;font-size:12px;line-height:1.45}
+.client-history-close{width:36px;height:36px;flex:none;border:1px solid #e6eaf0;border-radius:10px;background:#fff;color:#536071;font-size:22px}
+.client-history-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:14px 22px;background:#fafbfc;border-bottom:1px solid #edf0f4}
+.client-history-stat{padding:10px 12px;border:1px solid #e8ecf1;border-radius:11px;background:#fff}
+.client-history-stat strong{display:block;color:#202938;font-size:20px;font-weight:850}
+.client-history-stat span{display:block;margin-top:3px;color:#7c8795;font-size:10px}
+.client-history-tools{display:flex;align-items:center;gap:9px;padding:12px 22px;border-bottom:1px solid #edf0f4}
+.client-history-tools input{min-width:0;flex:1;height:39px;font-size:12px}
+.client-history-tools select{width:auto;min-width:150px;height:39px;font-size:12px}
+.client-history-feed{flex:1 1 auto;min-height:150px;overflow:auto;padding:17px 22px 22px;overscroll-behavior:contain}
+.client-history-item{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:0 0 18px}
+.client-history-item:not(:last-child):before{position:absolute;top:36px;bottom:0;left:18px;width:1px;background:#e8ecf1;content:""}
+.client-history-icon{position:relative;z-index:1;display:grid;place-items:center;width:37px;height:37px;border:1px solid #e7ebf0;border-radius:11px;background:#f7f8fa;color:#526071;font-size:16px}
+.client-history-icon.task{background:#edf3ff;color:#315fae;border-color:#dce7fb}
+.client-history-icon.reminder{background:#fff6e8;color:#98630a;border-color:#f1e2c5}
+.client-history-icon.activity{background:#eef8f3;color:#16804b;border-color:#dceee3}
+.client-history-card{min-width:0;padding:11px 13px;border:1px solid #e8ecf1;border-radius:11px;background:#fff}
+.client-history-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.client-history-card strong{display:block;color:#273344;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.client-history-date{flex:none;color:#7c8795;font-size:10px;text-align:right}
+.client-history-desc{margin-top:6px;color:#596579;font-size:11px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.client-history-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+.client-history-chip{display:inline-flex;align-items:center;padding:4px 7px;border-radius:20px;background:#f1f3f6;color:#576273;font-size:9px;font-weight:750}
+.client-history-chip.status-done{background:#eaf7ef;color:#16804b}
+.client-history-chip.status-late{background:#fff0f0;color:#b42330}
+.client-history-open{margin-top:10px;min-height:30px;padding:5px 9px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;color:#354152;font-size:10px;font-weight:800}
+.client-history-open:hover{border-color:#e30613;color:#bd1723}
+.client-history-empty,.client-history-loading{padding:38px 14px;text-align:center;color:#818b98;font-size:12px;line-height:1.6}
+.client-history-warning{margin:0 22px 14px;padding:9px 11px;border:1px solid #f0e2c6;border-radius:9px;background:#fffaf0;color:#88600c;font-size:10px;line-height:1.5}
+.client-history-foot{padding:10px 22px;border-top:1px solid #edf0f4;color:#8a94a2;font-size:10px;line-height:1.45}
+@media(max-width:620px){
+ #clientHistoryOverlay{padding:8px}
+ #clientHistoryDialog{max-height:calc(100dvh - 16px);border-radius:14px}
+ .client-history-head{padding:16px 15px 13px}
+ .client-history-title{font-size:18px}
+ .client-history-summary{padding:10px 12px;gap:6px}
+ .client-history-stat{padding:9px}
+ .client-history-stat strong{font-size:18px}
+ .client-history-tools{padding:10px 12px;align-items:stretch;flex-direction:column}
+ .client-history-tools select{width:100%}
+ .client-history-feed{padding:13px 12px 17px}
+ .client-history-top{flex-direction:column;gap:4px}
+ .client-history-date{text-align:left}
+ .client-history-warning{margin:0 12px 10px}
+ .client-history-foot{padding:9px 13px}
+}
 </style>
 </head>
 <body>
@@ -215,6 +270,23 @@ a[href="dashboard.html"]{display:inline-flex;align-items:center;justify-content:
   </section>
 </div>
 <div id="clientSaveToast" role="status" aria-live="polite" aria-atomic="true"><span class="toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span id="clientSaveToastText"></span></div>
+<div id="clientHistoryOverlay" aria-hidden="true">
+ <section id="clientHistoryDialog" role="dialog" aria-modal="true" aria-labelledby="clientHistoryTitle">
+  <header class="client-history-head">
+   <div><div class="client-history-kicker">VALMEX CRM · Istoric client</div><h2 class="client-history-title" id="clientHistoryTitle">Istoricul clientului</h2><div class="client-history-sub" id="clientHistorySubtitle">Activități, sarcini și reamintiri.</div></div>
+   <button type="button" class="client-history-close" id="clientHistoryClose" aria-label="Închide istoricul">×</button>
+  </header>
+  <div class="client-history-summary">
+   <div class="client-history-stat"><strong id="clientHistoryTaskCount">0</strong><span>Sarcini</span></div>
+   <div class="client-history-stat"><strong id="clientHistoryReminderCount">0</strong><span>Reamintiri</span></div>
+   <div class="client-history-stat"><strong id="clientHistoryActivityCount">0</strong><span>Interacțiuni</span></div>
+  </div>
+  <div class="client-history-tools"><input id="clientHistorySearch" type="search" placeholder="Caută în istoric..." aria-label="Caută în istoricul clientului"><select id="clientHistoryFilter" aria-label="Filtrează istoricul"><option value="all">Toate înregistrările</option><option value="task">Sarcini</option><option value="reminder">Reamintiri</option><option value="activity">Interacțiuni</option></select></div>
+  <div class="client-history-feed" id="clientHistoryFeed" aria-live="polite"><div class="client-history-loading">Se încarcă istoricul clientului…</div></div>
+  <div class="client-history-warning" id="clientHistoryWarning" hidden></div>
+  <footer class="client-history-foot">Istoricul folosește înregistrările CRM existente. Sunt afișate numai datele permise contului autentificat.</footer>
+ </section>
+</div>
 <div class="overlay" id="deleteConfirmOverlay"><section class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle"><div class="modalhead"><h2 id="deleteConfirmTitle">Confirmare ștergere</h2></div><p id="deleteConfirmText">Doriți să ștergeți acest client?</p><div class="confirm-actions"><button type="button" class="btn secondary" id="deleteCancelBtn">Anulează</button><button type="button" class="btn danger" id="deleteYesBtn">Da, șterge</button></div></section></div>
 
 <script src="client-match.js?v=20261221-client-match1"></script>
@@ -356,6 +428,7 @@ function renderClients() {
       <td data-label="Status"><span class="status ${escapeHtml(c.status)}">${escapeHtml(statusNames[c.status] || c.status)}</span></td>
       <td data-label="Responsabil">${escapeHtml(responsible?.full_name || "—")}</td>
       <td class="client-actions" data-label="Acțiuni">
+        <button class="action" type="button" data-client-history="${escapeHtml(c.id)}">Istoric</button>
         <button class="action" type="button" data-vmx-reminder data-entity-type="client" data-source-type="client" data-entity-id="${escapeHtml(c.id)}" data-client-id="${escapeHtml(c.id)}" data-target-url="https://valmex.md/Crm/clienti.html?client=${encodeURIComponent(c.id)}" data-entity-label="Client" data-record-label="${escapeHtml(c.first_name+" "+c.last_name+" · "+c.client_code)}">Reamintire</button>
         ${canManageTasks ? `<button class="action" type="button" data-create-task="${escapeHtml(c.id)}">＋ Sarcină</button>` : ""}
         ${canEdit ? `<button class="action" data-edit="${escapeHtml(c.id)}">Editează</button>` : ""}
@@ -365,6 +438,8 @@ function renderClients() {
     </tr>`;
   }).join("");
 
+  $("clientRows").querySelectorAll("[data-client-history]").forEach(btn =>
+    btn.addEventListener("click", () => openClientHistory(btn.dataset.clientHistory)));
   $("clientRows").querySelectorAll("[data-edit]").forEach(btn =>
     btn.addEventListener("click", () => editClient(btn.dataset.edit)));
   $("clientRows").querySelectorAll("[data-delete]").forEach(btn =>
@@ -376,6 +451,119 @@ function renderClients() {
       if(window.parent!==window)window.parent.postMessage({type:"VALMEX_MODAL_REPLACE",url:url,label:"Sarcină nouă"},location.origin);
       else location.href=url;
     }));
+}
+
+let clientHistoryActiveClient=null,clientHistoryEvents=[];
+function clientHistoryDate(value){
+ const date=value?new Date(value):null;
+ return date&&!Number.isNaN(date.getTime())?date.toLocaleString("ro-RO",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Dată nespecificată";
+}
+function clientHistoryDayKey(value){
+ const date=value?new Date(value):new Date();
+ if(Number.isNaN(date.getTime()))return "";
+ return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+}
+function clientHistoryStatus(type,status){
+ const task={nou:"De făcut",in_lucru:"În lucru",amanata:"Amânată",finalizata:"Finalizată",anulata:"Anulată"};
+ const reminder={pending:"Programată",completed:"Efectuată",cancelled:"Anulată"};
+ if(type==="task")return task[String(status||"")]||String(status||"Sarcină");
+ if(type==="reminder")return reminder[String(status||"")]||String(status||"Reamintire");
+ return String(status||"Înregistrată");
+}
+function renderClientHistory(){
+ const host=$("clientHistoryFeed");if(!host)return;
+ const query=$("clientHistorySearch").value.trim().toLocaleLowerCase("ro"),filter=$("clientHistoryFilter").value;
+ const rows=clientHistoryEvents.filter(item=>{
+  const text=[item.title,item.description,item.statusLabel,item.assignedName,item.projectLabel,item.typeLabel].join(" ").toLocaleLowerCase("ro");
+  return (filter==="all"||item.kind===filter)&&(!query||text.includes(query));
+ });
+ if(!rows.length){
+  host.innerHTML='<div class="client-history-empty">'+(clientHistoryEvents.length?"Nu există înregistrări care corespund filtrului.":"Nu există încă activități, sarcini sau reamintiri vizibile pentru acest client.")+'</div>';
+  return;
+ }
+ host.innerHTML=rows.map(item=>{
+  const kindClass=item.kind==="task"?"task":item.kind==="reminder"?"reminder":"activity";
+  const icon=item.kind==="task"?"✓":item.kind==="reminder"?"◷":"↗";
+  const chips=[item.typeLabel,item.statusLabel,item.assignedName,item.projectLabel].filter(Boolean).map(v=>'<span class="client-history-chip">'+escapeHtml(v)+'</span>').join("");
+  const description=item.description?'<div class="client-history-desc">'+escapeHtml(item.description)+'</div>':"";
+  const open=item.href?'<button type="button" class="client-history-open" data-history-open="'+escapeHtml(item.href)+'">Deschide în CRM</button>':"";
+  return '<article class="client-history-item"><div class="client-history-icon '+kindClass+'">'+icon+'</div><div class="client-history-card"><div class="client-history-top"><strong>'+escapeHtml(item.title)+'</strong><time class="client-history-date">'+escapeHtml(clientHistoryDate(item.date))+'</time></div>'+description+'<div class="client-history-meta">'+chips+'</div>'+open+'</div></article>';
+ }).join("");
+ host.querySelectorAll("[data-history-open]").forEach(button=>button.addEventListener("click",()=>{
+  const url=button.dataset.historyOpen;
+  if(window.parent!==window)window.parent.postMessage({type:"VALMEX_MODAL_OPEN",url:new URL(url,location.href).href,label:"Sarcini și Calendar"},location.origin);
+  else location.href=url;
+ }));
+}
+async function openClientHistory(clientId){
+ const client=clients.find(item=>item.id===clientId);if(!client)return;
+ clientHistoryActiveClient=client;clientHistoryEvents=[];
+ $("clientHistoryTitle").textContent=[client.first_name,client.last_name].filter(Boolean).join(" ")||"Istoricul clientului";
+ $("clientHistorySubtitle").textContent=(client.client_code||"Client")+" · "+(client.phone||"Fără telefon")+" · "+(client.locality||"Localitate nespecificată");
+ $("clientHistoryTaskCount").textContent="…";$("clientHistoryReminderCount").textContent="…";$("clientHistoryActivityCount").textContent="…";
+ $("clientHistoryWarning").hidden=true;$("clientHistoryWarning").textContent="";
+ $("clientHistorySearch").value="";$("clientHistoryFilter").value="all";
+ $("clientHistoryFeed").innerHTML='<div class="client-history-loading">Se încarcă istoricul clientului…</div>';
+ $("clientHistoryOverlay").classList.add("show");$("clientHistoryOverlay").setAttribute("aria-hidden","false");
+ const warnings=[];
+ try{
+  const {data:projectRows,error:projectError}=await db.from("projects")
+   .select("id,project_code,title").eq("client_id",client.id).is("deleted_at",null);
+  if(projectError)throw new Error("Proiectele asociate nu au putut fi verificate: "+projectError.message);
+  const linkedProjects=projectRows||[],projectIds=linkedProjects.map(item=>item.id);
+  const projectById=new Map(linkedProjects.map(item=>[item.id,item]));
+  const taskQueries=[
+   db.from("tasks").select("id,title,description,activity_type,starts_at,due_at,status,priority,assigned_to,created_at,project_id,client_id,archived_at").eq("client_id",client.id).is("archived_at",null).order("created_at",{ascending:false}).limit(150)
+  ];
+  if(projectIds.length)taskQueries.push(db.from("tasks").select("id,title,description,activity_type,starts_at,due_at,status,priority,assigned_to,created_at,project_id,client_id,archived_at").in("project_id",projectIds).is("archived_at",null).order("created_at",{ascending:false}).limit(150));
+  const [taskResults,activityResults,reminderResults]=await Promise.all([
+   Promise.all(taskQueries),
+   (async()=>{
+    const queries=[db.from("activities").select("id,activity_type,description,scheduled_at,status,assigned_to,created_at,project_id,client_id").eq("client_id",client.id).order("created_at",{ascending:false}).limit(150)];
+    if(projectIds.length)queries.push(db.from("activities").select("id,activity_type,description,scheduled_at,status,assigned_to,created_at,project_id,client_id").in("project_id",projectIds).order("created_at",{ascending:false}).limit(150));
+    return Promise.all(queries);
+   })(),
+   (async()=>{
+    const queries=[db.from("crm_reminders").select("id,title,message,due_at,status,assigned_to,created_at,entity_type,source_type,project_id,template_key,quotation_id").eq("client_id",client.id).order("due_at",{ascending:false}).limit(150)];
+    if(projectIds.length)queries.push(db.from("crm_reminders").select("id,title,message,due_at,status,assigned_to,created_at,entity_type,source_type,project_id,template_key,quotation_id").in("project_id",projectIds).order("due_at",{ascending:false}).limit(150));
+    return Promise.all(queries);
+   })()
+  ]);
+  const failedTasks=taskResults.find(result=>result.error),failedActivities=activityResults.find(result=>result.error),failedReminders=reminderResults.find(result=>result.error);
+  if(failedTasks)warnings.push("Sarcini: "+failedTasks.error.message);
+  if(failedActivities)warnings.push("Interacțiuni: "+failedActivities.error.message);
+  if(failedReminders)warnings.push("Reamintiri: "+failedReminders.error.message);
+  const unique=(results,key)=>[...new Map(results.flatMap(result=>result.data||[]).map(row=>[row[key],row])).values()];
+  const taskRows=unique(taskResults.filter(result=>!result.error),"id");
+  const activityRows=unique(activityResults.filter(result=>!result.error),"id");
+  const reminderRows=unique(reminderResults.filter(result=>!result.error),"id");
+  const profileById=new Map(profiles.map(person=>[person.id,person]));
+  clientHistoryEvents=[
+   ...taskRows.map(row=>{
+    const date=row.starts_at||row.due_at||row.created_at,project=projectById.get(row.project_id),person=profileById.get(row.assigned_to);
+    return {kind:"task",date,title:row.title||"Sarcină fără denumire",description:row.description||"",typeLabel:row.activity_type||"Sarcină",statusLabel:clientHistoryStatus("task",row.status),assignedName:person?.full_name||"",projectLabel:project?((project.project_code||"")+" "+(project.title||"")).trim():"",href:"sarcini.html?task="+encodeURIComponent(row.id)};
+   }),
+   ...activityRows.map(row=>{
+    const date=row.scheduled_at||row.created_at,project=projectById.get(row.project_id),person=profileById.get(row.assigned_to);
+    return {kind:"activity",date,title:row.activity_type||"Interacțiune CRM",description:row.description||"",typeLabel:"Interacțiune",statusLabel:clientHistoryStatus("activity",row.status),assignedName:person?.full_name||"",projectLabel:project?((project.project_code||"")+" "+(project.title||"")).trim():"",href:""};
+   }),
+   ...reminderRows.map(row=>{
+    const date=row.due_at||row.created_at,project=projectById.get(row.project_id),person=profileById.get(row.assigned_to);
+    return {kind:"reminder",date,title:row.title||"Reamintire",description:row.message||"",typeLabel:row.entity_type==="general"?"Generală":row.template_key||"Reamintire",statusLabel:clientHistoryStatus("reminder",row.status),assignedName:person?.full_name||"",projectLabel:project?((project.project_code||"")+" "+(project.title||"")).trim():"",href:"sarcini.html?view=calendar&date="+clientHistoryDayKey(date)+(row.id?"&crm_reminder="+encodeURIComponent(row.id):"")};
+   })
+  ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  $("clientHistoryTaskCount").textContent=String(taskRows.length);
+  $("clientHistoryReminderCount").textContent=String(reminderRows.length);
+  $("clientHistoryActivityCount").textContent=String(activityRows.length);
+  renderClientHistory();
+  if(warnings.length){$("clientHistoryWarning").textContent="Unele surse nu au putut fi încărcate: "+warnings.join(" · ");$("clientHistoryWarning").hidden=false;}
+ }catch(error){
+  $("clientHistoryFeed").innerHTML='<div class="client-history-empty">Istoricul nu a putut fi încărcat: '+escapeHtml(error.message||String(error))+'</div>';
+  $("clientHistoryWarning").hidden=true;
+ }
+}
+function closeClientHistory(){
+ $("clientHistoryOverlay").classList.remove("show");$("clientHistoryOverlay").setAttribute("aria-hidden","true");clientHistoryActiveClient=null;
 }
 
 async function confirmClientDeletion(client, fullName) {
@@ -588,6 +776,11 @@ $("clientForm").addEventListener("submit", async event => {
   }
 });
 
+$("clientHistoryClose").addEventListener("click",closeClientHistory);
+$("clientHistoryOverlay").addEventListener("click",event=>{if(event.target===$("clientHistoryOverlay"))closeClientHistory();});
+$("clientHistorySearch").addEventListener("input",renderClientHistory);
+$("clientHistoryFilter").addEventListener("change",renderClientHistory);
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("clientHistoryOverlay").classList.contains("show"))closeClientHistory();});
 $("addBtn").addEventListener("click", () => {
   if (["administrator","vanzari"].includes(currentProfile.role)) openModal();
 });
