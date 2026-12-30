@@ -273,9 +273,35 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 </div><div class="formactions"><button type="button" class="btn" id="taskReminder" hidden>◷ Setează alarmă</button><div class="formactions-right"><button type="button" class="btn" id="cancel">Renunță</button><button type="submit" class="btn primary" id="save">Salvează sarcina</button></div></div></form></section></div>
 <script src="components/reminders.js?v=20261229-calendar-alarm2"></script>
 <script>
-const URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov",SK="sb-qejnbbzhpvfjeqzwotwt-auth-token";
-const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getItem(SK))location.replace("index.html");
-const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
+(async function bootValmexTasks(){
+async function ensureSupabaseSdk(){
+ if(window.supabase&&typeof window.supabase.createClient==="function")return;
+ try{if(window.parent&&window.parent!==window&&window.parent.supabase&&typeof window.parent.supabase.createClient==="function"){window.supabase=window.parent.supabase;return;}}catch(error){}
+ const sources=["https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
+ for(const src of sources){
+  await new Promise(resolve=>{
+   const script=document.createElement("script");let done=false;
+   const finish=()=>{if(done)return;done=true;clearTimeout(timer);resolve();};
+   const timer=setTimeout(()=>{script.remove();finish();},9000);
+   script.src=src;script.async=true;script.onload=finish;script.onerror=()=>{script.remove();finish();};document.head.appendChild(script);
+  });
+  if(window.supabase&&typeof window.supabase.createClient==="function")return;
+ }
+ throw new Error("Biblioteca de conectare la CRM nu s-a încărcat. Verifică internetul și reîncarcă pagina.");
+}
+await ensureSupabaseSdk();
+const SUPABASE_URL="https://qejnbbzhpvfjeqzwotwt.supabase.co",KEY="sb_publishable_xbF3ggFeZ475werOTmFWvA_Ho_cxYov",SK="sb-qejnbbzhpvfjeqzwotwt-auth-token";
+function findSessionStorage(key){
+ const candidates=[];
+ try{candidates.push(window.localStorage);}catch(error){}
+ try{candidates.push(window.sessionStorage);}catch(error){}
+ try{if(window.parent&&window.parent!==window){candidates.push(window.parent.localStorage);candidates.push(window.parent.sessionStorage);}}catch(error){}
+ for(const storage of candidates){try{if(storage&&storage.getItem(key))return storage;}catch(error){}}
+ return null;
+}
+const store=findSessionStorage(SK);
+if(!store){location.replace("index.html");throw new Error("Sesiunea CRM nu a fost găsită în fereastra curentă sau în pagina principală. Autentifică-te din nou.");}
+const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map(),participantSelection=new Set();
 let activeView="calendar",archiveView=false,calendarMode="month",selectedCalendarDate=(()=>{const value=window.__valmexSelectedCalendarDate;if(/^\d{4}-\d{2}-\d{2}$/.test(value||"")){const parsed=new Date(value+"T00:00:00");if(!Number.isNaN(parsed.getTime()))return parsed;}return new Date();})(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
@@ -1419,6 +1445,16 @@ window.addEventListener("valmex:reminders-updated",()=>{
 });
 try{renderCalendar([],[]);}catch(error){calendarUiDiagnostic(error,"Afișare inițială calendar");}
 init().then(setupTaskLiveSync).catch(error=>msg("Sincronizarea sarcinilor nu a pornit: "+error.message));
+
+})().catch(error=>{
+ const detail=error&&error.message?error.message:String(error||"Eroare necunoscută");
+ window.__valmexTasksRuntimeError=detail;
+ console.error("VALMEX Sarcini: pornirea modulului a eșuat:",error);
+ const feedback=document.getElementById("feedback");
+ const hint=document.getElementById("calendarAgendaHint");
+ if(feedback)feedback.textContent="Modulul CRM nu a pornit: "+detail;
+ if(hint)hint.textContent="Calendarul poate fi afișat, dar activitățile nu sunt conectate. Verifică sesiunea și conexiunea CRM.";
+});
 </script><script src="components/persistent-nav.js?v=20261225-video-studio3"></script><script src="action-icons.js?v=20261222-refresh-icon2" defer></script>
 <link rel="stylesheet" href="ui-components.css?v=20261206-3">
 </body></html>
