@@ -713,7 +713,7 @@ function calendarEventMatches(event){
 }
 
 function calendarReminderLabel(event){
- const labels={client_call:"Apel client",client_visit:"Vizită la obiect",client_measurement:"Măsurare",offer_followup:"Urmărire ofertă",offer_decision:"Decizie ofertă",offer_clarify:"Clarificare ofertă",offer_negotiation:"Negociere ofertă",offer_validity:"Valabilitate ofertă",project_site:"Verificare la obiect",project_deadline:"Termen proiect",project_materials:"Materiale proiect",project_client:"Informare client"};
+ const labels={general_followup:"Reamintire generală",client_call:"Apel client",client_visit:"Vizită la obiect",client_measurement:"Măsurare",offer_followup:"Urmărire ofertă",offer_decision:"Decizie ofertă",offer_clarify:"Clarificare ofertă",offer_negotiation:"Negociere ofertă",offer_validity:"Valabilitate ofertă",project_site:"Verificare la obiect",project_deadline:"Termen proiect",project_materials:"Materiale proiect",project_client:"Informare client"};
  return labels[event.templateKey]||"Reamintire";
 }
 function calendarReminderClass(event){
@@ -1032,7 +1032,7 @@ function openCalendarReminderChooser(){
    if(client)context.recordLabel+=" · "+[client.first_name,client.last_name].filter(Boolean).join(" ");
   }
   const due=new Date(selectedCalendarDate),now=new Date();if(dateKey(due)===dateKey(now))due.setHours(now.getHours()+1,0,0,0);else due.setHours(10,0,0,0);
-  context.dueAt=due.toISOString();close();
+  context.dueAt=due.toISOString();context.targetUrl=location.origin+location.pathname+"?view=calendar&date="+dateKey(selectedCalendarDate);close();
   try{window.VALMEX_REMINDERS.init({db,userId:user.id});await window.VALMEX_REMINDERS.open(context);}
   catch(error){msg("Formularul de reamintire nu s-a deschis: "+(error.message||String(error)));}
  });
