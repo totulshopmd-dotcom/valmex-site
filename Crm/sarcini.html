@@ -1014,7 +1014,7 @@ function openCalendarReminderChooser(){
  overlay.querySelector(".calendar-create-cancel").addEventListener("click",close);
  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
  async function fillRecords(){
-  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
+  const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup",isProject=["project_site","project_deadline"].includes(type);
   const note=overlay.querySelector(".calendar-create-note");
   if(type==="general"){
    clientLabel.hidden=true;recordLabel.hidden=true;recordSelect.innerHTML="";
@@ -1029,12 +1029,17 @@ function openCalendarReminderChooser(){
    recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
    return;
   }
-  if(isOffer){
+  if(isOffer||isProject){
    clientLabel.hidden=false;
-   recordLabel.firstChild.textContent="Ofertă asociată";
+   recordLabel.firstChild.textContent=isOffer?"Ofertă asociată":"Proiect asociat";
    const selectedClientId=clientSelect.value;
    if(!selectedClientId){
     recordSelect.innerHTML='<option value="">Selectează mai întâi clientul…</option>';
+    return;
+   }
+   if(isProject){
+    const scopedProjects=projects.filter(project=>activeProjectIds.has(project.id)&&project.client_id===selectedClientId);
+    recordSelect.innerHTML='<option value="">'+(scopedProjects.length?"Selectează proiectul clientului…":"Nu există proiecte pentru acest client")+'</option>'+scopedProjects.map(project=>'<option value="'+esc(project.id)+'">'+esc([project.project_code,project.title].filter(Boolean).join(" · "))+'</option>').join("");
     return;
    }
    recordSelect.innerHTML='<option value="">Se încarcă ofertele clientului…</option>';
@@ -1063,8 +1068,8 @@ function openCalendarReminderChooser(){
    return;
   }
   clientLabel.hidden=true;
-  recordLabel.firstChild.textContent="Proiect asociat";
-  recordSelect.innerHTML='<option value="">Selectează proiectul…</option>'+projects.filter(x=>activeProjectIds.has(x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc([x.project_code,x.title].filter(Boolean).join(" · "))+'</option>').join("");
+  recordLabel.firstChild.textContent="Client asociat";
+  recordSelect.innerHTML='<option value="">Selectează clientul…</option>'+clients.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.client_code,[x.first_name,x.last_name].filter(Boolean).join(" "),x.locality].filter(Boolean).join(" · "))+'</option>').join("");
  }
  typeSelect.addEventListener("change",()=>fillRecords().catch(error=>msg("Înregistrările nu au putut fi încărcate: "+(error.message||error))));
  clientSelect.addEventListener("change",()=>{recordSelect.value="";fillRecords().catch(error=>msg("Ofertele clientului nu au putut fi încărcate: "+(error.message||error)));});
@@ -1073,8 +1078,13 @@ function openCalendarReminderChooser(){
   const type=typeSelect.value,isClient=["client_call","client_visit","client_measurement"].includes(type),isOffer=type==="offer_followup";
   const selected=recordSelect.value,selectedReminderClientId=clientSelect.value||null;
   if(type!=="general"&&!selected){recordSelect.focus();return;}
-  if(isOffer&&(!selectedReminderClientId||!calendarOfferClientIds.get(selected)?.includes(selectedReminderClientId))){
-   clientSelect.focus();msg("Selectează clientul și o ofertă care îi aparține.");return;
+  if((isOffer||isProject)&&!selectedReminderClientId){clientSelect.focus();msg("Selectează mai întâi clientul.");return;}
+  if(isOffer&&(!calendarOfferClientIds.get(selected)?.includes(selectedReminderClientId))){
+   clientSelect.focus();msg("Selectează o ofertă care aparține clientului ales.");return;
+  }
+  if(isProject){
+   const selectedProject=projects.find(project=>project.id===selected);
+   if(!selectedProject||selectedProject.client_id!==selectedReminderClientId){clientSelect.focus();msg("Selectează un proiect care aparține clientului ales.");return;}
   }
   let context;
   if(type==="general"){
