@@ -472,7 +472,10 @@ function filteredTasks(){
 function visibleReminders(){
  const mine=$("scope").value==="mine",q=$("search").value.trim().toLocaleLowerCase("ro");
  return reminders.filter(r=>{
-  if(mine&&r.assigned_to!==user.id&&r.created_by!==user.id)return false;
+  if(mine&&r.assigned_to!==user.id&&r.created_by!==user.id){
+   const linkedTask=r.entity_type==="task"?tasks.find(task=>task.id===r.entity_id):null;
+   if(!linkedTask||!taskParticipantIds(linkedTask).includes(user.id))return false;
+  }
   if(!q)return true;
   const quote=quotes.find(x=>x.id===r.quotation_id),project=projects.find(x=>x.id===r.project_id),client=clients.find(x=>x.id===r.client_id);
   const assignee=profiles.find(x=>x.id===r.assigned_to);
@@ -671,6 +674,7 @@ function calendarEventCard(event){
  if(isTask){
   actions='<button type="button" data-calendar-task="'+esc(event.task.id)+'">Detalii</button>';
   if(canEditTask(event.task))actions+='<button type="button" data-calendar-edit-task="'+esc(event.task.id)+'">Editează</button>';
+  actions+=reminderButton({entity_type:"task",source_type:"task",entity_id:event.task.id,client_id:event.task.client_id,project_id:event.task.project_id,assigned_to:event.task.assigned_to,title:event.task.title,dueAt:event.task.due_at||event.task.starts_at});
  }else if(event.kind==="reminder")actions='<button type="button" data-calendar-reminder="'+esc(event.id)+'">Deschide reamintirea</button>';
  else if(event.kind==="intervention"||event.kind==="milestone"){
   if(event.project)actions='<button type="button" data-calendar-open-project="'+esc(event.project.id)+'">Deschide proiectul</button>';
