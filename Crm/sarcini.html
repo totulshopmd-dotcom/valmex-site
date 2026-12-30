@@ -69,6 +69,14 @@
    window.__valmexSelectedCalendarDate=key(selected);draw();
   });
   ["month","week","day","agenda"].forEach(m=>$("calendar"+(m==="agenda"?"AgendaMode":m[0].toUpperCase()+m.slice(1)))?.addEventListener("click",()=>{mode=m;draw();}));
+  ["calendarAddTask","calendarAgendaAddTask","calendarAddReminder","calendarAgendaAdd"].forEach(id=>$(id)?.addEventListener("click",event=>{
+   if(window.__valmexCalendarRuntimeReady)return;
+   event.preventDefault();event.stopImmediatePropagation();
+   const feedback=$("feedback"),hint=$("calendarAgendaHint");
+   const reason=window.__valmexTasksRuntimeError||"Modulul CRM nu a pornit încă. Reîncarcă pagina și verifică sesiunea.";
+   if(feedback)feedback.textContent="Acțiunea nu poate fi salvată: "+reason;
+   if(hint)hint.textContent="Calendarul este în modul de afișare. Funcțiile CRM nu sunt conectate.";
+  }));
   const feedback=$("feedback");
   if(feedback)feedback.textContent="Calendarul a fost afișat în modul de rezervă. Datele CRM nu sunt sincronizate.";
   draw();
