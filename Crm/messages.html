@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f8">
+<title>VALMEX CRM · Mesaje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="services/supabase.js"></script>
+<script src="services/auth.js"></script>
+<script src="services/permissions.js?v=20261230-messages1"></script>
+<script src="modules/module-registry.js?v=20261230-messages1"></script>
+<style>
+:root{--red:#e30613;--red-dark:#bd0812;--ink:#182230;--muted:#697586;--line:#e7ebf0;--soft:#f6f8fa;--bg:#f3f5f8;--green:#16835b;--amber:#a76a13;--shadow:0 8px 28px rgba(20,32,52,.055)}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% -12%,#e7ebf2 0,transparent 36%),var(--bg);color:var(--ink);font:13px Inter,Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.msg-main{width:100%;max-width:1760px;margin:0 auto;padding:26px 28px 34px}
+.page-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:21px}
+.eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--red);font-size:9px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}
+.eyebrow:before{content:"";width:19px;height:2px;background:var(--red);border-radius:4px}
+.page-title{margin:0;font-size:29px;line-height:1.1;font-weight:850;letter-spacing:-1.05px;color:#182230}
+.page-subtitle{margin:8px 0 0;color:#778292;font-size:12px;line-height:1.55}
+.page-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.identity-chip{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid #e1e6ec;background:#fff;border-radius:11px;color:#647082;font-size:11px}
+.identity-avatar{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#202a38;color:#fff;font-size:10px;font-weight:800}
+.primary-btn,.secondary-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;font-size:11px;font-weight:800;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s}
+.primary-btn{border:1px solid var(--red);background:var(--red);color:#fff;box-shadow:0 5px 13px rgba(227,6,19,.16)}
+.primary-btn:hover{background:var(--red-dark);border-color:var(--red-dark);transform:translateY(-1px)}
+.secondary-btn{border:1px solid #e0e5eb;background:#fff;color:#354052}
+.secondary-btn:hover{border-color:#cbd2dc;background:#fafbfc}
+.primary-btn svg,.secondary-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.status-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #f0dfbd;border-radius:999px;background:#fff9ec;color:#946116;font-size:9px;font-weight:850;letter-spacing:.45px;white-space:nowrap}
+.status-pill i{width:7px;height:7px;border-radius:50%;background:#d39a32;box-shadow:0 0 0 3px #d39a321c}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.metric{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:98px;padding:16px 17px;border:1px solid #e6eaf0;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(20,32,52,.025)}
+.metric-label{display:block;color:#7b8593;font-size:10px;font-weight:650}
+.metric-value{display:block;margin-top:8px;font-size:25px;line-height:1;font-weight:850;letter-spacing:-.8px;color:#202b3b}
+.metric-note{display:block;margin-top:7px;color:#98a0ab;font-size:9px}
+.metric-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;border:1px solid #eceff3;border-radius:12px;background:#f8f9fb;color:#596579}
+.metric-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.metric.unread .metric-icon{background:#fff1f2;border-color:#f5d8db;color:var(--red)}
+.metric.channels .metric-icon{background:#f1f5fa;color:#45556d}
+.channel-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:14px}
+.channel-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e6eaf0;border-radius:12px;background:#fff}
+.channel-info{display:flex;align-items:center;gap:10px;min-width:0}
+.channel-logo{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#f3f5f8;color:#344054}
+.channel-logo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.channel-card.wa .channel-logo{background:#eaf8ef;color:#16834b}
+.channel-card.meta .channel-logo{background:#edf3ff;color:#2464bf}
+.channel-card.viber .channel-logo{background:#f4efff;color:#7652bf}
+.channel-info b{display:block;font-size:11px;font-weight:850}
+.channel-info small{display:block;margin-top:3px;color:#8b94a1;font-size:9px}
+.channel-state{display:inline-flex;align-items:center;gap:6px;flex:none;color:#9a6b20;font-size:9px;font-weight:800}
+.channel-state:before{content:"";width:6px;height:6px;border-radius:50%;background:#d7a341}
+.workspace{display:grid;grid-template-columns:minmax(270px,320px) minmax(360px,1fr) minmax(240px,285px);min-height:570px;border:1px solid #e3e8ee;border-radius:16px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.inbox-panel{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line);background:#fff}
+.inbox-top{padding:17px 16px 13px;border-bottom:1px solid #edf0f3}
+.inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.inbox-heading h2{margin:0;font-size:14px;font-weight:850;letter-spacing:-.25px}
+.inbox-heading span{padding:4px 7px;border-radius:6px;background:#f3f5f8;color:#8992a0;font-size:8px;font-weight:850;letter-spacing:.6px}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:11px;top:50%;width:15px;height:15px;transform:translateY(-50%);fill:none;stroke:#8a94a2;stroke-width:1.8;stroke-linecap:round}
+.search-input{width:100%;height:39px;padding:0 12px 0 34px;border:1px solid #e5e9ee;border-radius:9px;outline:0;background:#fafbfc;color:#273244;font-size:11px}
+.search-input:focus{border-color:#e4a2a8;background:#fff;box-shadow:0 0 0 3px #e3061310}
+.filter-row{display:flex;gap:5px;overflow-x:auto;padding:11px 14px 10px;border-bottom:1px solid #edf0f3;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-btn{flex:none;border:1px solid transparent;border-radius:7px;padding:6px 8px;background:transparent;color:#8b94a1;font-size:9px;font-weight:750;white-space:nowrap}
+.filter-btn.active{border-color:#f2d4d7;background:#fff3f4;color:#c4111d}
+.channel-filter{display:flex;gap:5px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid #edf0f3;scrollbar-width:none}
+.channel-filter button{flex:none;padding:5px 8px;border:1px solid #e7ebf0;border-radius:20px;background:#fff;color:#788391;font-size:9px;font-weight:700;white-space:nowrap}
+.channel-filter button.active{border-color:#242e3c;background:#242e3c;color:#fff}
+.inbox-empty{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px;text-align:center}
+.empty-symbol{display:grid;place-items:center;width:58px;height:58px;margin-bottom:15px;border:1px solid #edf0f4;border-radius:18px;background:linear-gradient(145deg,#fafbfc,#f1f4f7);color:#8b95a3}
+.empty-symbol svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.inbox-empty b{font-size:12px;font-weight:850;color:#3a4554}
+.inbox-empty p{max-width:225px;margin:7px 0 0;color:#9099a6;font-size:10px;line-height:1.6}
+.inbox-footer{padding:10px 14px;border-top:1px solid #edf0f3;color:#9aa2ad;font-size:9px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inbox-footer span{display:flex;align-items:center;gap:6px}
+.inbox-footer i{width:6px;height:6px;border-radius:50%;background:#d39a32}
+.thread-panel{display:flex;flex-direction:column;min-width:0;background:#fbfcfd}
+.thread-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:13px 18px;border-bottom:1px solid #e9edf1;background:#fff}
+.thread-person{display:flex;align-items:center;gap:11px;min-width:0}
+.thread-avatar{display:grid;place-items:center;width:36px;height:36px;border:1px solid #e6eaf0;border-radius:12px;background:#f6f8fa;color:#8791a0}
+.thread-avatar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.thread-person b{display:block;color:#354052;font-size:11px;font-weight:850}
+.thread-person small{display:block;margin-top:4px;color:#99a1ac;font-size:9px}
+.thread-tools{display:flex;gap:6px}
+.icon-btn{display:grid;place-items:center;width:32px;height:32px;border:1px solid #e7ebf0;border-radius:8px;background:#fff;color:#7c8795}
+.icon-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.thread-empty{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;min-height:340px;padding:28px 24px;text-align:center}
+.thread-illustration{position:relative;display:grid;place-items:center;width:138px;height:112px;margin-bottom:21px}
+.thread-illustration:before,.thread-illustration:after{content:"";position:absolute;border:1px solid #e5e9ef;border-radius:18px;background:#fff;box-shadow:0 7px 18px #16243a08}
+.thread-illustration:before{width:81px;height:57px;left:5px;top:12px;transform:rotate(-8deg)}
+.thread-illustration:after{width:85px;height:61px;right:4px;bottom:8px;transform:rotate(7deg)}
+.thread-illustration svg{position:relative;z-index:1;width:68px;height:68px;padding:17px;border:1px solid #f0d5d8;border-radius:20px;background:#fff4f5;color:var(--red);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.thread-empty h3{margin:0;font-size:16px;font-weight:850;letter-spacing:-.45px;color:#263244}
+.thread-empty p{max-width:380px;margin:9px 0 0;color:#87919e;font-size:11px;line-height:1.7}
+.thread-empty .thread-note{margin-top:18px;padding:8px 11px;border:1px solid #e8edf2;border-radius:8px;background:#fff;color:#778392;font-size:9px;font-weight:700}
+.composer{padding:13px 16px 15px;border-top:1px solid #e9edf1;background:#fff}
+.composer textarea{display:block;width:100%;min-height:48px;max-height:110px;resize:vertical;padding:12px;border:1px solid #e8ecf1;border-radius:10px;background:#f8f9fb;color:#7e8998;font-size:11px}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+.composer-tools{display:flex;gap:6px}
+.composer-tools button{display:grid;place-items:center;width:29px;height:29px;border:1px solid #edf0f3;border-radius:8px;background:#fafbfc;color:#a0a8b3}
+.composer-tools svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.send-btn{min-height:33px;padding:0 12px;border:0;border-radius:8px;background:#e9edf2;color:#9aa3af;font-size:10px;font-weight:800}
+.contact-panel{min-width:0;padding:17px 15px;background:#fff;border-left:1px solid #edf0f3}
+.contact-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}
+.contact-head h2{margin:0;font-size:12px;font-weight:850}
+.contact-head span{color:#a0a8b2;font-size:8px;font-weight:850;letter-spacing:.7px}
+.contact-empty{padding:21px 13px;border:1px dashed #e1e6ec;border-radius:11px;background:#fafbfc;text-align:center}
+.contact-person-icon{display:grid;place-items:center;width:43px;height:43px;margin:0 auto 10px;border-radius:50%;background:#eef1f5;color:#8590a0}
+.contact-person-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.contact-empty b{display:block;font-size:10px;color:#526071}
+.contact-empty p{margin:6px 0 0;color:#98a1ad;font-size:9px;line-height:1.55}
+.contact-section{margin-top:17px}
+.contact-section h3{margin:0 0 9px;color:#929ba7;font-size:8px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.contact-field{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #f0f2f5;color:#8993a0;font-size:9px}
+.contact-field strong{color:#aab1bb;font-weight:750}
+.integration-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:14px;padding:13px 16px;border:1px solid #e5eaf0;border-radius:12px;background:#fff}
+.integration-footer-copy b{display:block;color:#3c4858;font-size:10px;font-weight:850}
+.integration-footer-copy small{display:block;margin-top:4px;color:#929ba7;font-size:9px;line-height:1.4}
+.integration-footer a{color:#b70f19;font-size:10px;font-weight:800;text-decoration:none;white-space:nowrap}
+.integration-footer a:hover{text-decoration:underline}
+.drawer-layer[hidden]{display:none}
+.drawer-layer{position:fixed;inset:0;z-index:10020}
+.drawer-backdrop{position:absolute;inset:0;background:rgba(12,18,28,.48);backdrop-filter:blur(2px)}
+.settings-drawer{position:absolute;top:0;right:0;bottom:0;display:flex;flex-direction:column;width:min(620px,100vw);background:#f7f8fa;box-shadow:-20px 0 60px rgba(15,24,39,.2);animation:drawerIn .22s ease-out}
+@keyframes drawerIn{from{transform:translateX(24px);opacity:.65}to{transform:translateX(0);opacity:1}}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 22px;border-bottom:1px solid #e5e9ee;background:#fff}
+.drawer-kicker{display:block;margin-bottom:5px;color:var(--red);font-size:8px;font-weight:900;letter-spacing:1.4px}
+.drawer-head h2{margin:0;font-size:19px;font-weight:850;letter-spacing:-.5px}
+.drawer-head p{margin:5px 0 0;color:#8b95a2;font-size:10px}
+.drawer-close{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid #e5e9ee;border-radius:10px;background:#fff;color:#586477}
+.drawer-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.drawer-body{overflow:auto;padding:17px 19px 25px}
+.security-callout{display:flex;align-items:flex-start;gap:11px;padding:13px;border:1px solid #dce9e2;border-radius:11px;background:#f1f8f4;color:#426451}
+.security-callout svg{flex:none;width:18px;height:18px;fill:none;stroke:#218357;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.security-callout b{display:block;margin-bottom:4px;color:#285e43;font-size:10px}
+.security-callout p{margin:0;color:#63806e;font-size:9px;line-height:1.55}
+.integration-card{margin-top:12px;border:1px solid #e4e8ed;border-radius:12px;background:#fff;overflow:hidden}
+.integration-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid #eef1f4}
+.provider-title{display:flex;align-items:center;gap:10px;min-width:0}
+.provider-title .channel-logo{width:36px;height:36px}
+.provider-title b{display:block;font-size:11px;font-weight:850}
+.provider-title small{display:block;margin-top:3px;color:#929ba7;font-size:9px}
+.not-configured{padding:5px 8px;border-radius:6px;background:#fff6e8;color:#9c691e;font-size:8px;font-weight:900;letter-spacing:.4px;white-space:nowrap}
+.integration-card-body{padding:12px 14px 14px}
+.integration-card-body p{margin:0 0 10px;color:#7b8694;font-size:9px;line-height:1.55}
+.credential-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;color:#556171;font-size:9px;font-weight:850}
+.copy-vars{border:0;background:transparent;color:#b10f19;font-size:9px;font-weight:850}
+.credential-list{display:flex;flex-wrap:wrap;gap:6px}
+.credential-list code{padding:5px 7px;border:1px solid #e8ecf1;border-radius:6px;background:#f7f8fa;color:#465366;font:8px ui-monospace,SFMono-Regular,Consolas,monospace}
+.provider-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid #f0f2f5}
+.provider-foot small{color:#929ba7;font-size:8px;line-height:1.4}
+.provider-foot a{color:#b70f19;font-size:9px;font-weight:800;text-decoration:none;white-space:nowrap}
+.drawer-note{margin-top:14px;padding:12px;border:1px solid #e5e9ee;border-radius:10px;background:#fff}
+.drawer-note b{display:block;color:#465264;font-size:9px}
+.drawer-note p{margin:5px 0 0;color:#8993a0;font-size:9px;line-height:1.6}
+#msgToast{position:fixed;left:50%;bottom:22px;z-index:10050;max-width:min(500px,calc(100vw - 30px));padding:11px 15px;border:1px solid #303a49;border-radius:10px;background:#1d2633;color:#fff;font-size:10px;font-weight:700;box-shadow:0 10px 30px #10182830;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+#msgToast.show{transform:translate(-50%,0);opacity:1}
+body.drawer-open{overflow:hidden}
+body:not(.page-ready) .msg-main{visibility:hidden}
+@media(max-width:1240px){.workspace{grid-template-columns:minmax(260px,305px) minmax(0,1fr)}.contact-panel{display:none}}
+@media(max-width:900px){.msg-main{padding:20px 18px 28px}.page-title{font-size:26px}.workspace{grid-template-columns:265px minmax(0,1fr)}.metrics{gap:9px}.metric{padding:13px}.metric-note{max-width:150px;line-height:1.4}}
+@media(max-width:680px){.msg-main{padding:62px 12px 22px}.page-top{display:block;margin-bottom:15px}.page-actions{margin-top:14px;justify-content:space-between}.identity-chip{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{min-height:86px;padding:12px}.metric-value{font-size:22px}.metric-icon{width:34px;height:34px}.channel-strip{grid-template-columns:1fr;gap:7px}.channel-card{padding:9px 11px}.workspace{display:flex;flex-direction:column;min-height:0}.inbox-panel{min-height:320px;border-right:0;border-bottom:1px solid var(--line)}.thread-panel{min-height:475px}.thread-empty{min-height:315px}.contact-panel{display:none}.integration-footer{align-items:flex-start}.integration-footer a{white-space:normal;text-align:right}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="msg-main">
+<header class="page-top">
+ <div>
+  <div class="eyebrow">CENTRU DE COMUNICARE VALMEX</div>
+  <h1 class="page-title">Mesaje</h1>
+  <p class="page-subtitle">Conversațiile clienților din WhatsApp, Messenger și Viber, într-un singur spațiu de lucru.</p>
+ </div>
+ <div class="page-actions">
+  <div class="identity-chip"><span class="identity-avatar" id="identityAvatar">V</span><span><b id="identityName">Cont CRM</b><br><small id="identityRole">Sesiune în verificare</small></span></div>
+  <span class="status-pill"><i></i> API ÎN AȘTEPTAREA CONFIGURĂRII</span>
+  <button class="primary-btn" id="openConnections" type="button" hidden>
+   <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><path d="M5 5h14v14H5z"/></svg>
+   Conexiuni API
+  </button>
+ </div>
+</header>
+
+<section class="metrics" aria-label="Indicatori mesaje">
+ <article class="metric unread"><div><span class="metric-label">Mesaje necitite</span><strong class="metric-value">—</strong><small class="metric-note">Disponibil după activarea inbox-ului</small></div><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a7.8 7.8 0 0 1-8 7.5 8.8 8.8 0 0 1-3.4-.7L4 20l1.2-4.1a7.2 7.2 0 0 1-1-3.9A7.8 7.8 0 0 1 12.5 4a7.8 7.8 0 0 1 8 7.5Z"/><path d="M8.5 11.5h8"/></svg></span></article>
+ <article class="metric"><div><span class="metric-label">Conversații active</span><strong class="metric-value">—</strong><small class="metric-note">Datele apar după conectarea canalelor</small></div><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9.5h8M8 13h5"/></svg></span></article>
+ <article class="metric"><div><span class="metric-label">În așteptarea răspunsului</span><strong class="metric-value">—</strong><small class="metric-note">Status calculat din conversații</small></div><span class="metric-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span></article>
+ <article class="metric channels"><div><span class="metric-label">Canale conectate</span><strong class="metric-value">0 / 3</strong><small class="metric-note">Niciun canal nu este configurat</small></div><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span></article>
+</section>
+
+<section class="channel-strip" aria-label="Starea canalelor">
+ <article class="channel-card meta"><div class="channel-info"><span class="channel-logo"><svg viewBox="0 0 24 24"><path d="M4 18.5 5.2 15a7.5 7.5 0 1 1 3.1 3.1L4 19z"/><path d="M8 10h8M8 13h5"/></svg></span><span><b>Messenger</b><small>Facebook Page · Meta Platform</small></span></div><span class="channel-state">Neconfigurat</span></article>
+ <article class="channel-card wa"><div class="channel-info"><span class="channel-logo"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.4 2.7 2 4.4 4.8 5.2l1.1-1.2 2 .8-.2 1.8c-.1.7-.8 1.1-1.5 1-4.8-.8-7.6-3.6-8.4-8.3-.1-.7.3-1.4 1-1.5l1.8-.2.8 2z"/></svg></span><span><b>WhatsApp Business</b><small>WhatsApp Cloud API</small></span></div><span class="channel-state">Neconfigurat</span></article>
+ <article class="channel-card viber"><div class="channel-info"><span class="channel-logo"><svg viewBox="0 0 24 24"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2h7A3.5 3.5 0 0 1 19 5.5v8a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4.1A3.5 3.5 0 0 1 5 13.5z"/><path d="M9 7.5c.4 2 1.6 3.3 3.5 4M13.5 6.5a4 4 0 0 1 3 3"/></svg></span><span><b>Viber</b><small>Viber Bot API</small></span></div><span class="channel-state">Neconfigurat</span></article>
+</section>
+
+<section class="workspace" aria-label="Inbox multicanal">
+ <aside class="inbox-panel">
+  <div class="inbox-top">
+   <div class="inbox-heading"><h2>Inbox</h2><span>TOATE CONVERSAȚIILE</span></div>
+   <label class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+    <input class="search-input" id="conversationSearch" type="search" placeholder="Caută nume, telefon sau mesaj..." autocomplete="off">
+   </label>
+  </div>
+  <div class="filter-row" role="group" aria-label="Filtrează conversațiile">
+   <button class="filter-btn active" type="button" data-filter="all">Toate</button>
+   <button class="filter-btn" type="button" data-filter="unread">Necitite</button>
+   <button class="filter-btn" type="button" data-filter="mine">Atribuite mie</button>
+   <button class="filter-btn" type="button" data-filter="waiting">În așteptare</button>
+  </div>
+  <div class="channel-filter" role="group" aria-label="Filtrează după canal">
+   <button class="active" type="button" data-channel="all">Toate canalele</button>
+   <button type="button" data-channel="whatsapp">WhatsApp</button>
+   <button type="button" data-channel="messenger">Messenger</button>
+   <button type="button" data-channel="viber">Viber</button>
+  </div>
+  <div class="inbox-empty">
+   <span class="empty-symbol"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 3z"/><path d="M8 9h8M8 12.5h5"/></svg></span>
+   <b>Inbox-ul este pregătit</b>
+   <p>Conversațiile vor apărea automat aici după conectarea și verificarea canalelor de mesagerie.</p>
+  </div>
+  <div class="inbox-footer"><span><i></i> Așteaptă conectarea API</span><span>Live · în pregătire</span></div>
+ </aside>
+
+ <section class="thread-panel">
+  <header class="thread-header">
+   <div class="thread-person"><span class="thread-avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span><b>Nicio conversație selectată</b><small>Detaliile mesajelor vor apărea aici</small></span></div>
+   <div class="thread-tools"><button class="icon-btn" type="button" aria-label="Caută în conversație" disabled><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><button class="icon-btn" type="button" aria-label="Mai multe acțiuni" disabled><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
+  </header>
+  <div class="thread-empty">
+   <div class="thread-illustration"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 3z"/><path d="M8 9h8M8 12h5"/></svg></div>
+   <h3>Toate conversațiile, într-un singur loc.</h3>
+   <p>Selectează o conversație din inbox pentru a vedea istoricul, datele clientului și opțiunile de răspuns. Mesajele vor fi sincronizate direct prin API-urile oficiale ale canalelor.</p>
+   <span class="thread-note">WHATSAPP · MESSENGER · VIBER</span>
+  </div>
+  <div class="composer">
+   <textarea disabled rows="2" placeholder="Composerul de mesaje se activează după conectarea canalelor..."></textarea>
+   <div class="composer-bottom"><div class="composer-tools"><button type="button" aria-label="Atașează fișier" disabled><svg viewBox="0 0 24 24"><path d="m8 12 6.5-6.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8-8"/></svg></button><button type="button" aria-label="Adaugă emoji" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.2 2 4 2 4-2 4-2M9 9h.1M15 9h.1"/></svg></button></div><button class="send-btn" type="button" disabled>Trimite mesaj <span>↗</span></button></div>
+  </div>
+ </section>
+
+ <aside class="contact-panel">
+  <div class="contact-head"><h2>Fișa clientului</h2><span>CRM</span></div>
+  <div class="contact-empty"><span class="contact-person-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><b>Client neidentificat</b><p>După selectarea unei conversații, aici vor fi afișate datele de contact și legăturile CRM.</p></div>
+  <div class="contact-section"><h3>Informații client</h3><div class="contact-field"><span>Telefon</span><strong>—</strong></div><div class="contact-field"><span>Localitate</span><strong>—</strong></div><div class="contact-field"><span>Responsabil</span><strong>—</strong></div></div>
+  <div class="contact-section"><h3>Legături CRM</h3><div class="contact-field"><span>Client existent</span><strong>—</strong></div><div class="contact-field"><span>Oferte</span><strong>—</strong></div><div class="contact-field"><span>Proiecte</span><strong>—</strong></div></div>
+ </aside>
+</section>
+
+<section class="integration-footer">
+ <div class="integration-footer-copy"><b>Conectarea canalelor se face în siguranță, pe server.</b><small>Cheile API nu vor fi stocate în pagina web, în browser sau în repository.</small></div>
+ <a href="MESSAGES-INTEGRATION.md" target="_blank" rel="noopener">Vezi planul tehnic ↗</a>
+</section>
+</main>
+
+<div class="drawer-layer" id="connectionDrawer" hidden>
+ <div class="drawer-backdrop" data-close-drawer></div>
+ <aside class="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <header class="drawer-head">
+   <div><span class="drawer-kicker">VALMEX · CONFIGURARE</span><h2 id="drawerTitle">Conexiuni API</h2><p>Pregătirea canalelor pentru inbox-ul central.</p></div>
+   <button class="drawer-close" type="button" id="closeConnections" aria-label="Închide"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="drawer-body">
+   <div class="security-callout"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5.5c0 5-3.5 8.2-8 9.8-4.5-1.6-8-4.8-8-9.8V6z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg><div><b>Cheile se păstrează exclusiv în Supabase Secrets</b><p>Nu introduce tokenurile în HTML, JavaScript, localStorage sau GitHub. Interfața CRM va solicita serverului doar starea conexiunii, niciodată valoarea secretelor.</p></div></div>
+
+   <article class="integration-card">
+    <div class="integration-card-head"><div class="provider-title"><span class="channel-logo meta"><svg viewBox="0 0 24 24"><path d="M4 18.5 5.2 15a7.5 7.5 0 1 1 3.1 3.1L4 19z"/><path d="M8 10h8M8 13h5"/></svg></span><span><b>Facebook Messenger</b><small>Meta Messenger Platform</small></span></div><span class="not-configured">NECONFIGURAT</span></div>
+    <div class="integration-card-body"><p>Necesită o aplicație Meta, o pagină Facebook și permisiuni aprobate pentru mesagerie și webhook-uri.</p><div class="credential-title"><span>Secrete / identificatori necesari</span><button class="copy-vars" type="button" data-copy="META_APP_ID&#10;META_APP_SECRET&#10;META_PAGE_ID&#10;META_PAGE_ACCESS_TOKEN&#10;META_WEBHOOK_VERIFY_TOKEN">Copiază lista</button></div><div class="credential-list"><code>META_APP_ID</code><code>META_APP_SECRET</code><code>META_PAGE_ID</code><code>META_PAGE_ACCESS_TOKEN</code><code>META_WEBHOOK_VERIFY_TOKEN</code></div><div class="provider-foot"><small>Pagina trebuie abonată la evenimentele de mesagerie.</small><a href="https://developers.facebook.com/docs/messenger-platform/" target="_blank" rel="noopener">Documentație Meta ↗</a></div></div>
+   </article>
+
+   <article class="integration-card">
+    <div class="integration-card-head"><div class="provider-title"><span class="channel-logo wa"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.4 2.7 2 4.4 4.8 5.2l1.1-1.2 2 .8-.2 1.8"/></svg></span><span><b>WhatsApp Business</b><small>WhatsApp Cloud API</small></span></div><span class="not-configured">NECONFIGURAT</span></div>
+    <div class="integration-card-body"><p>Necesită un cont WhatsApp Business, un număr înregistrat și un token de utilizator de sistem pentru utilizare stabilă.</p><div class="credential-title"><span>Secrete / identificatori necesari</span><button class="copy-vars" type="button" data-copy="META_APP_ID&#10;META_APP_SECRET&#10;WHATSAPP_BUSINESS_ACCOUNT_ID&#10;WHATSAPP_PHONE_NUMBER_ID&#10;WHATSAPP_ACCESS_TOKEN&#10;META_WEBHOOK_VERIFY_TOKEN">Copiază lista</button></div><div class="credential-list"><code>META_APP_ID</code><code>META_APP_SECRET</code><code>WHATSAPP_BUSINESS_ACCOUNT_ID</code><code>WHATSAPP_PHONE_NUMBER_ID</code><code>WHATSAPP_ACCESS_TOKEN</code><code>META_WEBHOOK_VERIFY_TOKEN</code></div><div class="provider-foot"><small>Meta poate fi folosită pentru Messenger și WhatsApp în aceeași aplicație.</small><a href="https://developers.facebook.com/docs/whatsapp/cloud-api/" target="_blank" rel="noopener">Documentație WhatsApp ↗</a></div></div>
+   </article>
+
+   <article class="integration-card">
+    <div class="integration-card-head"><div class="provider-title"><span class="channel-logo viber"><svg viewBox="0 0 24 24"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2h7A3.5 3.5 0 0 1 19 5.5v8a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4.1A3.5 3.5 0 0 1 5 13.5z"/><path d="M9 7.5c.4 2 1.6 3.3 3.5 4M13.5 6.5a4 4 0 0 1 3 3"/></svg></span><span><b>Viber</b><small>Viber Bot API</small></span></div><span class="not-configured">NECONFIGURAT</span></div>
+    <div class="integration-card-body"><p>Necesită un bot comercial activ, tokenul de autentificare și un webhook public cu certificat HTTPS valid.</p><div class="credential-title"><span>Secrete / identificatori necesari</span><button class="copy-vars" type="button" data-copy="VIBER_AUTH_TOKEN">Copiază lista</button></div><div class="credential-list"><code>VIBER_AUTH_TOKEN</code></div><div class="provider-foot"><small>Utilizatorii trebuie să fie abonați la bot pentru mesaje directe.</small><a href="https://developers.viber.com/docs/" target="_blank" rel="noopener">Documentație Viber ↗</a></div></div>
+   </article>
+
+   <div class="drawer-note"><b>Unde vor fi adăugate cheile?</b><p>În proiectul Supabase, în zona Edge Function Secrets. După publicarea funcțiilor webhook și API, CRM va putea verifica starea fiecărui canal și va permite testarea conexiunii. În această etapă, endpoint-urile și salvarea mesajelor nu sunt încă publicate.</p></div>
+  </div>
+ </aside>
+</div>
+<div id="msgToast" role="status" aria-live="polite"></div>
+
+<script src="components/persistent-nav.js?v=20261230-messages1"></script>
+<script>
+(function(){
+ 'use strict';
+ var $=function(id){return document.getElementById(id);};
+ var drawer=$('connectionDrawer'),toastTimer=null;
+ function toast(message){var el=$('msgToast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2600);}
+ function openDrawer(){if(!$('openConnections')||$('openConnections').hidden)return;drawer.hidden=false;document.body.classList.add('drawer-open');$('closeConnections').focus();}
+ function closeDrawer(){drawer.hidden=true;document.body.classList.remove('drawer-open');$('openConnections').focus();}
+ $('openConnections').addEventListener('click',openDrawer);
+ $('closeConnections').addEventListener('click',closeDrawer);
+ drawer.addEventListener('click',function(event){if(event.target.hasAttribute('data-close-drawer'))closeDrawer();});
+ document.addEventListener('keydown',function(event){if(event.key==='Escape'&&!drawer.hidden)closeDrawer();});
+ document.querySelectorAll('.filter-btn').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('.filter-btn').forEach(function(x){x.classList.toggle('active',x===button);});});});
+ document.querySelectorAll('[data-channel]').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('[data-channel]').forEach(function(x){x.classList.toggle('active',x===button);});});});
+ $('conversationSearch').addEventListener('input',function(){if(this.value.trim())toast('Căutarea va funcționa după conectarea inbox-ului.');});
+ document.querySelectorAll('[data-copy]').forEach(function(button){button.addEventListener('click',async function(){var value=button.getAttribute('data-copy')||'';try{await navigator.clipboard.writeText(value);toast('Lista variabilelor a fost copiată.');}catch(error){toast('Copierea nu este disponibilă în acest browser.');}});});
+ async function init(){
+  try{
+   if(!window.VALMEX_DB||!window.VALMEX_AUTH||!window.VALMEX_PERMISSIONS)throw new Error('Serviciile CRM nu sunt disponibile.');
+   var context=await window.VALMEX_AUTH.requireSession();if(!context)return;
+   var profile=context.profile;
+   if(!window.VALMEX_PERMISSIONS.canSeeModule('messages',profile)){location.replace('dashboard.html');return;}
+   var fullName=profile.full_name||'Utilizator VALMEX';
+   $('identityName').textContent=fullName;
+   $('identityRole').textContent=profile.role||'Cont CRM';
+   $('identityAvatar').textContent=fullName.trim().split(/\s+/).slice(0,2).map(function(part){return part.charAt(0);}).join('').toUpperCase()||'V';
+   var isAdmin=window.VALMEX_PERMISSIONS.isAdmin(profile);
+   $('openConnections').hidden=!isAdmin;
+   document.body.classList.add('page-ready');
+  }catch(error){
+   console.error('VALMEX Mesaje initialization failed:',error);
+   document.body.classList.add('page-ready');
+   toast(error&&error.message?error.message:'Pagina nu a putut fi inițializată.');
+  }
+ }
+ init();
+})();
+</script>
+</body>
+</html>
