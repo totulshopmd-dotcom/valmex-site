@@ -962,6 +962,8 @@ $("calendarGrid").addEventListener("drop",async event=>{
 });
 $("calendarAgendaList").addEventListener("click",handleCalendarEventAction);
 function openCalendarTask(){
+ const sharedDate=window.__valmexSelectedCalendarDate;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(sharedDate||"")){const parsed=parseDateKey(sharedDate);if(!Number.isNaN(parsed.getTime()))selectedCalendarDate=parsed;}
  window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
  if(!canManageTasks){msg("Contul nu are permisiune pentru crearea sarcinilor.");return;}
  openTask();
@@ -971,6 +973,8 @@ function openCalendarTask(){
  $("title").focus();
 }
 function openCalendarReminderChooser(){
+ const sharedDate=window.__valmexSelectedCalendarDate;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(sharedDate||"")){const parsed=parseDateKey(sharedDate);if(!Number.isNaN(parsed.getTime()))selectedCalendarDate=parsed;}
  window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);
  if(dateKey(selectedCalendarDate)<dateKey(new Date())){msg("Reamintirile pot fi programate numai pentru astăzi sau pentru o dată viitoare. Pentru activități din trecut, creează o sarcină și marcheaz-o ca finalizată.");return;}
  if(!window.VALMEX_REMINDERS){msg("Formularul de reamintiri nu este disponibil.");return;}
