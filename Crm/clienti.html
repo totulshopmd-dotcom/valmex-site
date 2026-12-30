@@ -600,6 +600,8 @@ async function createReminderFromClientHistory(){
    entityLabel:"Client",recordLabel:[client.first_name,client.last_name].filter(Boolean).join(" ")||client.client_code,
    targetUrl:location.origin+location.pathname+"?client="+encodeURIComponent(client.id)
   });
+  const reminderModal=document.getElementById("vmx-reminder-modal");
+  if(reminderModal)reminderModal.style.zIndex="2147482995";
  }catch(error){$("clientHistoryWarning").hidden=false;$("clientHistoryWarning").textContent="Reamintirea nu a putut fi deschisă: "+(error.message||String(error));}
 }
 async function saveClientHistoryInteraction(event){
