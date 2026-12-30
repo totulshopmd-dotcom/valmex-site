@@ -354,6 +354,7 @@ function renderClients() {
       <td data-label="Responsabil">${escapeHtml(responsible?.full_name || "—")}</td>
       <td class="client-actions" data-label="Acțiuni">
         <button class="action" type="button" data-vmx-reminder data-entity-type="client" data-source-type="client" data-entity-id="${escapeHtml(c.id)}" data-client-id="${escapeHtml(c.id)}" data-target-url="https://valmex.md/Crm/clienti.html?client=${encodeURIComponent(c.id)}" data-entity-label="Client" data-record-label="${escapeHtml(c.first_name+" "+c.last_name+" · "+c.client_code)}">Reamintire</button>
+        <button class="action" type="button" data-create-task="${escapeHtml(c.id)}">＋ Sarcină</button>
         ${canEdit ? `<button class="action" data-edit="${escapeHtml(c.id)}">Editează</button>` : ""}
         ${currentProfile.role === "administrator" ? `<button class="action" data-delete="${escapeHtml(c.id)}" style="border-color:#e30613;color:#b0000b">Șterge</button>` : ""}
         ${!canEdit && currentProfile.role !== "administrator" ? "—" : ""}
@@ -365,6 +366,13 @@ function renderClients() {
     btn.addEventListener("click", () => editClient(btn.dataset.edit)));
   $("clientRows").querySelectorAll("[data-delete]").forEach(btn =>
     btn.addEventListener("click", () => deleteClient(btn.dataset.delete)));
+  $("clientRows").querySelectorAll("[data-create-task]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const clientId=btn.dataset.createTask;
+      const url="sarcini.html?action=create&client_id="+encodeURIComponent(clientId);
+      if(window.parent!==window)window.parent.postMessage({type:"VALMEX_MODAL_REPLACE",url:url,label:"Sarcină nouă"},location.origin);
+      else location.href=url;
+    }));
 }
 
 async function confirmClientDeletion(client, fullName) {
