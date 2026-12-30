@@ -177,7 +177,7 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <label class="control-wrap"><select id="scope" aria-label="Alege sarcinile vizibile"><option value="mine">Sarcinile mele</option><option value="visible">Toate vizibile</option></select></label>
 <button class="btn refresh-button" id="reload" type="button" aria-label="Actualizează datele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></svg> Actualizează</button>
 </section>
-<section class="workspace-viewbar"><div class="workspace-view-copy"><strong>Planificare activități</strong><span>Calendarul și registrul folosesc aceleași sarcini și reamintiri CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewCalendar" class="active" aria-pressed="true"><span class="view-icon">▦</span> Calendar</button><button type="button" id="viewList" aria-pressed="false"><span class="view-icon">☷</span> Listă</button></div></section>
+<section class="workspace-viewbar"><div class="workspace-view-copy"><strong id="workspaceViewTitle">Planificare activități</strong><span id="workspaceViewDescription">Calendarul și registrul folosesc aceleași sarcini și reamintiri CRM.</span></div><div class="task-view-switch" role="group" aria-label="Mod de vizualizare"><button type="button" id="viewCalendar" class="active" aria-pressed="true"><span class="view-icon">▦</span> Calendar</button><button type="button" id="viewList" aria-pressed="false"><span class="view-icon">☷</span> Listă</button><button type="button" id="viewArchive" aria-pressed="false" hidden><span class="view-icon">▤</span> Arhivă</button></div></section>
 <section id="calendarPanel"><div class="calendar-shell">
 <div class="calendar-toolbar"><div class="calendar-heading"><span class="calendar-heading-icon">▦</span><div><strong class="calendar-period" id="calendarPeriod">Calendar</strong><small class="calendar-subperiod" id="calendarSubperiod">Sarcini, reamintiri și termene de proiect</small></div></div>
 <div class="calendar-controls"><button type="button" id="calendarToday" class="calendar-today">Astăzi</button><button type="button" id="calendarPrev" class="calendar-arrow" aria-label="Perioada precedentă">‹</button><button type="button" id="calendarNext" class="calendar-arrow" aria-label="Perioada următoare">›</button><div class="calendar-mode-switch" role="group" aria-label="Mod calendar"><button type="button" id="calendarMonth" class="active" aria-pressed="true">Lună</button><button type="button" id="calendarWeek" aria-pressed="false">Săptămână</button><button type="button" id="calendarDay" aria-pressed="false">Zi</button><button type="button" id="calendarAgendaMode" aria-pressed="false">Agendă</button></div></div></div>
@@ -219,7 +219,7 @@ const store=localStorage.getItem(SK)?localStorage:sessionStorage;if(!store.getIt
 const db=window.supabase.createClient(URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map();
-let activeView="calendar",calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
+let activeView="calendar",archiveView=false,calendarMode="month",selectedCalendarDate=new Date(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
 let calendarUiReady=false,calendarUiLastError="";
 function calendarUiDiagnostic(error,source){
  const detail=error?.message||String(error||"Eroare necunoscută");
@@ -329,12 +329,13 @@ async function init(){
    $("scope").value="visible";
   }
   $("add").hidden=!canManageTasks;$("addFromList").hidden=!canManageTasks;
+  $("viewArchive").hidden=!canManageTasks;
   $("calendarAddTask").hidden=!canManageTasks;
   const [profilesResult,projectRows,clientRows,taskRows]=await Promise.all([
    withTimeout(db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),"Încărcarea utilizatorilor CRM"),
    withTimeout(pages("projects","id,project_code,title,client_id,status,deleted_at,estimated_start,estimated_end,address,manager_id"),"Încărcarea proiectelor"),
    withTimeout(pages("clients","id,client_code,first_name,last_name,locality,deleted_at",[["is",["deleted_at",null]]]),"Încărcarea clienților"),
-   withTimeout(pages("tasks","id,project_id,client_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,recurrence_series_id,recurrence_index,recurrence_rule,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
+   withTimeout(pages("tasks","id,project_id,client_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,recurrence_series_id,recurrence_index,recurrence_rule,archived_at,archived_by,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
   ]);
   if(profilesResult.error)throw profilesResult.error;
   profiles=profilesResult.data||[];
@@ -408,7 +409,10 @@ async function init(){
 function isClosedTask(task){return ["finalizata","anulata"].includes(String(task.status||"").toLowerCase())}
 function scopedTasks(){
  const mine=$("scope").value==="mine";
- return tasks.filter(t=>!mine||t.assigned_to===user.id||t.created_by===user.id);
+ return tasks.filter(t=>
+  (!!t.archived_at)===archiveView
+  &&(!mine||t.assigned_to===user.id||t.created_by===user.id)
+ );
 }
 function filteredTasks(){
  const base=scopedTasks(),q=$("search").value.trim().toLocaleLowerCase("ro"),st=$("filter").value,type=$("activityTypeFilter")?.value||"";
@@ -493,8 +497,8 @@ async function loadTaskCommentCounts(){
 }
 function renderTaskList(list){
  if(!list.length){
-  const emptyTitle=tasks.length===0?"Nu există încă sarcini înregistrate.":"Nu există sarcini în filtrele selectate.";
-  const emptyDetail=tasks.length===0
+  const emptyTitle=archiveView?"Nu există activități în arhivă.":tasks.length===0?"Nu există încă sarcini înregistrate.":"Nu există sarcini în filtrele selectate.";
+  const emptyDetail=archiveView?"Sarcinile finalizate arhivate vor apărea aici.":tasks.length===0
    ?(canManageTasks?"Poți crea prima sarcină din butonul „Sarcină nouă”.":"Registrul este pregătit. Un utilizator cu drept de gestionare poate crea și atribui prima sarcină.")
    :"Schimbă filtrul de statut sau modul de vizualizare pentru a vedea alte înregistrări.";
   $("rows").innerHTML='<tr><td colspan="7" class="empty"><b>'+esc(emptyTitle)+'</b><div class="muted" style="margin-top:6px">'+esc(emptyDetail)+'</div></td></tr>';
@@ -507,7 +511,7 @@ function renderTaskList(list){
   const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):(t.project_id?"Proiect arhivat sau fără acces":"—"));
   const start=t.starts_at?calendarText(new Date(t.starts_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
   const due=t.due_at?calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
-  return '<tr><td><b>'+esc(t.title)+'</b><div class="muted" style="margin-top:3px"><span class="badge">'+esc(activityTypes[t.activity_type]||activityTypes.task)+'</span></div><div class="muted" style="margin-top:4px">'+esc(t.description||"")+'</div></td><td>'+esc(relation)+'</td><td>'+esc(a?.full_name||"Neatribuit")+'</td><td><div class="muted">Începe: '+esc(start)+'</div><div>Termen: '+esc(due)+(late?' <span class="badge b-urgenta">Întârziată</span>':"")+'</div></td><td><span class="badge '+(t.priority==="urgenta"?"b-urgenta":"")+'">'+esc(prior[t.priority]||t.priority)+'</span></td><td><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></td><td><div class="actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></td></tr>';
+  return '<tr><td><b>'+esc(t.title)+'</b><div class="muted" style="margin-top:3px"><span class="badge">'+esc(activityTypes[t.activity_type]||activityTypes.task)+'</span></div><div class="muted" style="margin-top:4px">'+esc(t.description||"")+'</div></td><td>'+esc(relation)+'</td><td>'+esc(a?.full_name||"Neatribuit")+'</td><td><div class="muted">Începe: '+esc(start)+'</div><div>Termen: '+esc(due)+(late?' <span class="badge b-urgenta">Întârziată</span>':"")+'</div></td><td><span class="badge '+(t.priority==="urgenta"?"b-urgenta":"")+'">'+esc(prior[t.priority]||t.priority)+'</span></td><td><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></td><td><div class="actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(canManageTasks&&archiveView?'<button class="action" data-unarchive="'+esc(t.id)+'">Restabilește</button>':canManageTasks&&t.status==="finalizata"?'<button class="action" data-archive="'+esc(t.id)+'">Arhivează</button>':"")+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></td></tr>';
  }).join("");
  $("taskCards").innerHTML=list.map(t=>{
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
@@ -515,7 +519,7 @@ function renderTaskList(list){
   const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):"—");
   const start=t.starts_at?calendarText(new Date(t.starts_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Nespecificat";
   const due=t.due_at?calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Fără termen";
-  return '<article class="task-card"><div class="task-card-top"><div><div class="task-card-title">'+esc(t.title)+'</div><div class="muted" style="margin-top:4px">'+esc(activityTypes[t.activity_type]||activityTypes.task)+'</div>'+(t.description?'<div class="task-card-desc">'+esc(t.description)+'</div>':"")+'</div><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></div><div class="task-card-meta"><div><small>Proiect / client</small><b>'+esc(relation)+'</b></div><div><small>Responsabil</small><b>'+esc(a?.full_name||"Neatribuit")+'</b></div><div><small>Începe</small><b>'+esc(start)+'</b></div><div><small>Termen</small><b>'+esc(due)+(late?' · <span style="color:#b0000b">Întârziată</span>':"")+'</b></div><div><small>Prioritate</small><b>'+esc(prior[t.priority]||t.priority)+'</b></div></div><div class="task-card-actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.client_id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></article>';
+  return '<article class="task-card"><div class="task-card-top"><div><div class="task-card-title">'+esc(t.title)+'</div><div class="muted" style="margin-top:4px">'+esc(activityTypes[t.activity_type]||activityTypes.task)+'</div>'+(t.description?'<div class="task-card-desc">'+esc(t.description)+'</div>':"")+'</div><span class="badge b-'+esc(t.status)+'">'+esc(names[t.status]||t.status)+'</span></div><div class="task-card-meta"><div><small>Proiect / client</small><b>'+esc(relation)+'</b></div><div><small>Responsabil</small><b>'+esc(a?.full_name||"Neatribuit")+'</b></div><div><small>Începe</small><b>'+esc(start)+'</b></div><div><small>Termen</small><b>'+esc(due)+(late?' · <span style="color:#b0000b">Întârziată</span>':"")+'</b></div><div><small>Prioritate</small><b>'+esc(prior[t.priority]||t.priority)+'</b></div></div><div class="task-card-actions">'+'<button class="action" data-view="'+esc(t.id)+'">Detalii</button>'+(canEdit?'<button class="action" data-edit="'+esc(t.id)+'">Editează</button>':"")+'<button class="action" data-comments="'+esc(t.id)+'">Comentarii '+commentCount+'</button>'+(canManageTasks&&archiveView?'<button class="action" data-unarchive="'+esc(t.id)+'">Restabilește</button>':canManageTasks&&t.status==="finalizata"?'<button class="action" data-archive="'+esc(t.id)+'">Arhivează</button>':"")+(manager?'<button class="action" data-del="'+esc(t.id)+'">Șterge</button>':"")+reminderButton({entity_type:"task",entity_id:t.id,source_type:"task",client_id:t.id,project_id:t.project_id,assigned_to:t.assigned_to,title:t.title,dueAt:t.due_at})+'</div></article>';
  }).join("");
  ["taskCards","rows"].forEach(hostId=>{
   const host=$(hostId);
@@ -523,6 +527,8 @@ function renderTaskList(list){
   host.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openTask(tasks.find(t=>t.id===b.dataset.edit)));
   host.querySelectorAll("[data-comments]").forEach(b=>b.onclick=()=>{const task=tasks.find(t=>t.id===b.dataset.comments);if(task)openTaskComments(task)});
   host.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeTask(b.dataset.del));
+  host.querySelectorAll("[data-archive]").forEach(b=>b.onclick=()=>setTaskArchived(b.dataset.archive,false));
+  host.querySelectorAll("[data-unarchive]").forEach(b=>b.onclick=()=>setTaskArchived(b.dataset.unarchive,true));
  });
 }
 function calendarEvents(taskList,reminderList){
@@ -700,17 +706,20 @@ function openReminder(id){
 }
 function setView(view){
  const next=calendarFullMode?"calendar":(view==="calendar"?"calendar":"list");
- const list=$("taskListViews"),panel=$("calendarPanel"),listButton=$("viewList"),calendarButton=$("viewCalendar");
+ const list=$("taskListViews"),panel=$("calendarPanel"),listButton=$("viewList"),calendarButton=$("viewCalendar"),archiveButton=$("viewArchive");
  if(!list||!panel||!listButton||!calendarButton){console.error("VALMEX Sarcini: lipsesc elementele pentru comutarea vizualizării.");return;}
  activeView=next;
  list.hidden=activeView!=="list";
  panel.hidden=activeView!=="calendar";
  list.setAttribute("aria-hidden",String(activeView!=="list"));
  panel.setAttribute("aria-hidden",String(activeView!=="calendar"));
- listButton.classList.toggle("active",activeView==="list");
- listButton.setAttribute("aria-pressed",String(activeView==="list"));
+ listButton.classList.toggle("active",activeView==="list"&&!archiveView);
+ listButton.setAttribute("aria-pressed",String(activeView==="list"&&!archiveView));
  calendarButton.classList.toggle("active",activeView==="calendar");
  calendarButton.setAttribute("aria-pressed",String(activeView==="calendar"));
+ if(archiveButton){archiveButton.hidden=!canManageTasks;archiveButton.classList.toggle("active",archiveView&&activeView==="list");archiveButton.setAttribute("aria-pressed",String(archiveView&&activeView==="list"));}
+ $("workspaceViewTitle").textContent=archiveView&&activeView==="list"?"Arhiva sarcinilor":activeView==="list"?"Registrul sarcinilor":"Planificare activități";
+ $("workspaceViewDescription").textContent=archiveView&&activeView==="list"?"Activități finalizate păstrate în arhiva CRM.":activeView==="list"?"Gestionează sarcinile active și termenele lor.":"Calendarul și registrul folosesc aceleași sarcini și reamintiri CRM.";
  if(activeView==="calendar"){
   try{renderCalendar(filteredTasks(),visibleReminders());}
   catch(error){
@@ -720,12 +729,19 @@ function setView(view){
   }
  }
 }
+function setArchiveView(enabled){
+ if(!canManageTasks)return;
+ archiveView=!!enabled;
+ setView("list");
+ render();
+}
 function setCalendarMode(mode){
  calendarMode=["month","week","day","agenda"].includes(mode)?mode:"month";
  try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Schimbare vizualizare")}
 }
-$("viewList").onclick=event=>{event.preventDefault();setView("list");};
-$("viewCalendar").onclick=event=>{event.preventDefault();setView("calendar");};
+$("viewList").onclick=event=>{event.preventDefault();archiveView=false;setView("list");render();};
+$("viewCalendar").onclick=event=>{event.preventDefault();archiveView=false;setView("calendar");render();};
+$("viewArchive").onclick=event=>{event.preventDefault();setArchiveView(true);};
 $("calendarMonth").addEventListener("click",()=>setCalendarMode("month"));
 $("calendarWeek").addEventListener("click",()=>setCalendarMode("week"));
 $("calendarDay").addEventListener("click",()=>setCalendarMode("day"));
@@ -1179,6 +1195,19 @@ async function saveTask(e){
  finally{$("save").disabled=false;}
 }
 
+async function setTaskArchived(id,restore){
+ if(!canManageTasks){msg("Nu ai permisiunea de arhivare.");return;}
+ const task=tasks.find(item=>item.id===id);if(!task)return;
+ if(!restore&&task.status!=="finalizata"){msg("Doar sarcinile finalizate pot fi arhivate.");return;}
+ const question=restore?"Restabilești sarcina din arhivă?":"Arhivezi această sarcină finalizată?";
+ if(!confirm(question))return;
+ try{
+  const {error}=await db.from("tasks").update({archived_at:restore?null:new Date().toISOString()}).eq("id",id);
+  if(error)throw error;
+  msg(restore?"Sarcina a fost restabilită.":"Sarcina a fost mutată în arhivă.");
+  await init();
+ }catch(error){msg("Operația de arhivare nu a reușit: "+(error.message||String(error)));}
+}
 async function removeTask(id){
  if(!manager)return;
  if(!confirm("Ștergi definitiv această sarcină, comentariile și atașamentele asociate? Acțiunea nu poate fi anulată."))return;
