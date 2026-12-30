@@ -11,6 +11,7 @@
     calculator:'calculator.access',
     quotations:['quotes.create','quotes.edit','quotes.pdf_client','quotes.pdf_internal','quotes.internal_costs','quotes.internal_profit'],
     chat:'chat.access',
+    messages:'chat.access',
     phone:'phone.access',
     tasks:['tasks.manage','tasks.view_all'],
     timesheet:'projects.view',
