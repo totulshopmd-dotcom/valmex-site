@@ -375,7 +375,17 @@ async function init(){
     else if(targetTask)msg("Sarcina este vizibilă, dar contul are acces doar pentru citire.");
     else msg("Sarcina nu este disponibilă pentru acest cont.");
    }else if(["create","new"].includes(params.get("action"))){
-    if(canManageTasks){enableDashboardCreateOnly();openTask();const requestedDate=params.get("date");if(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate))$("due").value=requestedDate+"T09:00";setTimeout(()=>$("title").focus(),0)}
+    if(canManageTasks){
+     enableDashboardCreateOnly();openTask();
+     const requestedDate=params.get("date"),requestedProject=params.get("project_id"),requestedClient=params.get("client_id");
+     if(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate))$("starts").value=requestedDate+"T09:00";
+     if(requestedProject&&activeProjectIds.has(requestedProject)){
+      $("project").value=requestedProject;
+      const linkedProject=projects.find(item=>item.id===requestedProject);
+      $("client").value=linkedProject?.client_id||requestedClient||"";
+     }else if(requestedClient&&activeClientIds.has(requestedClient))$("client").value=requestedClient;
+     setTimeout(()=>$("title").focus(),0);
+    }
     else msg("Contul are acces la vizualizarea sarcinilor, nu și la crearea lor.");
    }
   }
@@ -1004,6 +1014,18 @@ async function openTaskReminder(){
  }catch(error){msg("Alarma nu a putut fi deschisă: "+(error.message||String(error)))}
 }
 function close(){ $("overlay").classList.remove("show")}
+function findTaskScheduleConflicts(candidate,excludeId,responsibleId){
+ if(!candidate.starts_at||!responsibleId||isClosedTask({status:candidate.status}))return [];
+ const start=new Date(candidate.starts_at),end=new Date(start.getTime()+Math.max(1,Number(candidate.duration_minutes)||60)*60000);
+ if(Number.isNaN(start.getTime()))return [];
+ return tasks.filter(other=>{
+  if(other.id===excludeId||other.assigned_to!==responsibleId||!other.starts_at||isClosedTask(other))return false;
+  const otherStart=new Date(other.starts_at);
+  if(Number.isNaN(otherStart.getTime()))return false;
+  const otherEnd=new Date(otherStart.getTime()+Math.max(1,Number(other.duration_minutes)||60)*60000);
+  return start<otherEnd&&otherStart<end;
+ });
+}
 async function saveTask(e){
  e.preventDefault();
  const id=$("taskId").value,t=tasks.find(x=>x.id===id);
@@ -1036,6 +1058,14 @@ async function saveTask(e){
   status:$("status").value
  };
  if(!payload.title){msg("Introdu denumirea activității.");$("title").focus();return;}
+ const targetResponsible=canManageTasks?($("assigned").value||null):(t?.assigned_to||null);
+ const conflicts=findTaskScheduleConflicts(payload,id,targetResponsible);
+ if(conflicts.length){
+  const namesList=conflicts.slice(0,3).map(item=>item.title||"Activitate fără titlu").join(", ");
+  const more=conflicts.length>3?" și încă "+(conflicts.length-3):"";
+  const accepted=confirm("Atenție: responsabilul are deja activități care se suprapun în intervalul selectat: "+namesList+more+".\n\nDorești să salvezi oricum?");
+  if(!accepted)return;
+ }
  if(canManageTasks){
   payload.project_id=selectedProject;
   payload.client_id=clientId;
