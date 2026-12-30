@@ -233,6 +233,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 
 let currentUser = null;
 let currentProfile = null;
+let canManageTasks = false;
 let clients = [];
 let profiles = [];
 
@@ -274,6 +275,8 @@ async function initialize() {
     await db.auth.signOut(); location.replace("index.html"); return;
   }
   currentProfile = profile;
+  const {data:taskPermission,error:taskPermissionError}=await db.rpc("has_crm_permission",{p_permission_key:"tasks.manage"});
+  canManageTasks=["administrator","responsabil_santier"].includes(profile.role)||(!taskPermissionError&&taskPermission===true);
 
   if (!["administrator","vanzari"].includes(profile.role)) {
     $("addBtn").disabled = true;
@@ -354,7 +357,7 @@ function renderClients() {
       <td data-label="Responsabil">${escapeHtml(responsible?.full_name || "—")}</td>
       <td class="client-actions" data-label="Acțiuni">
         <button class="action" type="button" data-vmx-reminder data-entity-type="client" data-source-type="client" data-entity-id="${escapeHtml(c.id)}" data-client-id="${escapeHtml(c.id)}" data-target-url="https://valmex.md/Crm/clienti.html?client=${encodeURIComponent(c.id)}" data-entity-label="Client" data-record-label="${escapeHtml(c.first_name+" "+c.last_name+" · "+c.client_code)}">Reamintire</button>
-        <button class="action" type="button" data-create-task="${escapeHtml(c.id)}">＋ Sarcină</button>
+        ${canManageTasks ? `<button class="action" type="button" data-create-task="${escapeHtml(c.id)}">＋ Sarcină</button>` : ""}
         ${canEdit ? `<button class="action" data-edit="${escapeHtml(c.id)}">Editează</button>` : ""}
         ${currentProfile.role === "administrator" ? `<button class="action" data-delete="${escapeHtml(c.id)}" style="border-color:#e30613;color:#b0000b">Șterge</button>` : ""}
         ${!canEdit && currentProfile.role !== "administrator" ? "—" : ""}
