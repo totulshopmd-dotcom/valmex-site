@@ -358,6 +358,14 @@ async function permission(key){
  }catch(error){console.warn("Nu s-a putut verifica permisiunea",key,error);return false}
 }
 function canEditTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id)}
+function renderTaskProjectOptions(preferredProjectId=""){
+ const clientId=$("client")?.value||"";
+ const available=projects.filter(project=>activeProjectIds.has(project.id)&&(!clientId||project.client_id===clientId));
+ const select=$("project"),previous=preferredProjectId||select.value||"";
+ select.innerHTML='<option value="">Fără proiect asociat</option>'+available.map(project=>'<option value="'+esc(project.id)+'">'+esc(project.project_code)+' — '+esc(project.title)+'</option>').join("");
+ select.value=available.some(project=>project.id===previous)?previous:"";
+ return available;
+}
 function taskParticipantIds(task){return Array.isArray(task?.participant_ids)?task.participant_ids:[]}
 function selectedTaskParticipantIds(){
  return [...participantSelection];
@@ -470,7 +478,7 @@ async function init(){
    );
   $("assigned").innerHTML='<option value="">Neatribuit</option>'+profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||"Utilizator CRM")+'</option>').join("");
   $("client").innerHTML='<option value="">Fără client asociat</option>'+clients.map(c=>'<option value="'+esc(c.id)+'">'+esc([c.client_code,[c.first_name,c.last_name].filter(Boolean).join(" "),c.locality].filter(Boolean).join(" · "))+'</option>').join("");
-  $("project").innerHTML='<option value="">Fără proiect asociat</option>'+projects.filter(p=>activeProjectIds.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.project_code)+' — '+esc(p.title)+'</option>').join("");
+  renderTaskProjectOptions();
   calendarContextError="";calendarInterventionError="";interventions=[];
   reminders=[];quotes=[];
   const params=new URLSearchParams(location.search);
@@ -512,10 +520,12 @@ async function init(){
      const requestedDate=params.get("date"),requestedProject=params.get("project_id"),requestedClient=params.get("client_id");
      if(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)){$("starts").value=requestedDate+"T09:00";selectedCalendarDate=parseDateKey(requestedDate);window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);}
      if(requestedProject&&activeProjectIds.has(requestedProject)){
-      $("project").value=requestedProject;
       const linkedProject=projects.find(item=>item.id===requestedProject);
       $("client").value=linkedProject?.client_id||requestedClient||"";
-     }else if(requestedClient&&activeClientIds.has(requestedClient))$("client").value=requestedClient;
+      renderTaskProjectOptions(requestedProject);
+     }else if(requestedClient&&activeClientIds.has(requestedClient)){
+      $("client").value=requestedClient;renderTaskProjectOptions();
+     }
      setTimeout(()=>$("title").focus(),0);
     }
     else msg("Contul are acces la vizualizarea sarcinilor, nu și la crearea lor.");
@@ -1270,9 +1280,9 @@ function openTask(t=null){
  $("form").reset();$("taskId").value=t?.id||"";$("formTitle").textContent=t?"Editează activitatea":"Activitate nouă";
  $("title").value=t?.title||"";$("desc").value=t?.description||"";
  $("activityType").value=t?.activity_type||"task";
- $("project").value=t?.project_id||"";
  const relatedProject=projects.find(x=>x.id===(t?.project_id||""));
  $("client").value=t?.client_id||relatedProject?.client_id||"";
+ renderTaskProjectOptions(t?.project_id||"");
  $("assigned").value=t?.assigned_to||"";
  $("participantSearch").value="";
  participantSelection=new Set(taskParticipantIds(t));
@@ -1481,7 +1491,16 @@ $("add").onclick=()=>openTask();$("addFromList").onclick=()=>openTask();$("taskR
 $("recurrence").addEventListener("change",syncRecurrenceFields);
 $("participantSearch").addEventListener("input",()=>renderParticipantsPicker());
 $("assigned").addEventListener("change",()=>{participantSelection.delete($("assigned").value);renderParticipantsPicker();});
-$("search").oninput=render;$("filter").onchange=render;$("activityTypeFilter").onchange=render;$("project").addEventListener("change",()=>{const project=projects.find(item=>item.id===$("project").value);if(project?.client_id)$("client").value=project.client_id;});$("scope").onchange=()=>{render();if(activeView==="calendar")try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru responsabil")}};document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
+$("search").oninput=render;$("filter").onchange=render;$("activityTypeFilter").onchange=render;
+$("client").addEventListener("change",()=>{renderTaskProjectOptions();});
+$("project").addEventListener("change",()=>{
+ const project=projects.find(item=>item.id===$("project").value);
+ if(project?.client_id&&$("client").value!==project.client_id){
+  $("client").value=project.client_id;
+  renderTaskProjectOptions(project.id);
+ }
+});
+$("scope").onchange=()=>{render();if(activeView==="calendar")try{renderCalendar(filteredTasks(),visibleReminders())}catch(error){calendarUiDiagnostic(error,"Filtru responsabil")}};document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("overlay").classList.contains("show"))close()});db.auth.onAuthStateChange((e,s)=>{if(e==="SIGNED_OUT"||!s)location.replace("index.html")});
 let taskLiveChannel=null,taskLiveTimer=null;
 function scheduleTaskLiveRefresh(){
  if(taskLiveTimer)clearTimeout(taskLiveTimer);
