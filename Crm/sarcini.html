@@ -957,7 +957,7 @@ $("calendarSearch").addEventListener("input",event=>{calendarSearch=event.target
 function canCommentTask(task){return !!task&&(canManageTasks||task.assigned_to===user?.id||task.created_by===user?.id||taskParticipantIds(task).includes(user?.id))}
 function taskProjectLabel(task){
  const project=projects.find(x=>x.id===task.project_id),client=clients.find(x=>x.id===task.client_id);
- return project?(project.project_code+" · "+project.title):client?[client.first_name,client.last_name].filter(Boolean).join(" "):"Fără proiect asociat";
+ return project?(project.project_code+" · "+project.title):client?[client.first_name,client.last_name].filter(Boolean).join(" "):task.project_id?"Proiect asociat · detalii indisponibile":task.client_id?"Client asociat · detalii indisponibile":"Fără client sau proiect asociat";
 }
 function taskDateLabel(value){
  if(!value)return "Nespecificată";
@@ -993,7 +993,7 @@ function openTaskDetails(task){
    if(error)throw error;
    const rows=data||[];
    if(!rows.length){content.innerHTML='<div class="task-comment-empty">Nu există înregistrări de audit pentru această sarcină.</div>';panel.dataset.loaded="true";return;}
-   const labels={title:"Denumire",description:"Descriere",activity_type:"Tip activitate",starts_at:"Început programat",due_at:"Termen",duration_minutes:"Durată",location:"Locație",assigned_to:"Responsabil",project_id:"Proiect",client_id:"Client",priority:"Prioritate",status:"Status",checklist:"Listă de verificare",archived_at:"Arhivare",archived_by:"Arhivat de",recurrence_rule:"Repetare"};
+   const labels={title:"Denumire",description:"Descriere",activity_type:"Tip activitate",starts_at:"Început programat",due_at:"Termen",duration_minutes:"Durată",location:"Locație",assigned_to:"Responsabil",participant_ids:"Participanți",project_id:"Proiect",client_id:"Client",priority:"Prioritate",status:"Status",checklist:"Listă de verificare",archived_at:"Arhivare",archived_by:"Arhivat de",recurrence_series_id:"Serie recurentă",recurrence_index:"Apariție în serie",recurrence_rule:"Regulă de repetare"};
    content.innerHTML=rows.map(row=>{
     const actor=profiles.find(item=>item.id===row.actor_id),oldData=row.old_data&&typeof row.old_data==="object"?row.old_data:{},newData=row.new_data&&typeof row.new_data==="object"?row.new_data:{};
     const changed=Object.keys(labels).filter(key=>JSON.stringify(oldData[key]??null)!==JSON.stringify(newData[key]??null));
