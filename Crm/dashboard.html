@@ -1475,7 +1475,7 @@ async function loadTodayItems(){
  tomorrow.setDate(tomorrow.getDate()+1);limit.setDate(limit.getDate()+7);
  try{
   const [tasks,projects,activeClients]=await Promise.all([
-   dashboardFetchAll(()=>db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id,assigned_to").order("due_at",{ascending:true})),
+   dashboardFetchAll(()=>db.from("tasks").select("id,title,status,priority,starts_at,due_at,project_id,client_id,assigned_to").order("starts_at",{ascending:true,nullsFirst:false})),
    dashboardFetchAll(()=>db.from("projects").select("id,client_id,project_code,title,status,estimated_start,estimated_end").is("deleted_at",null)),
    dashboardFetchAll(()=>db.from("clients").select("id,first_name,last_name,client_code").is("deleted_at",null))
   ]);
@@ -1546,9 +1546,12 @@ async function loadTodayItems(){
    if(!Number.isNaN(date.getTime())&&date<limit)rows.push({kind:"followup",id:q.id,title:(q.quotation_code||"Ofertă")+" · "+(fu.action||q.title||"Revenire client"),date,status:fu.stage,href:"oferte.html?quote="+encodeURIComponent(q.id),overdue:date<now});
   });
   tasks.filter(isActiveRelated).forEach(t=>{
-   if(!t.due_at||closedStatuses.includes(String(t.status||"").toLowerCase()))return;
-   const date=new Date(t.due_at);
-   if(!Number.isNaN(date.getTime())&&date<limit)rows.push({kind:"task",id:t.id,title:t.title||"Sarcină",date,status:t.status,priority:t.priority,href:"sarcini.html?task="+encodeURIComponent(t.id),overdue:date<now});
+   if((!t.starts_at&&!t.due_at)||closedStatuses.includes(String(t.status||"").toLowerCase()))return;
+   const deadline=t.due_at?new Date(t.due_at):null;
+   const overdue=deadline&&!Number.isNaN(deadline.getTime())&&deadline<now;
+   const scheduled=t.starts_at?new Date(t.starts_at):null;
+   const date=overdue?deadline:(scheduled&&!Number.isNaN(scheduled.getTime())?scheduled:deadline);
+   if(date&&!Number.isNaN(date.getTime())&&date<limit)rows.push({kind:"task",id:t.id,title:t.title||"Sarcină",date,status:t.status,priority:t.priority,href:"sarcini.html?task="+encodeURIComponent(t.id),overdue,deadline:deadline,scheduledAt:scheduled});
   });
   visibleProjects.forEach(p=>{
    const date=p.estimated_start?new Date(p.estimated_start+"T00:00:00"):null;
@@ -2012,8 +2015,8 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   const title=document.getElementById("dashboardCalendarTitle");if(title)title.textContent=now.toLocaleDateString("ro-RO",{month:"long",year:"numeric"});
   try{
    const start=new Date(year,month,1).toISOString(),end=new Date(year,month+1,1).toISOString();
-   const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,due_at,status").gte("due_at",start).lt("due_at",end));
-   const dayCounts=new Map();tasks.filter(x=>x.due_at).forEach(x=>{const day=new Date(x.due_at).getDate();dayCounts.set(day,(dayCounts.get(day)||0)+1);});
+   const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,starts_at,due_at,status").or("and(starts_at.gte."+start+",starts_at.lt."+end+"),and(due_at.gte."+start+",due_at.lt."+end+")"));
+   const dayCounts=new Map();tasks.forEach(x=>{const value=x.starts_at||x.due_at;if(!value)return;const day=new Date(value).getDate();dayCounts.set(day,(dayCounts.get(day)||0)+1);});
    const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),todayNum=now.getDate();
    const names=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];
    host.innerHTML=names.map(x=>'<b class="mock-cal-day">'+x+'</b>').join("")+Array.from({length:offset},()=>'<span></span>').join("")+Array.from({length:total},(_,i)=>{const d=i+1,count=dayCounts.get(d)||0;return '<a class="mock-cal-date '+(d===todayNum?'is-today':'')+(count?' has-task':'')+'" href="sarcini.html?date='+year+'-'+String(month+1).padStart(2,"0")+'-'+String(d).padStart(2,"0")+'" aria-label="'+d+' '+(title?.textContent||"")+', '+count+' sarcini">' +d+(count?'<span class="mock-cal-count">'+count+'</span>':'')+'</a>';}).join("");
@@ -3562,7 +3565,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
   try{
    const start=new Date(year,month,1),end=new Date(year,month+1,1),from=start.toISOString(),to=end.toISOString();
    const results=await Promise.all([
-    W.all(()=>db.from("tasks").select("id,title,status,priority,due_at,project_id,client_id,assigned_to").gte("due_at",from).lt("due_at",to).order("due_at",{ascending:true})),
+    W.all(()=>db.from("tasks").select("id,title,status,priority,starts_at,due_at,project_id,client_id,assigned_to").or("and(starts_at.gte."+from+",starts_at.lt."+to+"),and(due_at.gte."+from+",due_at.lt."+to+")").order("starts_at",{ascending:true,nullsFirst:false})),
     W.all(()=>db.from("crm_reminders").select("id,title,message,entity_type,entity_id,client_id,assigned_to,created_by,due_at,status,project_id,quotation_id,reminder_kind,target_url").eq("status","pending").gte("due_at",from).lt("due_at",to).order("due_at",{ascending:true})).catch(error=>{console.warn("Calendar reminders unavailable:",error);return [];}),
     W.all(()=>db.from("projects").select("id,project_code,title,client_id").is("deleted_at",null)),
     W.all(()=>db.from("clients").select("id,client_code,first_name,last_name").is("deleted_at",null))
@@ -3570,10 +3573,12 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
    const tasks=results[0],reminders=results[1],clientMap=new Map(results[3].map(x=>[x.id,x]));
    const projectMap=new Map(results[2].filter(x=>clientMap.has(x.client_id)).map(x=>[x.id,x]));
    const activeClients=new Set(clientMap.keys()),activeProjects=new Set(projectMap.keys()),events=[];
-   tasks.filter(x=>x.due_at&&!closed.includes(String(x.status||"").toLowerCase())).forEach(x=>{
+   tasks.filter(x=>(x.starts_at||x.due_at)&&!closed.includes(String(x.status||"").toLowerCase())).forEach(x=>{
     if(x.client_id&&!activeClients.has(x.client_id))return;
     if(x.project_id&&!activeProjects.has(x.project_id))return;
-    events.push({kind:"task",id:x.id,title:x.title||"Sarcină",date:new Date(x.due_at),priority:x.priority,status:x.status,project:projectMap.get(x.project_id),client:clientMap.get(x.client_id),href:"sarcini.html?task="+encodeURIComponent(x.id)});
+    const scheduled=x.starts_at?new Date(x.starts_at):new Date(x.due_at);
+    if(Number.isNaN(scheduled.getTime()))return;
+    events.push({kind:"task",id:x.id,title:x.title||"Sarcină",date:scheduled,deadline:x.due_at?new Date(x.due_at):null,priority:x.priority,status:x.status,project:projectMap.get(x.project_id),client:clientMap.get(x.client_id),href:"sarcini.html?task="+encodeURIComponent(x.id)});
    });
    reminders.filter(x=>x.due_at&&x.status==="pending"&&x.reminder_kind!=="test").forEach(x=>{
     if(x.client_id&&!activeClients.has(x.client_id))return;
