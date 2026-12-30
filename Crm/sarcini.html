@@ -34,6 +34,7 @@
  $("calendarNext").addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;if(mode==="month")cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);else selected.setDate(selected.getDate()+(mode==="week"?7:mode==="day"?1:31));draw();});
  ["month","week","day","agenda"].forEach(m=>$( "calendar"+(m==="agenda"?"AgendaMode":m[0].toUpperCase()+m.slice(1))).addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;mode=m;draw();}));
  ["calendarAddTask","add"].forEach(id=>$(id)?.addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;const overlay=$("overlay");if(!overlay)return;$("form")?.reset();$("taskId").value="";$("formTitle").textContent="Sarcină nouă";const due=$("due");if(due){const d=new Date(selected);d.setHours(9,0,0,0);due.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}overlay.classList.add("show");$("title")?.focus();}));
+ ["calendarAddReminder","calendarAgendaAdd"].forEach(id=>$(id)?.addEventListener("click",()=>{if(window.__valmexCalendarRuntimeReady)return;const feedback=$("feedback");if(feedback)feedback.textContent="Conexiunea CRM nu este încă disponibilă. Reamintirea nu poate fi deschisă."; }));
  draw();
 })();
 </script>
