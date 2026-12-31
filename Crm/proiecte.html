@@ -352,7 +352,8 @@ async function confirmProjectDeletion(project){
  const checks=await Promise.all([
   db.from("documents").select("id",{count:"exact",head:true}).eq("project_id",project.id),
   db.from("measurements").select("id",{count:"exact",head:true}).eq("project_id",project.id),
-  db.from("quotations").select("id",{count:"exact",head:true}).eq("project_id",project.id).is("deleted_at",null),
+  db.from("quotations").select("id").eq("project_id",project.id).is("deleted_at",null),
+  db.from("quotation_projects").select("quotation_id").eq("project_id",project.id),
   db.from("contracts").select("id",{count:"exact",head:true}).eq("project_id",project.id),
   db.from("payments").select("id",{count:"exact",head:true}).eq("project_id",project.id),
   db.from("warranties").select("id",{count:"exact",head:true}).eq("project_id",project.id),
@@ -366,8 +367,10 @@ async function confirmProjectDeletion(project){
  ]);
  const failed=checks.find(x=>x.error);
  if(failed){feedback("Nu s-au putut verifica toate legăturile proiectului. Arhivarea a fost anulată: "+failed.error.message);return false;}
- const labels=["Documente","Măsurători","Oferte active","Contracte","Plăți","Garanții","Fotografii","Materiale","Sarcini","Intervenții","Reamintiri","Activități","Pontaje"];
- const details=checks.map((x,i)=>labels[i]+": "+(x.count||0)).join(" · ");
+ const offerIds=new Set([...(checks[2].data||[]).map(x=>x.id),...(checks[3].data||[]).map(x=>x.quotation_id)]);
+ const labels=["Documente","Măsurători","Contracte","Plăți","Garanții","Fotografii","Materiale","Sarcini","Intervenții","Reamintiri","Activități","Pontaje"];
+ const counts=[checks[0].count||0,checks[1].count||0,checks[4].count||0,checks[5].count||0,checks[6].count||0,checks[7].count||0,checks[8].count||0,checks[9].count||0,checks[10].count||0,checks[11].count||0,checks[12].count||0,checks[13].count||0];
+ const details=["Documente: "+counts[0],"Măsurători: "+counts[1],"Oferte asociate: "+offerIds.size,...labels.slice(2).map((label,i)=>label+": "+counts[i+2])].join(" · ");
  $("deleteConfirmText").textContent="Confirmi arhivarea proiectului "+project.project_code+" – "+project.title+"?\n\nProiectul va fi mutat în Coș și poate fi restaurat ulterior. Toate asocierile rămân păstrate.\n\n"+details;
  $("deleteConfirmTitle").textContent="Arhivează proiectul?";
  return new Promise(resolve=>{
