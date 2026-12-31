@@ -571,6 +571,10 @@ async function updateProjectExecutionStage(q,projectId,nextStatus,button){
  const oldText=button?.textContent;
  if(button){button.disabled=true;button.textContent="Se actualizează…";}
  try{
+  const {data:liveOffer,error:liveOfferError}=await db.from("quotations")
+   .select("id,status,is_current").eq("id",q.id).maybeSingle();
+  if(liveOfferError)throw liveOfferError;
+  if(!liveOffer||!liveOffer.is_current||liveOffer.status!=="acceptata")throw new Error("Oferta a fost modificată sau înlocuită între timp. Reîncarcă registrul înainte de a schimba etapa proiectului.");
   const {data,error}=await db.from("projects").update({status:nextStatus})
    .eq("id",project.id).eq("client_id",q.client_id).is("deleted_at",null)
    .select("id,status").maybeSingle();
