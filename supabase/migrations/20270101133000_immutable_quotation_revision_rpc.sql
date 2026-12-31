@@ -24,6 +24,7 @@ declare
   v_item_count integer := 0;
   v_total numeric(14,2) := 0;
   v_schedule_total numeric(14,2) := 0;
+  v_schedule_rows integer := 0;
   v_discount numeric(7,3);
   v_line_total numeric(14,2);
 begin
@@ -225,24 +226,32 @@ begin
   end if;
 
   if jsonb_array_length(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb)) > 0 then
-    select coalesce(sum((schedule_row.value->>'amount')::numeric),0)
-    into v_schedule_total
+    select
+      coalesce(sum((schedule_row.value->>'amount')::numeric),0),
+      count(*)::integer
+    into v_schedule_total,v_schedule_rows
     from jsonb_array_elements(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb)) as schedule_row(value)
-    where schedule_row.value ? 'amount';
+    where coalesce(schedule_row.value->>'type','') <> 'valmex_manual_installments'
+      and schedule_row.value ? 'amount';
 
     if exists (
       select 1
       from jsonb_array_elements(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb)) as schedule_row(value)
-      where jsonb_typeof(schedule_row.value) <> 'object'
-         or not (schedule_row.value ? 'amount')
-         or nullif(schedule_row.value->>'amount','') is null
-         or (schedule_row.value->>'amount')::numeric <= 0
-         or pg_catalog.btrim(coalesce(schedule_row.value->>'label','')) = ''
+      where coalesce(schedule_row.value->>'type','') <> 'valmex_manual_installments'
+        and (
+          jsonb_typeof(schedule_row.value) <> 'object'
+          or not (schedule_row.value ? 'amount')
+          or nullif(schedule_row.value->>'amount','') is null
+          or (schedule_row.value->>'amount')::numeric <= 0
+          or pg_catalog.btrim(coalesce(schedule_row.value->>'label','')) = ''
+        )
     ) then
       raise exception 'Completează corect denumirea și suma fiecărei tranșe.';
     end if;
 
-    if abs(v_total-v_schedule_total) > 0.01 then
+    -- Calculator LIVE financing metadata is preserved as a separate schedule
+    -- object; it is not a standard installment row and has no "amount".
+    if v_schedule_rows > 0 and abs(v_total-v_schedule_total) > 0.01 then
       raise exception 'Totalul tranșelor trebuie să coincidă cu valoarea ofertei după reducere.';
     end if;
   end if;
