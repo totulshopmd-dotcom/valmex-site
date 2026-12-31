@@ -32,6 +32,9 @@ create index if not exists project_costs_created_by_idx
 
 alter table public.project_costs enable row level security;
 
+revoke all on public.project_costs from anon, public;
+grant select,insert,update,delete on public.project_costs to authenticated;
+
 drop policy if exists "VALMEX finance users view project costs" on public.project_costs;
 create policy "VALMEX finance users view project costs"
 on public.project_costs for select to authenticated
