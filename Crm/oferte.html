@@ -439,16 +439,7 @@ async function loadOfferFollowUps(){
 async function hydrateOfferExtras(){
  const safe=async(label,work)=>{try{await work()}catch(error){console.warn('Date auxiliare Oferte ('+label+') indisponibile:',error)}};
  const jobs=[
-  safe('reamintiri',async()=>{
-   const rows=await fetchByIds('crm_reminders','id,quotation_id,title,message,due_at,status,assigned_to','quotation_id',records.map(q=>q.id));
-   const pending=rows.filter(row=>row.status==='pending'&&row.quotation_id);
-   const assigneeIds=[...new Set(pending.map(row=>row.assigned_to).filter(Boolean))];
-   const staff=assigneeIds.length?await fetchByIds('profiles','id,full_name','id',assigneeIds):[];
-   const staffNames=new Map(staff.map(person=>[person.id,person.full_name||'Responsabil']));
-   pending.forEach(row=>{row.assignee_name=staffNames.get(row.assigned_to)||'Responsabil neatribuit';});
-   pending.sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
-   pending.forEach(row=>{if(!offerFollowUpsByQuote.has(row.quotation_id))offerFollowUpsByQuote.set(row.quotation_id,[]);offerFollowUpsByQuote.get(row.quotation_id).push(row)});
-  }),
+  safe('reamintiri',loadOfferFollowUps),
   safe('comentarii',async()=>{
    const rows=await fetchByIds('quotation_comments','id,quotation_id,body,created_at,created_by,attachment','quotation_id',records.map(q=>q.id));
    rows.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
@@ -1390,10 +1381,10 @@ function openOfferProjectChooser(q){
   location.href=target;
  });
 }
-document.getElementById('list').addEventListener('click',async ev=>{const b=ev.target.closest('[data-project]');if(!b)return;const q=records.find(x=>x.id===b.dataset.project);if(!q)return;await markOfferViewed(q.id);const linked=q.linkedProjects||[];const primaryId=linked.find(p=>p.id===q.project_id)?.id||linked[0]?.id||null;if(primaryId){if(linked.length>1){openOfferProjectChooser(q);return;}const target='fisa-proiect.html?id='+encodeURIComponent(primaryId);if(typeof window.VALMEX_OPEN_MODAL_MODULE==='function'){window.VALMEX_OPEN_MODAL_MODULE(target,'Fișa proiectului');return}location.href=target;return;}if(q.status!=='acceptata'){alert('Proiectul poate fi creat după acceptarea comercială a ofertei. Oferta poate rămâne în registru fără proiect.');return;}if(!confirm('Creezi proiectul din oferta acceptată '+(q.quotation_code||'')+'?'))return;b.disabled=true;b.textContent='Se creează...';db.rpc('valmex_convert_quotation_to_project',{p_quotation_id:q.id}).then(({data,error})=>{if(error)throw error;if(!data?.project_id)throw new Error('CRM nu a returnat proiectul creat.');const next=new URLSearchParams({id:data.project_id});if(Number(data.unlinked_measurements)>0)next.set('unlinked_measurements',String(data.unlinked_measurements));if(Number(data.documents_attached)>0)next.set('documents_attached',String(data.documents_attached));const target='fisa-proiect.html?'+next.toString();if(typeof window.VALMEX_OPEN_MODAL_MODULE==='function'){window.VALMEX_OPEN_MODAL_MODULE(target,'Fișa proiectului');return}location.href=target;}).catch(e=>{b.disabled=false;b.textContent='Creează proiect din ofertă';alert('Conversia a eșuat: '+(e.message||e));});});window.addEventListener('valmex:reminders-updated',event=>{const detail=event.detail||{};if(detail.entityType==='offer'||(detail.entityId&&records.some(q=>q.id===detail.entityId))){loadOfferFollowUps().then(render).catch(error=>console.warn('Actualizarea reamintirilor ofertei a eșuat:',error));}});
+document.getElementById('list').addEventListener('click',async ev=>{const b=ev.target.closest('[data-project]');if(!b)return;const q=records.find(x=>x.id===b.dataset.project);if(!q)return;await markOfferViewed(q.id);const linked=q.linkedProjects||[];const primaryId=linked.find(p=>p.id===q.project_id)?.id||linked[0]?.id||null;if(primaryId){if(linked.length>1){openOfferProjectChooser(q);return;}const target='fisa-proiect.html?id='+encodeURIComponent(primaryId);if(typeof window.VALMEX_OPEN_MODAL_MODULE==='function'){window.VALMEX_OPEN_MODAL_MODULE(target,'Fișa proiectului');return}location.href=target;return;}if(q.status!=='acceptata'){alert('Proiectul poate fi creat după acceptarea comercială a ofertei. Oferta poate rămâne în registru fără proiect.');return;}if(!confirm('Creezi proiectul din oferta acceptată '+(q.quotation_code||'')+'?'))return;b.disabled=true;b.textContent='Se creează...';db.rpc('valmex_convert_quotation_to_project',{p_quotation_id:q.id}).then(({data,error})=>{if(error)throw error;if(!data?.project_id)throw new Error('CRM nu a returnat proiectul creat.');const next=new URLSearchParams({id:data.project_id});if(Number(data.unlinked_measurements)>0)next.set('unlinked_measurements',String(data.unlinked_measurements));if(Number(data.documents_attached)>0)next.set('documents_attached',String(data.documents_attached));const target='fisa-proiect.html?'+next.toString();if(typeof window.VALMEX_OPEN_MODAL_MODULE==='function'){window.VALMEX_OPEN_MODAL_MODULE(target,'Fișa proiectului');return}location.href=target;}).catch(e=>{b.disabled=false;b.textContent='Creează proiect din ofertă';alert('Conversia a eșuat: '+(e.message||e));});});window.addEventListener('valmex:reminders-updated',()=>{loadOfferFollowUps().then(render).catch(error=>console.warn('Actualizarea reamintirilor ofertei a eșuat:',error));});
 document.getElementById('search').addEventListener('input',render);document.getElementById('status').addEventListener('change',render);
 render();
-hydrateOfferExtras().catch(error=>console.warn('Actualizarea datelor auxiliare Oferte a eșuat:',error));
+hydrateOfferExtras().then(render).catch(error=>console.warn('Actualizarea datelor auxiliare Oferte a eșuat:',error));
 loadChatIntakes();
  let offerPriorityDayKey=offerDateKey(new Date());
  function refreshOfferPriorityForNewDay(){const nextDay=offerDateKey(new Date());if(nextDay!==offerPriorityDayKey){offerPriorityDayKey=nextDay;render();}}
