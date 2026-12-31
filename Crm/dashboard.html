@@ -3989,5 +3989,15 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  display:none!important;
 }
 </style>
+
+<style id="valmex-remove-category-heading-svg-duplicate-v2">
+/* În antetul Categorii proiecte, ascunde orice SVG duplicat; păstrează strict SVG-ul din iconul roșu. */
+#dashboard-full-mockup .mock-categories>.mock-card-heading svg{
+ display:none!important;
+}
+#dashboard-full-mockup .mock-categories>.mock-card-heading .mock-heading-icon[data-dashboard-icon="categories"] svg{
+ display:block!important;
+}
+</style>
 </body>
 </html>
