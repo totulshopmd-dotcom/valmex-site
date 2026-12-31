@@ -433,6 +433,17 @@ $function$;
 revoke all on function public.valmex_convert_quotation_to_project(uuid) from public, anon;
 grant execute on function public.valmex_convert_quotation_to_project(uuid) to authenticated;
 
+-- Allow users who already have the offer-PDF permission to resolve the
+-- document registry entry and its immutable storage path, without granting
+-- access to contracts, warranties, internal calculations, or other documents.
+drop policy if exists "VALMEX quote creators view offer PDF document records" on public.documents;
+create policy "VALMEX quote creators view offer PDF document records"
+on public.documents for select to authenticated
+using (
+  category = 'oferta_client'
+  and (public.current_user_role() = 'administrator' or public.has_crm_permission('quotes.pdf_client'))
+);
+
 -- Keep the existing project-path policies and add a separately scoped path
 -- for quotes that do not yet have a project.
 drop policy if exists "VALMEX standalone offer PDFs upload" on storage.objects;
