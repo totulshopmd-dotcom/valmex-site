@@ -329,11 +329,25 @@ async function deleteRecord(type,id){
  say("Înregistrarea a fost ștearsă.");await initialize();
 }
 async function loadQuotations(){
- const {data:quotes,error}=await db.from("quotations")
-  .select("id,quotation_code,version,title,status,issue_date,valid_until,discount_percent,created_at,is_current")
-  .eq("project_id",pid).is("deleted_at",null).order("created_at",{ascending:false});
- if(error)throw new Error("Ofertele asociate nu pot fi încărcate: "+error.message);
- const rows=quotes||[];
+ const [primaryResult,linkResult]=await Promise.all([
+  db.from("quotations")
+   .select("id")
+   .eq("project_id",pid).is("deleted_at",null),
+  db.from("quotation_projects")
+   .select("quotation_id")
+   .eq("project_id",pid)
+ ]);
+ if(primaryResult.error)throw new Error("Ofertele asociate direct nu pot fi încărcate: "+primaryResult.error.message);
+ if(linkResult.error)throw new Error("Legăturile ofertelor cu proiectul nu pot fi încărcate: "+linkResult.error.message);
+ const quotationIds=[...new Set([...(primaryResult.data||[]).map(x=>x.id),...(linkResult.data||[]).map(x=>x.quotation_id)].filter(Boolean))];
+ let rows=[];
+ if(quotationIds.length){
+  const {data:quotes,error}=await db.from("quotations")
+   .select("id,quotation_code,version,title,status,issue_date,valid_until,discount_percent,created_at,is_current,client_id")
+   .in("id",quotationIds).is("deleted_at",null).order("created_at",{ascending:false});
+  if(error)throw new Error("Ofertele asociate nu pot fi încărcate: "+error.message);
+  rows=(quotes||[]).filter(q=>q.client_id===project.client_id);
+ }
  const root=$("quotationRows");
  if(!rows.length){root.innerHTML='<div class="empty">Nu există oferte asociate acestui proiect.</div>';return;}
  const ids=rows.map(x=>x.id),items=[];
