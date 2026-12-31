@@ -229,7 +229,76 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 @media(max-width:560px){.participants-picker{grid-template-columns:1fr}}
 
 
-</style></head>
+</style>
+<style id="valmex-calendar-filterbar-responsive-fix">
+/* Păstrează filtrele și butoanele calendarului separate pe ecrane înguste. */
+@media (max-width: 1100px){
+ #calendarPanel .calendar-filterbar{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  width:100%!important;
+  min-width:0!important;
+ }
+ #calendarPanel .calendar-searchbox{
+  grid-column:span 2!important;
+  flex:none!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+ }
+ #calendarPanel .calendar-filterbar select{
+  grid-column:span 1!important;
+  flex:none!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+ }
+ #calendarPanel .calendar-create-button{
+  grid-column:span 1!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:none!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  padding:7px 6px!important;
+  white-space:nowrap!important;
+  gap:4px!important;
+ }
+}
+@media (max-width: 760px){
+ #calendarPanel .calendar-filterbar{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+  padding:8px!important;
+ }
+ #calendarPanel .calendar-searchbox{
+  grid-column:1/-1!important;
+  min-height:38px!important;
+ }
+ #calendarPanel .calendar-filterbar select{
+  grid-column:span 1!important;
+  min-height:38px!important;
+  font-size:10px!important;
+ }
+ #calendarPanel .calendar-create-button{
+  grid-column:span 1!important;
+  min-height:38px!important;
+  font-size:10px!important;
+ }
+}
+@media (max-width: 380px){
+ #calendarPanel .calendar-create-button{font-size:9px!important;padding-inline:4px!important}
+ #calendarPanel .calendar-create-button .calendar-icon{width:13px!important;height:13px!important;flex-basis:13px!important}
+}
+</style>
+
+</head>
 <body>
 <main class="wrap">
 <header class="page-heading"><div class="page-title-group"><div class="page-kicker">VALMEX CRM · PLANIFICARE</div><h1>Sarcini</h1><p class="page-subtitle">Planifică lucrările, urmărește termenele și primește reamintiri la ora stabilită.</p></div><div class="page-heading-actions"><button class="btn primary" id="add" hidden><svg class="calendar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Sarcină nouă</button></div></header>
