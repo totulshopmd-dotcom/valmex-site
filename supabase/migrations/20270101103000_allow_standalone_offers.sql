@@ -6,6 +6,14 @@ begin;
 alter table public.quotations
   alter column project_id drop not null;
 
+-- Backfill the current primary-project relationship into the explicit link
+-- table. Existing secondary links are left intact.
+insert into public.quotation_projects(quotation_id,project_id,created_by)
+select q.id,q.project_id,q.created_by
+from public.quotations q
+where q.project_id is not null
+on conflict (quotation_id,project_id) do nothing;
+
 comment on column public.quotations.project_id is
   'Optional primary project link. A quotation may exist before a project; additional project links are stored in quotation_projects.';
 
