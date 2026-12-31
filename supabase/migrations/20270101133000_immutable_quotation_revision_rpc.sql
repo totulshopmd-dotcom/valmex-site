@@ -60,6 +60,10 @@ begin
     pg_catalog.hashtextextended(v_old.client_id::text || ':' || v_old.quotation_code,0)
   );
 
+  if jsonb_typeof(coalesce(p_header,'null')) <> 'object' then
+    raise exception 'Datele ofertei sunt invalide.';
+  end if;
+
   if jsonb_typeof(coalesce(p_items,'null')) <> 'array'
      or jsonb_array_length(p_items) < 1
      or jsonb_array_length(p_items) > 100 then
@@ -216,19 +220,24 @@ begin
 
   v_total := round(v_total * (1 - v_discount/100),2);
 
+  if v_total < 0 then
+    raise exception 'Valoarea totală a ofertei nu poate fi negativă.';
+  end if;
+
   if jsonb_array_length(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb)) > 0 then
-    select coalesce(sum((value->>'amount')::numeric),0)
+    select coalesce(sum((schedule_row.value->>'amount')::numeric),0)
     into v_schedule_total
-    from jsonb_array_elements(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb))
-    where value ? 'amount';
+    from jsonb_array_elements(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb)) as schedule_row(value)
+    where schedule_row.value ? 'amount';
 
     if exists (
       select 1
-      from jsonb_array_elements(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb)) value
-      where not (value ? 'amount')
-         or nullif(value->>'amount','') is null
-         or (value->>'amount')::numeric <= 0
-         or pg_catalog.btrim(coalesce(value->>'label','')) = ''
+      from jsonb_array_elements(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb)) as schedule_row(value)
+      where jsonb_typeof(schedule_row.value) <> 'object'
+         or not (schedule_row.value ? 'amount')
+         or nullif(schedule_row.value->>'amount','') is null
+         or (schedule_row.value->>'amount')::numeric <= 0
+         or pg_catalog.btrim(coalesce(schedule_row.value->>'label','')) = ''
     ) then
       raise exception 'Completează corect denumirea și suma fiecărei tranșe.';
     end if;
