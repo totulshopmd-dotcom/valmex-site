@@ -3981,5 +3981,13 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  }
 }
 </style>
+
+<style id="valmex-hide-extra-category-heading-icon">
+/* Elimină pictograma SVG suplimentară din antetul Categorii proiecte; păstrează iconul roșu din caseta sa. */
+#dashboard-full-mockup .mock-categories>.mock-card-heading>svg,
+#dashboard-full-mockup .mock-categories>.mock-card-heading>.extra-heading-icon{
+ display:none!important;
+}
+</style>
 </body>
 </html>
