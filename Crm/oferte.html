@@ -411,6 +411,7 @@ const records=quotations.filter(q=>clients.has(q.client_id)).map(q=>{
 const offerCommentsByQuote=new Map();
 const refusalByQuote=new Map();
 const missingOfferPdfIds=new Set();
+const offerPdfDocumentsByQuote=new Map();
 const internalDocsByProject=new Map();
 const internalArchiveMatchIds=new Set(),internalArchiveAmbiguousIds=new Set();
 const unreadOfferIds=new Set();
@@ -437,15 +438,32 @@ async function hydrateOfferExtras(){
    records.forEach(q=>{q.refusal=refusalByQuote.get(q.id)||null});
   }),
   safe('PDF-uri',async()=>{
+   const clientIds=[...new Set(records.map(q=>q.client_id).filter(Boolean))];
+   const documents=[];
+   for(let i=0;i<clientIds.length;i+=200){
+    const batch=await fetchAllPages(()=>db.from('documents')
+     .select('id,client_id,project_id,storage_path,file_name,category,version,metadata,created_at')
+     .in('client_id',clientIds.slice(i,i+200)).eq('category','oferta_client'));
+    documents.push(...batch);
+   }
+   documents.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+   documents.forEach(doc=>{
+    const quotationId=doc.metadata?.quotation_id;
+    if(!quotationId)return;
+    if(!offerPdfDocumentsByQuote.has(String(quotationId)))offerPdfDocumentsByQuote.set(String(quotationId),[]);
+    offerPdfDocumentsByQuote.get(String(quotationId)).push(doc);
+   });
    let cursor=0;
    const workers=Array.from({length:Math.min(4,records.length)},async()=>{
     while(cursor<records.length){
      const q=records[cursor++];
      try{
-      const folder=offerPdfStorageFolder(q);
-      const expected=Number(q.version||1)>1?[q.quotation_code+'-v'+Number(q.version)+'-oferta-client.pdf']:[q.quotation_code+'-oferta-client.pdf',q.quotation_code+'-oferta-comuna.pdf'];
+      const path=await resolveOfferPdfStoragePath(q);
+      const slash=path.lastIndexOf('/');
+      const folder=slash>=0?path.slice(0,slash+1):offerPdfStorageFolder(q);
+      const fileName=path.slice(slash+1);
       const {data,error}=await db.storage.from('valmex-clienti').list(folder,{limit:100,search:q.quotation_code});
-      if(error||!(data||[]).some(file=>expected.includes(file.name)))missingOfferPdfIds.add(String(q.id));
+      if(error||!(data||[]).some(file=>file.name===fileName))missingOfferPdfIds.add(String(q.id));
      }catch(_){missingOfferPdfIds.add(String(q.id))}
     }
    });
@@ -933,11 +951,32 @@ function offerPdfStoragePath(q,version){
  const n=Number(version||1);
  return offerPdfStorageFolder(q)+q.quotation_code+(n>1?'-v'+n:'')+'-oferta-client.pdf';
 }
+async function resolveOfferPdfStoragePath(q,versionOverride){
+ if(!q?.client_id||!q?.quotation_code)throw new Error('Oferta nu are asociere client/cod.');
+ const wantedVersion=Number(versionOverride??q.version??1)||1;
+ let docs=offerPdfDocumentsByQuote.get(String(q.id))||[];
+ if(!docs.length&&q.id){
+  const {data,error}=await db.from('documents').select('id,storage_path,file_name,version,metadata,created_at')
+   .eq('client_id',q.client_id).eq('category','oferta_client').contains('metadata',{quotation_id:q.id})
+   .order('created_at',{ascending:false});
+  if(error)throw error;
+  docs=data||[];
+  offerPdfDocumentsByQuote.set(String(q.id),docs);
+ }
+ const exact=docs.find(doc=>Number(doc.metadata?.quotation_version??doc.version??1)===wantedVersion&&doc.storage_path);
+ if(exact?.storage_path)return exact.storage_path;
+ const anyPath=docs.find(doc=>doc.storage_path)?.storage_path;
+ const slash=anyPath?anyPath.lastIndexOf('/'):-1;
+ const folder=slash>=0?anyPath.slice(0,slash+1):offerPdfStorageFolder(q);
+ return folder+q.quotation_code+(wantedVersion>1?'-v'+wantedVersion:'')+'-oferta-client.pdf';
+}
 async function getOfferPdf(q){
  if(!q.client_id||!q.quotation_code)throw new Error('Oferta nu are asociere client/cod.');
- const base=offerPdfStorageFolder(q);
- const versionPath=Number(q.version||1)>1?offerPdfStoragePath(q,q.version):null;
- const paths=versionPath?[versionPath]:[base+q.quotation_code+'-oferta-client.pdf',base+q.quotation_code+'-oferta-comuna.pdf'];
+ const exactPath=await resolveOfferPdfStoragePath(q);
+ const slash=exactPath.lastIndexOf('/');
+ const folder=slash>=0?exactPath.slice(0,slash+1):offerPdfStorageFolder(q);
+ const versionPath=Number(q.version||1)>1?exactPath:null;
+ const paths=versionPath?[versionPath]:[exactPath,folder+q.quotation_code+'-oferta-comuna.pdf'];
  let lastError=null;
  for(const path of paths){
   const {data,error}=await db.storage.from('valmex-clienti').download(path);
@@ -1033,7 +1072,7 @@ function recalculateOfferModal(q){
    if(!window.html2pdf)throw new Error('Generatorul PDF nu s-a încărcat. Reîncarcă pagina și încearcă din nou.');
    const wrap=document.createElement('div');wrap.innerHTML=html;wrap.style.cssText='position:fixed;left:0;top:0;width:794px;z-index:2147482999;pointer-events:none;background:#fff;';document.body.appendChild(wrap);window.VALMEX_PDF_APPLY_STANDARD(wrap.firstElementChild);
    let pdfBlob;try{await window.VALMEX_PDF_WAIT_FOR_IMAGES(wrap);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));pdfBlob=await window.VALMEX_PDF_RENDER_ELEMENT(wrap.firstElementChild,q.quotation_code+'-v'+nextVersion+'-oferta-client.pdf');if(!pdfBlob||pdfBlob.size<5000)throw new Error('PDF-ul generat este gol sau incomplet. Nu am încărcat documentul.');const pdfHeader=new Uint8Array(await pdfBlob.slice(0,5).arrayBuffer());if(String.fromCharCode(...pdfHeader)!=='%PDF-')throw new Error('Fișierul rezultat nu este un PDF valid.');}finally{wrap.remove();}
-   const path=offerPdfStoragePath(q,nextVersion);uploadedPdfPath=path;
+   const path=await resolveOfferPdfStoragePath(q,nextVersion);uploadedPdfPath=path;
    const {error:uploadError}=await db.storage.from('valmex-clienti').upload(path,pdfBlob,{contentType:'application/pdf',upsert:true});if(uploadError)throw uploadError;
    const {error:docError}=await db.from('documents').insert({client_id:q.client_id,project_id:offerProjectId(q),file_name:q.quotation_code+'-v'+nextVersion+'-oferta-client.pdf',storage_path:path,category:'oferta_client',version:nextVersion,uploaded_by:user.id,metadata:{quotation_id:newQuote.id,quotation_code:q.quotation_code,quotation_version:nextVersion,manual_offer:true}});
    if(docError)throw new Error('PDF-ul a fost încărcat, dar nu a putut fi înregistrat în Documente: '+docError.message);
@@ -1079,7 +1118,7 @@ async function regenerateOfferPdf(q,button){
   const blob=await window.VALMEX_PDF_RENDER_ELEMENT(wrap.firstElementChild,q.quotation_code+'-oferta-client.pdf');
   if(!blob||blob.size<5000)throw new Error('PDF-ul generat este gol sau incomplet.');
   const header=new Uint8Array(await blob.slice(0,5).arrayBuffer());if(String.fromCharCode(...header)!=='%PDF-')throw new Error('Fișierul rezultat nu este un PDF valid.');
-  const path=offerPdfStoragePath(q,q.version);
+  const path=await resolveOfferPdfStoragePath(q,q.version);
   const {error:uploadError}=await db.storage.from('valmex-clienti').upload(path,blob,{contentType:'application/pdf',upsert:true});if(uploadError)throw uploadError;
   const {data:verifyBlob,error:verifyError}=await db.storage.from('valmex-clienti').download(path);if(verifyError||!verifyBlob||verifyBlob.size<5000)throw new Error('PDF-ul a fost generat, dar verificarea arhivei a eșuat: '+(verifyError?.message||'fișier incomplet'));
   const {data:existingDocs,error:lookupError}=await db.from('documents').select('id').eq('storage_path',path).limit(1);if(lookupError)throw new Error('PDF-ul este în arhivă, dar nu am putut verifica înregistrarea din Documente: '+lookupError.message);
