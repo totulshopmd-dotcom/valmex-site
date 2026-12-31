@@ -348,6 +348,10 @@ begin
     );
   end if;
 
+  if not v_q.is_current then
+    raise exception 'Doar versiunea actuală a ofertei poate fi transformată în proiect.';
+  end if;
+
   if v_q.status <> 'acceptata' then
     raise exception 'Oferta trebuie să fie acceptată înainte de crearea proiectului.';
   end if;
