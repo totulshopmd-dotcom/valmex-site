@@ -231,69 +231,116 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 
 </style>
 <style id="valmex-calendar-filterbar-responsive-fix">
-/* Păstrează filtrele și butoanele calendarului separate pe ecrane înguste. */
-@media (max-width: 1100px){
+/* Responsive layout v2: every control has a reserved grid slot; no overlap or horizontal overflow. */
+#calendarPanel .calendar-filterbar{
+ box-sizing:border-box!important;
+ display:flex!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ gap:8px!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ overflow:visible!important;
+}
+#calendarPanel .calendar-filterbar>*{
+ box-sizing:border-box!important;
+ min-width:0!important;
+ max-width:100%!important;
+}
+#calendarPanel .calendar-searchbox{
+ flex:1 1 220px!important;
+ width:auto!important;
+ min-width:180px!important;
+ max-width:none!important;
+}
+#calendarPanel .calendar-filterbar select{
+ flex:1 1 150px!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+#calendarPanel .calendar-create-button{
+ flex:0 0 auto!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:auto!important;
+ min-width:112px!important;
+ max-width:none!important;
+ min-height:40px!important;
+ padding:8px 12px!important;
+ gap:6px!important;
+ white-space:nowrap!important;
+}
+/* Tablet: search, three filters, then two equally sized action buttons. */
+@media (min-width:761px) and (max-width:1100px){
  #calendarPanel .calendar-filterbar{
   display:grid!important;
   grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  align-items:stretch!important;
-  gap:7px!important;
-  width:100%!important;
-  min-width:0!important;
+  gap:8px!important;
  }
  #calendarPanel .calendar-searchbox{
+  grid-column:1/-1!important;
+  width:100%!important;
+  min-width:0!important;
+ }
+ #calendarPanel #calendarTypeFilter,
+ #calendarPanel #calendarTaskTypeFilter,
+ #calendarPanel #calendarAssigneeFilter{
   grid-column:span 2!important;
-  flex:none!important;
   width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
  }
- #calendarPanel .calendar-filterbar select{
-  grid-column:span 1!important;
-  flex:none!important;
+ #calendarPanel #calendarAddTask,
+ #calendarPanel #calendarAddReminder{
+  grid-column:span 3!important;
   width:100%!important;
   min-width:0!important;
-  max-width:none!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important;
- }
- #calendarPanel .calendar-create-button{
-  grid-column:span 1!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  flex:none!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  padding:7px 6px!important;
-  white-space:nowrap!important;
-  gap:4px!important;
  }
 }
-@media (max-width: 760px){
+/* Phone: search full width, two compact filters, assignee full width, actions side by side. */
+@media (max-width:760px){
  #calendarPanel .calendar-filterbar{
+  display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:7px!important;
+  gap:8px!important;
   padding:8px!important;
  }
  #calendarPanel .calendar-searchbox{
   grid-column:1/-1!important;
-  min-height:38px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:40px!important;
  }
- #calendarPanel .calendar-filterbar select{
+ #calendarPanel #calendarTypeFilter,
+ #calendarPanel #calendarTaskTypeFilter{
   grid-column:span 1!important;
-  min-height:38px!important;
+  width:100%!important;
+  min-height:40px!important;
+  padding:0 8px!important;
   font-size:10px!important;
  }
- #calendarPanel .calendar-create-button{
+ #calendarPanel #calendarAssigneeFilter{
+  grid-column:1/-1!important;
+  width:100%!important;
+  min-height:40px!important;
+ }
+ #calendarPanel #calendarAddTask,
+ #calendarPanel #calendarAddReminder{
   grid-column:span 1!important;
-  min-height:38px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:42px!important;
+  padding:8px 6px!important;
   font-size:10px!important;
  }
 }
-@media (max-width: 380px){
- #calendarPanel .calendar-create-button{font-size:9px!important;padding-inline:4px!important}
+@media (max-width:380px){
+ #calendarPanel .calendar-filterbar{gap:6px!important;padding:7px!important}
+ #calendarPanel #calendarAddTask,
+ #calendarPanel #calendarAddReminder{font-size:9px!important;padding-inline:4px!important}
  #calendarPanel .calendar-create-button .calendar-icon{width:13px!important;height:13px!important;flex-basis:13px!important}
 }
 </style>
