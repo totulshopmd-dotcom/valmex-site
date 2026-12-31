@@ -1910,7 +1910,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const midRow=document.createElement("section");midRow.className="mock-row mock-mid-row";
  clients.classList.add("mock-card","mock-clients-chart");midRow.append(clients);
  const categories=document.createElement("article");categories.className="mock-card mock-categories";categories.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▱</span><span><b>Categorii proiecte</b><small>Distribuția lucrărilor</small></span></div><div id="dashboardProjectCategories" class="mock-category-list"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(categories);
- const calendar=document.createElement("article");calendar.className="mock-card mock-calendar";calendar.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▦</span><span><b id="dashboardCalendarTitle">Calendar</b><small>Sarcini și termene programate</small></span><a href="sarcini.html?view=calendar&amp;full=1">Vezi calendarul</a></div><div id="dashboardCalendar" class="mock-calendar-grid"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(calendar);
+ const calendar=document.createElement("article");calendar.className="mock-card mock-calendar";calendar.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon">▦</span><span><b id="dashboardCalendarTitle">Calendar</b><small>Sarcini și termene programate</small></span><div class="mock-calendar-actions" role="group" aria-label="Navigare calendar"><button type="button" data-dashboard-cal-nav="prev" aria-label="Luna precedentă">‹</button><button type="button" data-dashboard-cal-nav="today">Azi</button><button type="button" data-dashboard-cal-nav="next" aria-label="Luna următoare">›</button><a href="sarcini.html?view=calendar&amp;full=1">Vezi calendarul</a></div></div><div id="dashboardCalendar" class="mock-calendar-grid"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(calendar);
  today.classList.add("mock-card","mock-tasks");midRow.append(today);
  root.append(midRow);
  const bottomRow=document.createElement("section");bottomRow.className="mock-row mock-bottom-row";
@@ -2009,19 +2009,97 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
    host.innerHTML=entries.map(([name,count])=>'<div class="mock-category"><span>'+name.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</span><i><b style="width:'+Math.round(count/max*100)+'%"></b></i><strong>'+Math.round(count/visible.length*100)+'%</strong></div>').join("");
   }catch(error){host.innerHTML='<div class="recent-empty">Categoriile nu pot fi încărcate.</div>';console.warn("Project categories load failed",error);}
  };
+ let dashboardCalendarMonth=new Date();
+ dashboardCalendarMonth.setDate(1);
+ let dashboardCalendarLoadToken=0;
+ const dashboardCalendarDateKey=date=>{
+  return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+ };
  const loadCalendar=async()=>{
   const host=document.getElementById("dashboardCalendar");if(!host)return;
-  const now=new Date(),year=now.getFullYear(),month=now.getMonth();
-  const title=document.getElementById("dashboardCalendarTitle");if(title)title.textContent=now.toLocaleDateString("ro-RO",{month:"long",year:"numeric"});
+  const requestToken=++dashboardCalendarLoadToken;
+  const year=dashboardCalendarMonth.getFullYear(),month=dashboardCalendarMonth.getMonth();
+  const monthDate=new Date(year,month,1);
+  const title=document.getElementById("dashboardCalendarTitle");
+  if(title)title.textContent=monthDate.toLocaleDateString("ro-RO",{month:"long",year:"numeric"});
+  host.innerHTML='<div class="recent-empty">Se încarcă...</div>';
   try{
    const start=new Date(year,month,1).toISOString(),end=new Date(year,month+1,1).toISOString();
-   const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,starts_at,due_at,status,archived_at").is("archived_at",null).or("and(starts_at.gte."+start+",starts_at.lt."+end+"),and(due_at.gte."+start+",due_at.lt."+end+")"));
-   const dayCounts=new Map(),addTaskDate=value=>{if(!value)return;const date=new Date(value);if(Number.isNaN(date.getTime())||date.getFullYear()!==year||date.getMonth()!==month)return;const day=date.getDate();dayCounts.set(day,(dayCounts.get(day)||0)+1);};tasks.forEach(x=>{addTaskDate(x.starts_at||(!x.due_at?null:x.due_at));if(x.starts_at&&x.due_at&&new Date(x.starts_at).toDateString()!==new Date(x.due_at).toDateString())addTaskDate(x.due_at);});
-   const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),todayNum=now.getDate();
+   const tasks=await dashboardFetchAll(()=>db.from("tasks").select("id,title,starts_at,due_at,status,archived_at").is("archived_at",null).or("and(starts_at.gte."+start+",starts_at.lt."+end+"),and(due_at.gte."+start+",due_at.lt."+end+")"));
+   if(requestToken!==dashboardCalendarLoadToken)return;
+   const dayItems=new Map();
+   const addTaskDate=(value,task,isDeadline)=>{
+    if(!value)return;
+    const date=new Date(value);
+    if(Number.isNaN(date.getTime())||date.getFullYear()!==year||date.getMonth()!==month)return;
+    const key=dashboardCalendarDateKey(date);
+    if(!dayItems.has(key))dayItems.set(key,[]);
+    const entries=dayItems.get(key);
+    if(!entries.some(item=>item.task.id===task.id&&item.isDeadline===isDeadline))entries.push({task,isDeadline});
+   };
+   tasks.forEach(task=>{
+    if(task.starts_at)addTaskDate(task.starts_at,task,false);
+    if(task.due_at){
+     const startsKey=task.starts_at?dashboardCalendarDateKey(new Date(task.starts_at)):"";
+     const dueKey=dashboardCalendarDateKey(new Date(task.due_at));
+     if(!task.starts_at||startsKey!==dueKey)addTaskDate(task.due_at,task,true);
+    }
+   });
+   const todayKey=dashboardCalendarDateKey(new Date());
+   const offset=(new Date(year,month,1).getDay()+6)%7;
+   const total=new Date(year,month+1,0).getDate();
    const names=["Lu","Ma","Mi","Jo","Vi","Sâ","Du"];
-   host.innerHTML=names.map(x=>'<b class="mock-cal-day">'+x+'</b>').join("")+Array.from({length:offset},()=>'<span></span>').join("")+Array.from({length:total},(_,i)=>{const d=i+1,count=dayCounts.get(d)||0;return '<a class="mock-cal-date '+(d===todayNum?'is-today':'')+(count?' has-task':'')+'" href="sarcini.html?date='+year+'-'+String(month+1).padStart(2,"0")+'-'+String(d).padStart(2,"0")+'" aria-label="'+d+' '+(title?.textContent||"")+', '+count+' sarcini">' +d+(count?'<span class="mock-cal-count">'+count+'</span>':'')+'</a>';}).join("");
-  }catch(error){host.innerHTML='<div class="recent-empty">Calendarul nu poate fi încărcat.</div>';console.warn("Dashboard calendar load failed",error);}
+   const dayHtml=Array.from({length:total},(_,i)=>{
+    const day=i+1,key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+    const items=dayItems.get(key)||[];
+    const dots=items.slice(0,3).map(item=>{
+     const status=String(item.task.status||"").toLocaleLowerCase("ro");
+     const closed=["finalizata","finalizată","anulata","anulată","finalizat","anulat","completed","done","cancelled","canceled"].includes(status);
+     const isOverdue=item.isDeadline&&key<todayKey&&!closed;
+     return '<i class="mock-cal-dot '+(closed?"is-done":isOverdue?"is-overdue":"is-scheduled")+'"></i>';
+    }).join("");
+    const label=day+" "+(title?.textContent||"")+", "+items.length+" sarcini";
+    return '<button type="button" class="mock-cal-date '+(key===todayKey?"is-today ":"")+(items.length?"has-task":"")+'" data-dashboard-calendar-date="'+key+'" aria-label="'+label+'" title="'+label+'">'+day+(items.length?'<span class="mock-cal-count">'+items.length+'</span>':"")+'<span class="mock-cal-dots" aria-hidden="true">'+dots+'</span></button>';
+   }).join("");
+   host.innerHTML=names.map(name=>'<b class="mock-cal-day">'+name+'</b>').join("")+
+    Array.from({length:offset},()=>'<span class="mock-cal-empty" aria-hidden="true"></span>').join("")+dayHtml;
+  }catch(error){
+   if(requestToken!==dashboardCalendarLoadToken)return;
+   host.innerHTML='<div class="recent-empty">Calendarul nu poate fi încărcat.</div>';
+   console.warn("Dashboard calendar load failed",error);
+  }
  };
+ const calendarCard=document.querySelector(".mock-calendar");
+ if(calendarCard&&!calendarCard.dataset.calendarControlsBound){
+  calendarCard.dataset.calendarControlsBound="true";
+  calendarCard.addEventListener("click",event=>{
+   const nav=event.target.closest("[data-dashboard-cal-nav]");
+   if(nav){
+    event.preventDefault();
+    const action=nav.dataset.dashboardCalNav;
+    if(action==="today"){
+     const now=new Date();dashboardCalendarMonth=new Date(now.getFullYear(),now.getMonth(),1);
+    }else{
+     const direction=action==="prev"?-1:1;
+     dashboardCalendarMonth=new Date(dashboardCalendarMonth.getFullYear(),dashboardCalendarMonth.getMonth()+direction,1);
+    }
+    loadCalendar();
+    return;
+   }
+   const day=event.target.closest("[data-dashboard-calendar-date]");
+   if(!day)return;
+   const key=day.dataset.dashboardCalendarDate;
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(key||""))return;
+   window.__valmexSelectedCalendarDate=key;
+   const [y,m,d]=key.split("-").map(Number);
+   const selected=new Date(y,m-1,d,12,0,0);
+   if(window.VMX_DASHBOARD_WIDGETS&&typeof window.VMX_DASHBOARD_WIDGETS.openCalendar==="function"){
+    window.VMX_DASHBOARD_WIDGETS.openCalendar(selected);
+   }else{
+    window.location.href="sarcini.html?view=calendar&full=1&date="+encodeURIComponent(key);
+   }
+  });
+ }
  window.vmxRefreshDashboardMockup=()=>{offerCount();loadRecentOffers();loadCategories();loadCalendar();};
  window.vmxRefreshDashboardMockup();
  if(typeof loadDashboardAnalytics==="function")loadDashboardAnalytics();
@@ -3638,5 +3716,102 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  };
 })();
 </script>
+
+<style id="dashboard-calendar-mobile-refinement-v1">
+/* Calendar compact, navigabil și ușor de citit pe telefon și tabletă. */
+#dashboard-full-mockup .mock-calendar>.mock-card-heading{
+ display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;
+}
+#dashboard-full-mockup .mock-calendar-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:4px!important;margin-left:auto!important;flex:0 0 auto!important;min-width:0!important;
+}
+#dashboard-full-mockup .mock-calendar-actions button{
+ display:inline-grid!important;place-items:center!important;width:28px!important;height:28px!important;
+ min-height:28px!important;padding:0!important;border:1px solid #e5e7eb!important;
+ border-radius:8px!important;background:#fff!important;color:#374151!important;
+ font-size:16px!important;font-weight:700!important;line-height:1!important;cursor:pointer!important;
+}
+#dashboard-full-mockup .mock-calendar-actions button[data-dashboard-cal-nav="today"]{
+ width:auto!important;min-width:30px!important;padding:0 7px!important;
+ font-size:10px!important;font-weight:750!important;
+}
+#dashboard-full-mockup .mock-calendar-actions button:focus-visible,
+#dashboard-full-mockup .mock-calendar-actions a:focus-visible,
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-date:focus-visible{
+ outline:2px solid #e30613!important;outline-offset:2px!important;
+}
+#dashboard-full-mockup .mock-calendar-actions a{
+ margin-left:4px!important;color:#b10b18!important;font-size:10px!important;
+ font-weight:750!important;text-decoration:none!important;white-space:nowrap!important;
+}
+#dashboard-full-mockup .mock-calendar-grid{
+ display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+ grid-template-rows:none!important;grid-auto-rows:minmax(35px,auto)!important;
+ align-content:start!important;align-items:center!important;justify-items:stretch!important;
+ gap:4px 3px!important;width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;flex:0 0 auto!important;
+}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-day{
+ display:grid!important;place-items:center!important;min-height:20px!important;
+ padding:3px 0!important;color:#6b7280!important;font-size:10px!important;
+ font-weight:750!important;line-height:1!important;
+}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-empty{
+ display:block!important;min-height:35px!important;
+}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-date{
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:3px!important;
+ width:100%!important;height:auto!important;min-height:35px!important;max-height:none!important;
+ padding:3px 0 4px!important;margin:0!important;border:0!important;border-radius:10px!important;
+ background:transparent!important;color:#26313e!important;font-size:11px!important;
+ font-weight:550!important;line-height:1!important;text-decoration:none!important;
+ cursor:pointer!important;overflow:visible!important;
+}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-date:hover{
+ background:#fff0f1!important;color:#b10b18!important;
+}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today{
+ width:35px!important;height:35px!important;min-height:35px!important;max-height:35px!important;
+ max-width:35px!important;justify-self:center!important;align-self:center!important;
+ border-radius:50%!important;background:#e30613!important;color:#fff!important;font-weight:850!important;
+}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-date:after{display:none!important;content:none!important}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-date .mock-cal-count{
+ position:absolute!important;right:-2px!important;top:-2px!important;z-index:2!important;
+ display:grid!important;place-items:center!important;min-width:14px!important;height:14px!important;
+ padding:0 3px!important;border-radius:99px!important;background:#303a49!important;
+ color:#fff!important;font-size:8px!important;font-weight:800!important;line-height:1!important;
+}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today .mock-cal-count{
+ background:#fff!important;color:#e30613!important;
+}
+#dashboard-full-mockup .mock-cal-dots{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:2px!important;min-height:4px!important;height:4px!important;
+}
+#dashboard-full-mockup .mock-cal-dot{
+ display:block!important;width:4px!important;height:4px!important;min-width:4px!important;
+ border-radius:50%!important;
+}
+#dashboard-full-mockup .mock-cal-dot.is-scheduled{background:#e30613!important}
+#dashboard-full-mockup .mock-cal-dot.is-overdue{background:#e69a20!important}
+#dashboard-full-mockup .mock-cal-dot.is-done{background:#169b68!important}
+#dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today .mock-cal-dot{background:#fff!important}
+@media(max-width:767px){
+ #dashboard-full-mockup .mock-calendar>.mock-card-heading{margin-bottom:10px!important}
+ #dashboard-full-mockup .mock-calendar-actions{gap:3px!important}
+ #dashboard-full-mockup .mock-calendar-actions button{width:29px!important;height:29px!important;min-height:29px!important}
+ #dashboard-full-mockup .mock-calendar-grid{grid-auto-rows:minmax(37px,auto)!important;gap:4px 2px!important}
+ #dashboard-full-mockup .mock-calendar-grid .mock-cal-date{min-height:37px!important}
+ #dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today{width:35px!important;height:35px!important;min-height:35px!important}
+}
+@media(max-width:390px){
+ #dashboard-full-mockup .mock-calendar-actions a{font-size:9px!important;margin-left:1px!important}
+ #dashboard-full-mockup .mock-calendar-actions button[data-dashboard-cal-nav="today"]{padding:0 5px!important}
+}
+</style>
+
 </body>
 </html>
