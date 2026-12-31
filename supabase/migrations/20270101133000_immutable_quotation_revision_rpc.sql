@@ -53,6 +53,10 @@ begin
     raise exception 'Poți crea o versiune nouă doar pentru ofertele proprii.' using errcode = '42501';
   end if;
 
+  if not v_old.is_current then
+    raise exception 'Doar versiunea actuală poate fi editată. Versiunile istorice sunt păstrate pentru consultare.';
+  end if;
+
   if v_old.status = 'refuzata' then
     raise exception 'O ofertă refuzată nu poate fi editată. Creează o ofertă nouă.';
   end if;
