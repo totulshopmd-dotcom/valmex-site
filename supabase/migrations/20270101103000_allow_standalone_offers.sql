@@ -303,17 +303,22 @@ begin
   if not found then raise exception 'Oferta nu a fost găsită sau este arhivată'; end if;
 
   if v_q.project_id is not null then
-    select * into v_p from public.projects where id = v_q.project_id;
-    if not found then raise exception 'Oferta indică un proiect care nu mai există'; end if;
+    -- A primary project may have been archived while the commercial offer
+    -- remained active. Reuse it only while it is still an active project.
+    select * into v_p
+    from public.projects
+    where id = v_q.project_id and deleted_at is null;
 
-    insert into public.quotation_projects(quotation_id,project_id,created_by)
-    values(v_q.id,v_p.id,v_uid)
-    on conflict (quotation_id,project_id) do nothing;
+    if found then
+      insert into public.quotation_projects(quotation_id,project_id,created_by)
+      values(v_q.id,v_p.id,v_uid)
+      on conflict (quotation_id,project_id) do nothing;
 
-    return jsonb_build_object(
-      'success',true,'already_linked',true,
-      'project_id',v_p.id,'project_code',v_p.project_code,'quotation_id',v_q.id
-    );
+      return jsonb_build_object(
+        'success',true,'already_linked',true,
+        'project_id',v_p.id,'project_code',v_p.project_code,'quotation_id',v_q.id
+      );
+    end if;
   end if;
 
   -- If an offer was linked through quotation_projects only, reuse the first
@@ -428,11 +433,11 @@ on storage.objects for insert to authenticated
 with check (
   bucket_id = 'valmex-clienti'
   and (public.current_user_role() = 'administrator' or public.has_crm_permission('quotes.pdf_client'))
-  and name ~ '^clients/[0-9a-fA-F-]{36}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf$'
+  and name ~ '^clients/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf$'
   and exists (
     select 1
     from public.quotations q
-    where q.client_id = split_part(name,'/',2)::uuid
+    where q.client_id::text = split_part(name,'/',2)
       and q.quotation_code = split_part(name,'/',4)
       and q.deleted_at is null
   )
@@ -444,11 +449,11 @@ on storage.objects for select to authenticated
 using (
   bucket_id = 'valmex-clienti'
   and (public.current_user_role() = 'administrator' or public.has_crm_permission('quotes.pdf_client'))
-  and name ~ '^clients/[0-9a-fA-F-]{36}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf$'
+  and name ~ '^clients/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf$'
   and exists (
     select 1
     from public.quotations q
-    where q.client_id = split_part(name,'/',2)::uuid
+    where q.client_id::text = split_part(name,'/',2)
       and q.quotation_code = split_part(name,'/',4)
       and q.deleted_at is null
   )
@@ -460,11 +465,11 @@ on storage.objects for update to authenticated
 using (
   bucket_id = 'valmex-clienti'
   and (public.current_user_role() = 'administrator' or public.has_crm_permission('quotes.pdf_client'))
-  and name ~ '^clients/[0-9a-fA-F-]{36}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf$'
+  and name ~ '^clients/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf$'
   and exists (
     select 1
     from public.quotations q
-    where q.client_id = split_part(name,'/',2)::uuid
+    where q.client_id::text = split_part(name,'/',2)
       and q.quotation_code = split_part(name,'/',4)
       and q.deleted_at is null
   )
@@ -472,11 +477,11 @@ using (
 with check (
   bucket_id = 'valmex-clienti'
   and (public.current_user_role() = 'administrator' or public.has_crm_permission('quotes.pdf_client'))
-  and name ~ '^clients/[0-9a-fA-F-]{36}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf$'
+  and name ~ '^clients/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf$'
   and exists (
     select 1
     from public.quotations q
-    where q.client_id = split_part(name,'/',2)::uuid
+    where q.client_id::text = split_part(name,'/',2)
       and q.quotation_code = split_part(name,'/',4)
       and q.deleted_at is null
   )
