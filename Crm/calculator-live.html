@@ -1513,7 +1513,7 @@ async function handleInternalArchiveAttach(){
  const params=new URLSearchParams(location.search),quotationId=params.get('attach_internal_quote');
  if(!quotationId)return;
  if(!crmAccess.internalCosts)throw new Error('Contul nu are permisiunea quotes.internal_costs.');
- const {data:quote,error:quoteError}=await crmDb.from('quotations').select('id,quotation_code,client_id,project_id,clients(first_name,last_name,phone)').eq('id',quotationId).maybeSingle();
+ const {data:quote,error:quoteError}=await crmDb.from('quotations').select('id,quotation_code,client_id,project_id,is_current,clients(first_name,last_name,phone)').eq('id',quotationId).eq('is_current',true).maybeSingle();
  if(quoteError||!quote)throw new Error('Oferta selectată nu a putut fi identificată.');
  const client=quote.clients||{},phone=normalizeInternalPhone(client.phone),name=normalizeInternalMatch([client.first_name,client.last_name].filter(Boolean).join(' '));
  const {data:archives,error:archiveError}=await crmDb.from('valmex_live_archives').select('id,record').order('id',{ascending:false});
