@@ -1141,7 +1141,7 @@ async function loadQuoteSummary(){
  let quotations,projects,clients,links;
  try{
   [quotations,projects,clients,links]=await Promise.all([
-   dashboardFetchAll(()=>db.from("quotations").select("id,status,client_id,project_id")),
+   dashboardFetchAll(()=>db.from("quotations").select("id,status,client_id,project_id,is_current").eq("is_current",true)),
    dashboardFetchAll(()=>db.from("projects").select("id,client_id").is("deleted_at",null)),
    dashboardFetchAll(()=>db.from("clients").select("id,first_name,last_name,client_code").is("deleted_at",null)),
    dashboardFetchAll(()=>db.from("quotation_projects").select("quotation_id,project_id"))
