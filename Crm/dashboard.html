@@ -4119,165 +4119,95 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  display:block!important;
 }
 </style>
-<style id="valmex-dashboard-container-layout-v3">
-/* Layout bazat pe lățimea reală a zonei de conținut, nu pe rezoluția declarată de tabletă. */
-.content.dashboard-full-mockup-active{
- container-type:inline-size!important;
- container-name:valmex-dashboard-main!important;
-}
+
+
+<style id="valmex-dashboard-balanced-cards-v4">
+/* Layout tabletă: carduri cu înălțime controlată și derulare verticală naturală. */
+.content.dashboard-full-mockup-active{container-type:inline-size!important;container-name:valmex-dashboard-main!important}
 @media (min-width:768px){
- .layout>.main{height:auto!important;min-height:100vh!important;max-height:none!important;display:block!important;overflow:visible!important}
- .layout>.main>.content.dashboard-full-mockup-active{
-  height:auto!important;min-height:0!important;max-height:none!important;
-  flex:none!important;overflow:visible!important;
- }
- #dashboard-full-mockup{
-  height:auto!important;min-height:0!important;max-height:none!important;
-  grid-template-rows:none!important;grid-auto-rows:auto!important;
-  align-content:start!important;overflow:visible!important;
- }
- #dashboard-full-mockup>.mock-mid-row,
- #dashboard-full-mockup>.mock-main-row,
- #dashboard-full-mockup>.mock-bottom-row{
-  height:auto!important;min-height:0!important;max-height:none!important;
-  overflow:visible!important;align-items:stretch!important;
- }
- #dashboard-full-mockup>.mock-mid-row>.mock-card{
-  height:auto!important;min-height:340px!important;max-height:none!important;
-  overflow:visible!important;padding:16px!important;align-self:stretch!important;
- }
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ .layout{height:auto!important;min-height:100vh!important;overflow:visible!important}
+ .layout>.main{display:block!important;height:auto!important;min-height:100vh!important;max-height:none!important;overflow:visible!important}
+ .layout>.main>.content.dashboard-full-mockup-active{display:block!important;flex:none!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:12px 14px 28px!important}
+ #dashboard-full-mockup{display:grid!important;width:100%!important;height:auto!important;max-width:none!important;min-width:0!important;min-height:0!important;max-height:none!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important;gap:12px!important;overflow:visible!important;margin:0!important}
+ #dashboard-full-mockup>.mock-kpis{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:auto!important;height:auto!important;min-height:64px!important;gap:9px!important}
+ #dashboard-full-mockup>.mock-kpis>.mock-kpi{height:76px!important;min-height:76px!important;max-height:none!important;padding:9px 11px!important;overflow:hidden!important}
 }
-/* În zona principală a acestei tablete există loc pentru două carduri, nu patru. */
 @container valmex-dashboard-main (max-width:1450px){
- #dashboard-full-mockup>.mock-mid-row{
-  display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;
-  grid-auto-rows:minmax(340px,auto)!important;
-  gap:14px!important;
-  height:auto!important;min-height:0!important;max-height:none!important;
-  overflow:visible!important;align-items:stretch!important;
- }
- #dashboard-full-mockup>.mock-mid-row>.mock-card{
-  grid-column:auto!important;grid-row:auto!important;
-  width:100%!important;min-width:0!important;min-height:340px!important;
-  max-height:none!important;height:auto!important;overflow:visible!important;
-  box-sizing:border-box!important;padding:16px!important;
- }
- /* Graficul este redimensionat la spațiul real al cardului. */
- #dashboard-full-mockup .mock-clients-chart{
-  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
- }
- #dashboard-full-mockup .mock-clients-chart>.vmx-clients-heading{
-  display:flex!important;flex:0 0 auto!important;align-items:center!important;
-  gap:10px!important;margin:0 0 12px!important;min-height:42px!important;
- }
+ #dashboard-full-mockup>.mock-main-row{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)!important;grid-template-rows:270px!important;grid-auto-rows:270px!important;grid-auto-flow:row!important;align-items:stretch!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;gap:12px!important;overflow:visible!important}
+ #dashboard-full-mockup>.mock-main-row>.mock-revenue-panel,#dashboard-full-mockup>.mock-main-row>.mock-pipeline{display:flex!important;flex-direction:column!important;grid-column:auto!important;grid-row:1!important;width:100%!important;height:270px!important;min-height:270px!important;max-height:none!important;min-width:0!important;margin:0!important;padding:14px!important;overflow:hidden!important;box-sizing:border-box!important}
+ #dashboard-full-mockup .mock-revenue-panel>.mock-card-heading,#dashboard-full-mockup .mock-pipeline>.section-head{display:flex!important;flex:0 0 36px!important;min-height:36px!important;max-height:36px!important;align-items:center!important;gap:9px!important;margin:0 0 8px!important;padding:0!important}
+ #dashboard-full-mockup .mock-revenue-panel>.mock-card-heading b,#dashboard-full-mockup .mock-pipeline>.section-head h2{font-size:13px!important;line-height:1.25!important}
+ #dashboard-full-mockup .mock-revenue-panel>.mock-card-heading small,#dashboard-full-mockup .mock-pipeline>.section-head p{display:block!important;font-size:10px!important;line-height:1.25!important}
+ #dashboard-full-mockup .mock-revenue-panel #revenueChart{display:flex!important;flex:1 1 auto!important;align-self:stretch!important;width:100%!important;height:210px!important;min-width:0!important;min-height:190px!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+ #dashboard-full-mockup .mock-revenue-panel #revenueChart .vmx-chart-svg{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ #dashboard-full-mockup .mock-pipeline .pipeline-panel{display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:center!important;width:100%!important;height:auto!important;min-width:0!important;min-height:200px!important;max-height:none!important;margin:0!important;padding:0 5px!important;overflow:visible!important}
+ #dashboard-full-mockup .mock-pipeline #projectPipeline{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:190px!important;max-height:none!important;overflow:visible!important}
+ #dashboard-full-mockup .mock-pipeline .vmx-project-donut{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:190px!important;gap:12px!important}
+ #dashboard-full-mockup .mock-pipeline .vmx-donut-wrap{width:clamp(105px,11vw,145px)!important;height:clamp(105px,11vw,145px)!important;max-width:42%!important;flex:0 0 auto!important}
+ #dashboard-full-mockup .mock-pipeline .vmx-donut-legend{flex:1 1 0!important;min-width:0!important;max-width:300px!important;gap:7px!important}
+ #dashboard-full-mockup .mock-pipeline .vmx-donut-legend li{font-size:10px!important;line-height:1.25!important;gap:6px!important}
+ #dashboard-full-mockup>.mock-mid-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,330px)!important;grid-auto-rows:330px!important;grid-auto-flow:row!important;align-items:stretch!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;gap:12px!important;overflow:visible!important}
+ #dashboard-full-mockup>.mock-mid-row>.mock-card{display:flex!important;flex-direction:column!important;grid-column:auto!important;grid-row:auto!important;width:100%!important;height:330px!important;min-height:330px!important;max-height:none!important;min-width:0!important;margin:0!important;padding:15px!important;overflow:hidden!important;box-sizing:border-box!important}
+ #dashboard-full-mockup .mock-clients-chart>.vmx-clients-heading{display:flex!important;flex:0 0 42px!important;min-height:42px!important;max-height:42px!important;align-items:center!important;gap:10px!important;margin:0 0 8px!important;padding:0!important}
  #dashboard-full-mockup .mock-clients-chart>.analytics-head{display:none!important}
- #dashboard-full-mockup .mock-clients-chart #clientsChart{
-  display:flex!important;flex:1 1 auto!important;align-self:stretch!important;
-  width:100%!important;height:240px!important;min-height:220px!important;
-  max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;
- }
- #dashboard-full-mockup .mock-clients-chart #clientsChart .vmx-chart-svg{
-  display:block!important;width:100%!important;height:100%!important;
-  min-height:220px!important;max-height:none!important;overflow:visible!important;
- }
- /* Calendar: luna pe primul rând, navigarea pe al doilea, zilele sub ele. */
- #dashboard-full-mockup .mock-calendar{
-  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
- }
- #dashboard-full-mockup .mock-calendar>.mock-card-heading{
-  display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;
-  grid-template-rows:auto auto!important;align-items:center!important;
-  gap:10px 11px!important;margin:0 0 14px!important;min-height:0!important;
-  max-height:none!important;flex:0 0 auto!important;overflow:visible!important;
- }
- #dashboard-full-mockup .mock-calendar>.mock-card-heading>.mock-heading-icon{
-  grid-column:1!important;grid-row:1!important;
- }
- #dashboard-full-mockup .mock-calendar>.mock-card-heading>span:nth-child(2){
-  grid-column:2!important;grid-row:1!important;min-width:0!important;
- }
- #dashboard-full-mockup .mock-calendar-actions{
-  grid-column:1/-1!important;grid-row:2!important;
-  display:flex!important;flex:0 0 auto!important;flex-wrap:wrap!important;
-  align-items:center!important;justify-content:flex-start!important;
-  gap:8px!important;width:100%!important;min-width:0!important;
-  margin:0!important;overflow:visible!important;
- }
- #dashboard-full-mockup .mock-calendar-actions button{
-  flex:0 0 34px!important;width:34px!important;min-width:34px!important;
-  height:34px!important;min-height:34px!important;
- }
- #dashboard-full-mockup .mock-calendar-actions button[data-dashboard-cal-nav="today"]{
-  flex:0 0 auto!important;width:auto!important;min-width:42px!important;padding:0 9px!important;
- }
- #dashboard-full-mockup .mock-calendar-actions a{
-  flex:0 0 auto!important;margin:0 0 0 auto!important;
-  white-space:normal!important;line-height:1.3!important;font-size:11px!important;
- }
- #dashboard-full-mockup .mock-calendar-grid{
-  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
-  grid-auto-rows:minmax(28px,auto)!important;gap:8px 5px!important;
-  width:100%!important;height:auto!important;min-height:210px!important;
-  max-height:none!important;align-content:start!important;overflow:visible!important;
- }
- #dashboard-full-mockup .mock-calendar-grid .mock-cal-day{
-  display:grid!important;place-items:center!important;font-size:11px!important;
-  line-height:1.2!important;padding:4px 0!important;
- }
- #dashboard-full-mockup .mock-calendar-grid .mock-cal-date{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;height:auto!important;min-height:28px!important;
-  font-size:12px!important;line-height:1.2!important;
- }
- #dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today{
-  width:34px!important;height:34px!important;min-height:34px!important;max-width:34px!important;
-  justify-self:center!important;align-self:center!important;
- }
- /* Sarcinile nu trebuie să aibă două titluri și nici să fie tăiate în partea de jos. */
- #dashboard-full-mockup .mock-tasks{
-  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
- }
+ #dashboard-full-mockup .mock-clients-chart #clientsChart{display:flex!important;flex:1 1 auto!important;align-self:stretch!important;width:100%!important;height:245px!important;min-height:220px!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+ #dashboard-full-mockup .mock-clients-chart #clientsChart .vmx-chart-svg{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ #dashboard-full-mockup .mock-categories>.mock-card-heading{display:flex!important;flex:0 0 42px!important;min-height:42px!important;max-height:42px!important;align-items:center!important;gap:10px!important;margin:0 0 15px!important;padding:0!important}
+ #dashboard-full-mockup .mock-categories>.mock-card-heading b,#dashboard-full-mockup .mock-calendar>.mock-card-heading b{font-size:13px!important;line-height:1.25!important}
+ #dashboard-full-mockup .mock-categories>.mock-card-heading small,#dashboard-full-mockup .mock-calendar>.mock-card-heading small{display:block!important;font-size:10px!important;line-height:1.25!important}
+ #dashboard-full-mockup .mock-category-list{display:grid!important;flex:0 0 auto!important;align-content:start!important;grid-auto-rows:auto!important;gap:22px!important;min-height:0!important;height:auto!important;overflow:visible!important}
+ #dashboard-full-mockup .mock-category{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(110px,1.2fr) 42px!important;align-items:center!important;gap:12px!important;font-size:11px!important;line-height:1.25!important}
+ #dashboard-full-mockup .mock-category>span{white-space:normal!important;overflow-wrap:anywhere!important}
+ #dashboard-full-mockup .mock-category>i{height:9px!important}
+ #dashboard-full-mockup .mock-calendar>.mock-card-heading{display:grid!important;flex:0 0 auto!important;grid-template-columns:38px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:center!important;gap:9px 10px!important;min-height:0!important;max-height:none!important;margin:0 0 12px!important;padding:0!important}
+ #dashboard-full-mockup .mock-calendar>.mock-card-heading>.mock-heading-icon{grid-column:1!important;grid-row:1!important}
+ #dashboard-full-mockup .mock-calendar>.mock-card-heading>span:nth-child(2){grid-column:2!important;grid-row:1!important;min-width:0!important}
+ #dashboard-full-mockup .mock-calendar-actions{grid-column:1/-1!important;grid-row:2!important;display:flex!important;flex:0 0 auto!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0!important}
+ #dashboard-full-mockup .mock-calendar-actions button{flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}
+ #dashboard-full-mockup .mock-calendar-actions button[data-dashboard-cal-nav="today"]{flex:0 0 auto!important;width:auto!important;min-width:44px!important;padding:0 10px!important}
+ #dashboard-full-mockup .mock-calendar-actions a{flex:0 0 auto!important;margin:0 0 0 auto!important;white-space:nowrap!important;font-size:11px!important;line-height:1.3!important}
+ #dashboard-full-mockup .mock-calendar-grid{display:grid!important;flex:0 0 auto!important;align-self:stretch!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:repeat(7,29px)!important;grid-auto-rows:29px!important;align-content:start!important;align-items:stretch!important;justify-items:stretch!important;gap:3px 4px!important;overflow:visible!important}
+ #dashboard-full-mockup .mock-calendar-grid .mock-cal-day,#dashboard-full-mockup .mock-calendar-grid .mock-cal-date{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:0!important;font-size:11px!important;line-height:1.1!important}
+ #dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today{width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important;justify-self:center!important;align-self:center!important}
+ #dashboard-full-mockup .mock-tasks{display:flex!important;flex-direction:column!important;min-height:0!important}
  #dashboard-full-mockup .mock-tasks>.section-head{display:none!important}
- #dashboard-full-mockup .mock-tasks>.mock-card-heading{
-  display:flex!important;flex:0 0 auto!important;align-items:center!important;
-  flex-wrap:wrap!important;gap:10px!important;margin:0 0 12px!important;
- }
- #dashboard-full-mockup .mock-tasks #todayItems{
-  height:auto!important;min-height:0!important;max-height:none!important;
-  overflow:visible!important;
- }
- #dashboard-full-mockup .mock-tasks .urgent-task-tabs{
-  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:7px!important;margin:0 0 10px!important;
- }
- #dashboard-full-mockup .mock-tasks .urgent-task-tabs button{
-  min-width:0!important;padding:8px 6px!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  gap:5px!important;white-space:normal!important;font-size:10px!important;
- }
- #dashboard-full-mockup .mock-tasks .urgent-task-row{
-  display:grid!important;grid-template-columns:32px minmax(0,1fr) auto!important;
-  align-items:center!important;gap:9px!important;padding:10px 4px!important;
-  min-width:0!important;
- }
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading{display:flex!important;flex:0 0 auto!important;align-items:center!important;flex-wrap:wrap!important;gap:9px!important;margin:0 0 10px!important;padding:0!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading>span:nth-child(2){flex:1 1 140px!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading b{font-size:13px!important;line-height:1.25!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading small{font-size:10px!important;line-height:1.25!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading>a{margin-left:auto!important;white-space:nowrap!important;font-size:10px!important}
+ #dashboard-full-mockup .mock-tasks #todayItems{display:block!important;flex:1 1 auto!important;width:100%!important;min-height:0!important;max-height:245px!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin:0 0 9px!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-tabs button{min-width:0!important;padding:7px 6px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;white-space:normal!important;font-size:10px!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-row{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;padding:9px 3px!important;min-width:0!important}
  #dashboard-full-mockup .mock-tasks .urgent-task-copy{min-width:0!important}
- #dashboard-full-mockup .mock-tasks .urgent-task-copy b,
- #dashboard-full-mockup .mock-tasks .urgent-task-copy small,
- #dashboard-full-mockup .mock-tasks .urgent-task-copy em{
-  display:block!important;white-space:normal!important;
-  overflow-wrap:anywhere!important;line-height:1.35!important;
- }
- #dashboard-full-mockup .mock-tasks .urgent-task-status{
-  white-space:normal!important;text-align:right!important;max-width:85px!important;
- }
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy b,#dashboard-full-mockup .mock-tasks .urgent-task-copy small,#dashboard-full-mockup .mock-tasks .urgent-task-copy em{display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.3!important;font-size:10px!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-status{white-space:normal!important;text-align:right!important;max-width:80px!important;font-size:9px!important}
+ #dashboard-full-mockup>.mock-bottom-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;gap:0!important;overflow:visible!important}
+ #dashboard-full-mockup>.mock-bottom-row>.mock-offers{display:flex!important;flex-direction:column!important;grid-column:1!important;grid-row:auto!important;width:100%!important;height:auto!important;min-height:250px!important;max-height:none!important;margin:0!important;padding:14px!important;overflow:visible!important}
+ #dashboard-full-mockup .mock-offers .mock-table-wrap{display:block!important;width:100%!important;max-height:320px!important;overflow:auto!important}
+ #dashboard-full-mockup .mock-offers .mock-table{width:100%!important;min-width:600px!important}
+ #dashboard-full-mockup .mock-activity[hidden],#dashboard-full-mockup .mock-shortcuts[hidden],#dashboard-full-mockup .mock-hidden-store{display:none!important}
 }
 @container valmex-dashboard-main (max-width:800px){
- #dashboard-full-mockup>.mock-mid-row{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important}
- #dashboard-full-mockup>.mock-mid-row>.mock-card{min-height:300px!important}
- #dashboard-full-mockup .mock-clients-chart #clientsChart{height:220px!important;min-height:200px!important}
+ #dashboard-full-mockup>.mock-main-row{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:270px 270px!important}
+ #dashboard-full-mockup>.mock-main-row>.mock-revenue-panel,#dashboard-full-mockup>.mock-main-row>.mock-pipeline{grid-row:auto!important}
+ #dashboard-full-mockup>.mock-mid-row{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(4,330px)!important}
+ #dashboard-full-mockup>.mock-bottom-row>.mock-offers{min-height:250px!important}
+}
+@media(max-width:767px){
+ .layout>.main{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}
+ .layout>.main>.content.dashboard-full-mockup-active{height:auto!important;overflow:visible!important;padding:12px!important}
+ #dashboard-full-mockup{height:auto!important;overflow:visible!important}
+ #dashboard-full-mockup>.mock-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard-full-mockup>.mock-main-row{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:270px 270px!important}
+ #dashboard-full-mockup>.mock-mid-row{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(4,330px)!important}
+ #dashboard-full-mockup>.mock-main-row,#dashboard-full-mockup>.mock-mid-row,#dashboard-full-mockup>.mock-bottom-row{height:auto!important;overflow:visible!important}
+ #dashboard-full-mockup>.mock-calendar .mock-calendar-actions{flex-wrap:wrap!important}
+ #dashboard-full-mockup>.mock-calendar .mock-calendar-actions a{margin-left:0!important}
 }
 </style>
+
 </body>
 </html>
