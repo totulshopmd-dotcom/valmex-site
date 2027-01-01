@@ -1360,7 +1360,7 @@ function renderProjectPipelineStatusList(){
   const clientName=client?((client.first_name||"")+" "+(client.last_name||"")).trim():"Client indisponibil";
   const statusLabel=vmxPipelineStage(project.status)?.name||(project.status?"Status: "+project.status:"Status necompletat");
   const statusColor=vmxPipelineStage(project.status)?.color||"#d97706";
-  const work=project.work_type||"Lucrare nespecificată";
+  const work=({acoperisuri:"Acoperișuri",fatade_decorative:"Fațade decorative",fatade_amk:"Fațade AMK",pavaje:"Pavaje",garduri_porti:"Garduri și porți",renovari:"Renovări",altele:"Alte lucrări"})[project.work_type]||project.work_type||"Lucrare nespecificată";
   return '<article class="vmx-project-status-record">'+
    '<div class="vmx-project-status-main">'+
     '<span class="vmx-project-status-code">'+vmxPipelineEscape(project.project_code||"Fără cod")+'</span>'+
