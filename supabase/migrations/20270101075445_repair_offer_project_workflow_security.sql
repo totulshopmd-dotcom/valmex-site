@@ -10,7 +10,8 @@ drop policy if exists quotation_projects_insert_current_offer on public.quotatio
 create policy quotation_projects_read_crm
 on public.quotation_projects for select to authenticated
 using (
-  public.has_crm_permission('quotes.create')
+  public.has_crm_permission('quotes.view')
+  or public.has_crm_permission('quotes.create')
   or public.has_crm_permission('projects.view')
 );
 create policy quotation_projects_insert_current_offer
