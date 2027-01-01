@@ -2324,6 +2324,13 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
 
 
 <style id="valmex-dashboard-clients-single-icon-v2">#dashboard-full-mockup .mock-clients-chart::before,#dashboard-full-mockup .mock-clients-chart::after{content:none!important;display:none!important}#dashboard-full-mockup .mock-clients-chart>.vmx-clients-heading{position:relative!important;z-index:1!important}</style>
+<style id="valmex-dashboard-clients-icon-strict-v3">
+/* Cardul Clienți noi: păstrează numai pictograma din antet și SVG-ul graficului. */
+#dashboard-full-mockup .mock-clients-chart> :not(.vmx-clients-heading):not(#clientsChart){display:none!important}
+#dashboard-full-mockup .mock-clients-chart svg:not(.vmx-chart-svg):not(.vmx-clients-heading .mock-heading-icon svg){display:none!important}
+#dashboard-full-mockup .mock-clients-chart::before,#dashboard-full-mockup .mock-clients-chart::after{content:none!important;display:none!important}
+#dashboard-full-mockup .mock-clients-chart>.vmx-clients-heading{display:flex!important}
+</style>
 </body></html>
 
 
