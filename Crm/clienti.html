@@ -636,7 +636,7 @@ async function confirmClientDeletion(client, fullName) {
   const checks=[
     db.from("documents").select("id",{count:"exact",head:true}).eq("client_id",client.id),
     db.from("documents").select("id",{count:"exact",head:true}).in("project_id",projectIds.length?projectIds:["00000000-0000-0000-0000-000000000000"]),
-    db.from("quotations").select("id",{count:"exact",head:true}).eq("client_id",client.id),
+    db.from("quotations").select("id",{count:"exact",head:true}).eq("client_id",client.id).eq("is_current",true),
     db.from("measurements").select("id",{count:"exact",head:true}).eq("client_id",client.id),
     db.from("contracts").select("id",{count:"exact",head:true}).eq("client_id",client.id),
     db.from("warranties").select("id",{count:"exact",head:true}).eq("client_id",client.id),
