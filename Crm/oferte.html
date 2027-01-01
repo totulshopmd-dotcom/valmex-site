@@ -423,6 +423,7 @@ const missingOfferPdfIds=new Set();
 const offerPdfDocumentsByQuote=new Map();
 const internalDocsByProject=new Map();
 const internalArchiveMatchIds=new Set(),internalArchiveAmbiguousIds=new Set();
+const internalIncomeByQuote=new Map();
 const unreadOfferIds=new Set();
 const statuses=[...new Set(records.map(x=>x.status).filter(Boolean))];
 document.getElementById('status').innerHTML='<option value="">Toate stările</option>'+statuses.map(s=>'<option value="'+esc(s)+'">'+esc(offerStatusLabel(s))+'</option>').join('');
@@ -575,7 +576,11 @@ async function hydrateOfferExtras(){
    records.forEach(q=>{
     const phone=normalizePhone(q.client?.phone),name=normalizeName([q.client?.first_name,q.client?.last_name].filter(Boolean).join(' '));
     const matches=(archiveRows||[]).filter(a=>{const state=a.record?.state||{};return phone&&name&&normalizePhone(state.clientPhone)===phone&&normalizeName(state.clientName)===name});
-    if(matches.length===1)internalArchiveMatchIds.add(q.id);else if(matches.length>1)internalArchiveAmbiguousIds.add(q.id);
+    if(matches.length===1){
+     internalArchiveMatchIds.add(q.id);
+     const internalValue=Number(matches[0].record?.calc?.remaining);
+     if(Number.isFinite(internalValue))internalIncomeByQuote.set(q.id,internalValue);
+    }else if(matches.length>1)internalArchiveAmbiguousIds.add(q.id);
    });
   }),
   safe('notificări necitite',loadUnreadOfferIds)
@@ -950,6 +955,7 @@ function render(){
   metric('Oferte în pregătire',draftOffers.length,money(draftOffers.reduce((sum,q)=>sum+Number(q.total||0),0))+' valoare în pregătire'),
   metric('Oferte transmise',sentOffers.length,money(sentOffers.reduce((sum,q)=>sum+Number(q.total||0),0))+' valoare transmisă'),
   metric('Oferte acceptate',acceptedOffers.length,money(acceptedOffers.reduce((sum,q)=>sum+Number(q.total||0),0))+' valoare acceptată'),
+  ...(canInternalCosts?[metric('Venit intern estimat',money(acceptedOffers.reduce((sum,q)=>sum+(internalIncomeByQuote.get(q.id)||0),0)), 'Beneficiu estimat din calculele interne asociate')]:[]),
   metric('Oferte refuzate',refusedOffers.length,money(refusedOffers.reduce((sum,q)=>sum+Number(q.total||0),0))+' valoare refuzată'),
   metric('Rata de conversie',conversionRate===null?'—':conversionRate+'%',decidedOffers.length+' decizii înregistrate'),
   metric('Reamintiri depășite',overdueFollowUps,'Acțiuni de urmărire care necesită atenție')
