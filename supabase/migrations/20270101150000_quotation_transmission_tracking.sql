@@ -86,7 +86,8 @@ begin
   end if;
 
   v_role := public.current_user_role();
-  if v_role not in ('administrator','vanzari') or not public.has_crm_permission('quotes.create') then
+  if v_role not in ('administrator','vanzari','masuratori','montaj','responsabil_santier','employee')
+     or not public.has_crm_permission('quotes.create') then
     raise exception 'Nu ai permisiunea de a confirma expedierea ofertelor.' using errcode = '42501';
   end if;
 
