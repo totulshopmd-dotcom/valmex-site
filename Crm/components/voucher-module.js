@@ -40,7 +40,7 @@
   const eligible=[...projectWarrantyMap.values()];
   const projectIdsEligible=eligible.map(x=>x.project_id);
   const [vr,tr]=await Promise.all([
-   projectIdsEligible.length?db.from('valmex_vouchers').select('id,project_id,warranty_id,voucher_code,original_client_id,recipient_first_name,recipient_last_name,recipient_phone,assigned_at,updated_at').in('project_id',projectIdsEligible):Promise.resolve({data:[],error:null}),
+   projectIdsEligible.length?db.from('valmex_vouchers').select('id,project_id,warranty_id,voucher_code,original_client_id,recipient_first_name,recipient_last_name,recipient_phone,value_eur,value_source,redeemed_at,redemption_reference,assigned_at,updated_at').in('project_id',projectIdsEligible):Promise.resolve({data:[],error:null}),
    db.from('valmex_voucher_transfers').select('id,voucher_id,change_type,created_at').order('created_at',{ascending:false}).limit(2000)
   ]);
   if(vr.error)throw vr.error;if(tr.error)throw tr.error;
@@ -68,11 +68,11 @@
   $('vxRows').innerHTML=rows.map(x=>{
    const v=x.voucher,c=x.client,p=x.project;
    const beneficiary=v?esc(v.recipient_first_name+' '+v.recipient_last_name)+'<small>'+esc(v.recipient_phone)+'</small>':'<span style="color:#98a1ad">Neatribuit</span>';
-   const status=v?'<span class="vx-status assigned">Atribuit</span>':'<span class="vx-status">Neatribuit</span>';
+   const status=v?(v.redeemed_at?'<span class="vx-status used">Utilizat</span>':'<span class="vx-status assigned">Atribuit</span>'):'<span class="vx-status">Neatribuit</span>';
    const actions=v
-    ?'<button class="vx-btn" data-action="edit" data-id="'+esc(v.id)+'">Editează</button> <button class="vx-btn" data-action="transfer" data-id="'+esc(v.id)+'">Transferă</button> <button class="vx-btn" data-action="history" data-id="'+esc(v.id)+'">Istoric</button>'
+    ?'<button class="vx-btn" data-action="edit" data-id="'+esc(v.id)+'">Editează</button> <button class="vx-btn" data-action="transfer" data-id="'+esc(v.id)+'">Transferă</button> '+(v.redeemed_at?'':'<button class="vx-btn primary" data-action="redeem" data-id="'+esc(v.id)+'">Marchează utilizat</button> ')+'<button class="vx-btn" data-action="history" data-id="'+esc(v.id)+'">Istoric</button>'
     :'<button class="vx-btn primary" data-action="assign" data-id="'+esc(x.warranty.id)+'">Atribuie voucher</button>';
-   return '<tr><td><strong>'+esc(fullName(c)||'Client')+'</strong><small>'+esc(c.client_code||'')+' · '+esc(x.warranty.warranty_code)+'</small></td><td><strong>'+esc(p.title||'Proiect')+'</strong><small>'+esc(p.project_code||'')+' · Certificat emis</small></td><td>'+beneficiary+(v?'<small>Cod: '+esc(v.voucher_code)+'</small>':'')+'</td><td>'+status+'<small>Certificat emis: '+date(x.warranty.issued_at)+'</small></td><td>'+actions+'</td></tr>';
+   return '<tr><td><strong>'+esc(fullName(c)||'Client')+'</strong><small>'+esc(c.client_code||'')+' · '+esc(x.warranty.warranty_code)+'</small></td><td><strong>'+esc(p.title||'Proiect')+'</strong><small>'+esc(p.project_code||'')+' · Certificat emis</small></td><td>'+beneficiary+(v?'<small>Cod: '+esc(v.voucher_code)+'</small>':'')+'</td><td>'+status+(v?'<small>Valoare: '+esc(Number(v.value_eur).toLocaleString(\'ro-RO\'))+' EUR</small>':'')+'<small>Certificat emis: '+date(x.warranty.issued_at)+'</small></td><td>'+actions+'</td></tr>';
   }).join('');
  }
  function openEditor(mode,rowOrVoucher){
@@ -86,6 +86,9 @@
   $('vxFirstName').value=voucher?voucher.recipient_first_name:row.client.first_name||'';
   $('vxLastName').value=voucher?voucher.recipient_last_name:row.client.last_name||'';
   $('vxPhone').value=voucher?voucher.recipient_phone:row.client.phone||'';
+  $('vxValueWrap').style.display=mode==='assign'?'block':'none';
+  $('vxValue').value=voucher?String(voucher.value_eur||100):'100';
+  $('vxValueCustom').value='';
   $('vxSaveEdit').textContent=mode==='transfer'?'Confirmă transferul':mode==='edit'?'Salvează modificările':'Atribuie voucher';
   modal('vxEditModal',true);
   $('vxFirstName').focus();
@@ -93,7 +96,9 @@
  async function save(e){
   e.preventDefault();if(state.busy||!state.editing)return;
   const first=clean($('vxFirstName').value),last=clean($('vxLastName').value),phone=clean($('vxPhone').value);
+  const value=Number($('vxValueCustom').value||$('vxValue').value);
   if(!first||!last||!phone){feedback('Completează prenumele, numele și telefonul beneficiarului.');return;}
+  if(state.editing.mode==='assign'&&(!Number.isFinite(value)||value<100||value>800)){feedback('Valoarea voucherului trebuie să fie între 100 și 800 EUR.');return;}
   setBusy(true);feedback('');
   try{
    const {mode,row,voucher}=state.editing;
@@ -121,6 +126,13 @@
   const rows=data||[];
   $('vxHistoryRows').innerHTML=rows.length?rows.map(x=>'<article class="vx-history-item"><strong>'+esc(x.change_type==='edit'?'Modificare date beneficiar':'Transfer beneficiar')+'</strong><br><strong>'+esc(x.previous_first_name+' '+x.previous_last_name)+'</strong> ('+esc(x.previous_phone)+')<br>↓<br><strong>'+esc(x.new_first_name+' '+x.new_last_name)+'</strong> ('+esc(x.new_phone)+')<small> · '+date(x.created_at)+'</small></article>').join(''):'<div class="vx-empty">Nu au fost efectuate transferuri pentru acest voucher.</div>';
  }
+ async function redeemVoucher(id){
+  const v=state.vouchers.find(x=>x.id===id);if(!v||v.redeemed_at)return;
+  const reference=clean(window.prompt('Introdu referința ofertei sau contractului pentru care se utilizează voucherul:'));
+  if(!reference)return;
+  if(!window.confirm('Confirmi utilizarea integrală a voucherului '+v.voucher_code+' în valoare de '+v.value_eur+' EUR? Această operațiune nu poate fi anulată.'))return;
+  try{const {error}=await w.VALMEX_DB.rpc('valmex_redeem_voucher',{p_voucher_id:id,p_reference:reference});if(error)throw error;await load();feedback('Voucherul a fost marcat ca utilizat.');}catch(e){feedback(e?.message||'Voucherul nu a putut fi marcat ca utilizat.');}
+ }
  function bind(){
   $('vxRefresh').addEventListener('click',()=>load().catch(e=>feedback(e.message||'Eroare la încărcare.')));
   $('vxSearch').addEventListener('input',render);$('vxFilter').addEventListener('change',render);
@@ -131,6 +143,7 @@
    if(action==='transfer'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('transfer',v);}
    if(action==='edit'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('edit',v);}
    if(action==='history')showHistory(id);
+   if(action==='redeem')redeemVoucher(id);
   });
   $('vxEditForm').addEventListener('submit',save);
   $('vxCancelEdit').addEventListener('click',()=>modal('vxEditModal',false));
