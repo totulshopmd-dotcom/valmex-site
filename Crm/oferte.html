@@ -1221,7 +1221,7 @@ function recalculateOfferModal(q){
    if(inheritedProjectIds.length){const {error:linkError}=await db.from('quotation_projects').upsert(inheritedProjectIds.map(project_id=>({quotation_id:newQuote.id,project_id,created_by:user.id})),{onConflict:'quotation_id,project_id',ignoreDuplicates:true});if(linkError)throw linkError;}
    const itemPayload=lines.map((x,i)=>({quotation_id:newQuote.id,name:x.name,description:x.sign==='-'?'Excludere / ajustare negativă':'Ajustare pozitivă',quantity:x.quantity,unit:x.unit,unit_price:x.unit_price,discount_percent:0,direction:x.sign==='-'?-1:1,position:i+1}));
    const {error:itemError}=await db.from('quotation_items').insert(itemPayload);
-   if(itemError){await db.from('quotations').delete().eq('id',newQuote.id);throw itemError;}
+   if(itemError)throw itemError;
    const html='<div style="box-sizing:border-box;font-family:Arial,sans-serif;color:#20242a;background:#fff;width:794px;max-width:794px;margin:0 auto;padding:38px 38px 30px;overflow:visible;font-family:Arial,Helvetica,sans-serif">'+
     '<div style="margin-left:0;width:100%">'+window.VALMEX_PDF_BRAND_HEADER()+'</div>'+
     '<div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:2mm;padding-bottom:3mm;border-bottom:2px solid #e30613;font-size:11px;line-height:1.55;text-align:right">OFERTĂ RECALCULATĂ · <strong>'+offerEscape(q.quotation_code)+' · v'+nextVersion+'</strong> · '+new Date().toLocaleDateString('ro-MD')+'</div><h2 style="font-size:20px;line-height:1.3;margin:22px 0 12px">'+offerEscape(q.title||'Ofertă VALMEX')+'</h2><div style="font-size:12px;line-height:1.65;margin-bottom:20px;padding:12px 14px;background:#f7f8fa;border-radius:5px"><strong>Beneficiar:</strong> '+offerEscape([q.client?.first_name,q.client?.last_name].filter(Boolean).join(' ')||'—')+'<br><strong>Telefon:</strong> '+offerEscape(q.client?.phone||'—')+'<br><strong>Proiect:</strong> '+offerEscape(q.project?.project_code||'Va fi creat după acceptarea ofertei')+'</div><table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;line-height:1.4"><colgroup><col style="width:38%"><col style="width:17%"><col style="width:21%"><col style="width:24%"></colgroup><thead><tr><th style="text-align:left;border-bottom:2px solid #aeb4bc;padding:10px 6px">Poziție</th><th style="text-align:right;border-bottom:2px solid #aeb4bc;padding:10px 5px">Cantitate</th><th style="text-align:right;border-bottom:2px solid #aeb4bc;padding:10px 5px">Preț unitar</th><th style="text-align:right;border-bottom:2px solid #aeb4bc;padding:10px 6px">Valoare</th></tr></thead><tbody>'+lines.map(x=>'<tr><td style="vertical-align:top;padding:10px 6px;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere">'+(x.sign==='-'?'− ':'＋ ')+offerEscape(x.name)+'</td><td style="text-align:right;vertical-align:top;padding:10px 5px;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere">'+x.quantity+' '+offerEscape(x.unit)+'</td><td style="text-align:right;vertical-align:top;padding:10px 5px;border-bottom:1px solid #e5e7eb;white-space:nowrap">'+money(x.unit_price)+'</td><td style="text-align:right;vertical-align:top;padding:10px 6px;border-bottom:1px solid #e5e7eb;white-space:nowrap">'+(x.sign==='-'?'− ':'')+money(x.quantity*x.unit_price)+'</td></tr>').join('')+'</tbody></table>'+(clientNote?'<div style="margin-top:20px;padding:14px 16px;border-left:4px solid #e30613;background:#f5f6f7"><strong style="font-size:12px">Notiță pentru client</strong><p style="margin:7px 0 0;white-space:pre-wrap;font-size:11px;line-height:1.5">'+offerEscape(clientNote)+'</p></div>':'')+'<div style="display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:22px;padding:14px 8px;border-top:2px solid #20242a;border-bottom:2px solid #20242a"><span style="font-size:16px;font-weight:700;white-space:nowrap">TOTAL</span><strong style="font-size:21px;white-space:nowrap">'+money(total)+'</strong></div><p style="font-size:9px;line-height:1.5;color:#667085;margin-top:18px">Această versiune înlocuiește oferta anterioară pentru calculul valorii actuale. Oferta anterioară rămâne păstrată în istoricul CRM. Dimensiunile și măsurătorile tehnice sunt păstrate în fișa proiectului asociat, dacă acesta există.</p></div>';
@@ -1236,9 +1236,23 @@ function recalculateOfferModal(q){
    close();location.reload();
   }catch(err){
    if(uploadedPdfPath){const {error:cleanupError}=await db.storage.from('valmex-clienti').remove([uploadedPdfPath]);if(cleanupError)console.warn('Nu s-a putut curăța PDF-ul incomplet:',cleanupError);}
-   if(createdQuoteId){const {error:itemCleanupError}=await db.from('quotation_items').delete().eq('quotation_id',createdQuoteId);if(itemCleanupError)console.warn('Nu s-au putut curăța pozițiile versiunii incomplete:',itemCleanupError);const {error:quoteCleanupError}=await db.from('quotations').delete().eq('id',createdQuoteId);if(quoteCleanupError)console.warn('Nu s-a putut șterge versiunea incompletă:',quoteCleanupError);}
-   if(previousArchived){const {error:restoreError}=await db.from('quotations').update({is_current:true,updated_at:new Date().toISOString()}).eq('id',currentQuote.id);if(restoreError)console.error('Nu s-a putut restabili versiunea anterioară ca actuală:',restoreError);}
-   alert('Recalcularea nu a fost finalizată: '+(err.message||err)+'. Am încercat să păstrez versiunea anterioară ca ofertă actuală.');btn.disabled=false;btn.textContent='Salvează versiunea și PDF-ul';
+   let recoveryMessage='';
+   if(previousArchived&&currentQuote){
+    try{
+     const {data,error}=await db.rpc('valmex_rollback_incomplete_quotation_revision',{
+      p_new_quotation_id:createdQuoteId,
+      p_previous_quotation_id:currentQuote.id
+     });
+     if(error)throw error;
+     const result=Array.isArray(data)?data[0]:data;
+     if(!result?.success)throw new Error('CRM nu a confirmat recuperarea versiunii anterioare.');
+     recoveryMessage=' Versiunea anterioară a fost restabilită ca actuală.';
+    }catch(recoveryError){
+     console.error('Rollback-ul recalculării nu a putut fi finalizat:',recoveryError);
+     recoveryMessage=' Recuperarea automată nu a reușit; versiunea anterioară trebuie verificată în registru: '+(recoveryError.message||recoveryError);
+    }
+   }
+   alert('Recalcularea nu a fost finalizată: '+(err.message||err)+'.'+recoveryMessage);btn.disabled=false;btn.textContent='Salvează versiunea și PDF-ul';
   }
  };
 }
