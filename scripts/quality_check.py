@@ -169,12 +169,13 @@ if REGISTRY.is_file():
     if not module_pages:
         fail("CRM module registry has no page destinations")
     for page_name in module_pages:
-        page = CRM_ROOT / page_name
+        page_path = urlsplit(page_name).path
+        page = CRM_ROOT / page_path
         if not page.is_file():
             fail(f"CRM navigation destination missing: Crm/{page_name}")
             continue
         page_text = page.read_text(encoding="utf-8")
-        if page_name == "dashboard.html":
+        if page_path == "dashboard.html":
             if "sidebar-theme.css" not in page_text:
                 fail("Dashboard must use the shared CRM sidebar stylesheet")
         elif '<meta name="crm-shell" content="standalone">' in page_text:
