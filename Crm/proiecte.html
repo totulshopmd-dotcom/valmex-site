@@ -340,7 +340,7 @@ function renderProjectBoard(rows,canEdit){
    const id=e.dataTransfer.getData("text/plain")||draggedId,next=lane.dataset.dropStatus,p=projects.find(x=>x.id===id);
    if(!p||!next||p.status===next)return;
    const {error}=await db.from("projects").update({status:next}).eq("id",id);
-   if(error){feedback("Statusul nu a putut fi modificat: "+error.message);return;}
+   if(error){feedback("Statusul nu a putut fi modificat: "+error.message);renderProjects();return;}
    p.status=next;
    feedback("Proiectul "+(p.project_code||"")+" a fost mutat în etapa „"+(statusNames[next]||next)+"”.");
    renderProjects();
