@@ -1908,7 +1908,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  chat.remove();
  root.append(mainRow);
  const midRow=document.createElement("section");midRow.className="mock-row mock-mid-row";
- clients.classList.add("mock-card","mock-clients-chart");clients.prepend(Object.assign(document.createElement("div"),{className:"mock-card-heading vmx-clients-heading",innerHTML:'<span class="mock-heading-icon" data-dashboard-icon="clients"></span><span><b>Clienți noi</b><small>Înregistrări lunare · 6 luni</small></span>'}));midRow.append(clients);
+ clients.querySelector(".analytics-head")?.remove();clients.classList.add("mock-card","mock-clients-chart");clients.prepend(Object.assign(document.createElement("div"),{className:"mock-card-heading vmx-clients-heading",innerHTML:'<span class="mock-heading-icon" data-dashboard-icon="clients"></span><span><b>Clienți noi</b><small>Înregistrări lunare · ultimele 6 luni</small></span>'}));midRow.append(clients);
  const categories=document.createElement("article");categories.className="mock-card mock-categories";categories.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon" data-dashboard-icon="categories"></span><span><b>Categorii proiecte</b><small>Distribuția lucrărilor</small></span></div><div id="dashboardProjectCategories" class="mock-category-list"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(categories);
  const calendar=document.createElement("article");calendar.className="mock-card mock-calendar";calendar.innerHTML='<div class="mock-card-heading"><span class="mock-heading-icon" data-dashboard-icon="calendar"></span><span><b id="dashboardCalendarTitle">Calendar</b><small>Sarcini și termene programate</small></span><div class="mock-calendar-actions" role="group" aria-label="Navigare calendar"><button type="button" data-dashboard-cal-nav="prev" aria-label="Luna precedentă">‹</button><button type="button" data-dashboard-cal-nav="today">Azi</button><button type="button" data-dashboard-cal-nav="next" aria-label="Luna următoare">›</button><a href="sarcini.html?view=calendar&amp;full=1">Vezi calendarul</a></div></div><div id="dashboardCalendar" class="mock-calendar-grid"><div class="recent-empty">Se încarcă...</div></div>';midRow.append(calendar);
  today.classList.add("mock-card","mock-tasks");today.prepend(Object.assign(document.createElement("div"),{className:"mock-card-heading",innerHTML:'<span class="mock-heading-icon" data-dashboard-icon="tasks"></span><span><b>Sarcini urgente</b><small>Termene și activități care necesită atenție</small></span><a href="sarcini.html">Vezi toate sarcinile →</a>'}));midRow.append(today);
@@ -2003,10 +2003,11 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
    const rows=await dashboardFetchAll(()=>db.from("projects").select("id,work_type,client_id").is("deleted_at",null));
    const clientsRows=await dashboardFetchAll(()=>db.from("clients").select("id").is("deleted_at",null));
    const active=new Set(clientsRows.map(x=>x.id)),visible=rows.filter(x=>active.has(x.client_id));
-   const counts=new Map();visible.forEach(x=>{const key=String(x.work_type||"Altele").trim()||"Altele";counts.set(key,(counts.get(key)||0)+1);});
-   const entries=[...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6),max=Math.max(1,...entries.map(x=>x[1]));
+   const counts=new Map();visible.forEach(x=>{const raw=String(x.work_type||"Altele").trim()||"Altele";const key=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("ro-RO").replace(/\s+/g," ");const current=counts.get(key)||{count:0,label:raw};current.count++;if(current.label===key&&raw!==key)current.label=raw;counts.set(key,current);});
+   const entries=[...counts.values()].sort((a,b)=>b.count-a.count).slice(0,6),max=Math.max(1,...entries.map(x=>x.count));
    if(!entries.length){host.innerHTML='<div class="recent-empty">Nu există categorii de proiecte.</div>';return;}
-   host.innerHTML=entries.map(([name,count])=>'<div class="mock-category"><span>'+name.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</span><i><b style="width:'+Math.round(count/max*100)+'%"></b></i><strong>'+Math.round(count/visible.length*100)+'%</strong></div>').join("");
+   const escapeCategory=name=>String(name).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+   host.innerHTML=entries.map(({label,count})=>{const normalized=label.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("ro-RO");const display=normalized==="acoperis"?"Acoperiș":normalized==="acoperis la cheie"?"Acoperiș la cheie":label;const percent=Math.round(count/visible.length*100);return '<div class="mock-category"><span>'+escapeCategory(display)+'</span><strong>'+percent+'%</strong><i role="progressbar" aria-label="'+escapeCategory(display)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><b style="width:'+Math.round(count/max*100)+'%"></b></i></div>';}).join("");
   }catch(error){host.innerHTML='<div class="recent-empty">Categoriile nu pot fi încărcate.</div>';console.warn("Project categories load failed",error);}
  };
  let dashboardCalendarMonth=new Date();
@@ -4206,6 +4207,99 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  #dashboard-full-mockup>.mock-main-row,#dashboard-full-mockup>.mock-mid-row,#dashboard-full-mockup>.mock-bottom-row{height:auto!important;overflow:visible!important}
  #dashboard-full-mockup>.mock-calendar .mock-calendar-actions{flex-wrap:wrap!important}
  #dashboard-full-mockup>.mock-calendar .mock-calendar-actions a{margin-left:0!important}
+}
+</style>
+
+
+<style id="valmex-dashboard-widget-alignment-v5">
+/* Finisare vizuală: carduri secundare aliniate la stânga, conținutul folosește întreaga lățime. */
+@container valmex-dashboard-main (max-width:1450px){
+ #dashboard-full-mockup .mock-clients-chart,
+ #dashboard-full-mockup .mock-categories{
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  text-align:left!important;
+ }
+ #dashboard-full-mockup .mock-clients-chart>.vmx-clients-heading,
+ #dashboard-full-mockup .mock-categories>.mock-card-heading{
+  align-self:stretch!important;
+  width:100%!important;
+  justify-content:flex-start!important;
+  text-align:left!important;
+ }
+ #dashboard-full-mockup .mock-clients-chart>.vmx-clients-heading>span:nth-child(2),
+ #dashboard-full-mockup .mock-categories>.mock-card-heading>span:nth-child(2){
+  align-items:flex-start!important;
+  text-align:left!important;
+ }
+ #dashboard-full-mockup .mock-categories .mock-category-list{
+  display:grid!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-content:start!important;
+  justify-items:stretch!important;
+  gap:18px!important;
+ }
+ #dashboard-full-mockup .mock-categories .mock-category{
+  display:grid!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  grid-template-columns:minmax(0,1fr) 46px!important;
+  grid-template-rows:auto 8px!important;
+  column-gap:12px!important;
+  row-gap:7px!important;
+  align-items:center!important;
+  text-align:left!important;
+  font-size:11px!important;
+ }
+ #dashboard-full-mockup .mock-categories .mock-category>span{
+  grid-column:1!important;
+  grid-row:1!important;
+  min-width:0!important;
+  font-size:11px!important;
+  font-weight:650!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+ }
+ #dashboard-full-mockup .mock-categories .mock-category>strong{
+  grid-column:2!important;
+  grid-row:1!important;
+  width:100%!important;
+  text-align:right!important;
+  font-size:11px!important;
+  font-weight:800!important;
+ }
+ #dashboard-full-mockup .mock-categories .mock-category>i{
+  grid-column:1/-1!important;
+  grid-row:2!important;
+  display:block!important;
+  width:100%!important;
+  height:8px!important;
+  margin:0!important;
+  border-radius:99px!important;
+  background:#edf0f3!important;
+  overflow:hidden!important;
+ }
+ #dashboard-full-mockup .mock-categories .mock-category>i>b{
+  display:block!important;
+  height:100%!important;
+  border-radius:99px!important;
+ }
+ #dashboard-full-mockup>.mock-bottom-row>.mock-offers{
+  min-height:210px!important;
+ }
+ #dashboard-full-mockup .mock-offers .mock-table-wrap{
+  max-height:250px!important;
+ }
 }
 </style>
 
