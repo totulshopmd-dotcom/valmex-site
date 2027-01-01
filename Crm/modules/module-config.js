@@ -1,97 +1,74 @@
 (function(w){
  const configs={
   'oferte':{id:'quotations',title:'Oferte',group:'COMERCIAL',description:'Administrarea ofertelor comerciale și a versiunilor acestora.',sections:[{title:'Registru oferte',description:'Listă unică de oferte asociate clienților și proiectelor.'},{title:'Versiuni și revizii',description:'Păstrarea istoricului și compararea modificărilor.'},{title:'Aprobare ofertă',description:'Flux de verificare și aprobare înainte de transmitere.'}]},
-  'voucher':{id:'voucher',title:'Voucher',group:'COMERCIAL',description:'Gestionarea voucherelor VALMEX și a beneficiarilor recomandați.',contentHtml:`
+  'voucher':{id:'voucher',title:'Voucher',group:'COMERCIAL',description:'Registrul beneficiarilor și transferurilor voucherelor VALMEX.',contentHtml:`
 <style id="vmx-voucher-style">
 #vmxVoucher{--vx-red:#e30613;--vx-ink:#172231;--vx-muted:#758195;--vx-line:#e6eaf0;color:var(--vx-ink)}
 #vmxVoucher *{box-sizing:border-box}
-#vmxVoucher .vx-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;margin-bottom:17px;padding:25px 27px;border-radius:17px;background:linear-gradient(112deg,#172333 0%,#26394f 68%,#354458 100%);color:#fff;box-shadow:0 14px 30px rgba(20,32,49,.13)}
-#vmxVoucher .vx-hero:after{content:"V";position:absolute;right:35px;top:-47px;color:#ffffff0a;font-size:205px;font-weight:950;line-height:1;pointer-events:none}
-#vmxVoucher .vx-kicker{margin-bottom:8px;color:#ff7b83;font-size:9px;font-weight:900;letter-spacing:1.8px}
-#vmxVoucher .vx-hero h2{position:relative;z-index:1;margin:0;font-size:27px;letter-spacing:-.7px}
-#vmxVoucher .vx-hero p{position:relative;z-index:1;max-width:610px;margin:8px 0 0;color:#d0d8e2;font-size:12px;line-height:1.6}
-#vmxVoucher .vx-state{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;flex:none;padding:9px 12px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff10;color:#fff;font-size:10px;font-weight:800;letter-spacing:.4px}
-#vmxVoucher .vx-state i{width:7px;height:7px;border-radius:50%;background:#f4b84c;box-shadow:0 0 0 4px #f4b84c22}
-#vmxVoucher .vx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:17px}
-#vmxVoucher .vx-stat{min-width:0;padding:15px 16px;border:1px solid var(--vx-line);border-radius:13px;background:#fff;box-shadow:0 3px 11px #18283c07}
+#vmxVoucher .vx-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px;padding:23px 25px;border-radius:16px;background:linear-gradient(112deg,#172333,#354458);color:#fff}
+#vmxVoucher .vx-kicker{margin-bottom:8px;color:#ff858b;font-size:9px;font-weight:900;letter-spacing:1.7px}
+#vmxVoucher .vx-hero h2{margin:0;font-size:25px;letter-spacing:-.6px}
+#vmxVoucher .vx-hero p{max-width:620px;margin:7px 0 0;color:#d0d8e2;font-size:11px;line-height:1.6}
+#vmxVoucher .vx-state{flex:none;padding:8px 11px;border:1px solid #ffffff35;border-radius:8px;background:#ffffff12;font-size:9px;font-weight:800}
+#vmxVoucher .vx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+#vmxVoucher .vx-stat{padding:14px 15px;border:1px solid var(--vx-line);border-radius:12px;background:#fff}
 #vmxVoucher .vx-stat small{display:block;color:var(--vx-muted);font-size:10px;font-weight:700}
-#vmxVoucher .vx-stat strong{display:block;margin:8px 0 4px;color:#1b2737;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
-#vmxVoucher .vx-stat span{color:#9aa3af;font-size:9px;line-height:1.4}
-#vmxVoucher .vx-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(245px,.75fr);gap:13px;align-items:start}
-#vmxVoucher .vx-panel{min-width:0;border:1px solid var(--vx-line);border-radius:14px;background:#fff;box-shadow:0 4px 14px #18283c06}
-#vmxVoucher .vx-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 18px 14px;border-bottom:1px solid #edf0f4}
-#vmxVoucher .vx-panel-head h3{margin:0 0 5px;font-size:14px}
-#vmxVoucher .vx-panel-head p{margin:0;color:var(--vx-muted);font-size:10px;line-height:1.5}
-#vmxVoucher .vx-label{display:inline-flex;align-items:center;padding:6px 8px;border-radius:7px;background:#fff4e3;color:#96620c;font-size:9px;font-weight:850;white-space:nowrap}
-#vmxVoucher .vx-table-wrap{overflow-x:auto}
-#vmxVoucher .vx-table{width:100%;min-width:620px;border-collapse:collapse}
-#vmxVoucher .vx-table th{padding:12px 13px;background:#f8f9fb;color:#768193;text-align:left;font-size:9px;letter-spacing:.55px}
-#vmxVoucher .vx-table td{padding:15px 13px;border-top:1px solid #edf0f4;color:#667386;font-size:11px}
-#vmxVoucher .vx-empty{padding:33px 20px 35px;text-align:center}
-#vmxVoucher .vx-empty-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;border:1px solid #f0d0d3;border-radius:14px;background:#fff5f5;color:var(--vx-red);font-size:22px}
-#vmxVoucher .vx-empty h4{margin:0 0 7px;font-size:13px}
-#vmxVoucher .vx-empty p{max-width:390px;margin:0 auto;color:var(--vx-muted);font-size:11px;line-height:1.65}
-#vmxVoucher .vx-side{display:grid;gap:11px}
-#vmxVoucher .vx-info{padding:15px 16px;border:1px solid var(--vx-line);border-radius:13px;background:#fff;box-shadow:0 3px 11px #18283c05}
-#vmxVoucher .vx-info-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-#vmxVoucher .vx-info-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:#fff1f2;color:var(--vx-red);font-size:16px}
-#vmxVoucher .vx-info h4{margin:0;font-size:11px}
-#vmxVoucher .vx-info p{margin:0;color:var(--vx-muted);font-size:10px;line-height:1.6}
-#vmxVoucher .vx-note{margin-top:13px;padding:12px 14px;border:1px solid #e6eaf0;border-radius:11px;background:#f8fafc;color:#748093;font-size:10px;line-height:1.6}
-#vmxVoucher .vx-note b{color:#344054}
-@media(max-width:850px){#vmxVoucher .vx-body{grid-template-columns:1fr}#vmxVoucher .vx-side{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){#vmxVoucher .vx-hero{align-items:flex-start;flex-direction:column;padding:20px 18px}#vmxVoucher .vx-hero h2{font-size:23px}#vmxVoucher .vx-hero:after{right:9px;top:-20px;font-size:145px}#vmxVoucher .vx-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#vmxVoucher .vx-stat{padding:13px}#vmxVoucher .vx-stat strong{font-size:23px}#vmxVoucher .vx-side{grid-template-columns:1fr}#vmxVoucher .vx-panel-head{padding:14px}}
+#vmxVoucher .vx-stat strong{display:block;margin:8px 0 4px;font-size:25px;line-height:1;font-variant-numeric:tabular-nums}
+#vmxVoucher .vx-stat span{color:#98a1ad;font-size:9px}
+#vmxVoucher .vx-panel{border:1px solid var(--vx-line);border-radius:13px;background:#fff;overflow:hidden}
+#vmxVoucher .vx-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid #edf0f4}
+#vmxVoucher .vx-panel-head h3{margin:0 0 4px;font-size:14px}
+#vmxVoucher .vx-panel-head p{margin:0;color:var(--vx-muted);font-size:10px}
+#vmxVoucher .vx-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #edf0f4;background:#fafbfc}
+#vmxVoucher .vx-tools input,#vmxVoucher .vx-tools select{min-height:36px;padding:0 10px;border:1px solid #dfe4eb;border-radius:8px;background:#fff;color:#263244;font:inherit;font-size:11px}
+#vmxVoucher .vx-tools input{flex:1;min-width:180px}
+#vmxVoucher .vx-tools select{min-width:130px}
+#vmxVoucher .vx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:33px;padding:0 10px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#344054;font-size:10px;font-weight:800;cursor:pointer}
+#vmxVoucher .vx-btn.primary{border-color:var(--vx-red);background:var(--vx-red);color:#fff}
+#vmxVoucher .vx-btn:disabled{opacity:.5;cursor:wait}
+#vmxVoucher .vx-table-wrap{overflow:auto}
+#vmxVoucher table{width:100%;min-width:760px;border-collapse:collapse}
+#vmxVoucher th{padding:11px 12px;background:#f8f9fb;color:#768193;text-align:left;font-size:9px;letter-spacing:.5px}
+#vmxVoucher td{padding:13px 12px;border-top:1px solid #edf0f4;color:#5e6b7d;font-size:10px;vertical-align:middle}
+#vmxVoucher td strong{display:block;color:#202b3b;font-size:11px}
+#vmxVoucher td small{display:block;margin-top:3px;color:#8b95a3;font-size:9px}
+#vmxVoucher .vx-status{display:inline-flex;padding:5px 7px;border-radius:6px;background:#fff4e3;color:#96620c;font-size:9px;font-weight:800}
+#vmxVoucher .vx-status.assigned{background:#eaf7ef;color:#247548}
+#vmxVoucher .vx-empty{padding:32px 18px;text-align:center;color:#7b8797;font-size:11px;line-height:1.6}
+#vmxVoucher .vx-empty strong{display:block;margin-bottom:5px;color:#273346;font-size:13px}
+#vmxVoucher .vx-note{margin-top:12px;padding:11px 13px;border:1px solid #e6eaf0;border-radius:10px;background:#f8fafc;color:#748093;font-size:10px;line-height:1.6}
+#vmxVoucher .vx-modal{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:18px;background:#11182780}
+#vmxVoucher .vx-modal.open{display:flex}
+#vmxVoucher .vx-dialog{width:min(460px,100%);max-height:90vh;overflow:auto;padding:20px;border-radius:15px;background:#fff;box-shadow:0 20px 70px #10182840}
+#vmxVoucher .vx-dialog h3{margin:0 0 5px;font-size:17px}
+#vmxVoucher .vx-dialog>p{margin:0 0 16px;color:#788394;font-size:10px;line-height:1.5}
+#vmxVoucher .vx-field{display:grid;gap:5px;margin:11px 0}
+#vmxVoucher .vx-field label{color:#566273;font-size:10px;font-weight:800}
+#vmxVoucher .vx-field input{width:100%;min-height:39px;padding:0 11px;border:1px solid #dce2e9;border-radius:8px;font:inherit;font-size:12px}
+#vmxVoucher .vx-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#vmxVoucher .vx-history{display:grid;gap:9px}
+#vmxVoucher .vx-history-item{padding:11px;border:1px solid #e8edf2;border-radius:9px;background:#fafbfc;font-size:10px;line-height:1.6}
+#vmxVoucher .vx-history-item strong{color:#273346}
+#vmxVoucher .vx-feedback{display:none;margin:10px 14px;padding:9px 11px;border-radius:8px;background:#fff3f3;color:#a61b26;font-size:10px}
+@media(max-width:700px){#vmxVoucher .vx-hero{align-items:flex-start;flex-direction:column;padding:19px}#vmxVoucher .vx-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#vmxVoucher .vx-panel-head{align-items:flex-start;flex-direction:column}#vmxVoucher .vx-tools input{min-width:100%}}
 </style>
 <section id="vmxVoucher" aria-label="Administrare vouchere VALMEX">
-  <div class="vx-hero">
-    <div>
-      <div class="vx-kicker">VALMEX · PROGRAM DE RECOMANDARE</div>
-      <h2>Voucher</h2>
-      <p>Registrul voucherelor asociate proiectelor VALMEX. Aici vom gestiona atribuirea, transferul către un alt beneficiar și urmărirea utilizării.</p>
-    </div>
-    <div class="vx-state"><i></i> STRUCTURĂ ÎN PREGĂTIRE</div>
-  </div>
-  <div class="vx-stats" aria-label="Indicatori voucher">
-    <article class="vx-stat"><small>Clienți înregistrați</small><strong>—</strong><span>Se afișează după conectarea registrului</span></article>
-    <article class="vx-stat"><small>Vouchere atribuite</small><strong>—</strong><span>Se afișează după stabilirea regulilor</span></article>
-    <article class="vx-stat"><small>Transferuri efectuate</small><strong>—</strong><span>Istoric de transferuri</span></article>
-    <article class="vx-stat"><small>Vouchere utilizate</small><strong>—</strong><span>Utilizare confirmată în CRM</span></article>
-  </div>
-  <div class="vx-body">
-    <section class="vx-panel" aria-labelledby="vxRegisterTitle">
-      <div class="vx-panel-head">
-        <div><h3 id="vxRegisterTitle">Registru vouchere</h3><p>Clienți și proiecte eligibile, beneficiarul actual și starea voucherului.</p></div>
-        <span class="vx-label">Conectare date · Etapa următoare</span>
-      </div>
-      <div class="vx-table-wrap">
-        <table class="vx-table">
-          <thead><tr><th>CLIENT / COD</th><th>PROIECT ASOCIAT</th><th>BENEFICIAR ACTUAL</th><th>STATUS</th><th>ACTUALIZAT</th></tr></thead>
-          <tbody><tr><td colspan="5">
-            <div class="vx-empty">
-              <div class="vx-empty-icon" aria-hidden="true">◇</div>
-              <h4>Registrul nu este conectat încă la proiectele CRM</h4>
-              <p>Nu sunt afișate date simulate. În etapa următoare vom prelua proiectele finalizate și clienții existenți, apoi vom construi operațiunile de atribuire și transfer.</p>
-            </div>
-          </td></tr></tbody>
-        </table>
-      </div>
-    </section>
-    <aside class="vx-side" aria-label="Principii de funcționare">
-      <article class="vx-info">
-        <div class="vx-info-top"><span class="vx-info-icon" aria-hidden="true">⌂</span><h4>Legătură cu proiectul</h4></div>
-        <p>Voucherul pornește de la clientul unui proiect finalizat. Certificatul de garanție rămâne legat de proiectul inițial.</p>
-      </article>
-      <article class="vx-info">
-        <div class="vx-info-top"><span class="vx-info-icon" aria-hidden="true">⇄</span><h4>Beneficiar transferabil</h4></div>
-        <p>Beneficiarul voucherului poate fi schimbat. Numele, prenumele și telefonul se actualizează fără regenerarea certificatului de garanție.</p>
-      </article>
-      <article class="vx-info">
-        <div class="vx-info-top"><span class="vx-info-icon" aria-hidden="true">▣</span><h4>QR-ul existent</h4></div>
-        <p>Pagina QR va prezenta garanția, fotografiile proiectului și datele beneficiarului actual al voucherului.</p>
-      </article>
-    </aside>
-  </div>
-  <div class="vx-note"><b>Etapa curentă:</b> pagina și poziția modulului în CRM sunt pregătite. Valorile voucherului, eligibilitatea, valabilitatea și condițiile de utilizare vor fi stabilite înainte de conectarea la baza de date.</div>
+ <div class="vx-hero"><div><div class="vx-kicker">VALMEX · PROGRAM DE RECOMANDARE</div><h2>Registrul Voucher</h2><p>Clienții apar automat după emiterea certificatului de garanție pentru un proiect finalizat. Atribuirea voucherului și transferul beneficiarului se fac manual.</p></div><div class="vx-state" id="vxConnectionState">SE CONECTEAZĂ</div></div>
+ <div class="vx-stats">
+  <article class="vx-stat"><small>Certificate eligibile</small><strong id="vxEligibleCount">—</strong><span>Proiect finalizat · certificat emis</span></article>
+  <article class="vx-stat"><small>Vouchere atribuite</small><strong id="vxAssignedCount">—</strong><span>Înregistrări active</span></article>
+  <article class="vx-stat"><small>Neatribuite</small><strong id="vxPendingCount">—</strong><span>Așteaptă atribuirea manuală</span></article>
+  <article class="vx-stat"><small>Transferuri efectuate</small><strong id="vxTransferCount">—</strong><span>Istoric păstrat în CRM</span></article>
+ </div>
+ <section class="vx-panel">
+  <div class="vx-panel-head"><div><h3>Clienți eligibili și vouchere</h3><p>Registrul este legat de certificatele și proiectele existente.</p></div><button class="vx-btn" id="vxRefresh" type="button">↻ Reîmprospătează</button></div>
+  <div class="vx-tools"><input id="vxSearch" type="search" placeholder="Caută client, telefon, proiect sau cod certificat"><select id="vxFilter"><option value="all">Toate înregistrările</option><option value="pending">Neatribuite</option><option value="assigned">Atribuite</option></select></div>
+  <div class="vx-feedback" id="vxFeedback" role="status"></div>
+  <div class="vx-table-wrap"><table><thead><tr><th>CLIENT / CERTIFICAT</th><th>PROIECT</th><th>BENEFICIAR VOUCHER</th><th>STARE</th><th>ACȚIUNI</th></tr></thead><tbody id="vxRows"><tr><td colspan="5"><div class="vx-empty">Se încarcă registrul…</div></td></tr></tbody></table></div>
+ </section>
+ <div class="vx-note"><b>Notă:</b> valoarea, condițiile de utilizare, valabilitatea și evidența răscumpărării nu sunt încă definite. Aceste reguli nu sunt simulate și nu afectează certificatul de garanție.</div>
+ <div class="vx-modal" id="vxEditModal" role="dialog" aria-modal="true" aria-labelledby="vxEditTitle"><form class="vx-dialog" id="vxEditForm"><h3 id="vxEditTitle">Atribuire voucher</h3><p id="vxEditContext"></p><div class="vx-field"><label for="vxFirstName">Prenume beneficiar</label><input id="vxFirstName" maxlength="100" required autocomplete="given-name"></div><div class="vx-field"><label for="vxLastName">Nume beneficiar</label><input id="vxLastName" maxlength="100" required autocomplete="family-name"></div><div class="vx-field"><label for="vxPhone">Telefon beneficiar</label><input id="vxPhone" maxlength="40" required type="tel" autocomplete="tel"></div><div class="vx-dialog-actions"><button class="vx-btn" type="button" id="vxCancelEdit">Anulează</button><button class="vx-btn primary" type="submit" id="vxSaveEdit">Salvează</button></div></form></div>
+ <div class="vx-modal" id="vxHistoryModal" role="dialog" aria-modal="true" aria-labelledby="vxHistoryTitle"><div class="vx-dialog"><h3 id="vxHistoryTitle">Istoric transferuri</h3><p id="vxHistoryContext"></p><div class="vx-history" id="vxHistoryRows"></div><div class="vx-dialog-actions"><button class="vx-btn" type="button" id="vxCloseHistory">Închide</button></div></div></div>
 </section>
 `},
   'sarcini':{id:'tasks',title:'Sarcini',group:'OPERAȚIUNI',description:'Planificarea lucrărilor și urmărirea responsabilităților.',sections:[{title:'Sarcinile mele',description:'Activități atribuite utilizatorului autentificat.'},{title:'Toate sarcinile',description:'Vizualizare în funcție de permisiunile contului.'},{title:'Termene și priorități',description:'Scadențe, stări și notificări de întârziere.'}]},
