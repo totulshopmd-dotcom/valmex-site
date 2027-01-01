@@ -30,7 +30,7 @@ create index if not exists quotation_transmissions_quote_created_idx
 create index if not exists quotation_transmissions_created_by_idx
   on public.quotation_transmissions(created_by);
 
-do $
+do $quotation_transmission_publication$
 begin
   if exists(select 1 from pg_publication where pubname='supabase_realtime')
      and not exists(
@@ -41,7 +41,7 @@ begin
      ) then
     alter publication supabase_realtime add table public.quotation_transmissions;
   end if;
-end $;
+end $quotation_transmission_publication$;
 
 alter table public.quotation_transmissions enable row level security;
 revoke all on public.quotation_transmissions from anon,public;
