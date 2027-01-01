@@ -91,7 +91,7 @@
         if(!w.VALMEX_VOUCHER_MODULE){
           await new Promise((resolve,reject)=>{
             const script=d.createElement('script');
-            script.src='components/voucher-module.js?v=20270102-voucher2';
+            script.src='components/voucher-module.js?v=20270102-voucher3';
             script.onload=resolve;
             script.onerror=()=>reject(new Error('Nu s-a putut încărca registrul Voucher.'));
             d.body.appendChild(script);
