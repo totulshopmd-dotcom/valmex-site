@@ -2238,6 +2238,87 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
 }
 </style>
 
+
+<style id="valmex-dashboard-tablet-layout-v2">
+/* Pe tablete și ecrane cu spațiu util redus: două carduri pe rând, fără comprimare. */
+@media (max-width:1700px){
+ #dashboard-full-mockup .mock-mid-row{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px!important;
+  align-items:stretch!important;
+ }
+ #dashboard-full-mockup .mock-mid-row>.mock-card{
+  min-width:0!important;
+  min-height:285px!important;
+  padding:16px!important;
+ }
+ #dashboard-full-mockup .mock-clients-chart #clientsChart{
+  height:205px!important;min-height:190px!important;
+ }
+ #dashboard-full-mockup .mock-categories .mock-category-list{gap:17px!important}
+ #dashboard-full-mockup .mock-calendar>.mock-card-heading{
+  display:grid!important;
+  grid-template-columns:38px minmax(0,1fr)!important;
+  gap:9px 11px!important;
+ }
+ #dashboard-full-mockup .mock-calendar-actions{
+  grid-column:1/-1!important;
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  min-width:0!important;
+ }
+ #dashboard-full-mockup .mock-calendar-actions button{
+  flex:0 0 34px!important;width:34px!important;height:34px!important;
+  min-width:34px!important;min-height:34px!important;
+ }
+ #dashboard-full-mockup .mock-calendar-actions button[data-dashboard-cal-nav="today"]{
+  flex-basis:42px!important;width:42px!important;
+ }
+ #dashboard-full-mockup .mock-calendar-actions a{
+  margin-left:auto!important;white-space:nowrap!important;font-size:11px!important;
+ }
+ #dashboard-full-mockup .mock-calendar-grid{
+  gap:10px 6px!important;margin-top:4px!important;
+ }
+ #dashboard-full-mockup .mock-cal-day{font-size:11px!important;padding:5px 0!important}
+ #dashboard-full-mockup .mock-cal-date{min-height:34px!important;font-size:12px!important}
+ #dashboard-full-mockup .mock-tasks #todayItems{max-height:220px!important;overflow:auto!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-tabs{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;margin:0 0 10px!important;
+ }
+ #dashboard-full-mockup .mock-tasks .urgent-task-tabs button{
+  min-width:0!important;padding:8px 6px!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;gap:5px!important;
+  white-space:nowrap!important;font-size:10px!important;
+ }
+ #dashboard-full-mockup .mock-tasks .urgent-task-row{
+  display:grid!important;grid-template-columns:32px minmax(0,1fr) auto!important;
+  align-items:center!important;gap:9px!important;padding:10px 4px!important;
+ }
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy{min-width:0!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy b{
+  white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;
+ }
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy small,
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy em{
+  white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;
+ }
+ #dashboard-full-mockup .mock-tasks .urgent-task-status{
+  white-space:normal!important;text-align:right!important;max-width:76px!important;
+ }
+}
+@media(max-width:767px){
+ #dashboard-full-mockup .mock-mid-row{grid-template-columns:minmax(0,1fr)!important}
+ #dashboard-full-mockup .mock-mid-row>.mock-card{min-height:0!important}
+ #dashboard-full-mockup .mock-calendar-actions{flex-wrap:wrap!important}
+ #dashboard-full-mockup .mock-calendar-actions a{margin-left:0!important}
+ #dashboard-full-mockup .mock-tasks #todayItems{max-height:none!important}
+}
+</style>
+
 </body></html>
 
 
