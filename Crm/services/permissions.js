@@ -10,6 +10,8 @@
     'project-file':'projects.view',
     calculator:'calculator.access',
     quotations:['quotes.create','quotes.edit','quotes.pdf_client','quotes.pdf_internal','quotes.internal_costs','quotes.internal_profit'],
+    // Until the dedicated permission is assigned, Voucher remains administrator-only.
+    voucher:'voucher.manage',
     chat:'chat.access',
     messages:'chat.access',
     phone:'phone.access',
