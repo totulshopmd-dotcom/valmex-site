@@ -30,7 +30,7 @@ create index if not exists project_costs_project_date_idx
 create index if not exists project_costs_created_by_idx
   on public.project_costs(created_by);
 
-do $
+do $project_cost_publication$
 begin
   if exists(select 1 from pg_publication where pubname='supabase_realtime')
      and not exists(
@@ -41,7 +41,7 @@ begin
      ) then
     alter publication supabase_realtime add table public.project_costs;
   end if;
-end $;
+end $project_cost_publication$;
 
 alter table public.project_costs enable row level security;
 
@@ -80,14 +80,45 @@ using (
   or public.has_crm_permission('finance.costs')
 )
 with check (
-  public.current_user_role() = 'administrator'
-  or public.has_crm_permission('finance.costs')
+  (
+    public.current_user_role() = 'administrator'
+    or public.has_crm_permission('finance.costs')
+  )
+  and exists (
+    select 1 from public.projects p
+    where p.id = project_id and p.deleted_at is null
+  )
 );
 
 drop policy if exists "VALMEX administrators delete project costs" on public.project_costs;
 create policy "VALMEX administrators delete project costs"
 on public.project_costs for delete to authenticated
 using (public.current_user_role() = 'administrator');
+
+create or replace function public.valmex_guard_project_cost_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if new.project_id is distinct from old.project_id then
+    raise exception 'Un cost nu poate fi mutat la alt proiect.';
+  end if;
+
+  if new.created_by is distinct from old.created_by then
+    raise exception 'Autorul inițial al costului nu poate fi modificat.';
+  end if;
+
+  new.updated_at := now();
+  new.updated_by := auth.uid();
+  return new;
+end;
+$function$;
+
+drop trigger if exists valmex_guard_project_cost_update on public.project_costs;
+create trigger valmex_guard_project_cost_update
+before update on public.project_costs
+for each row execute function public.valmex_guard_project_cost_update();
 
 drop policy if exists "VALMEX finance users view actual material costs" on public.project_materials;
 create policy "VALMEX finance users view actual material costs"
