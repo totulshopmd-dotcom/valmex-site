@@ -310,7 +310,7 @@ function renderProjectBoard(rows,canEdit){
     '<div class="project-card-code">'+escapeHtml(p.project_code||"Fără cod")+'</div>'+
     '<div class="project-card-title">'+escapeHtml(p.title||"Proiect fără denumire")+'</div>'+
     '<div class="project-card-client">'+escapeHtml(c?c.first_name+" "+c.last_name:"Client indisponibil")+'</div>'+
-    '<div class="project-card-meta"><span>'+escapeHtml(p.work_type||"Lucrare nespecificată")+'</span><span>'+escapeHtml(m?.full_name||"Fără responsabil")+'</span></div>'+
+    '<div class="project-card-meta"><span>'+escapeHtml(projectWorkTypeLabel(p.work_type))+'</span><span>'+escapeHtml(m?.full_name||"Fără responsabil")+'</span></div>'+
     (canEdit?'<label class="project-card-status-label">Mută în etapă<select class="project-card-status" data-card-status="'+escapeHtml(p.id)+'" aria-label="Schimbă etapa proiectului">'+PROJECT_STAGES.map(([v,n])=>'<option value="'+v+'"'+(v===p.status?' selected':'')+'>'+n+'</option>').join("")+'</select></label>':'')+
     '<a class="project-card-open" href="fisa-proiect.html?id='+encodeURIComponent(p.id)+'">Deschide fișa</a></article>';
   }).join("");
