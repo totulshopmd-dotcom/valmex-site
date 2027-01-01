@@ -65,7 +65,7 @@
    const beneficiary=v?esc(v.recipient_first_name+' '+v.recipient_last_name)+'<small>'+esc(v.recipient_phone)+'</small>':'<span style="color:#98a1ad">Neatribuit</span>';
    const status=v?'<span class="vx-status assigned">Atribuit</span>':'<span class="vx-status">Neatribuit</span>';
    const actions=v
-    ?'<button class="vx-btn" data-action="transfer" data-id="'+esc(v.id)+'">Transferă</button> <button class="vx-btn" data-action="history" data-id="'+esc(v.id)+'">Istoric</button>'
+    ?'<button class="vx-btn" data-action="edit" data-id="'+esc(v.id)+'">Editează</button> <button class="vx-btn" data-action="transfer" data-id="'+esc(v.id)+'">Transferă</button> <button class="vx-btn" data-action="history" data-id="'+esc(v.id)+'">Istoric</button>'
     :'<button class="vx-btn primary" data-action="assign" data-id="'+esc(x.warranty.id)+'">Atribuie voucher</button>';
    return '<tr><td><strong>'+esc(fullName(c)||'Client')+'</strong><small>'+esc(c.client_code||'')+' · '+esc(x.warranty.warranty_code)+'</small></td><td><strong>'+esc(p.title||'Proiect')+'</strong><small>'+esc(p.project_code||'')+' · Finalizat</small></td><td>'+beneficiary+(v?'<small>Cod: '+esc(v.voucher_code)+'</small>':'')+'</td><td>'+status+'<small>Certificat emis: '+date(x.warranty.issued_at)+'</small></td><td>'+actions+'</td></tr>';
   }).join('');
