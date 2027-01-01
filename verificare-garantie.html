@@ -362,7 +362,7 @@ async function loadWarrantyPhotos(code,requestId){
    card.style.setProperty("--photo-index",String(rendered));
    const button=document.createElement("button");button.type="button";button.className="gallery-open";
    button.setAttribute("aria-label",captionText);
-   button.addEventListener("click",()=>openPhoto(rendered));
+   const photoIndex=rendered;button.addEventListener("click",()=>openPhoto(photoIndex));
    const image=document.createElement("img");image.src=imageUrl.href;image.alt=TXT.photo;image.loading="lazy";image.decoding="async";
    button.appendChild(image);
    const caption=document.createElement("div");caption.className="gallery-caption";
