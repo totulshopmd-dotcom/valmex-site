@@ -84,7 +84,7 @@ begin
 
   v_discount := coalesce(nullif(p_header->>'discount_percent','')::numeric,v_old.discount_percent);
   if v_discount < 0 or v_discount > 100 then
-    raise exception 'Reducerea totală trebuie să fie între 0 și 100%.';
+    raise exception 'Reducerea totală trebuie să fie între 0 și 100%%.';
   end if;
 
   if jsonb_typeof(coalesce(p_header->'payment_schedule',v_old.payment_schedule,'[]'::jsonb)) <> 'array' then
@@ -187,7 +187,7 @@ begin
 
     if coalesce(nullif(v_item->>'discount_percent','')::numeric,0) < 0
        or coalesce(nullif(v_item->>'discount_percent','')::numeric,0) > 100 then
-      raise exception 'Reducerea unei poziții trebuie să fie între 0 și 100%.';
+      raise exception 'Reducerea unei poziții trebuie să fie între 0 și 100%%.';
     end if;
 
     if coalesce(nullif(v_item->>'direction','')::smallint,1) not in (-1,1) then
