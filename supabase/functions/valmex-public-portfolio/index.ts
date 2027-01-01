@@ -42,19 +42,12 @@ async function sha256(value: string): Promise<string> {
   return [...bytes].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
-const stageOrder = [
-  "01 · Înainte de începerea lucrărilor",
-  "02 · Demontarea acoperișului existent",
-  "03 · Structura din lemn",
-  "04 · Montarea membranei",
-  "05 · Șipci și contrașipci",
-  "06 · Șandrama",
-  "07 · Montarea învelitorii",
-  "08 · Accesorii și tinichigerie",
-  "09 · Sistemul de scurgere",
-  "10 · Lucrare finisată"
-];
-const stageIndex = new Map(stageOrder.map((stage, index) => [stage, index]));
+// All work-type photo profiles use a numeric stage prefix (01, 02, 03...).
+// Sorting by that prefix keeps every project type in its own correct sequence.
+function stageRank(stage: string | null): number {
+  const match = String(stage || "").trim().match(/^(\d{1,3})\b/);
+  return match ? Number(match[1]) : 999;
+}
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
@@ -125,8 +118,8 @@ Deno.serve(async (req: Request) => {
     const candidates = projects.flatMap(project => {
       const photos = (byProject.get(project.id) || [])
         .sort((a, b) => {
-          const ai = stageIndex.get(a.stage || "") ?? 999;
-          const bi = stageIndex.get(b.stage || "") ?? 999;
+          const ai = stageRank(a.stage);
+          const bi = stageRank(b.stage);
           return ai - bi || new Date(a.photo_date || 0).getTime() - new Date(b.photo_date || 0).getTime();
         })
         .slice(0, 8);
