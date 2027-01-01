@@ -28,7 +28,23 @@
 <link rel="stylesheet" href="valmex-compat.css?v=20261120-gallery-lazy">
 <link rel="stylesheet" href="/valmex-responsive.css?v=20261222-unified-header">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Acasă","item":"https://valmex.md/"},{"@type":"ListItem","position":2,"name":"Proiecte","item":"https://valmex.md/proiecte.html"}]}</script>
-<link rel="alternate" hreflang="ro-MD" href="https://valmex.md/proiecte.html"><link rel="alternate" hreflang="ru-MD" href="https://valmex.md/ru/proiecte.html"><link rel="alternate" hreflang="x-default" href="https://valmex.md/proiecte.html"></head>
+<link rel="alternate" hreflang="ro-MD" href="https://valmex.md/proiecte.html"><link rel="alternate" hreflang="ru-MD" href="https://valmex.md/ru/proiecte.html"><link rel="alternate" hreflang="x-default" href="https://valmex.md/proiecte.html"><style>
+#crmPortfolioSection[hidden]{display:none!important}
+#crmPortfolioSection{padding:52px 0 24px;background:#f7f7f8}
+#crmPortfolioSection .crm-portfolio-card{min-width:0}
+#crmPortfolioSection .crm-portfolio-card .story-main{position:relative;overflow:hidden;border-radius:12px;background:#eceef1}
+#crmPortfolioSection .crm-portfolio-card .story-main>a{display:block}
+#crmPortfolioSection .crm-portfolio-card .story-main-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#crmPortfolioSection .crm-portfolio-card .story-thumbs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px}
+#crmPortfolioSection .crm-portfolio-card .story-thumb{flex:0 0 58px;width:58px;height:48px;padding:0;border:2px solid transparent;border-radius:7px;overflow:hidden;background:#e9eaec}
+#crmPortfolioSection .crm-portfolio-card .story-thumb.active{border-color:#e30613}
+#crmPortfolioSection .crm-portfolio-card .story-thumb img{width:100%;height:100%;display:block;object-fit:cover}
+#crmPortfolioSection .crm-portfolio-card .story-body{padding:12px 2px}
+#crmPortfolioSection .crm-portfolio-card .story-title{margin:0 0 7px;font-size:17px;line-height:1.35}
+#crmPortfolioSection .crm-portfolio-card .story-desc{margin:0;color:#666;font-size:13px;line-height:1.55}
+@media(max-width:600px){#crmPortfolioSection{padding:36px 0 18px}#crmPortfolioSection .crm-portfolio-card .story-title{font-size:15px}}
+</style>
+</head>
 <body>
 <div class="progress"><span id="progressBar"></span></div>
 <header id="mainHeader">
@@ -42,6 +58,14 @@
   <button class="menu" id="menu" aria-label="Deschide meniul">☰</button>
 </header><main id="top">
 <section class="hero phero" data-valmex-section="proiecte"><div class="hero-bg" style="--hero-img:url('images/acoperisuri/Acoperis-finisat2.png')"></div><div class="hero-content"><nav class="crumbs reveal" aria-label="Breadcrumb"><a href="index.html">Acasă</a> / <span>Proiecte</span></nav><h1 class="reveal delay1">Proiecte <span class="red">Realizate</span></h1><p class="lead reveal delay2">Portofoliul nostru de lucrări finalizate cu succes în toată Moldova.</p></div></section>
+<section id="crmPortfolioSection" data-valmex-section="proiecte" hidden>
+ <div class="wrap">
+  <div class="eyebrow reveal">Lucrări din CRM</div>
+  <h2 class="reveal">Proiecte VALMEX finalizate</h2>
+  <p class="lead reveal">Fotografii selectate și aprobate pentru prezentare publică.</p>
+  <div class="projects-grid" id="crmPortfolioGrid"></div>
+ </div>
+</section>
 <section id="detalii" data-valmex-section="proiecte"><div class="wrap"><div class="eyebrow reveal">Portofoliu</div><h2 class="reveal">Lucrări Finalizate</h2><p class="lead reveal">Exemple din proiectele noastre de acoperișuri, fațade și panouri AMK.</p>
 <p class="lead reveal">În această secțiune poți consulta exemple de lucrări VALMEX pentru acoperișuri metalice, fațade decorative și finisaje cu panouri AMK. Selectează categoria disponibilă pentru a vedea fotografiile proiectelor prezentate.</p>
 <p class="lead reveal">Fiecare proiect are particularități legate de forma clădirii, suprafață și materialele alese. Pentru o estimare adaptată locuinței tale, trimite-ne detaliile prin pagina de contact.</p><div class="products-filter" id="projectsFilter"></div><div class="projects-grid" id="projectsGrid"></div></div></section>
@@ -97,7 +121,7 @@ document.querySelectorAll("img").forEach(function(i){i.addEventListener("error",
 <script src="chat-widget.js?v=20261205-contact-pdf3" defer></script>
 <script src="/valmex-notifications.js?v=20261203-consent4" defer></script>
 <script src="images-loader.js" defer></script>
-<script src="projects-data.js?v=20261120-gallery2" defer></script><script src="projects.js?v=20261120-lazy-gallery" defer></script><script src="/valmex-lead-tracker.js?v=20261202-forms1" defer></script>
+<script src="projects-data.js?v=20261120-gallery2" defer></script><script src="projects.js?v=20261120-lazy-gallery" defer></script><script src="/valmex-lead-tracker.js?v=20261202-forms1" defer></script><script src="portfolio-crm.js?v=20270101-approved1" defer></script>
 <script src="valmex.js?v=20261215-menu-global" defer></script>
 <script src="/cms-public.js" defer></script>
 <script src="/smart-conversion.js" defer></script>
