@@ -1524,6 +1524,7 @@ loadChatIntakes();
   .on('postgres_changes',{event:'*',schema:'public',table:'quotations'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'quotation_comments'},payload=>{const row=payload.new||payload.old;if(!row?.quotation_id)return;const arr=offerCommentsByQuote.get(row.quotation_id)||[];if(payload.eventType==='INSERT'){if(!arr.some(x=>x.id===row.id))arr.push(row);}else if(payload.eventType==='DELETE'){const index=arr.findIndex(x=>x.id===row.id);if(index>=0)arr.splice(index,1);}else if(payload.eventType==='UPDATE'){const index=arr.findIndex(x=>x.id===row.id);if(index>=0)arr[index]=row;else arr.push(row);}offerCommentsByQuote.set(row.quotation_id,arr);const count=document.querySelector('[data-offer-action="comments"][data-id="'+row.quotation_id+'"] .offer-comments-count');if(count)count.textContent=String(arr.length);})
   .on('postgres_changes',{event:'*',schema:'public',table:'quotation_projects'},scheduleOffersLiveRefresh)
+  .on('postgres_changes',{event:'*',schema:'public',table:'quotation_transmissions'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'quotation_items'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'clients'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'projects'},scheduleOffersLiveRefresh)
