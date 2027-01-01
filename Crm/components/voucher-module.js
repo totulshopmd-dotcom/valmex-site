@@ -31,7 +31,7 @@
   const clients=new Map((cl.data||[]).map(x=>[x.id,x]));
   const eligibleWarranties=warrantyRows.filter(x=>{
    const p=projects.get(x.project_id),c=clients.get(x.client_id);
-   return p&&p.status==='finalizat'&&!p.deleted_at&&c&&!c.deleted_at&&p.client_id===x.client_id;
+   return p&&!p.deleted_at&&c&&!c.deleted_at&&p.client_id===x.client_id;
   }).sort((a,b)=>new Date(b.issued_at||0).getTime()-new Date(a.issued_at||0).getTime());
   // One Voucher belongs to one project. If a project has several certificates,
   // show it once and use the newest issued certificate as the register reference.
@@ -72,7 +72,7 @@
    const actions=v
     ?'<button class="vx-btn" data-action="edit" data-id="'+esc(v.id)+'">Editează</button> <button class="vx-btn" data-action="transfer" data-id="'+esc(v.id)+'">Transferă</button> <button class="vx-btn" data-action="history" data-id="'+esc(v.id)+'">Istoric</button>'
     :'<button class="vx-btn primary" data-action="assign" data-id="'+esc(x.warranty.id)+'">Atribuie voucher</button>';
-   return '<tr><td><strong>'+esc(fullName(c)||'Client')+'</strong><small>'+esc(c.client_code||'')+' · '+esc(x.warranty.warranty_code)+'</small></td><td><strong>'+esc(p.title||'Proiect')+'</strong><small>'+esc(p.project_code||'')+' · Finalizat</small></td><td>'+beneficiary+(v?'<small>Cod: '+esc(v.voucher_code)+'</small>':'')+'</td><td>'+status+'<small>Certificat emis: '+date(x.warranty.issued_at)+'</small></td><td>'+actions+'</td></tr>';
+   return '<tr><td><strong>'+esc(fullName(c)||'Client')+'</strong><small>'+esc(c.client_code||'')+' · '+esc(x.warranty.warranty_code)+'</small></td><td><strong>'+esc(p.title||'Proiect')+'</strong><small>'+esc(p.project_code||'')+' · Certificat emis</small></td><td>'+beneficiary+(v?'<small>Cod: '+esc(v.voucher_code)+'</small>':'')+'</td><td>'+status+'<small>Certificat emis: '+date(x.warranty.issued_at)+'</small></td><td>'+actions+'</td></tr>';
   }).join('');
  }
  function openEditor(mode,rowOrVoucher){
