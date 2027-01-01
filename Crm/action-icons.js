@@ -51,7 +51,7 @@ function enhance(root=document){
    el.querySelectorAll('.vmx-action-icon').forEach(node=>node.remove());
    el.dataset.vmxIconDone='1';return;
   }
-  if(el.dataset.vmxIconDone||el.classList.contains('offer-menu-item')||el.querySelector('img,svg,.offer-social-icon'))return;
+  // Dashboard cards receive their own dedicated SVG headings. They are also role=button for keyboard access; do not decorate the whole card with a second generic action icon.\n  if(el.closest('#dashboard-full-mockup')&&el.matches('.mock-card,.mock-revenue-panel,.mock-clients-chart,.mock-pipeline,.mock-categories,.mock-calendar,.mock-tasks,.mock-offers,.mock-activity,.mock-shortcuts'))return;\n  if(el.dataset.vmxIconDone||el.classList.contains('offer-menu-item')||el.querySelector('img,svg,.offer-social-icon'))return;
   const label=(el.getAttribute('aria-label')||el.innerText||el.textContent||'').trim();
   if(!label)return;
   // Butoanele care au deja semnul + în text nu primesc încă o pictogramă de adăugare.
