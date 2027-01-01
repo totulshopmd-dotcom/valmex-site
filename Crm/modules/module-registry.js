@@ -9,6 +9,7 @@
     { id:'clients', title:'Clienți și solicitări', href:'clienti.html', group:'Comercial', desc:'Registru unic, contacte și istoric.' },
     { id:'calculator', title:'Calculator LIVE', href:'calculator-live.html', group:'Comercial', desc:'Calcul, ofertare și salvarea dosarului.' },
     { id:'quotations', title:'Oferte', href:'oferte.html', group:'Comercial', desc:'Oferte, versiuni și aprobări.' },
+    { id:'voucher', title:'Voucher', href:'voucher.html', group:'Comercial', desc:'Gestionarea voucherelor și a beneficiarilor recomandați.' },
     { id:'lead-tracker', title:'Solicitări website', href:'lead-tracker.html', group:'Comercial', desc:'Registrul central pentru solicitări și lead-uri.' },
 
     // COMUNICARE
