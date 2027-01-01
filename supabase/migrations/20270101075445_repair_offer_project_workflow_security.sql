@@ -37,6 +37,86 @@ with check (
 );
 revoke update, delete on public.quotation_projects from authenticated;
 
+drop policy if exists "VALMEX finance users view project costs" on public.project_costs;
+create policy "VALMEX finance users view project costs"
+on public.project_costs for select to authenticated
+using (
+  public.current_user_role() = 'administrator'
+  or (
+    public.has_crm_permission('projects.view')
+    and (
+      public.has_crm_permission('finance.costs')
+      or public.has_crm_permission('finance.profit')
+    )
+    and exists (
+      select 1 from public.projects p
+      where p.id = project_id and p.deleted_at is null
+    )
+  )
+);
+
+drop policy if exists "VALMEX finance users add project costs" on public.project_costs;
+create policy "VALMEX finance users add project costs"
+on public.project_costs for insert to authenticated
+with check (
+  created_by = (select auth.uid())
+  and public.has_crm_permission('projects.view')
+  and (
+    public.current_user_role() = 'administrator'
+    or public.has_crm_permission('finance.costs')
+  )
+  and exists (
+    select 1 from public.projects p
+    where p.id = project_id and p.deleted_at is null
+  )
+);
+
+drop policy if exists "VALMEX finance users update project costs" on public.project_costs;
+create policy "VALMEX finance users update project costs"
+on public.project_costs for update to authenticated
+using (
+  public.current_user_role() = 'administrator'
+  or (
+    public.has_crm_permission('projects.view')
+    and public.has_crm_permission('finance.costs')
+    and exists (
+      select 1 from public.projects p
+      where p.id = project_id and p.deleted_at is null
+    )
+  )
+)
+with check (
+  (
+    public.current_user_role() = 'administrator'
+    or (
+      public.has_crm_permission('projects.view')
+      and public.has_crm_permission('finance.costs')
+    )
+  )
+  and exists (
+    select 1 from public.projects p
+    where p.id = project_id and p.deleted_at is null
+  )
+);
+
+drop policy if exists "VALMEX finance users view actual material costs" on public.project_materials;
+create policy "VALMEX finance users view actual material costs"
+on public.project_materials for select to authenticated
+using (
+  public.current_user_role() = 'administrator'
+  or (
+    public.has_crm_permission('projects.view')
+    and (
+      public.has_crm_permission('finance.costs')
+      or public.has_crm_permission('finance.profit')
+    )
+    and exists (
+      select 1 from public.projects p
+      where p.id = project_id and p.deleted_at is null
+    )
+  )
+);
+
 create or replace function public.valmex_create_manual_offer(
   p_client jsonb,
   p_project jsonb,
