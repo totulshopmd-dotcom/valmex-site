@@ -33,7 +33,11 @@
 #vmxVoucher td strong{display:block;color:#202b3b;font-size:11px}
 #vmxVoucher td small{display:block;margin-top:3px;color:#8b95a3;font-size:9px}
 #vmxVoucher .vx-status{display:inline-flex;padding:5px 7px;border-radius:6px;background:#fff4e3;color:#96620c;font-size:9px;font-weight:800}
-#vmxVoucher .vx-status.assigned{background:#eaf7ef;color:#247548}\n#vmxVoucher .vx-status.used{background:#e9edf2;color:#465365}\n#vmxVoucher .vx-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}\n#vmxVoucher .vx-presets button{padding:7px 10px;border:1px solid #dce2e9;border-radius:7px;background:#fff;font-size:10px;font-weight:800;cursor:pointer}\n#vmxVoucher .vx-presets button.active{border-color:#e30613;background:#fff2f3;color:#c4000b}
+#vmxVoucher .vx-status.assigned{background:#eaf7ef;color:#247548}
+#vmxVoucher .vx-status.used{background:#e9edf2;color:#465365}
+#vmxVoucher .vx-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#vmxVoucher .vx-presets button{padding:7px 10px;border:1px solid #dce2e9;border-radius:7px;background:#fff;font-size:10px;font-weight:800;cursor:pointer}
+#vmxVoucher .vx-presets button.active{border-color:#e30613;background:#fff2f3;color:#c4000b}
 #vmxVoucher .vx-empty{padding:32px 18px;text-align:center;color:#7b8797;font-size:11px;line-height:1.6}
 #vmxVoucher .vx-empty strong{display:block;margin-bottom:5px;color:#273346;font-size:13px}
 #vmxVoucher .vx-note{margin-top:12px;padding:11px 13px;border:1px solid #e6eaf0;border-radius:10px;background:#f8fafc;color:#748093;font-size:10px;line-height:1.6}
