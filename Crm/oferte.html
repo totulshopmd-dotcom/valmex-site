@@ -342,6 +342,7 @@ function closeOfferDocumentCenter(){
 const isAdmin=['admin','administrator'].includes(String(profile.role||'').toLowerCase());
 const offerPermissionSet=profile.permissions instanceof Set?profile.permissions:new Set(Array.isArray(profile.permissions)?profile.permissions:[]);
 let canInternalCosts=isAdmin||offerPermissionSet.has('quotes.internal_costs');
+let canInternalProfit=isAdmin||offerPermissionSet.has('quotes.internal_profit');
 let canLiveCalculator=isAdmin||offerPermissionSet.has('calculator.access');
 let canManualOfferPdf=isAdmin||offerPermissionSet.has('quotes.pdf_client');
 let canStarOffers=isAdmin||offerPermissionSet.has('quotes.create');
@@ -578,9 +579,16 @@ async function hydrateOfferExtras(){
     const matches=(archiveRows||[]).filter(a=>{const state=a.record?.state||{};return phone&&name&&normalizePhone(state.clientPhone)===phone&&normalizeName(state.clientName)===name});
     if(matches.length===1){
      internalArchiveMatchIds.add(q.id);
-     const internalValue=Number(matches[0].record?.calc?.remaining);
-     if(Number.isFinite(internalValue))internalIncomeByQuote.set(q.id,internalValue);
     }else if(matches.length>1)internalArchiveAmbiguousIds.add(q.id);
+   });
+  }),
+  safe('rezultate interne asociate ofertelor',async()=>{
+   if(!(canInternalCosts&&canInternalProfit))return;
+   const rows=await fetchByIds('quotation_internal_calculations','quotation_id,estimated_result','quotation_id',records.map(q=>q.id));
+   internalIncomeByQuote.clear();
+   rows.forEach(row=>{
+    const value=Number(row.estimated_result);
+    if(row.quotation_id&&Number.isFinite(value))internalIncomeByQuote.set(row.quotation_id,value);
    });
   }),
   safe('notificări necitite',loadUnreadOfferIds)
@@ -955,7 +963,7 @@ function render(){
   metric('Oferte în pregătire',draftOffers.length,money(draftOffers.reduce((sum,q)=>sum+Number(q.total||0),0))+' valoare în pregătire'),
   metric('Oferte transmise',sentOffers.length,money(sentOffers.reduce((sum,q)=>sum+Number(q.total||0),0))+' valoare transmisă'),
   metric('Oferte acceptate',acceptedOffers.length,money(acceptedOffers.reduce((sum,q)=>sum+Number(q.total||0),0))+' valoare acceptată'),
-  ...(canInternalCosts?[metric('Venit intern estimat',money(acceptedOffers.reduce((sum,q)=>sum+(internalIncomeByQuote.get(q.id)||0),0)), 'Beneficiu estimat din calculele interne asociate')]:[]),
+  ...(canInternalCosts&&canInternalProfit?[(()=>{const linked=acceptedOffers.filter(q=>internalIncomeByQuote.has(q.id));const total=linked.reduce((sum,q)=>sum+internalIncomeByQuote.get(q.id),0);return metric('Rezultat intern estimat',linked.length?money(total):'—',acceptedOffers.length?linked.length+' din '+acceptedOffers.length+' oferte acceptate cu calcul intern salvat · nu este profit net':'Nu există oferte acceptate');})()]:[]),
   metric('Oferte refuzate',refusedOffers.length,money(refusedOffers.reduce((sum,q)=>sum+Number(q.total||0),0))+' valoare refuzată'),
   metric('Rata de conversie',conversionRate===null?'—':conversionRate+'%',decidedOffers.length+' decizii înregistrate'),
   metric('Reamintiri depășite',overdueFollowUps,'Acțiuni de urmărire care necesită atenție')
