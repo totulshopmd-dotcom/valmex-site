@@ -2015,7 +2015,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
     {key:"fatada-decorativa",label:"Fațadă decorativă"},
     {key:"altele",label:"Altele"}
    ];
-   const normalizeCategory=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("ro-RO").replace(/[^a-z0-9]+/g," ").trim();
+   const normalizeCategory=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("ro-RO").replace(/[^a-z0-9]+/g," ").trim();
    const categoryCounts=new Map(categoryDefinitions.map(item=>[item.key,0]));
    visible.forEach(project=>{
     const raw=normalizeCategory(project.work_type);
