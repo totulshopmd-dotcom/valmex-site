@@ -16,6 +16,7 @@ h1{font-size:27px;margin:8px 0 22px}.card{background:#fff;border:1px solid var(-
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.item{background:#f7f7f8;padding:13px;border-radius:9px;min-width:0}.item small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.item strong{font-size:14px;overflow-wrap:anywhere}
 .form{display:flex;gap:9px;margin-top:22px}.form input{flex:1;min-width:0;padding:13px;border:1px solid #d8dadd;border-radius:9px;font:inherit}.form button{background:var(--red);border:0;border-radius:9px;color:#fff;font-weight:700;padding:0 18px}
 .note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:18px}.hidden{display:none}.loading{color:var(--muted);padding:25px 0;text-align:center}.gallery{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.gallery-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.gallery-heading h2{font-size:18px;margin:0}.gallery-count{font-size:12px;color:var(--muted);white-space:nowrap}.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.gallery-photo{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff}.gallery-photo>a{display:block;overflow:hidden;background:#f1f2f4}.gallery-photo img{display:block;width:100%;height:145px;object-fit:cover;transition:transform .2s}.gallery-photo>a:hover img{transform:scale(1.03)}.gallery-caption{display:grid;gap:5px;padding:9px}.gallery-caption strong{font-size:12px;line-height:1.35}.gallery-caption small{color:var(--muted);font-size:11px}
+.voucher-card{margin-top:22px;padding:18px;border:1px solid #f1d5d8;border-radius:12px;background:#fff8f8}.voucher-card h2{margin:0 0 6px;color:#b20d18;font-size:17px}.voucher-card p{margin:0 0 14px;color:#737373;font-size:12px;line-height:1.5}.voucher-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.voucher-item{padding:11px;border-radius:8px;background:#fff;border:1px solid #f0e5e6}.voucher-item small{display:block;margin-bottom:5px;color:#737373;font-size:10px}.voucher-item strong{font-size:13px;overflow-wrap:anywhere}
 footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}a{color:inherit}
 @media(max-width:520px){main{margin:28px auto}.card{padding:18px}.grid{grid-template-columns:1fr}.form{flex-direction:column}.form button{padding:13px}}
 </style>
@@ -37,6 +38,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}a{color
     <div class="item"><small>Valabil până la</small><strong id="expires">—</strong></div>
     <div class="item"><small>Data emiterii</small><strong id="issued">—</strong></div>
    </div>
+   <section id="voucherCard" class="voucher-card hidden" aria-live="polite">
+    <h2>Voucher VALMEX</h2>
+    <p>Beneficiarul actual al voucherului asociat acestui certificat.</p>
+    <div class="voucher-grid">
+     <div class="voucher-item"><small>Cod voucher</small><strong id="voucherCode">—</strong></div>
+     <div class="voucher-item"><small>Beneficiar</small><strong id="voucherRecipient">—</strong></div>
+     <div class="voucher-item"><small>Telefon beneficiar</small><strong id="voucherPhone">—</strong></div>
+     <div class="voucher-item"><small>Data atribuirii</small><strong id="voucherAssigned">—</strong></div>
+    </div>
+   </section>
    <section id="photoGallery" class="gallery hidden" aria-live="polite">
     <div class="gallery-heading"><h2>Fotografii din proiect</h2><span id="photoCount" class="gallery-count"></span></div>
     <div id="photoGalleryStatus" class="loading">Se încarcă fotografiile...</div>
@@ -92,7 +103,7 @@ const categories={acoperis:"Acoperiș",fatada_decorativa:"Fațadă decorativă",
 let galleryRequestSequence=0;
 async function verify(code){
  const galleryRequestId=++galleryRequestSequence;
- $("photoGallery").classList.add("hidden");$("photoGalleryGrid").replaceChildren();$("photoCount").textContent="";$("photoGalleryStatus").textContent="Se încarcă fotografiile...";
+ $("photoGallery").classList.add("hidden");$("voucherCard").classList.add("hidden");$("photoGalleryGrid").replaceChildren();$("photoCount").textContent="";$("photoGalleryStatus").textContent="Se încarcă fotografiile...";
  $("loading").classList.remove("hidden");$("result").classList.add("hidden");$("notFound").classList.add("hidden");
  $("certificateCode").value=code||"";
  if(!code){$("loading").textContent="Scanează codul QR sau introdu numărul certificatului.";return}
@@ -110,6 +121,14 @@ async function verify(code){
   $("accepted").textContent=dateRO(data.acceptance_date||data.start_date);
   $("expires").textContent=dateRO(data.end_date);
   $("issued").textContent=data.issued_at?new Date(data.issued_at).toLocaleDateString("ro-RO"):"—";
+  const voucher=data.voucher;
+  if(voucher&&voucher.code){
+   $("voucherCode").textContent=voucher.code;
+   $("voucherRecipient").textContent=[voucher.first_name,voucher.last_name].filter(Boolean).join(" ")||"—";
+   $("voucherPhone").textContent=voucher.phone||"—";
+   $("voucherAssigned").textContent=voucher.assigned_at?new Date(voucher.assigned_at).toLocaleDateString("ro-RO"):"—";
+   $("voucherCard").classList.remove("hidden");
+  }
   $("result").classList.remove("hidden");
   loadWarrantyPhotos(data.warranty_code||code,galleryRequestId);
  }catch(e){$("photoGallery").classList.add("hidden");$("loading").textContent="Verificarea nu este disponibilă momentan. Încearcă din nou mai târziu."}
