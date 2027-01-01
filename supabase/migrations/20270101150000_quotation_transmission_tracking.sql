@@ -121,6 +121,10 @@ begin
     raise exception 'Nu poți confirma transmiterea unei versiuni istorice.';
   end if;
 
+  if v_role <> 'administrator' and v_quote.created_by <> v_uid then
+    raise exception 'Poți confirma expedierea doar pentru ofertele create de tine.';
+  end if;
+
   if v_quote.status not in ('ciorna','trimisa','transmisa') then
     raise exception 'Doar o ofertă în ciornă sau deja transmisă poate fi marcată ca expediată.';
   end if;
