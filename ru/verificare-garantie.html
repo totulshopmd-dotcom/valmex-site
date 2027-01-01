@@ -220,27 +220,27 @@ body.warranty-page .hidden{display:none!important}
 <div class="footer-grid">
 <div class="footer-brand">
 <a class="logo" href="/ru/"><img src="/images/logo/valmex-logo-transparent.png" alt="VALMEX" width="160" height="54" loading="lazy" decoding="async"></a>
-<p>Acoperișuri metalice, fațade decorative și panouri AMK pentru exteriorul locuințelor în Republica Moldova. Informații despre servicii, proiecte și modalități de plată.</p>
+<p>Металлические кровли, декоративные фасады и панели AMK для наружной отделки домов в Республике Молдова. Информация об услугах, проектах и способах оплаты.</p>
 </div>
-<div><h3 class="footer-title">Servicii</h3><div class="footer-links">
-<a href="/ru/acoperis.html">Acoperișuri metalice</a><a href="/ru/fatade.html">Fațade decorative</a><a href="/ru/amk.html">Fațade AMK</a>
+<div><h3 class="footer-title">Услуги</h3><div class="footer-links">
+<a href="/ru/acoperis.html">Металлические кровли</a><a href="/ru/fatade.html">Декоративные фасады</a><a href="/ru/amk.html">Фасады AMK</a>
 </div></div>
-<div><h3 class="footer-title">Calculatoare</h3><div class="footer-links">
-<a href="/ru/calculator-acoperis.html">Calculator acoperiș</a><a href="/ru/calculator-fatada.html">Calculator fațadă</a><a href="/ru/calculator-amk.html">Calculator AMK</a>
+<div><h3 class="footer-title">Калькуляторы</h3><div class="footer-links">
+<a href="/ru/calculator-acoperis.html">Калькулятор кровли</a><a href="/ru/calculator-fatada.html">Калькулятор фасада</a><a href="/ru/calculator-amk.html">Калькулятор AMK</a>
 </div></div>
-<div><h3 class="footer-title">Informații</h3><div class="footer-links">
-<a href="/ru/produse.html">Produse</a><a href="/ru/proiecte.html">Proiecte</a><a href="/ru/blog.html">Blog</a><a href="/ru/despre.html">Despre VALMEX</a><a href="/ru/contact.html">Contact</a>
+<div><h3 class="footer-title">Информация</h3><div class="footer-links">
+<a href="/ru/produse.html">Товары</a><a href="/ru/proiecte.html">Проекты</a><a href="/ru/blog.html">Блог</a><a href="/ru/despre.html">О VALMEX</a><a href="/ru/contact.html">Контакты</a>
 </div></div>
-<div><h3 class="footer-title">Rețele sociale</h3><div class="footer-links social-footer-links">
+<div><h3 class="footer-title">Социальные сети</h3><div class="footer-links social-footer-links">
 <a href="https://wa.me/37378026212" target="_blank" rel="noopener"><img src="/images/social/1000057993-removebg-preview-1-1.png" alt="" width="22" height="22" loading="lazy">WhatsApp</a>
 <a href="viber://chat?number=%2B37378026212"><img src="/images/social/1000057992-removebg-preview-1.png" alt="" width="22" height="22" loading="lazy">Viber</a>
 <a href="https://www.facebook.com/share/18v4sd1se6/" target="_blank" rel="noopener"><img src="/images/social/facebook-logo-2023-1.png" alt="" width="22" height="22" loading="lazy">Facebook</a>
 </div></div>
-<div><h3 class="footer-title">Contact</h3><div class="footer-links">
-<a href="tel:+37378026212">+373 78 026 212</a><a href="mailto:Valmex.md@gmail.com">Valmex.md@gmail.com</a><span>L–S 09:00–18:00</span>
+<div><h3 class="footer-title">Контакты</h3><div class="footer-links">
+<a href="tel:+37378026212">+373 78 026 212</a><a href="mailto:Valmex.md@gmail.com">Valmex.md@gmail.com</a><span>Пн–Сб 09:00–18:00</span>
 </div></div>
 </div>
-<div class="footer-bottom"><div>© <span data-current-year>2027</span> VALMEX.md — Toate drepturile rezervate</div><div><a href="/ru/politica-confidentialitate.html">Politica de confidențialitate</a></div></div>
+<div class="footer-bottom"><div>© <span data-current-year>2027</span> VALMEX.md — Все права защищены</div><div><a href="/ru/politica-confidentialitate.html">Политика конфиденциальности</a></div></div>
 </div>
 </footer>
 </main>
@@ -361,7 +361,7 @@ async function loadWarrantyPhotos(code,requestId){
    card.style.setProperty("--photo-index",String(rendered));
    const button=document.createElement("button");button.type="button";button.className="gallery-open";
    button.setAttribute("aria-label",captionText);
-   button.addEventListener("click",()=>openPhoto(rendered));
+   const photoIndex=rendered;button.addEventListener("click",()=>openPhoto(photoIndex));
    const image=document.createElement("img");image.src=imageUrl.href;image.alt=TXT.photo;image.loading="lazy";image.decoding="async";
    button.appendChild(image);
    const caption=document.createElement("div");caption.className="gallery-caption";
