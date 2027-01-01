@@ -20,7 +20,7 @@
 #vmxVoucher .vx-panel-head h3{margin:0 0 4px;font-size:14px}
 #vmxVoucher .vx-panel-head p{margin:0;color:var(--vx-muted);font-size:10px}
 #vmxVoucher .vx-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #edf0f4;background:#fafbfc}
-#vmxVoucher .vx-tools input,#vmxVoucher .vx-tools select{min-height:36px;padding:0 10px;border:1px solid #dfe4eb;border-radius:8px;background:#fff;color:#263244;font:11px inherit}
+#vmxVoucher .vx-tools input,#vmxVoucher .vx-tools select{min-height:36px;padding:0 10px;border:1px solid #dfe4eb;border-radius:8px;background:#fff;color:#263244;font:inherit;font-size:11px}
 #vmxVoucher .vx-tools input{flex:1;min-width:180px}
 #vmxVoucher .vx-tools select{min-width:130px}
 #vmxVoucher .vx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:33px;padding:0 10px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#344054;font-size:10px;font-weight:800;cursor:pointer}
@@ -44,7 +44,7 @@
 #vmxVoucher .vx-dialog>p{margin:0 0 16px;color:#788394;font-size:10px;line-height:1.5}
 #vmxVoucher .vx-field{display:grid;gap:5px;margin:11px 0}
 #vmxVoucher .vx-field label{color:#566273;font-size:10px;font-weight:800}
-#vmxVoucher .vx-field input{width:100%;min-height:39px;padding:0 11px;border:1px solid #dce2e9;border-radius:8px;font:12px inherit}
+#vmxVoucher .vx-field input{width:100%;min-height:39px;padding:0 11px;border:1px solid #dce2e9;border-radius:8px;font:inherit;font-size:12px}
 #vmxVoucher .vx-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 #vmxVoucher .vx-history{display:grid;gap:9px}
 #vmxVoucher .vx-history-item{padding:11px;border:1px solid #e8edf2;border-radius:9px;background:#fafbfc;font-size:10px;line-height:1.6}
