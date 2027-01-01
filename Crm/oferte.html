@@ -474,7 +474,7 @@ async function recordOfferLinkOpened(q,channel){
  }
 }
 async function confirmOfferTransmission(q){
- if(!q?.is_current||!canConfirmOfferTransmission(q)||!['ciorna','trimisa','transmisa'].includes(String(q.status||''))){
+ if(!q?.is_current||!canConfirmOfferTransmission(q)||!['ciorna','trimisa','transmisa','acceptata'].includes(String(q.status||''))){
   alert('Expedierea poate fi confirmată numai pentru versiunea actuală a unei oferte aflate în ciornă sau transmisă.');
   return;
  }
@@ -498,8 +498,8 @@ async function confirmOfferTransmission(q){
    });
    if(error)throw error;
    const result=Array.isArray(data)?data[0]:data;
-   if(!result?.success||result.status!=='transmisa')throw new Error('CRM nu a confirmat înregistrarea expedierii.');
-   q.status='transmisa';
+   if(!result?.success||!['transmisa','acceptata'].includes(result.status))throw new Error('CRM nu a confirmat înregistrarea expedierii.');
+   q.status=result.status;
    await loadOfferTransmissions();
    close();render();
    showOfferToast('Expedierea ofertei '+q.quotation_code+' a fost confirmată și înregistrată.');
@@ -729,7 +729,7 @@ async function openOfferRefusalDetails(q){
  overlay.querySelector("[data-details-edit]").addEventListener("click",()=>{close();openOfferRefusal(q,refusal)});
 }
 async function openOfferRefusal(q,existing){
- const allowedStatuses=["ciorna","trimisa","refuzata"];
+ const allowedStatuses=["ciorna","trimisa","transmisa","refuzata"];
  if(!allowedStatuses.includes(String(q.status||"")))return;
  const refusal=existing||q.refusal||null;
  const overlay=document.createElement("div");overlay.className="offer-refusal-overlay";
@@ -870,7 +870,7 @@ async function openOfferRefusal(q,existing){
     if(error)throw error;saved=data;refusalRowCreated=true;
    }
    if(q.status!=="refuzata"){
-    const {data,error}=await db.from("quotations").update({status:"refuzata",updated_at:now}).eq("id",q.id).in("status",["ciorna","trimisa"]).select("id").maybeSingle();
+    const {data,error}=await db.from("quotations").update({status:"refuzata",updated_at:now}).eq("id",q.id).in("status",["ciorna","trimisa","transmisa"]).select("id").maybeSingle();
     if(error)throw error;
     if(!data)throw new Error("Oferta și-a schimbat între timp statusul. Reîncarcă registrul și verifică înainte de a continua.");
     quotationWasUpdated=true;
@@ -995,7 +995,7 @@ function render(){
  const projectDocsMenu=q.is_current&&(q.linkedProjects||[]).length
   ?'<div class="offer-menu-group"><div class="offer-menu-heading">DOCUMENTE PROIECT</div>'+warrantyMenu+'<button class="offer-menu-item" data-offer-action="create-doc" data-id="'+q.id+'">Creează document</button><button class="offer-menu-item" data-offer-action="scan-doc" data-id="'+q.id+'">Scanează document</button></div>'
   :'<div class="offer-menu-group"><div class="offer-menu-heading">DOCUMENTE PROIECT</div><div class="offer-menu-note">'+(q.is_current?'Documentele de șantier devin disponibile după crearea proiectului.':'Versiune istorică. Documentele proiectului se gestionează din versiunea actuală.')+' Oferta PDF rămâne disponibilă pentru consultare.</div></div>';
- const transmissionMenu=q.is_current&&canConfirmOfferTransmission(q)&&['ciorna','trimisa','transmisa'].includes(String(q.status||''))?'<div class="offer-menu-group"><div class="offer-menu-heading">CONFIRMARE EXPEDIERE</div><button class="offer-menu-item accept" data-offer-action="confirm-sent" data-id="'+q.id+'">Confirmă că oferta a fost expediată</button><div class="offer-menu-note">Linkurile deschise nu sunt considerate expedieri confirmate.</div></div>':'';
+ const transmissionMenu=q.is_current&&canConfirmOfferTransmission(q)&&['ciorna','trimisa','transmisa','acceptata'].includes(String(q.status||''))?'<div class="offer-menu-group"><div class="offer-menu-heading">CONFIRMARE EXPEDIERE</div><button class="offer-menu-item accept" data-offer-action="confirm-sent" data-id="'+q.id+'">Confirmă că oferta a fost expediată</button><div class="offer-menu-note">Linkurile deschise nu sunt considerate expedieri confirmate.</div></div>':'';
  menu.innerHTML=projectStageMenu+linkProjectMenu+(canInternalCosts?'<div class="offer-menu-group"><div class="offer-menu-heading">DOCUMENTE</div>'+(internalDocsByProject.has(offerActiveProjectId(q)+'|'+q.quotation_code)?'<button class="offer-menu-item" data-offer-action="internal-open" data-id="'+q.id+'">Deschide calcul intern</button>':(canLiveCalculator&&internalArchiveMatchIds.has(q.id)?'<button class="offer-menu-item" data-offer-action="internal-attach" data-id="'+q.id+'">Atașează calcul intern</button>':(internalArchiveAmbiguousIds.has(q.id)?'<div class="offer-menu-note">Mai multe calcule arhivate · verificare necesară</div>':'')))+'</div>':'')+projectDocsMenu+transmissionMenu+'<div class="offer-menu-group"><div class="offer-menu-heading">COMUNICARE</div>'+(q.is_current?'<button class="offer-menu-item" data-offer-action="wa" data-id="'+q.id+'"><img class="offer-social-icon" src="../images/social/1000057993-removebg-preview-1-1.png" alt="">Mesaj WhatsApp</button><button class="offer-menu-item" data-offer-action="wa-pdf" data-id="'+q.id+'">PDF WhatsApp</button><button class="offer-menu-item" data-offer-action="viber" data-id="'+q.id+'"><img class="offer-social-icon" src="../images/social/1000057992-removebg-preview-1.png" alt="">Mesaj Viber</button><button class="offer-menu-item" data-offer-action="viber-pdf" data-id="'+q.id+'">PDF Viber</button>':'')+'<button class="offer-menu-item" data-offer-action="call" data-id="'+q.id+'">Sună clientul</button></div><div class="offer-menu-group"><div class="offer-menu-heading">GESTIONARE</div>'+(q.is_current?'<button class="offer-menu-item" data-offer-action="remind" data-id="'+q.id+'">Adaugă reamintire</button>':'')+(isAdmin?'<button class="offer-menu-item danger" data-offer-action="delete" data-id="'+q.id+'">Șterge oferta</button>':'')+'</div>';card.appendChild(bar)});
 }
 function openOfferPrintChoice(q){
