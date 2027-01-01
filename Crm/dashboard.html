@@ -1903,7 +1903,7 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  const revenueCard=document.createElement("article");revenueCard.className="mock-card mock-revenue";
  const revenueHead=document.createElement("div");revenueHead.className="mock-card-heading";revenueHead.innerHTML='<span class="mock-heading-icon" data-dashboard-icon="revenue"></span><span><b>Evoluția încasărilor</b><small>Ultimele 6 luni · MDL</small></span>';
  revenue.prepend(revenueHead);revenue.classList.add("mock-card","mock-revenue-panel");mainRow.append(revenue);
- pipeline.querySelector(".section-head")?.remove();pipeline.classList.add("mock-card","mock-pipeline");pipeline.prepend(Object.assign(document.createElement("div"),{className:"mock-card-heading vmx-pipeline-heading",innerHTML:'<span class="mock-heading-icon" data-dashboard-icon="pipeline"></span><span><b>Pipeline proiecte</b><small>Distribuția proiectelor după stadiul lucrării</small></span><a href="proiecte.html">Vezi proiecte</a>'}));mainRow.append(pipeline);
+ Array.from(pipeline.children).filter(node=>!node.classList.contains("pipeline-panel")).forEach(node=>node.remove());pipeline.classList.add("mock-card","mock-pipeline");pipeline.prepend(Object.assign(document.createElement("div"),{className:"mock-card-heading vmx-pipeline-heading",innerHTML:'<span class="mock-heading-icon" data-dashboard-icon="pipeline"></span><span><b>Pipeline proiecte</b><small>Distribuția proiectelor după stadiul lucrării</small></span><a href="proiecte.html">Vezi proiecte</a>'}));mainRow.append(pipeline);
  // Eliminăm complet cardul de alerte Chat din dashboard; modulul Chat rămâne disponibil în navigarea CRM.
  chat.remove();
  root.append(mainRow);
