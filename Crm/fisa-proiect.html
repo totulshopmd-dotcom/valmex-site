@@ -147,7 +147,24 @@ main.wrap{display:block;width:100%;max-width:1300px;margin:0 auto;padding-left:c
   <button class="tab active" data-tab="general">General</button><button class="tab" data-tab="quotations">Oferte</button><button class="tab" data-tab="measurements">Măsurători</button><button class="tab" data-tab="materials">Materiale</button><button class="tab" data-tab="photos">Fotografii</button><button class="tab" data-tab="documents">Documente</button><button class="tab" data-tab="tasks">Sarcini</button><button class="tab" data-tab="finance">Contracte și plăți</button><button class="tab" data-tab="warranty">Garanție și intervenții</button>
  </nav>
  <div class="notice" id="adminNotice" hidden>Mod administrare: poți edita și șterge înregistrările.</div><section class="panel section" id="sec-quotations"><h2>Oferte asociate proiectului</h2><div id="quotationRows"><div class="empty">Se încarcă ofertele...</div></div></section>
- <section class="panel section active" id="sec-general"><div class="actions"><button class="btn red" id="editProjectBtn" onclick="openForm('project')">Editează datele proiectului</button></div><div class="fields" id="generalFields"></div></section>
+ <section class="panel section active" id="sec-general"><div class="actions"><button class="btn red" id="editProjectBtn" onclick="openForm('project')">Editează datele proiectului</button></div><div class="fields" id="generalFields"></div>
+ <section class="panel" id="portfolioAdminPanel" hidden style="margin-top:18px">
+  <div class="heading"><div><h2 style="margin-bottom:4px">Prezentare publică VALMEX</h2><div class="muted">Aceste date sunt separate de denumirea, adresa și informațiile private ale clientului.</div></div><span class="status" id="portfolioPublicStatus">Neconfigurat</span></div>
+  <div class="notice" style="margin:12px 0">Completează numai informații care pot apărea public. Localitatea trebuie să fie numele localității, nu adresa obiectivului. Nu introduce numele sau datele clientului. Publicarea este posibilă numai după confirmarea acordului clientului, finalizarea proiectului și aprobarea a cel puțin unei fotografii.</div>
+  <div class="fields" style="margin-top:12px">
+   <div class="field"><label for="portfolioPublicTitle">Titlu public</label><input id="portfolioPublicTitle" maxlength="90" placeholder="Ex.: Acoperiș metalic cu finisaj antracit"></div>
+   <div class="field"><label for="portfolioPublicCategory">Categoria lucrării</label><select id="portfolioPublicCategory"><option value="">Selectează categoria</option><option value="acoperisuri">Acoperișuri</option><option value="fatade">Fațade decorative</option><option value="amk">Fațade AMK</option><option value="pavaje">Pavaje</option><option value="garduri">Garduri și porți</option><option value="altele">Alte lucrări</option></select></div>
+   <div class="field"><label for="portfolioPublicLocation">Localitate</label><input id="portfolioPublicLocation" maxlength="80" placeholder="Ex.: Chișinău"></div>
+   <div class="field" style="grid-column:1/-1"><label for="portfolioPublicDescription">Descriere publică</label><textarea id="portfolioPublicDescription" maxlength="360" placeholder="Descrie lucrarea, materialele și rezultatul, fără date personale."></textarea></div>
+  </div>
+  <div style="display:grid;gap:10px;margin-top:14px">
+   <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45"><input id="portfolioClientConsentConfirmed" type="checkbox" style="margin-top:2px;width:18px;height:18px;flex:none"><span>Confirm că am obținut acordul clientului pentru publicarea fotografiilor și a informațiilor publice de mai sus.</span></label>
+   <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45;font-weight:700"><input id="portfolioPublicEnabled" type="checkbox" style="margin-top:2px;width:18px;height:18px;flex:none"><span>Publică acest proiect pe pagina VALMEX „Proiecte”.</span></label>
+   <div class="muted" id="portfolioReviewMeta">Nicio decizie de publicare înregistrată.</div>
+   <div class="actions" style="margin:0"><button class="btn red" type="button" id="savePortfolioSettings">Salvează setările portofoliului</button></div>
+  </div>
+ </section>
+</section>
  <section class="panel section" id="sec-measurements"><div class="actions"><button class="btn red" onclick="openForm('measurement')">＋ Adaugă măsurătoare</button></div><div id="unlinkedMeasurementPanel" class="notice" hidden><b>Măsurători existente ale clientului, neasociate unui proiect</b><div id="unlinkedMeasurementRows" style="display:grid;gap:9px;margin-top:10px"></div></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Tip lucrare</th><th>Data</th><th>Suprafață</th><th>Pantă</th><th>Dimensiuni</th><th>Versiune</th><th>Note</th><th>Acțiuni</th></tr></thead><tbody id="measurementRows"></tbody></table></div></section>
  <section class="panel section" id="sec-materials"><div class="actions"><button class="btn red" onclick="openForm('material')">＋ Adaugă material</button></div><div class="tablewrap"><table><thead><tr><th>Material</th><th>Producător/model</th><th>Grosime</th><th>Culoare</th><th>Cantitate plan.</th><th>Cantitate reală</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="materialRows"></tbody></table></div></section>
  <section class="panel section" id="sec-photos"><div class="notice">La fiecare încărcare selectează etapa standard a lucrării. Fotografiile sunt ordonate automat după etape; descrierea și observațiile pot fi completate liber. „Defect / Problemă” rămâne internă. Administratorul aprobă separat fotografiile pentru portofoliu, numai după confirmarea acordului clientului pentru publicare.</div><div class="actions"><button class="btn red" onclick="openForm('photo')">＋ Fotografiază / Încarcă fotografii</button></div><div class="photo-grid" id="photoRows"></div></section>
@@ -208,6 +225,7 @@ async function initialize(){
  $("projectStatus").textContent=({planificare:"Planificare",in_lucru:"În lucru",finalizat:"Finalizat",suspendat:"Suspendat",anulat:"Anulat"})[p.status]||p.status||"—";$("projectReminderBtn").dataset.vmxReminder="";$("projectReminderBtn").dataset.entityType="project";$("projectReminderBtn").dataset.sourceType="project";$("projectReminderBtn").dataset.entityId=p.id;$("projectReminderBtn").dataset.projectId=p.id;$("projectReminderBtn").dataset.clientId=p.client_id;$("projectReminderBtn").dataset.targetUrl="https://valmex.md/Crm/fisa-proiect.html?id="+encodeURIComponent(p.id);$("projectReminderBtn").dataset.entityLabel="Proiect";$("projectReminderBtn").dataset.recordLabel=(p.project_code||"Proiect")+" · "+(p.title||"");$("projectTaskBtn").hidden=!canManageRecord("task");
  const vals=[["Client",client?`${client.first_name||""} ${client.last_name||""}`:"—"],["Telefon",client?.phone],["Email",client?.email],["Localitate",client?.locality],["Adresă obiectiv",p.address],["Tip lucrare",p.work_type],["Responsabil",profiles.find(x=>x.id===p.manager_id)?.full_name],["Început estimat",fmtDate(p.estimated_start)],["Finalizare estimată",fmtDate(p.estimated_end)],["Creat la",p.created_at?new Date(p.created_at).toLocaleString("ro-RO"):"—"]];
  $("generalFields").innerHTML=vals.map(([k,v])=>`<div class="field"><label>${esc(k)}</label>${cell(v)}</div>`).join("");
+ renderPortfolioPublicSettings(p);
  const sectionLoads=[["Oferte",loadQuotations],["Măsurători",loadMeasurements],["Materiale",loadMaterials],["Fotografii",loadPhotos],["Documente",loadDocuments],["Sarcini",loadTasks],["Contracte și plăți",loadFinance],["Garanții și intervenții",loadWarranty]];
  const results=await Promise.allSettled(sectionLoads.map(([,fn])=>fn()));
  const failed=results.map((r,i)=>r.status==="rejected"?sectionLoads[i][0]+": "+(r.reason?.message||"eroare"):null).filter(Boolean);
@@ -216,6 +234,48 @@ async function initialize(){
 const tableNames={measurement:"measurements",material:"project_materials",task:"tasks",contract:"contracts",payment:"payments",project_cost:"project_costs",warranty:"warranties",intervention:"interventions",photo:"project_photos",document:"documents"};
 const recordPermission={project:"projects.edit",measurement:"calculator.access",material:"materials.manage",task:"tasks.manage",contract:"documents.manage",payment:"finance.revenue",project_cost:"finance.costs",document:"documents.manage",photo:"projects.edit",intervention:"interventions.manage",warranty:null};
 function canManageRecord(type){const key=recordPermission[type];return isAdmin||(key?crmPermissions.has(key):false)}
+function renderPortfolioPublicSettings(p){
+ const panel=$("portfolioAdminPanel");if(!panel)return;
+ panel.hidden=!isAdmin;if(!isAdmin)return;
+ $("portfolioPublicTitle").value=p.portfolio_public_title||"";
+ $("portfolioPublicCategory").value=p.portfolio_public_category||"";
+ $("portfolioPublicLocation").value=p.portfolio_public_location||"";
+ $("portfolioPublicDescription").value=p.portfolio_public_description||"";
+ $("portfolioClientConsentConfirmed").checked=p.portfolio_client_consent_confirmed===true;
+ $("portfolioPublicEnabled").checked=p.portfolio_public_enabled===true;
+ $("portfolioPublicStatus").textContent=p.portfolio_public_enabled?"Publicat":p.portfolio_client_consent_confirmed?"Pregătit · nepublicat":"Neconfigurat";
+ $("portfolioReviewMeta").textContent=p.portfolio_public_reviewed_at
+  ?"Ultima decizie: "+(profiles.find(x=>x.id===p.portfolio_public_reviewed_by)?.full_name||"Administrator")+" · "+new Date(p.portfolio_public_reviewed_at).toLocaleString("ro-RO")
+  :"Nicio decizie de publicare înregistrată.";
+}
+async function savePortfolioPublicSettings(){
+ if(!isAdmin){say("Doar administratorul poate modifica setările portofoliului public.");return}
+ const button=$("savePortfolioSettings");button.disabled=true;
+ const payload={
+  portfolio_public_title:$("portfolioPublicTitle").value.trim()||null,
+  portfolio_public_category:$("portfolioPublicCategory").value||null,
+  portfolio_public_location:$("portfolioPublicLocation").value.trim()||null,
+  portfolio_public_description:$("portfolioPublicDescription").value.trim()||null,
+  portfolio_client_consent_confirmed:$("portfolioClientConsentConfirmed").checked,
+  portfolio_public_enabled:$("portfolioPublicEnabled").checked
+ };
+ try{
+  if(payload.portfolio_public_title&&payload.portfolio_public_title.length>90)throw Error("Titlul public depășește 90 de caractere.");
+  if(payload.portfolio_public_location&&payload.portfolio_public_location.length>80)throw Error("Localitatea depășește 80 de caractere.");
+  if(payload.portfolio_public_description&&payload.portfolio_public_description.length>360)throw Error("Descrierea depășește 360 de caractere.");
+  if(payload.portfolio_public_enabled&&(!payload.portfolio_client_consent_confirmed||!payload.portfolio_public_title||!payload.portfolio_public_category||!payload.portfolio_public_location||!payload.portfolio_public_description))throw Error("Pentru publicare completează toate datele publice și confirmă acordul clientului.");
+  const {data,error}=await db.from("projects").update(payload).eq("id",pid)
+   .select("portfolio_public_enabled,portfolio_client_consent_confirmed,portfolio_public_title,portfolio_public_category,portfolio_public_location,portfolio_public_description,portfolio_public_reviewed_at,portfolio_public_reviewed_by")
+   .maybeSingle();
+  if(error)throw error;
+  if(!data)throw Error("Setările nu au fost salvate pentru proiectul curent.");
+  Object.assign(project,data);renderPortfolioPublicSettings(project);
+  say(data.portfolio_public_enabled?"Proiectul a fost publicat în portofoliul VALMEX.":"Setările publice ale proiectului au fost salvate.");
+ }catch(error){say("Setările portofoliului nu au putut fi salvate: "+(error.message||error))}
+ finally{button.disabled=false}
+}
+
+$("savePortfolioSettings").addEventListener("click",savePortfolioPublicSettings);
 $("projectTaskBtn").addEventListener("click",()=>{
  if(!project||!canManageRecord("task")){say("Contul nu are permisiune pentru crearea sarcinilor.");return;}
  const url="sarcini.html?action=create&project_id="+encodeURIComponent(project.id)+"&client_id="+encodeURIComponent(project.client_id||"");
