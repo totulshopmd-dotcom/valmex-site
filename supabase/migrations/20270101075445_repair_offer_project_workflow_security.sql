@@ -935,4 +935,183 @@ begin
 end;
 $function$;
 
+
+-- Keep sending evidence independent from the commercial decision.
+-- Confirming that a PDF was sent must not turn an accepted quotation back
+-- into the "transmisa" state.
+create or replace function public.valmex_confirm_quotation_transmission(
+  p_quotation_id uuid,
+  p_channel text,
+  p_notes text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_role text;
+  v_quote public.quotations%rowtype;
+  v_transmission_id uuid;
+  v_sent_at timestamptz := now();
+  v_status_after text;
+begin
+  if v_uid is null then
+    raise exception 'Autentificare necesară.' using errcode = '42501';
+  end if;
+
+  v_role := public.current_user_role();
+  if v_role not in ('administrator','vanzari','masuratori','montaj','responsabil_santier','employee')
+     or not public.has_crm_permission('quotes.create') then
+    raise exception 'Nu ai permisiunea de a confirma expedierea ofertelor.' using errcode = '42501';
+  end if;
+
+  if p_channel is null or p_channel not in ('whatsapp','viber','email','phone','manual','other') then
+    raise exception 'Selectează un canal valid de transmitere.';
+  end if;
+
+  select * into v_quote
+  from public.quotations
+  where id = p_quotation_id and deleted_at is null
+  for update;
+
+  if not found then
+    raise exception 'Oferta nu există sau este arhivată.';
+  end if;
+
+  if not v_quote.is_current then
+    raise exception 'Nu poți confirma transmiterea unei versiuni istorice.';
+  end if;
+
+  if v_role <> 'administrator' and v_quote.created_by <> v_uid then
+    raise exception 'Poți confirma expedierea doar pentru ofertele create de tine.';
+  end if;
+
+  if v_quote.status not in ('ciorna','trimisa','transmisa','acceptata') then
+    raise exception 'Expedierea poate fi confirmată doar pentru o ofertă activă, neexpirată și nerespinsă.';
+  end if;
+
+  -- Draft/legacy-sent states advance to transmitted. An accepted quotation
+  -- keeps its commercial status when the PDF is sent later.
+  if v_quote.status in ('ciorna','trimisa') then
+    update public.quotations
+    set status = 'transmisa',
+        updated_at = v_sent_at
+    where id = v_quote.id;
+    v_status_after := 'transmisa';
+  else
+    v_status_after := v_quote.status;
+  end if;
+
+  insert into public.quotation_transmissions(
+    quotation_id,channel,status,recipient,notes,sent_at,created_by
+  )
+  select
+    v_quote.id,
+    p_channel,
+    'sent_confirmed',
+    nullif(c.phone,''),
+    nullif(pg_catalog.btrim(coalesce(p_notes,'')),''),
+    v_sent_at,
+    v_uid
+  from public.clients c
+  where c.id = v_quote.client_id
+  returning id into v_transmission_id;
+
+  if v_transmission_id is null then
+    raise exception 'Nu am putut înregistra expedierea ofertei.';
+  end if;
+
+  return jsonb_build_object(
+    'success',true,
+    'quotation_id',v_quote.id,
+    'status',v_status_after,
+    'transmission_id',v_transmission_id,
+    'channel',p_channel,
+    'sent_at',v_sent_at
+  );
+end;
+$function$;
+
+revoke all on function public.valmex_confirm_quotation_transmission(uuid,text,text) from public,anon;
+grant execute on function public.valmex_confirm_quotation_transmission(uuid,text,text) to authenticated;
+
+-- Protect project execution stage at database level. This covers both the
+-- project board and any other authenticated client that updates projects.status.
+-- Projects with no active offer relation remain independent and may proceed.
+create or replace function public.valmex_guard_project_start_requires_accepted_offer()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_has_active_offer boolean;
+  v_has_accepted_offer boolean;
+begin
+  if tg_op <> 'UPDATE' or new.status is not distinct from old.status then
+    return new;
+  end if;
+
+  if new.status <> 'in_lucru' then
+    return new;
+  end if;
+
+  select exists (
+    select 1
+    from public.quotations q
+    where q.deleted_at is null
+      and q.is_current is true
+      and (
+        q.project_id = new.id
+        or exists (
+          select 1
+          from public.quotation_projects qp
+          where qp.quotation_id = q.id
+            and qp.project_id = new.id
+        )
+      )
+  ) into v_has_active_offer;
+
+  -- A manually created project without a quotation keeps its independent flow.
+  if not v_has_active_offer then
+    return new;
+  end if;
+
+  select exists (
+    select 1
+    from public.quotations q
+    where q.deleted_at is null
+      and q.is_current is true
+      and q.status = 'acceptata'
+      and (
+        q.project_id = new.id
+        or exists (
+          select 1
+          from public.quotation_projects qp
+          where qp.quotation_id = q.id
+            and qp.project_id = new.id
+        )
+      )
+  ) into v_has_accepted_offer;
+
+  if not v_has_accepted_offer then
+    raise exception 'Lucrările nu pot începe. Acceptă mai întâi cel puțin o ofertă actuală asociată acestui proiect.'
+      using errcode = '23514';
+  end if;
+
+  return new;
+end;
+$function$;
+
+drop trigger if exists valmex_project_start_requires_accepted_offer on public.projects;
+create trigger valmex_project_start_requires_accepted_offer
+before update of status on public.projects
+for each row
+execute function public.valmex_guard_project_start_requires_accepted_offer();
+
+comment on function public.valmex_guard_project_start_requires_accepted_offer() is
+  'Blocks moving a project into in_lucru when it is linked to active quotations but none is currently accepted; standalone projects remain independent.';
+
 commit;
