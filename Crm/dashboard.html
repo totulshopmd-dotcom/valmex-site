@@ -4563,5 +4563,220 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
 }
 </style>
 
+
+<style id="valmex-dashboard-urgent-task-readable-v1">
+/* Sarcini urgente: antet complet, continut pe inaltime naturala si scroll doar in lista. */
+#dashboard-full-mockup .mock-tasks{
+ display:flex!important;
+ flex-direction:column!important;
+ min-width:0!important;
+ min-height:0!important;
+ overflow:hidden!important;
+}
+#dashboard-full-mockup .mock-tasks>.mock-card-heading{
+ display:flex!important;
+ flex:0 0 auto!important;
+ align-items:flex-start!important;
+ justify-content:space-between!important;
+ gap:10px!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:48px!important;
+ height:auto!important;
+ max-height:none!important;
+ margin:0 0 10px!important;
+ padding:0!important;
+ overflow:visible!important;
+}
+#dashboard-full-mockup .mock-tasks>.mock-card-heading>.mock-heading-icon{
+ flex:0 0 34px!important;
+ width:34px!important;
+ height:34px!important;
+}
+#dashboard-full-mockup .mock-tasks>.mock-card-heading>span:not(.mock-heading-icon){
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ min-width:0!important;
+ overflow:visible!important;
+}
+#dashboard-full-mockup .mock-tasks>.mock-card-heading b{
+ display:block!important;
+ font-size:15px!important;
+ line-height:1.3!important;
+ white-space:normal!important;
+ overflow:visible!important;
+}
+#dashboard-full-mockup .mock-tasks>.mock-card-heading small{
+ display:block!important;
+ margin-top:3px!important;
+ font-size:11px!important;
+ line-height:1.35!important;
+ white-space:normal!important;
+ overflow:visible!important;
+}
+#dashboard-full-mockup .mock-tasks>.mock-card-heading>a{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ align-self:flex-start!important;
+ max-width:42%!important;
+ margin:2px 0 0 auto!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ text-align:right!important;
+ font-size:11px!important;
+ line-height:1.3!important;
+}
+#dashboard-full-mockup .mock-tasks .overview-grid,
+#dashboard-full-mockup .mock-tasks .recent-panel{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ max-height:none!important;
+ overflow:hidden!important;
+}
+#dashboard-full-mockup .mock-tasks #todayItems{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ max-height:none!important;
+ overflow:hidden!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-tabs{
+ display:grid!important;
+ flex:0 0 auto!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;
+ min-height:36px!important;
+ margin:0!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-tabs button{
+ min-width:0!important;
+ min-height:36px!important;
+ padding:7px 8px!important;
+ gap:5px!important;
+ font-size:11px!important;
+ line-height:1.25!important;
+ white-space:normal!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-list{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ grid-template-rows:none!important;
+ gap:0!important;
+ min-width:0!important;
+ min-height:110px!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+ scrollbar-width:thin!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-row{
+ display:grid!important;
+ flex:0 0 auto!important;
+ grid-template-columns:28px minmax(0,1fr) auto!important;
+ align-items:start!important;
+ gap:9px!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ padding:12px 4px!important;
+ border-bottom:1px solid #edf0f4!important;
+ overflow:visible!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-icon{
+ display:grid!important;
+ flex:0 0 28px!important;
+ place-items:center!important;
+ width:28px!important;
+ height:28px!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-copy{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ gap:4px!important;
+ min-width:0!important;
+ height:auto!important;
+ overflow:visible!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-copy b{
+ display:block!important;
+ font-size:12px!important;
+ line-height:1.4!important;
+ font-weight:800!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+ overflow:visible!important;
+ -webkit-line-clamp:unset!important;
+ -webkit-box-orient:initial!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-copy small,
+#dashboard-full-mockup .mock-tasks .urgent-task-copy em{
+ display:block!important;
+ height:auto!important;
+ max-height:none!important;
+ font-size:10px!important;
+ line-height:1.4!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+ overflow:visible!important;
+ text-overflow:clip!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-status{
+ align-self:start!important;
+ justify-self:end!important;
+ max-width:90px!important;
+ margin-top:1px!important;
+ padding:5px 8px!important;
+ font-size:10px!important;
+ line-height:1.25!important;
+ white-space:normal!important;
+ text-align:center!important;
+}
+#dashboard-full-mockup .mock-tasks .urgent-task-all{
+ display:flex!important;
+ flex:0 0 auto!important;
+ min-height:34px!important;
+ padding:8px 10px!important;
+ font-size:11px!important;
+ line-height:1.3!important;
+}
+@media(min-width:768px) and (max-width:1100px){
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading{min-height:44px!important;gap:7px!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading b{font-size:13px!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading small{font-size:10px!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading>a{font-size:10px!important;max-width:38%!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-row{grid-template-columns:25px minmax(0,1fr) auto!important;gap:7px!important;padding:10px 3px!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy b{font-size:11px!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy small,
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy em{font-size:9px!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-status{font-size:9px!important;max-width:76px!important}
+}
+@media(max-width:767px){
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading{min-height:42px!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading b{font-size:13px!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading small{font-size:10px!important}
+ #dashboard-full-mockup .mock-tasks>.mock-card-heading>a{font-size:10px!important;max-width:38%!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-list{overflow:visible!important;min-height:0!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-row{grid-template-columns:28px minmax(0,1fr) auto!important;padding:10px 3px!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy b{font-size:11px!important}
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy small,
+ #dashboard-full-mockup .mock-tasks .urgent-task-copy em{font-size:9px!important}
+}
+</style>
+
 </body>
 </html>
