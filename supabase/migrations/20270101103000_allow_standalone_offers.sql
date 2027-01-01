@@ -510,4 +510,20 @@ with check (
   )
 );
 
+drop policy if exists "VALMEX standalone offer PDFs delete" on storage.objects;
+create policy "VALMEX standalone offer PDFs delete"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'valmex-clienti'
+  and (public.current_user_role() = 'administrator' or public.has_crm_permission('quotes.pdf_client'))
+  and name ~ '^clients/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/offers/VMX-O-[0-9]+/VMX-O-[0-9]+(-v[0-9]+)?-oferta-client[.]pdf
+
+  and exists (
+    select 1
+    from public.quotations q
+    where q.client_id::text = split_part(name,'/',2)
+      and q.quotation_code = split_part(name,'/',4)
+  )
+);
+
 commit;
