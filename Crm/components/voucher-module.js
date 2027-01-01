@@ -33,15 +33,15 @@
    const p=projects.get(x.project_id),c=clients.get(x.client_id);
    return p&&p.status==='finalizat'&&!p.deleted_at&&c&&!c.deleted_at&&p.client_id===x.client_id;
   });
-  const ids=eligible.map(x=>x.id);
+  const projectIdsEligible=[...new Set(eligible.map(x=>x.project_id).filter(Boolean))];
   const [vr,tr]=await Promise.all([
-   ids.length?db.from('valmex_vouchers').select('id,warranty_id,voucher_code,original_client_id,recipient_first_name,recipient_last_name,recipient_phone,assigned_at,updated_at').in('warranty_id',ids):Promise.resolve({data:[],error:null}),
+   projectIdsEligible.length?db.from('valmex_vouchers').select('id,project_id,warranty_id,voucher_code,original_client_id,recipient_first_name,recipient_last_name,recipient_phone,assigned_at,updated_at').in('project_id',projectIdsEligible):Promise.resolve({data:[],error:null}),
    db.from('valmex_voucher_transfers').select('id,voucher_id,change_type,created_at').order('created_at',{ascending:false}).limit(2000)
   ]);
   if(vr.error)throw vr.error;if(tr.error)throw tr.error;
   state.vouchers=vr.data||[];state.transfers=tr.data||[];
-  const voucherMap=new Map(state.vouchers.map(x=>[x.warranty_id,x]));
-  state.rows=eligible.map(x=>({warranty:x,project:projects.get(x.project_id),client:clients.get(x.client_id),voucher:voucherMap.get(x.id)||null}));
+  const voucherMap=new Map(state.vouchers.map(x=>[x.project_id,x]));
+  state.rows=eligible.map(x=>({warranty:x,project:projects.get(x.project_id),client:clients.get(x.client_id),voucher:voucherMap.get(x.project_id)||null}));
   $('vxEligibleCount').textContent=String(state.rows.length);
   $('vxAssignedCount').textContent=String(state.vouchers.length);
   $('vxPendingCount').textContent=String(Math.max(0,state.rows.length-state.vouchers.length));
