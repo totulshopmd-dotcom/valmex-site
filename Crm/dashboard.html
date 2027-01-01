@@ -1934,10 +1934,13 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  content.classList.add("dashboard-full-mockup-active");
  const top=document.querySelector(".top");
  const brandProfile=document.querySelector(".header-brand-profile");
- if(top&&!top.querySelector(".dashboard-reference-title")){
+ const existingDashboardTitle=top?.querySelector(".dashboard-reference-title");
+ if(existingDashboardTitle&&brandProfile&&existingDashboardTitle.parentElement!==brandProfile){
+  brandProfile.prepend(existingDashboardTitle);
+ }else if(!existingDashboardTitle){
   const heading=document.createElement("div");heading.className="dashboard-reference-title";
   heading.innerHTML='<strong>Panou de control</strong><small>Activitate și indicatori VALMEX CRM</small>';
-  top.prepend(heading);
+  if(brandProfile)brandProfile.prepend(heading);else top?.prepend(heading);
  }
  if(top&&!top.querySelector(".dashboard-reference-date")){
   const date=document.createElement("div");date.className="dashboard-reference-date";
@@ -4425,6 +4428,138 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  #dashboard-full-mockup .mock-pipeline>.vmx-pipeline-heading b{font-size:12px!important}
  #dashboard-full-mockup .mock-pipeline>.vmx-pipeline-heading small{font-size:9px!important}
  #dashboard-full-mockup .mock-pipeline>.vmx-pipeline-heading>a{font-size:9px!important;padding:5px 7px!important}
+}
+</style>
+
+
+<style id="valmex-dashboard-profile-header-layout-v1">
+/* Antet unificat: titlu în stânga, apoi data, notificări și profilul utilizatorului. */
+@media(min-width:768px){
+ .layout>.main>.top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+  gap:0!important;
+ }
+ .layout>.main>.top>.header-brand-profile{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  flex:1 1 auto!important;
+  margin:0!important;
+  gap:12px!important;
+  overflow:visible!important;
+ }
+ .header-brand-profile>.dashboard-reference-title{
+  order:0!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+ }
+ .header-brand-profile>.dashboard-reference-title strong{
+  display:block!important;
+  white-space:nowrap!important;
+  line-height:1.2!important;
+ }
+ .header-brand-profile>.dashboard-reference-title small{
+  display:block!important;
+  white-space:nowrap!important;
+  line-height:1.25!important;
+ }
+ .header-brand-profile>.dashboard-reference-date{
+  order:1!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+ }
+ .header-brand-profile>.dashboard-reference-bell{
+  order:2!important;
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  height:40px!important;
+  margin:0!important;
+ }
+ .header-brand-profile>.header-user{
+  order:3!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:9px!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+ }
+ .header-brand-profile>.header-user>.header-avatar,
+ .header-brand-profile>.header-user>#profileAvatar{
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:0 0 44px!important;
+  width:44px!important;
+  min-width:44px!important;
+  height:44px!important;
+ }
+ .header-brand-profile>.header-user>.header-usercopy{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:0 1 auto!important;
+  min-width:90px!important;
+  width:auto!important;
+ }
+ .header-brand-profile>.header-user>.header-logout{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:40px!important;
+  margin:0!important;
+ }
+}
+@media(min-width:768px) and (max-width:1100px){
+ .layout>.main>.top{padding-left:12px!important;padding-right:12px!important}
+ .layout>.main>.top>.header-brand-profile{gap:7px!important}
+ .header-brand-profile>.dashboard-reference-title strong{font-size:15px!important}
+ .header-brand-profile>.dashboard-reference-title small{display:none!important}
+ .header-brand-profile>.dashboard-reference-date{font-size:9px!important;padding:6px 7px!important}
+ .header-brand-profile>.dashboard-reference-bell{flex-basis:34px!important;width:34px!important;height:34px!important}
+ .header-brand-profile>.header-user{gap:5px!important}
+ .header-brand-profile>.header-user>.header-avatar,
+ .header-brand-profile>.header-user>#profileAvatar{flex-basis:36px!important;width:36px!important;min-width:36px!important;height:36px!important}
+ .header-brand-profile>.header-user>.header-usercopy{min-width:65px!important}
+ .header-brand-profile>.header-user>.header-logout{flex-basis:34px!important;width:34px!important;min-width:34px!important;height:34px!important}
+}
+@media(max-width:767px){
+ .header-brand-profile>.dashboard-reference-title{display:flex!important;flex:1 1 auto!important;min-width:0!important}
+ .header-brand-profile>.dashboard-reference-title strong{font-size:14px!important;white-space:nowrap!important}
+ .header-brand-profile>.dashboard-reference-title small{display:none!important}
+ .header-brand-profile>.dashboard-reference-date{display:none!important}
+ .header-brand-profile>.dashboard-reference-bell{display:grid!important;flex:0 0 34px!important;width:34px!important;height:34px!important}
+ .header-brand-profile>.header-user{display:flex!important;flex:0 0 auto!important;margin-left:0!important;gap:5px!important}
+ .header-brand-profile>.header-user>.header-avatar,
+ .header-brand-profile>.header-user>#profileAvatar{display:grid!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important}
+ .header-brand-profile>.header-user>.header-usercopy{display:none!important}
+ .header-brand-profile>.header-user>.header-logout{display:flex!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important}
 }
 </style>
 
