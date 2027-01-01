@@ -56,6 +56,7 @@ begin
            or (
              old.deleted_at is null
              and new.deleted_at is null
+             and current_user = 'postgres'
              and not exists (
                select 1 from public.quotations active_q
                where active_q.client_id = old.client_id
