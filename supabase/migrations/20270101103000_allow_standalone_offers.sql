@@ -60,6 +60,10 @@ begin
     raise exception 'Nu ai permisiunea quotes.create.';
   end if;
 
+  if not public.has_crm_permission('quotes.pdf_client') then
+    raise exception 'Nu ai permisiunea quotes.pdf_client pentru generarea și arhivarea ofertei PDF.';
+  end if;
+
   if jsonb_typeof(coalesce(p_items,'null')) <> 'array'
      or jsonb_array_length(p_items) < 1
      or jsonb_array_length(p_items) > 100 then
