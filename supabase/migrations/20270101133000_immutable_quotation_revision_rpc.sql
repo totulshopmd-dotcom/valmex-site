@@ -33,10 +33,8 @@ begin
   end if;
 
   v_role := public.current_user_role();
-  if v_role not in ('administrator','vanzari') then
-    raise exception 'Doar administratorul sau utilizatorul de vânzări poate edita oferta.';
-  end if;
-  if not public.has_crm_permission('quotes.create') then
+  if v_role not in ('administrator','vanzari','masuratori','montaj','responsabil_santier','employee')
+     or not public.has_crm_permission('quotes.create') then
     raise exception 'Nu ai permisiunea quotes.create.' using errcode = '42501';
   end if;
 
