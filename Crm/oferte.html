@@ -1501,9 +1501,14 @@ function manualOfferModal(){
    close();location.reload();
   }catch(error){
    if(pdfPath){const {error:cleanup}=await db.storage.from('valmex-clienti').remove([pdfPath]);if(cleanup)console.warn('PDF incomplet rămas în arhivă:',cleanup);}
-   if(result?.quotation_id){await db.from('documents').delete().eq('metadata->>quotation_id',result.quotation_id);await db.from('quotation_items').delete().eq('quotation_id',result.quotation_id);await db.from('quotations').delete().eq('id',result.quotation_id);}if(result?.project_id){await db.from('projects').update({deleted_at:new Date().toISOString(),deleted_by:profile.id}).eq('id',result.project_id);}if(result?.created_client&&result?.client_id){await db.from('clients').update({deleted_at:new Date().toISOString(),deleted_by:profile.id}).eq('id',result.client_id);}
+   if(result?.quotation_id){
+    close();
+    alert('Oferta '+result.quotation_code+' a fost salvată ca ciornă, dar PDF-ul nu a putut fi finalizat: '+(error.message||error)+'. Oferta, pozițiile și fișa clientului au fost păstrate. Reîncarcă registrul și folosește „Regenerează oferta PDF” pentru a reface documentul.');
+    location.reload();
+    return;
+   }
    btn.disabled=false;btn.textContent='Generează PDF și salvează oferta';
-   alert('Oferta nu a fost finalizată: '+(error.message||error));
+   alert('Oferta nu a putut fi creată: '+(error.message||error));
   }
  };
 }
