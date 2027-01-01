@@ -67,6 +67,13 @@ begin
     v_force_unpublish := true;
   end if;
 
+  -- If an already published project loses consent or leaves the completed status,
+  -- unpublish it automatically rather than blocking the operational status update.
+  if old.portfolio_public_enabled and v_force_unpublish then
+    new.portfolio_public_enabled := false;
+    v_public_fields_changed := true;
+  end if;
+
   if new.portfolio_public_enabled then
     if v_force_unpublish then
       raise exception 'Publicarea cere acordul clientului confirmat, proiect finalizat, titlu public, categorie, localitate și descriere.';
@@ -94,12 +101,6 @@ begin
     ) then
       raise exception 'Proiectul nu poate fi publicat fără cel puțin o fotografie aprobată pentru portofoliu.';
     end if;
-  end if;
-
-  -- A project leaving the final status or losing client consent is unpublished automatically.
-  if old.portfolio_public_enabled and v_force_unpublish then
-    new.portfolio_public_enabled := false;
-    v_public_fields_changed := true;
   end if;
 
   if v_public_fields_changed then
