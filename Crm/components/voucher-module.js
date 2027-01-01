@@ -36,7 +36,7 @@
   const ids=eligible.map(x=>x.id);
   const [vr,tr]=await Promise.all([
    ids.length?db.from('valmex_vouchers').select('id,warranty_id,voucher_code,original_client_id,recipient_first_name,recipient_last_name,recipient_phone,assigned_at,updated_at').in('warranty_id',ids):Promise.resolve({data:[],error:null}),
-   db.from('valmex_voucher_transfers').select('id,voucher_id,created_at').order('created_at',{ascending:false}).limit(2000)
+   db.from('valmex_voucher_transfers').select('id,voucher_id,change_type,created_at').order('created_at',{ascending:false}).limit(2000)
   ]);
   if(vr.error)throw vr.error;if(tr.error)throw tr.error;
   state.vouchers=vr.data||[];state.transfers=tr.data||[];
@@ -45,7 +45,7 @@
   $('vxEligibleCount').textContent=String(state.rows.length);
   $('vxAssignedCount').textContent=String(state.vouchers.length);
   $('vxPendingCount').textContent=String(Math.max(0,state.rows.length-state.vouchers.length));
-  $('vxTransferCount').textContent=String(state.transfers.length);
+  $('vxTransferCount').textContent=String(state.transfers.filter(x=>x.change_type==='transfer').length);
   $('vxConnectionState').textContent='DATE CONECTATE';
   render();
  }
@@ -76,12 +76,12 @@
   const row=isTransfer?state.rows.find(x=>x.voucher?.id===voucher.id):state.rows.find(x=>x.warranty.id===rowOrVoucher);
   if(!row)return;
   state.editing={mode,row,voucher};
-  $('vxEditTitle').textContent=isTransfer?'Transfer beneficiar':'Atribuire voucher';
+  $('vxEditTitle').textContent=isTransfer?'Transfer beneficiar':mode==='edit'?'Editează beneficiarul':'Atribuire voucher';
   $('vxEditContext').textContent=row.client.client_code+' · '+row.project.project_code+' · Certificat '+row.warranty.warranty_code;
   $('vxFirstName').value=isTransfer?voucher.recipient_first_name:row.client.first_name||'';
   $('vxLastName').value=isTransfer?voucher.recipient_last_name:row.client.last_name||'';
   $('vxPhone').value=isTransfer?voucher.recipient_phone:row.client.phone||'';
-  $('vxSaveEdit').textContent=isTransfer?'Confirmă transferul':'Atribuie voucher';
+  $('vxSaveEdit').textContent=isTransfer?'Confirmă transferul':mode==='edit'?'Salvează modificările':'Atribuie voucher';
   modal('vxEditModal',true);
   $('vxFirstName').focus();
  }
@@ -92,15 +92,15 @@
   setBusy(true);feedback('');
   try{
    const {mode,row,voucher}=state.editing;
-   const rpc=mode==='transfer'?'valmex_transfer_voucher':'valmex_assign_voucher';
+   const rpc=mode==='assign'?'valmex_assign_voucher':'valmex_transfer_voucher';
    const args=mode==='transfer'
-    ?{p_voucher_id:voucher.id,p_first_name:first,p_last_name:last,p_phone:phone}
+    ?{p_voucher_id:voucher.id,p_first_name:first,p_last_name:last,p_phone:phone,p_change_type:mode}
     :{p_warranty_id:row.warranty.id,p_first_name:first,p_last_name:last,p_phone:phone};
    const {error}=await w.VALMEX_DB.rpc(rpc,args);
    if(error)throw error;
    modal('vxEditModal',false);state.editing=null;
    await load();
-   feedback(mode==='transfer'?'Beneficiarul a fost transferat. Istoricul transferului a fost păstrat.':'Voucherul a fost atribuit beneficiarului.');
+   feedback(mode==='transfer'?'Beneficiarul a fost transferat. Istoricul transferului a fost păstrat.':mode==='edit'?'Datele beneficiarului au fost actualizate. Modificarea a fost păstrată în istoric.':'Voucherul a fost atribuit beneficiarului.');
   }catch(err){feedback(err?.message||'Operațiunea nu a putut fi salvată.');}
   finally{setBusy(false);}
  }
@@ -114,7 +114,7 @@
    .eq('voucher_id',voucherId).order('created_at',{ascending:false}).limit(100);
   if(error){$('vxHistoryRows').innerHTML='<div class="vx-empty">Istoricul nu a putut fi încărcat.</div>';return;}
   const rows=data||[];
-  $('vxHistoryRows').innerHTML=rows.length?rows.map(x=>'<article class="vx-history-item"><strong>'+esc(x.previous_first_name+' '+x.previous_last_name)+'</strong> ('+esc(x.previous_phone)+')<br>↓<br><strong>'+esc(x.new_first_name+' '+x.new_last_name)+'</strong> ('+esc(x.new_phone)+')<small> · '+date(x.created_at)+'</small></article>').join(''):'<div class="vx-empty">Nu au fost efectuate transferuri pentru acest voucher.</div>';
+  $('vxHistoryRows').innerHTML=rows.length?rows.map(x=>'<article class="vx-history-item"><strong>'+esc(x.change_type==='edit'?'Modificare date beneficiar':'Transfer beneficiar')+'</strong><br><strong>'+esc(x.previous_first_name+' '+x.previous_last_name)+'</strong> ('+esc(x.previous_phone)+')<br>↓<br><strong>'+esc(x.new_first_name+' '+x.new_last_name)+'</strong> ('+esc(x.new_phone)+')<small> · '+date(x.created_at)+'</small></article>').join(''):'<div class="vx-empty">Nu au fost efectuate transferuri pentru acest voucher.</div>';
  }
  function bind(){
   $('vxRefresh').addEventListener('click',()=>load().catch(e=>feedback(e.message||'Eroare la încărcare.')));
@@ -123,7 +123,7 @@
    const b=e.target.closest('button[data-action]');if(!b)return;
    const action=b.dataset.action,id=b.dataset.id;
    if(action==='assign')openEditor('assign',id);
-   if(action==='transfer'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('transfer',v);}
+   if(action==='transfer'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('transfer',v);}\n   if(action==='edit'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('edit',v);}
    if(action==='history')showHistory(id);
   });
   $('vxEditForm').addEventListener('submit',save);
