@@ -105,7 +105,7 @@
    const rpc=mode==='assign'?'valmex_assign_voucher':'valmex_transfer_voucher';
    const args=mode==='transfer'
     ?{p_voucher_id:voucher.id,p_first_name:first,p_last_name:last,p_phone:phone,p_change_type:mode}
-    :{p_warranty_id:row.warranty.id,p_first_name:first,p_last_name:last,p_phone:phone};
+    :{p_warranty_id:row.warranty.id,p_first_name:first,p_last_name:last,p_phone:phone,p_value_eur:value,p_value_source:$('vxValueCustom').value?'manual':'preset'};
    const {error}=await w.VALMEX_DB.rpc(rpc,args);
    if(error)throw error;
    modal('vxEditModal',false);state.editing=null;
