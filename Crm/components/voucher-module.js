@@ -71,16 +71,16 @@
   }).join('');
  }
  function openEditor(mode,rowOrVoucher){
-  const isTransfer=mode==='transfer';
-  const voucher=isTransfer?rowOrVoucher:null;
-  const row=isTransfer?state.rows.find(x=>x.voucher?.id===voucher.id):state.rows.find(x=>x.warranty.id===rowOrVoucher);
+  const isAssigned=mode==='transfer'||mode==='edit';
+  const voucher=isAssigned?rowOrVoucher:null;
+  const row=isAssigned?state.rows.find(x=>x.voucher?.id===voucher.id):state.rows.find(x=>x.warranty.id===rowOrVoucher);
   if(!row)return;
   state.editing={mode,row,voucher};
   $('vxEditTitle').textContent=isTransfer?'Transfer beneficiar':mode==='edit'?'Editează beneficiarul':'Atribuire voucher';
   $('vxEditContext').textContent=row.client.client_code+' · '+row.project.project_code+' · Certificat '+row.warranty.warranty_code;
-  $('vxFirstName').value=isTransfer?voucher.recipient_first_name:row.client.first_name||'';
-  $('vxLastName').value=isTransfer?voucher.recipient_last_name:row.client.last_name||'';
-  $('vxPhone').value=isTransfer?voucher.recipient_phone:row.client.phone||'';
+  $('vxFirstName').value=voucher?voucher.recipient_first_name:row.client.first_name||'';
+  $('vxLastName').value=voucher?voucher.recipient_last_name:row.client.last_name||'';
+  $('vxPhone').value=voucher?voucher.recipient_phone:row.client.phone||'';
   $('vxSaveEdit').textContent=isTransfer?'Confirmă transferul':mode==='edit'?'Salvează modificările':'Atribuie voucher';
   modal('vxEditModal',true);
   $('vxFirstName').focus();
