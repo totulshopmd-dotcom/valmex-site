@@ -101,12 +101,20 @@ language plpgsql
 set search_path = ''
 as $function$
 begin
+  if new.id is distinct from old.id then
+    raise exception 'Identificatorul unui cost nu poate fi modificat.';
+  end if;
+
   if new.project_id is distinct from old.project_id then
     raise exception 'Un cost nu poate fi mutat la alt proiect.';
   end if;
 
   if new.created_by is distinct from old.created_by then
     raise exception 'Autorul inițial al costului nu poate fi modificat.';
+  end if;
+
+  if new.created_at is distinct from old.created_at then
+    raise exception 'Data inițială a înregistrării unui cost nu poate fi modificată.';
   end if;
 
   new.updated_at := now();
