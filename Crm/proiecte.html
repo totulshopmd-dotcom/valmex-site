@@ -181,7 +181,7 @@ main.wrap{width:100%;min-width:0;max-width:none!important}
     <div class="formgrid">
       <div class="field full"><label for="clientId">Client *</label><select id="clientId" required><option value="">Selectează clientul</option></select></div>
       <div class="field full"><label for="title">Denumirea proiectului *</label><input id="title" required maxlength="200" placeholder="Ex.: Acoperiș casă – obiectiv principal"></div>
-      <div class="field"><label for="workType">Tip lucrare</label><select id="workType"><option value="">Selectează tipul lucrării</option><option value="acoperisuri">Acoperișuri</option><option value="fatade_decorative">Fațade decorative</option><option value="fatade_amk">Fațade AMK</option><option value="pavaje">Pavaje</option><option value="garduri_porti">Garduri și porți</option><option value="renovari">Renovări</option><option value="altele">Alte lucrări</option></select></div>
+      <div class="field"><label for="workType">Tip lucrare</label><select id="workType" required><option value="">Selectează tipul lucrării</option><option value="acoperisuri">Acoperișuri</option><option value="fatade_decorative">Fațade decorative</option><option value="fatade_amk">Fațade AMK</option><option value="pavaje">Pavaje</option><option value="garduri_porti">Garduri și porți</option><option value="renovari">Renovări</option><option value="altele">Alte lucrări</option></select></div>
       <div class="field"><label for="status">Status</label><select id="status"><option value="planificare">Planificare</option><option value="in_lucru">În lucru</option><option value="finalizat">Finalizat</option><option value="suspendat">Suspendat</option><option value="anulat">Anulat</option></select></div>
       <div class="field full"><label for="address">Adresa obiectivului</label><input id="address" maxlength="300" placeholder="Localitate, stradă, număr"></div>
       <div class="field"><label for="startDate">Început estimat</label><input id="startDate" type="date"></div>
@@ -421,7 +421,7 @@ $("projectForm").addEventListener("submit",async e=>{
  const canEdit=["administrator","vanzari","responsabil_santier","montaj"].includes(currentProfile.role);
  if((id&&!canEdit)||(!id&&!canCreate)){feedback("Rolul contului nu permite această operațiune.");return;}
  const payload={client_id:$("clientId").value,title:$("title").value.trim(),work_type:$("workType").value||null,status:$("status").value,address:$("address").value.trim()||null,estimated_start:$("startDate").value||null,estimated_end:$("endDate").value||null,manager_id:$("managerId").value||null};
- if(!payload.client_id||!payload.title){feedback("Selectează clientul și completează denumirea proiectului.");return;}
+ if(!payload.client_id||!payload.title){feedback("Selectează clientul și completează denumirea proiectului.");return;}if(!payload.work_type){feedback("Selectează tipul lucrării pentru a configura corect etapele și fotografiile proiectului.");return;}
  if(payload.estimated_start&&payload.estimated_end&&payload.estimated_end<payload.estimated_start){feedback("Data estimată de finalizare nu poate fi înaintea datei de început.");return;}
  $("saveBtn").disabled=true;$("saveBtn").textContent="Se salvează...";
  try{
