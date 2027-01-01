@@ -19,6 +19,7 @@ declare
   v_project public.projects%rowtype;
   v_inserted integer := 0;
   v_linked_count integer := 0;
+  v_primary_active boolean := false;
 begin
   if v_uid is null then
     raise exception 'Autentificare necesară.' using errcode = '42501';
@@ -71,7 +72,16 @@ begin
 
   get diagnostics v_inserted = row_count;
 
-  if v_quote.project_id is null then
+  if v_quote.project_id is not null then
+    select exists(
+      select 1 from public.projects p
+      where p.id = v_quote.project_id
+        and p.client_id = v_quote.client_id
+        and p.deleted_at is null
+    ) into v_primary_active;
+  end if;
+
+  if not v_primary_active then
     update public.quotations
     set project_id = v_project.id,
         updated_at = now()
