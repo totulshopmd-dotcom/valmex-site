@@ -604,8 +604,9 @@ function showOfferConfirm(title,message,confirmLabel='Continuă'){
  return new Promise(resolve=>{
   const isFinalizing=confirmLabel.includes('Finalizată');
   const isReverting=title.toLowerCase().includes('corectează');
+  const isStarting=title.toLowerCase().includes('începe lucrările');
   const overlay=document.createElement('div');overlay.className='offer-confirm-overlay';
-  overlay.innerHTML='<section class="offer-confirm-dialog '+(isFinalizing?'is-finalizing':isReverting?'is-reverting':'')+'" role="dialog" aria-modal="true" aria-labelledby="offerConfirmTitle"><div class="offer-confirm-symbol" aria-hidden="true">'+(isFinalizing?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>':isReverting?'<svg viewBox="0 0 24 24"><path d="M4 7v5h5"/><path d="M5 12a8 8 0 1 0 2-6L4 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>')+'</div><div class="offer-confirm-kicker">VALMEX · CONFIRMARE</div><h2 class="offer-confirm-title" id="offerConfirmTitle"></h2><p class="offer-confirm-message"></p>'+(isFinalizing?'<div class="offer-confirm-note"><span class="offer-confirm-note-icon">i</span><span>Certificatul de garanție va fi disponibil după verificarea documentului de recepție.</span></div>':'')+'<div class="offer-confirm-actions"><button type="button" class="offer-confirm-cancel">Înapoi</button><button type="button" class="offer-confirm-continue"></button></div></section>';
+  overlay.innerHTML='<section class="offer-confirm-dialog '+(isFinalizing?'is-finalizing':isReverting?'is-reverting':isStarting?'is-starting':'')+'" role="dialog" aria-modal="true" aria-labelledby="offerConfirmTitle"><div class="offer-confirm-symbol" aria-hidden="true">'+(isFinalizing?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>':isReverting?'<svg viewBox="0 0 24 24"><path d="M4 7v5h5"/><path d="M5 12a8 8 0 1 0 2-6L4 12"/></svg>':isStarting?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>')+'</div><div class="offer-confirm-kicker">VALMEX · CONFIRMARE</div><h2 class="offer-confirm-title" id="offerConfirmTitle"></h2><p class="offer-confirm-message"></p>'+(isFinalizing?'<div class="offer-confirm-note"><span class="offer-confirm-note-icon">i</span><span>Certificatul de garanție va fi disponibil după verificarea documentului de recepție.</span></div>':'')+'<div class="offer-confirm-actions"><button type="button" class="offer-confirm-cancel">Înapoi</button><button type="button" class="offer-confirm-continue"></button></div></section>';
   overlay.querySelector('.offer-confirm-title').textContent=title;
   overlay.querySelector('.offer-confirm-message').textContent=message;
   overlay.querySelector('.offer-confirm-continue').textContent=confirmLabel;
@@ -628,6 +629,10 @@ async function updateProjectExecutionStage(q,projectId,nextStatus,button){
  if(!canChangeProjectStage){alert("Pentru modificarea etapei proiectului este necesară permisiunea projects.edit.");return;}
  const project=(q?.linkedProjects||[]).find(p=>p.id===projectId);
  if(!project){alert("Proiectul nu mai este asociat acestei oferte. Actualizează registrul și încearcă din nou.");return;}
+ if(nextStatus==="in_lucru"&&project.status==="planificare"&&q.status!=="acceptata"){
+  alert("Lucrările pot fi începute numai după acceptarea ofertei. Marchează mai întâi oferta ca «Acceptată».");
+  return;
+ }
  const allowed={in_lucru:["planificare","finalizat"],finalizat:["in_lucru"]};
  if(!allowed[nextStatus]?.includes(project.status)){
   alert("Etapa proiectului s-a schimbat între timp. Actualizează registrul înainte de o nouă modificare.");
@@ -978,6 +983,7 @@ function render(){
   const projectLabel=offerEscape(p.project_code||p.title||'Proiect');
   const projectId=offerEscape(p.id);
   if(!canChangeProjectStage||!q.is_current)return '';
+  if(p.status==='planificare'&&q.status!=='acceptata')return '<div class="offer-menu-note">Începerea lucrărilor este disponibilă după acceptarea ofertei.</div>';
   if(p.status==='planificare')return '<button class="offer-menu-item accept" data-offer-action="project-start" data-id="'+q.id+'" data-project-id="'+projectId+'">Începe · '+projectLabel+'</button>';
   if(p.status==='in_lucru')return '<button class="offer-menu-item accept" data-offer-action="project-complete" data-id="'+q.id+'" data-project-id="'+projectId+'">Finalizează · '+projectLabel+'</button>';
   if(p.status==='finalizat')return '<button class="offer-menu-item stage-revert" data-offer-action="project-reopen" data-id="'+q.id+'" data-project-id="'+projectId+'">Revino la În lucru · '+projectLabel+'</button>';
@@ -1782,5 +1788,7 @@ body .offer-confirm-overlay .offer-confirm-dialog .offer-confirm-actions button:
  background-color:#667085!important;
 }
 
+
+.offer-confirm-dialog.is-starting .offer-confirm-symbol{background:#e8f1ff;color:#2459a6}
 </style>
 </body></html>
