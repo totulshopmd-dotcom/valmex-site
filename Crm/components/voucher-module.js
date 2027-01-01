@@ -76,7 +76,7 @@
   const row=isAssigned?state.rows.find(x=>x.voucher?.id===voucher.id):state.rows.find(x=>x.warranty.id===rowOrVoucher);
   if(!row)return;
   state.editing={mode,row,voucher};
-  $('vxEditTitle').textContent=isTransfer?'Transfer beneficiar':mode==='edit'?'Editează beneficiarul':'Atribuire voucher';
+  $('vxEditTitle').textContent=mode==='transfer'?'Transfer beneficiar':mode==='edit'?'Editează beneficiarul':'Atribuire voucher';
   $('vxEditContext').textContent=row.client.client_code+' · '+row.project.project_code+' · Certificat '+row.warranty.warranty_code;
   $('vxFirstName').value=voucher?voucher.recipient_first_name:row.client.first_name||'';
   $('vxLastName').value=voucher?voucher.recipient_last_name:row.client.last_name||'';
