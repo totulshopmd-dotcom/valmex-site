@@ -4304,10 +4304,27 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
 </style>
 
 
-<style id="valmex-dashboard-calendar-today-pencil-v1">
-/* Data curentă: contur rotund, deschis, cu aspect discret de cerc trasat manual. */
+<style id="valmex-dashboard-calendar-today-pencil-v2">
+/* Data curentă: cerc geometric, fără ovalizare din padding sau dimensiuni moștenite. */
 #dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today{
  position:relative!important;
+ display:flex!important;
+ flex:0 0 35px!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex-direction:column!important;
+ gap:2px!important;
+ width:35px!important;
+ min-width:35px!important;
+ max-width:35px!important;
+ height:35px!important;
+ min-height:35px!important;
+ max-height:35px!important;
+ padding:0!important;
+ margin:0 auto!important;
+ box-sizing:border-box!important;
+ aspect-ratio:1 / 1!important;
+ overflow:visible!important;
  isolation:isolate!important;
  background:transparent!important;
  color:#c8101e!important;
@@ -4315,17 +4332,20 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  border-radius:50%!important;
  box-shadow:none!important;
  font-weight:800!important;
+ line-height:1!important;
 }
 #dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today::before{
  content:""!important;
  display:block!important;
  position:absolute!important;
- inset:1px!important;
+ inset:0!important;
  z-index:-1!important;
- border:1.8px solid #c8101e!important;
- border-radius:48% 52% 50% 47% / 51% 47% 53% 49%!important;
+ box-sizing:border-box!important;
+ border:1.7px solid #c8101e!important;
+ border-radius:50%!important;
  background:transparent!important;
- transform:rotate(-9deg)!important;
+ box-shadow:0 0 0 .35px rgba(200,16,30,.22)!important;
+ transform:none!important;
  pointer-events:none!important;
 }
 #dashboard-full-mockup .mock-calendar-grid .mock-cal-date.is-today .mock-cal-dot{
