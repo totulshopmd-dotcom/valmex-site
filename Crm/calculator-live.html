@@ -1005,6 +1005,55 @@ async function uploadInternalPdf(result,internalPdf,clientNameOverride){
  }
  return true;
 }
+function buildInternalCalculationSnapshot(finance){
+ const moneyValue=value=>{
+  const numeric=Number(value);
+  if(!Number.isFinite(numeric))throw new Error('Valoare internă invalidă în snapshot.');
+  return Number(numeric.toFixed(2));
+ };
+ return {
+  schema_version:1,
+  calculation_engine:'VALMEX LIVE · packageTotals',
+  metric:'estimated_result_before_other_expenses',
+  note:'Rezultat estimativ înainte de alte cheltuieli; nu reprezintă profit net.',
+  generated_at:new Date().toISOString(),
+  currency:'MDL',
+  estimated_result:moneyValue(finance.remaining),
+  total_offer:moneyValue(finance.totalSale),
+  total_known_costs:moneyValue(finance.totalKnown),
+  total_known_costs_before_financing_commission:moneyValue(finance.totalKnownBeforeCommission),
+  financing_commission:moneyValue(finance.commission),
+  financing_commission_payer:finance.payer,
+  total_area_m2:moneyValue(finance.totalArea),
+  project_count:Array.isArray(finance.projects)?finance.projects.length:0,
+  projects:(finance.projects||[]).map((project,index)=>({
+   project_number:index+1,
+   address:String(project.address||''),
+   dimensions:String(project.dimensions||''),
+   area_m2:moneyValue(project.area),
+   gross_offer:moneyValue(project.grossSale),
+   deductions:moneyValue(project.deductions),
+   offer_value:moneyValue(project.sale),
+   known_costs:moneyValue(project.known),
+   estimated_result_before_commission:moneyValue(project.remainingBeforeCommission),
+   additional_costs_reference:moneyValue(project.additional)
+  }))
+ };
+}
+async function saveStructuredInternalCalculation(quotationId,snapshot){
+ if(!crmAccess.internalCosts)throw new Error('Nu ai permisiunea de a salva calculul intern.');
+ if(!quotationId||!snapshot||!Number.isFinite(Number(snapshot.estimated_result)))throw new Error('Datele calculului intern sunt incomplete.');
+ const {data,error}=await crmDb.rpc('valmex_save_quotation_internal_calculation',{
+  p_quotation_id:quotationId,
+  p_estimated_result:Number(snapshot.estimated_result),
+  p_calculation_snapshot:snapshot,
+  p_source:'calculator_live'
+ });
+ if(error)throw new Error('Rezultatul intern nu a putut fi înregistrat: '+error.message);
+ const result=Array.isArray(data)?data[0]:data;
+ if(!result?.success)throw new Error('CRM nu a confirmat înregistrarea rezultatului intern.');
+ return result;
+}
 const CRM_LIVE_SAVE_CACHE_PREFIX='valmex-live-saved-offer-v2:';
 const CRM_LIVE_REQUEST_PREFIX='valmex-live-request-v1:';
 const CRM_LIVE_DRAFT_PREFIX='valmex-live-offer-draft-v1:';
@@ -1247,6 +1296,7 @@ async function addToCrm(){
   crmProjectNumber=1;
   const payload=crmPayload();
   const packageFinance=packageTotals(offerProjects);
+  const candidateInternalCalculation=crmAccess.internalCosts?buildInternalCalculationSnapshot(packageFinance):null;
   const projectDetails=[];
   const allItems=[];
   for(let i=0;i<offerProjects.length;i++){
@@ -1364,6 +1414,7 @@ async function addToCrm(){
   crmSaveStateKey=saveKey;
   if(!persistCrmLiveDraft(session.user.id,saveKey))throw new Error('Oferta nu a putut fi păstrată pentru recuperare. Verifică spațiul disponibil în browser și reia salvarea.');
   let result=null;
+  let createdInCurrentSave=false;
   if(crmSaveResult?.success&&crmSaveStateKey===saveKey){
    result=crmSaveResult;
   }else{
@@ -1383,12 +1434,17 @@ async function addToCrm(){
    result=Array.isArray(data)?data[0]:data;
    if(!result?.success||!result.client_id||!result.project_id||!result.quotation_id||!result.quotation_code)
     throw new Error('CRM nu a confirmat salvarea unică a ofertei comune.');
+   createdInCurrentSave=true;
    crmSaveStateKey=saveKey;
    crmDocumentStatus={client:false,internal:!crmAccess.internalCosts};
    crmSaveResult={...result,success:true,documents:{...crmDocumentStatus},pdfUploaded:false,internalPdfUploaded:crmAccess.internalCosts?false:null,client_name:original.clientName};
+   if(candidateInternalCalculation){
+    crmSaveResult.internalCalculationSnapshot=candidateInternalCalculation;
+    crmSaveResult.internalCalculationSaved=false;
+   }
    crmSaveResults=[crmSaveResult];
    crmPdfUploaded=false;
-   /* Persist the CRM quotation immediately, before generating or uploading any PDF. */
+   /* Persist the CRM quotation and its exact internal snapshot before generating or uploading PDFs. */
    persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
    persistCrmLiveDraft(session.user.id,saveKey);
   }else{
@@ -1399,8 +1455,19 @@ async function addToCrm(){
   crmSaveResult.actor_id=session.user.id;
   crmSaveResult.client_name=original.clientName;
   crmSaveResult.success=true;
+  if(createdInCurrentSave&&candidateInternalCalculation&&!crmSaveResult.internalCalculationSnapshot){
+   crmSaveResult.internalCalculationSnapshot=candidateInternalCalculation;
+   crmSaveResult.internalCalculationSaved=false;
+  }
   persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
   persistCrmLiveDraft(session.user.id,saveKey);
+  if(crmAccess.internalCosts&&crmSaveResult.internalCalculationSnapshot&&crmSaveResult.internalCalculationSaved!==true){
+   const savedCalculation=await saveStructuredInternalCalculation(result.quotation_id,crmSaveResult.internalCalculationSnapshot);
+   crmSaveResult.internalCalculationSaved=true;
+   crmSaveResult.internalCalculationResult=savedCalculation;
+   persistCrmLiveOfferState(saveKey,session.user.id,original.clientName);
+   persistCrmLiveDraft(session.user.id,saveKey);
+  }
   crmFeedback('Oferta este înregistrată în CRM cu codul '+result.quotation_code+'. Se verifică arhivarea documentelor.');
   const documentErrors=[];
   if(!crmDocumentStatus.client){
