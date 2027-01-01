@@ -4,7 +4,7 @@
 alter table public.project_photos
   add column if not exists approved_for_portfolio boolean not null default false,
   add column if not exists portfolio_reviewed_at timestamptz,
-  add column if not exists portfolio_reviewed_by uuid references public.profiles(id) on delete set null;
+  add column if not exists portfolio_reviewed_by uuid;
 
 create index if not exists project_photos_portfolio_approved_idx
   on public.project_photos (project_id, photo_date desc)
