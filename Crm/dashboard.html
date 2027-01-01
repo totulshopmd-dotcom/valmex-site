@@ -1934,8 +1934,8 @@ init().catch(e=>{const notice=$("notice");if(notice)notice.textContent="Eroare l
  content.classList.add("dashboard-full-mockup-active");
  const top=document.querySelector(".top");
  const brandProfile=document.querySelector(".header-brand-profile");
- if(top&&!top.querySelector(".dashboard-top-heading")){
-  const heading=document.createElement("div");heading.className="dashboard-top-heading";
+ if(top&&!top.querySelector(".dashboard-reference-title")){
+  const heading=document.createElement("div");heading.className="dashboard-reference-title";
   heading.innerHTML='<strong>Panou de control</strong><small>Activitate și indicatori VALMEX CRM</small>';
   top.prepend(heading);
  }
