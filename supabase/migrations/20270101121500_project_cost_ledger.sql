@@ -30,6 +30,19 @@ create index if not exists project_costs_project_date_idx
 create index if not exists project_costs_created_by_idx
   on public.project_costs(created_by);
 
+do $
+begin
+  if exists(select 1 from pg_publication where pubname='supabase_realtime')
+     and not exists(
+       select 1 from pg_publication_tables
+       where pubname='supabase_realtime'
+         and schemaname='public'
+         and tablename='project_costs'
+     ) then
+    alter publication supabase_realtime add table public.project_costs;
+  end if;
+end $;
+
 alter table public.project_costs enable row level security;
 
 revoke all on public.project_costs from anon, public;
