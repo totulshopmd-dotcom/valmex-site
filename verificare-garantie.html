@@ -15,7 +15,7 @@ h1{font-size:27px;margin:8px 0 22px}.card{background:#fff;border:1px solid var(-
 .status.ok{background:#eaf7ef;color:#176b38}.status.bad{background:#fff0f0;color:#a51f25}.status.warn{background:#fff7e8;color:#80550a}.dot{width:11px;height:11px;border-radius:50%;background:currentColor;flex:none}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.item{background:#f7f7f8;padding:13px;border-radius:9px;min-width:0}.item small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.item strong{font-size:14px;overflow-wrap:anywhere}
 .form{display:flex;gap:9px;margin-top:22px}.form input{flex:1;min-width:0;padding:13px;border:1px solid #d8dadd;border-radius:9px;font:inherit}.form button{background:var(--red);border:0;border-radius:9px;color:#fff;font-weight:700;padding:0 18px}
-.note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:18px}.hidden{display:none}.loading{color:var(--muted);padding:25px 0;text-align:center}
+.note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:18px}.hidden{display:none}.loading{color:var(--muted);padding:25px 0;text-align:center}.gallery{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.gallery-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.gallery-heading h2{font-size:18px;margin:0}.gallery-count{font-size:12px;color:var(--muted);white-space:nowrap}.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.gallery-photo{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff}.gallery-photo>a{display:block;overflow:hidden;background:#f1f2f4}.gallery-photo img{display:block;width:100%;height:145px;object-fit:cover;transition:transform .2s}.gallery-photo>a:hover img{transform:scale(1.03)}.gallery-caption{display:grid;gap:5px;padding:9px}.gallery-caption strong{font-size:12px;line-height:1.35}.gallery-caption small{color:var(--muted);font-size:11px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}a{color:inherit}
 @media(max-width:520px){main{margin:28px auto}.card{padding:18px}.grid{grid-template-columns:1fr}.form{flex-direction:column}.form button{padding:13px}}
 </style>
@@ -37,6 +37,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}a{color
     <div class="item"><small>Valabil până la</small><strong id="expires">—</strong></div>
     <div class="item"><small>Data emiterii</small><strong id="issued">—</strong></div>
    </div>
+   <section id="photoGallery" class="gallery hidden" aria-live="polite">
+    <div class="gallery-heading"><h2>Fotografii din proiect</h2><span id="photoCount" class="gallery-count"></span></div>
+    <div id="photoGalleryStatus" class="loading">Se încarcă fotografiile...</div>
+    <div id="photoGalleryGrid" class="gallery-grid"></div>
+   </section>
   </div>
   <div id="notFound" class="hidden">
    <div class="status bad"><span class="dot"></span><span>Certificatul nu a fost găsit</span></div>
@@ -84,7 +89,10 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const dateRO=v=>v?new Date(v+"T00:00:00").toLocaleDateString("ro-RO"): "—";
 const categories={acoperis:"Acoperiș",fatada_decorativa:"Fațadă decorativă",fatada_amk:"Fațadă AMK"};
+let galleryRequestSequence=0;
 async function verify(code){
+ const galleryRequestId=++galleryRequestSequence;
+ $("photoGallery").classList.add("hidden");$("photoGalleryGrid").replaceChildren();$("photoCount").textContent="";$("photoGalleryStatus").textContent="Se încarcă fotografiile...";
  $("loading").classList.remove("hidden");$("result").classList.add("hidden");$("notFound").classList.add("hidden");
  $("certificateCode").value=code||"";
  if(!code){$("loading").textContent="Scanează codul QR sau introdu numărul certificatului.";return}
@@ -103,7 +111,43 @@ async function verify(code){
   $("expires").textContent=dateRO(data.end_date);
   $("issued").textContent=data.issued_at?new Date(data.issued_at).toLocaleDateString("ro-RO"):"—";
   $("result").classList.remove("hidden");
- }catch(e){$("loading").textContent="Verificarea nu este disponibilă momentan. Încearcă din nou mai târziu."}
+  loadWarrantyPhotos(data.warranty_code||code,galleryRequestId);
+ }catch(e){$("photoGallery").classList.add("hidden");$("loading").textContent="Verificarea nu este disponibilă momentan. Încearcă din nou mai târziu."}
+}
+async function loadWarrantyPhotos(code,requestId){
+ const gallery=$("photoGallery"),status=$("photoGalleryStatus"),grid=$("photoGalleryGrid");
+ gallery.classList.remove("hidden");status.textContent="Se încarcă fotografiile proiectului...";
+ try{
+  const {data,error}=await db.functions.invoke("valmex-warranty-gallery",{body:{code}});
+  if(requestId!==galleryRequestSequence)return;
+  if(error)throw error;
+  if(!data?.found)throw new Error("Certificatul nu a fost confirmat pentru galerie.");
+  const photos=Array.isArray(data.photos)?data.photos:[];
+  if(!photos.length){status.textContent="Nu există fotografii disponibile pentru acest proiect în acest moment.";return}
+  const allowedOrigin=new URL(SUPABASE_URL).origin;
+  let rendered=0;
+  for(const photo of photos){
+   let imageUrl;
+   try{
+    imageUrl=new URL(String(photo.url||""));
+    if(imageUrl.origin!==allowedOrigin||imageUrl.protocol!=="https:"||!imageUrl.pathname.includes("/storage/v1/object/sign/valmex-clienti/")||!imageUrl.searchParams.has("token"))continue;
+   }catch(_){continue}
+   const card=document.createElement("article");card.className="gallery-photo";
+   const link=document.createElement("a");link.href=imageUrl.href;link.target="_blank";link.rel="noopener noreferrer";link.setAttribute("aria-label","Deschide fotografia proiectului");
+   const image=document.createElement("img");image.src=imageUrl.href;image.alt="Fotografie din proiect";image.loading="lazy";image.decoding="async";
+   link.appendChild(image);
+   const caption=document.createElement("div");caption.className="gallery-caption";
+   const stage=document.createElement("strong");stage.textContent=String(photo.stage||"Fotografie din proiect");caption.appendChild(stage);
+   if(photo.photo_date){const date=new Date(photo.photo_date);if(!Number.isNaN(date.getTime())){const dateLabel=document.createElement("small");dateLabel.textContent=date.toLocaleDateString("ro-RO");caption.appendChild(dateLabel)}}
+   card.append(link,caption);grid.appendChild(card);rendered++;
+  }
+  if(!rendered){status.textContent="Nu există fotografii disponibile pentru acest proiect în acest moment.";return}
+  $("photoCount").textContent=rendered+" fotografii";
+  status.textContent="Fotografiile disponibile ale proiectului, ordonate după etapele lucrării.";
+ }catch(e){
+  if(requestId!==galleryRequestSequence)return;
+  status.textContent="Galeria foto nu este disponibilă momentan. Verificarea certificatului rămâne valabilă separat.";
+ }
 }
 $("lookup").addEventListener("submit",e=>{e.preventDefault();const code=$("certificateCode").value.trim();const url=new URL(location.href);if(code)url.searchParams.set("code",code);else url.searchParams.delete("code");history.replaceState({}, "",url);verify(code)});
 const params=new URLSearchParams(location.search);verify(params.get("code")||"");
