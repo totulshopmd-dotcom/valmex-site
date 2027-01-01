@@ -1512,7 +1512,7 @@ function manualOfferModal(){
   }
  };
 }
-document.getElementById('createManualOffer').addEventListener('click',()=>{if(!canManualOfferPdf){alert('Contul nu are permisiunea quotes.pdf_client pentru generarea și arhivarea PDF-urilor de ofertă.');return;}manualOfferModal();});
+document.getElementById('createManualOffer').addEventListener('click',()=>{if(!canManualOfferPdf||(!isAdmin&&!offerPermissionSet.has('quotes.create'))){alert('Pentru crearea unei oferte manuale sunt necesare permisiunile quotes.create și quotes.pdf_client.');return;}manualOfferModal();});
 document.getElementById('list').addEventListener('click',async ev=>{const b=ev.target.closest('[data-offer-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();const q=records.find(x=>x.id===b.dataset.id);if(!q)return;if(b.dataset.offerAction==='star'){if(!q.is_current){showOfferToast('Marcajul se aplică doar versiunii actuale a ofertei.');return;}if(q.status==='acceptata'){showOfferToast('Oferta este deja acceptată și are prioritate.');return;}if(b.disabled)return;const next=!q.is_starred;b.disabled=true;try{const {data,error}=await db.rpc('set_quotation_star',{p_quotation_id:q.id,p_is_starred:next});if(error)throw error;q.is_starred=!!data;render();}catch(error){alert('Marcajul ofertei nu a putut fi actualizat: '+(error.message||String(error)));b.disabled=false;}return;}if(b.dataset.offerAction==='comments'){await openOfferComments(q);return;}await markOfferViewed(q.id);const phone=(q.client?.phone||'').trim();if(b.dataset.offerAction==='print'){openOfferPrintChoice(q);return;}if(b.dataset.offerAction==='internal-open'){
  try{
   if(!canInternalCosts)throw new Error('Accesul la calculul intern nu este permis.');
