@@ -437,42 +437,92 @@ async function loadFinance(){
  const canSeeProfit=isAdmin||crmPermissions.has("finance.profit");
  $("projectCostsPanel").hidden=!canSeeCosts;
  $("addProjectCostBtn").hidden=!(isAdmin||crmPermissions.has("finance.costs"));
+
  const {data:contracts,error:contractError}=await db.from("contracts")
-  .select("id,contract_code,title,contract_value,advance_amount,initial_balance,contract_date,signing_date,start_date,end_date,status,document_id")
+  .select("id,contract_code,title,contract_value,advance_amount,contract_date,signing_date,start_date,end_date,status,document_id,version,parent_contract_id,created_at")
   .eq("project_id",pid);
  if(contractError)throw contractError;
  projectContracts=contracts||[];
 
- const {data:summary,error:summaryError}=await db.from("contract_financial_summary")
-  .select("*").eq("project_id",pid);
- if(summaryError)throw summaryError;
+ const b=await getRows("payments","id,contract_id,payment_date,amount,method,notes");
+ const contractsById=new Map(projectContracts.map(c=>[c.id,c]));
+ const rootByContractId=new Map();
+ function contractRootId(contract){
+  if(rootByContractId.has(contract.id))return rootByContractId.get(contract.id);
+  let current=contract;
+  const visited=new Set([current.id]);
+  while(current.parent_contract_id&&contractsById.has(current.parent_contract_id)){
+   if(visited.has(current.parent_contract_id))break;
+   visited.add(current.parent_contract_id);
+   current=contractsById.get(current.parent_contract_id);
+  }
+  const rootId=current.id;
+  visited.forEach(id=>rootByContractId.set(id,rootId));
+  return rootId;
+ }
+ const contractChains=new Map();
+ projectContracts.forEach(contract=>{
+  const rootId=contractRootId(contract);
+  if(!contractChains.has(rootId))contractChains.set(rootId,[]);
+  contractChains.get(rootId).push(contract);
+ });
+ const signedStatuses=new Set(["semnat","executare","executat"]);
+ const effectiveContracts=[];
+ const effectiveContractIds=new Set();
+ const effectiveContractByRoot=new Map();
+ contractChains.forEach((chain,rootId)=>{
+  const signed=chain.filter(c=>signedStatuses.has(String(c.status||"").toLowerCase()))
+   .sort((a,b)=>Number(b.version||1)-Number(a.version||1)||new Date(b.created_at||0)-new Date(a.created_at||0));
+  if(signed.length){
+   const current=signed[0];
+   effectiveContracts.push(current);
+   effectiveContractIds.add(current.id);
+   effectiveContractByRoot.set(rootId,current);
+  }
+ });
+ const paymentsByContract=new Map();
+ b.forEach(payment=>{
+  if(!payment.contract_id)return;
+  paymentsByContract.set(payment.contract_id,(paymentsByContract.get(payment.contract_id)||0)+Number(payment.amount||0));
+ });
+ const paymentsByChain=new Map();
+ b.forEach(payment=>{
+  if(!payment.contract_id)return;
+  const rootId=rootByContractId.get(payment.contract_id);
+  if(!rootId)return;
+  paymentsByChain.set(rootId,(paymentsByChain.get(rootId)||0)+Number(payment.amount||0));
+ });
+ const totalProjectReceipts=b.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
+ const unlinkedReceipts=b.filter(payment=>!payment.contract_id).reduce((sum,payment)=>sum+Number(payment.amount||0),0);
+ const linkedReceipts=b.filter(payment=>!!payment.contract_id).reduce((sum,payment)=>sum+Number(payment.amount||0),0);
 
- table("contractRows",projectContracts,c=>{
-  const s=(summary||[]).find(x=>x.contract_id===c.id);
+ table("contractRows",projectContracts.slice().sort((a,b)=>Number(b.version||1)-Number(a.version||1)||new Date(b.created_at||0)-new Date(a.created_at||0)),c=>{
+  const rootId=rootByContractId.get(c.id);
+  const isEffective=effectiveContractIds.has(c.id);
+  const chainPaid=paymentsByChain.get(rootId)||0;
+  const statusLabel=isEffective?String(c.status||"")+" · activ financiar":signedStatuses.has(String(c.status||"").toLowerCase())?"Versiune precedentă":"Nesemnat";
   return [
    c.contract_code,c.title,
    fmtDate(c.contract_date),fmtDate(c.signing_date),
-   Number(c.contract_value||0).toLocaleString("ro-RO")+" lei",
-   Number(c.advance_amount||0).toLocaleString("ro-RO")+" lei",
-   Number(s?.total_paid??c.advance_amount??0).toLocaleString("ro-RO")+" lei",
-   Number(s?.remaining_balance??(Number(c.contract_value||0)-Number(c.advance_amount||0))).toLocaleString("ro-RO")+" lei",
-   c.status
-  ].map(v=>`<td>${cell(v)}</td>`).join("")+adminActions("contract",c.id);
+   financeMoney(c.contract_value),
+   financeMoney(c.advance_amount),
+   isEffective?financeMoney(chainPaid):"—",
+   isEffective?financeMoney(Number(c.contract_value||0)-chainPaid):"—",
+   statusLabel
+  ].map(v=>"<td>"+cell(v)+"</td>").join("")+adminActions("contract",c.id);
  });
 
- const b=await getRows("payments","id,contract_id,payment_date,amount,method,notes");
  $("paymentRows").innerHTML=b.length?b.map(x=>{
   const selected=x.contract_id||"";
-  const options=`<option value="">Fără contract</option>`+projectContracts.map(c=>`<option value="${c.id}" ${selected===c.id?"selected":""}>${esc(c.contract_code)} — ${esc(c.title)}</option>`).join("");
-  return `<tr>
-   <td>${fmtDate(x.payment_date)}</td>
-   <td>${Number(x.amount||0).toLocaleString("ro-RO")} lei</td>
-   <td>${isAdmin?`<select id="payment-contract-${x.id}" style="min-width:190px;padding:7px;border:1px solid #ddd;border-radius:6px">${options}</select>`:cell(projectContracts.find(c=>c.id===selected)?.contract_code||"Fără contract")}</td>
-   <td>${cell(x.method)}</td>
-   <td>${cell(x.notes)}</td>
-   <td>${isAdmin?`<button type="button" class="btn light" onclick="associatePayment('${x.id}')">Salvează</button>`:"—"}</td>
-   ${adminActions("payment",x.id)}
-  </tr>`;
+  const options='<option value="">Fără contract</option>'+projectContracts.map(c=>'<option value="'+c.id+'" '+(selected===c.id?"selected":"")+'>'+esc(c.contract_code)+" — "+esc(c.title)+"</option>").join("");
+  return "<tr>"+
+   "<td>"+fmtDate(x.payment_date)+"</td>"+
+   "<td>"+financeMoney(x.amount)+"</td>"+
+   '<td>'+(isAdmin?'<select id="payment-contract-'+x.id+'" style="min-width:190px;padding:7px;border:1px solid #ddd;border-radius:6px">'+options+"</select>":cell(projectContracts.find(c=>c.id===selected)?.contract_code||"Fără contract"))+"</td>"+
+   "<td>"+cell(x.method)+"</td>"+
+   "<td>"+cell(x.notes)+"</td>"+
+   "<td>"+(isAdmin?'<button type="button" class="btn light" onclick="associatePayment(\''+x.id+'\')">Salvează</button>':"—")+"</td>"+
+   adminActions("payment",x.id)+"</tr>";
  }).join(""):'<tr><td class="empty" colspan="7">Nu există înregistrări.</td></tr>';
 
  let materials=[],costs=[];
@@ -493,19 +543,20 @@ async function loadFinance(){
  }else{
   $("projectCostRows").innerHTML='<tr><td class="empty" colspan="7">Accesul la costuri nu este permis.</td></tr>';
  }
- const contractValue=projectContracts.reduce((sum,c)=>sum+Number(c.contract_value||0),0);
- const paidOnContracts=(summary||[]).reduce((sum,row)=>sum+Number(row.total_paid||0),0);
- const paidWithoutContract=b.filter(payment=>!payment.contract_id).reduce((sum,payment)=>sum+Number(payment.amount||0),0);
- const received=paidOnContracts+paidWithoutContract;
- const outstanding=contractValue-received;
+
+ // Only the latest signed/executing version in each contract chain contributes
+ // to the contractual value. Earlier signed versions remain in history.
+ const contractValue=effectiveContracts.reduce((sum,c)=>sum+Number(c.contract_value||0),0);
+ const receivedOnEffectiveContracts=effectiveContracts.reduce((sum,c)=>sum+(paymentsByChain.get(rootByContractId.get(c.id))||0),0);
+ const outstanding=effectiveContracts.reduce((sum,c)=>sum+Number(c.contract_value||0)-(paymentsByChain.get(rootByContractId.get(c.id))||0),0);
  const actualMaterialCost=materials.reduce((sum,row)=>sum+Number(row.actual_quantity||0)*Number(row.actual_unit_price||0),0);
  const plannedMaterialCost=materials.reduce((sum,row)=>sum+Number(row.planned_quantity||0)*Number(row.planned_unit_price||0),0);
  const additionalCosts=costs.reduce((sum,row)=>sum+Number(row.amount||0),0);
  const totalActualCosts=actualMaterialCost+additionalCosts;
  const metrics=[];
- metrics.push(financeMetric("Valoare contracte",financeMoney(contractValue),projectContracts.length+" contract(e) înregistrate"));
- metrics.push(financeMetric("Încasări",financeMoney(received),"Avansuri și plăți înregistrate"));
- metrics.push(financeMetric("Sold de încasat",financeMoney(outstanding),"Valoare contracte minus încasări"));
+ metrics.push(financeMetric("Valoare contracte semnate",financeMoney(contractValue),effectiveContracts.length+" contract(e) active financiar, fără dublarea versiunilor"));
+ metrics.push(financeMetric("Încasări efective",financeMoney(totalProjectReceipts),unlinkedReceipts>0?financeMoney(unlinkedReceipts)+" fără contract asociat":financeMoney(linkedReceipts)+" legate de contracte"));
+ metrics.push(financeMetric("Sold contracte semnate",financeMoney(outstanding),"Valoare contractuală activă minus plățile din versiunile asociate"));
  if(canSeeCosts){
   metrics.push(financeMetric("Cost materiale planificate",financeMoney(plannedMaterialCost),"Cantitate planificată × preț planificat"));
   metrics.push(financeMetric("Cost materiale reale",financeMoney(actualMaterialCost),"Din cantitate reală × preț unitar real"));
@@ -513,13 +564,13 @@ async function loadFinance(){
   metrics.push(financeMetric("Cost total înregistrat",financeMoney(totalActualCosts),"Materiale reale + costuri suplimentare"));
  }
  if(canSeeProfit){
-  metrics.push(financeMetric("Marjă brută estimată",contractValue>0?financeMoney(contractValue-totalActualCosts):"—",contractValue>0?"Contracte minus costuri înregistrate":"Disponibilă după înregistrarea contractului"));
+  metrics.push(financeMetric("Marjă brută estimată",contractValue>0?financeMoney(contractValue-totalActualCosts):"—",contractValue>0?"Contracte semnate active minus costuri înregistrate":"Disponibilă după semnarea unui contract"));
  }
  $("projectFinanceMetrics").innerHTML=metrics.join("");
  $("projectFinanceMetrics").hidden=false;
  $("projectFinanceNote").hidden=!canSeeProfit;
  if(canSeeProfit){
-  $("projectFinanceNote").textContent="Marja este estimativă: valoarea contractelor minus costurile înregistrate. Include materialele doar dacă sunt completate cantitatea și prețul real, plus costurile suplimentare introduse manual. Nu include impozite, cheltuieli generale sau costuri care nu au fost înregistrate.";
+  $("projectFinanceNote").textContent="Încasările sunt calculate numai din înregistrările efective din Plăți; avansul din contract este tratat ca tranșă prevăzută, nu ca bani încasați. Valoarea contractuală folosește ultima versiune semnată/în executare din fiecare lanț, astfel încât versiunile precedente nu sunt adunate din nou. Marja este estimativă și nu include impozite, cheltuieli generale sau costuri care nu au fost înregistrate.";
  }
 }
 async function associatePayment(paymentId){
