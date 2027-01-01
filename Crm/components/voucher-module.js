@@ -81,7 +81,7 @@
   $('vxFirstName').value=voucher?voucher.recipient_first_name:row.client.first_name||'';
   $('vxLastName').value=voucher?voucher.recipient_last_name:row.client.last_name||'';
   $('vxPhone').value=voucher?voucher.recipient_phone:row.client.phone||'';
-  $('vxSaveEdit').textContent=isTransfer?'Confirmă transferul':mode==='edit'?'Salvează modificările':'Atribuie voucher';
+  $('vxSaveEdit').textContent=mode==='transfer'?'Confirmă transferul':mode==='edit'?'Salvează modificările':'Atribuie voucher';
   modal('vxEditModal',true);
   $('vxFirstName').focus();
  }
@@ -110,7 +110,7 @@
   $('vxHistoryRows').innerHTML='<div class="vx-empty">Se încarcă istoricul…</div>';
   modal('vxHistoryModal',true);
   const {data,error}=await w.VALMEX_DB.from('valmex_voucher_transfers')
-   .select('id,previous_first_name,previous_last_name,previous_phone,new_first_name,new_last_name,new_phone,created_at')
+   .select('id,change_type,previous_first_name,previous_last_name,previous_phone,new_first_name,new_last_name,new_phone,created_at')
    .eq('voucher_id',voucherId).order('created_at',{ascending:false}).limit(100);
   if(error){$('vxHistoryRows').innerHTML='<div class="vx-empty">Istoricul nu a putut fi încărcat.</div>';return;}
   const rows=data||[];
@@ -123,7 +123,8 @@
    const b=e.target.closest('button[data-action]');if(!b)return;
    const action=b.dataset.action,id=b.dataset.id;
    if(action==='assign')openEditor('assign',id);
-   if(action==='transfer'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('transfer',v);}\n   if(action==='edit'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('edit',v);}
+   if(action==='transfer'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('transfer',v);}
+   if(action==='edit'){const v=state.vouchers.find(x=>x.id===id);if(v)openEditor('edit',v);}
    if(action==='history')showHistory(id);
   });
   $('vxEditForm').addEventListener('submit',save);
