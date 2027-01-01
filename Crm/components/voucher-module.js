@@ -72,7 +72,7 @@
    const actions=v
     ?'<button class="vx-btn" data-action="edit" data-id="'+esc(v.id)+'">Editează</button> <button class="vx-btn" data-action="transfer" data-id="'+esc(v.id)+'">Transferă</button> '+(v.redeemed_at?'':'<button class="vx-btn primary" data-action="redeem" data-id="'+esc(v.id)+'">Marchează utilizat</button> ')+'<button class="vx-btn" data-action="history" data-id="'+esc(v.id)+'">Istoric</button>'
     :'<button class="vx-btn primary" data-action="assign" data-id="'+esc(x.warranty.id)+'">Atribuie voucher</button>';
-   return '<tr><td><strong>'+esc(fullName(c)||'Client')+'</strong><small>'+esc(c.client_code||'')+' · '+esc(x.warranty.warranty_code)+'</small></td><td><strong>'+esc(p.title||'Proiect')+'</strong><small>'+esc(p.project_code||'')+' · Certificat emis</small></td><td>'+beneficiary+(v?'<small>Cod: '+esc(v.voucher_code)+'</small>':'')+'</td><td>'+status+(v?'<small>Valoare: '+esc(Number(v.value_eur).toLocaleString(\'ro-RO\'))+' EUR</small>':'')+'<small>Certificat emis: '+date(x.warranty.issued_at)+'</small></td><td>'+actions+'</td></tr>';
+   return '<tr><td><strong>'+esc(fullName(c)||'Client')+'</strong><small>'+esc(c.client_code||'')+' · '+esc(x.warranty.warranty_code)+'</small></td><td><strong>'+esc(p.title||'Proiect')+'</strong><small>'+esc(p.project_code||'')+' · Certificat emis</small></td><td>'+beneficiary+(v?'<small>Cod: '+esc(v.voucher_code)+'</small>':'')+'</td><td>'+status+(v?'<small>Valoare: '+esc(Number(v.value_eur).toFixed(0))+' EUR</small>':'')+'<small>Certificat emis: '+date(x.warranty.issued_at)+'</small></td><td>'+actions+'</td></tr>';
   }).join('');
  }
  function openEditor(mode,rowOrVoucher){
@@ -103,9 +103,9 @@
   try{
    const {mode,row,voucher}=state.editing;
    const rpc=mode==='assign'?'valmex_assign_voucher':'valmex_transfer_voucher';
-   const args=mode==='transfer'
-    ?{p_voucher_id:voucher.id,p_first_name:first,p_last_name:last,p_phone:phone,p_change_type:mode}
-    :{p_warranty_id:row.warranty.id,p_first_name:first,p_last_name:last,p_phone:phone,p_value_eur:value,p_value_source:$('vxValueCustom').value?'manual':'preset'};
+   const args=mode==='assign'
+    ?{p_warranty_id:row.warranty.id,p_first_name:first,p_last_name:last,p_phone:phone,p_value_eur:value,p_value_source:$('vxValueCustom').value?'manual':'preset'}
+    :{p_voucher_id:voucher.id,p_first_name:first,p_last_name:last,p_phone:phone,p_change_type:mode};
    const {error}=await w.VALMEX_DB.rpc(rpc,args);
    if(error)throw error;
    modal('vxEditModal',false);state.editing=null;
