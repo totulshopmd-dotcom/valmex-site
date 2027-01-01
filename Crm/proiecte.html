@@ -181,7 +181,7 @@ main.wrap{width:100%;min-width:0;max-width:none!important}
     <div class="formgrid">
       <div class="field full"><label for="clientId">Client *</label><select id="clientId" required><option value="">Selectează clientul</option></select></div>
       <div class="field full"><label for="title">Denumirea proiectului *</label><input id="title" required maxlength="200" placeholder="Ex.: Acoperiș casă – obiectiv principal"></div>
-      <div class="field"><label for="workType">Tip lucrare</label><select id="workType"><option value="">Selectează</option><option>Acoperiș</option><option>Fațadă</option><option>Pavaj</option><option>Gard / porți</option><option>Alte lucrări</option></select></div>
+      <div class="field"><label for="workType">Tip lucrare</label><select id="workType"><option value="">Selectează tipul lucrării</option><option value="acoperisuri">Acoperișuri</option><option value="fatade_decorative">Fațade decorative</option><option value="fatade_amk">Fațade AMK</option><option value="pavaje">Pavaje</option><option value="garduri_porti">Garduri și porți</option><option value="renovari">Renovări</option><option value="altele">Alte lucrări</option></select></div>
       <div class="field"><label for="status">Status</label><select id="status"><option value="planificare">Planificare</option><option value="in_lucru">În lucru</option><option value="finalizat">Finalizat</option><option value="suspendat">Suspendat</option><option value="anulat">Anulat</option></select></div>
       <div class="field full"><label for="address">Adresa obiectivului</label><input id="address" maxlength="300" placeholder="Localitate, stradă, număr"></div>
       <div class="field"><label for="startDate">Început estimat</label><input id="startDate" type="date"></div>
@@ -201,6 +201,8 @@ if(!storage) location.replace("index.html");
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage,storageKey:STORAGE_KEY,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const projectWorkTypeNames={acoperisuri:"Acoperișuri",fatade_decorative:"Fațade decorative",fatade_amk:"Fațade AMK",pavaje:"Pavaje",garduri_porti:"Garduri și porți",renovari:"Renovări",altele:"Alte lucrări"};
+function projectWorkTypeLabel(value){return projectWorkTypeNames[value]||value||"Lucrare nespecificată"}
 const statusNames={planificare:"Planificare",in_lucru:"În lucru",finalizat:"Finalizat",suspendat:"Suspendat",anulat:"Anulat"};
 let currentUser=null,currentProfile=null,projects=[],clients=[],profiles=[];
 const feedback=t=>$("feedback").textContent=t;
@@ -278,7 +280,7 @@ function renderProjects(){
   const period=(p.estimated_start||p.estimated_end)?`${dateText(p.estimated_start)} – ${dateText(p.estimated_end)}`:"—";
   return `<tr>
 <td class="project-code-cell">${escapeHtml(p.project_code)}</td>
-<td><div class="project-title-cell">${escapeHtml(p.title)}</div><span class="project-meta">${escapeHtml(p.work_type||"Lucrare nespecificată")}</span></td>
+<td><div class="project-title-cell">${escapeHtml(p.title)}</div><span class="project-meta">${escapeHtml(projectWorkTypeLabel(p.work_type))}</span></td>
 <td><div class="project-client">${escapeHtml(c?`${c.first_name} ${c.last_name}`:"Client indisponibil")}</div><span class="project-meta">${escapeHtml(c?.client_code||"")}</span></td>
 <td class="project-address">${escapeHtml(p.address||c?.locality||"—")}</td>
 <td>${escapeHtml(m?.full_name||"—")}</td>
