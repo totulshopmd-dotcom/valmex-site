@@ -157,7 +157,7 @@ main.wrap{display:block;width:100%;max-width:1300px;margin:0 auto;padding-left:c
  <h2>Rezumat financiar al proiectului</h2>
  <div id="projectFinanceMetrics" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 22px"></div>
  <div id="projectFinanceNote" class="notice" hidden></div>
- <h2>Contracte</h2><div class="actions"><button class="btn red" onclick="openForm('contract')">＋ Adaugă contract</button></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Titlu</th><th>Data contractului</th><th>Data semnării</th><th>Valoare</th><th>Avans</th><th>Total achitat</th><th>Sold rămas</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="contractRows"></tbody></table></div><h2 style="margin-top:22px">Plăți</h2><div class="actions"><button class="btn red" onclick="openForm('payment')">＋ Înregistrează plată</button></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Sumă</th><th>Contract asociat</th><th>Metodă</th><th>Note</th><th>Acțiune</th><th>Acțiuni</th></tr></thead><tbody id="paymentRows"></tbody></table></div>
+ <h2>Contracte</h2><div class="actions"><button class="btn red" onclick="openForm('contract')">＋ Adaugă contract</button></div><div class="tablewrap"><table><thead><tr><th>Cod</th><th>Titlu</th><th>Data contractului</th><th>Data semnării</th><th>Valoare</th><th>Avans prevăzut</th><th>Încasări reale</th><th>Sold rămas</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="contractRows"></tbody></table></div><h2 style="margin-top:22px">Plăți</h2><div class="actions"><button class="btn red" onclick="openForm('payment')">＋ Înregistrează plată</button></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Sumă</th><th>Contract asociat</th><th>Metodă</th><th>Note</th><th>Acțiune</th><th>Acțiuni</th></tr></thead><tbody id="paymentRows"></tbody></table></div>
  <div id="projectCostsPanel" hidden style="margin-top:24px">
   <h2>Costuri suplimentare</h2>
   <p class="muted">Manoperă, transport, subcontractare, utilaje și alte costuri directe. Materialele sunt calculate separat din cantitățile și prețurile reale din secțiunea Materiale.</p>
@@ -494,7 +494,8 @@ async function loadFinance(){
  });
  const totalProjectReceipts=b.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
  const unlinkedReceipts=b.filter(payment=>!payment.contract_id).reduce((sum,payment)=>sum+Number(payment.amount||0),0);
- const linkedReceipts=b.filter(payment=>!!payment.contract_id).reduce((sum,payment)=>sum+Number(payment.amount||0),0);
+ const effectiveRoots=new Set(effectiveContracts.map(c=>rootByContractId.get(c.id)));
+ const receiptsOnOtherChains=b.filter(payment=>payment.contract_id&&!effectiveRoots.has(rootByContractId.get(payment.contract_id))).reduce((sum,payment)=>sum+Number(payment.amount||0),0);
 
  table("contractRows",projectContracts.slice().sort((a,b)=>Number(b.version||1)-Number(a.version||1)||new Date(b.created_at||0)-new Date(a.created_at||0)),c=>{
   const rootId=rootByContractId.get(c.id);
@@ -555,7 +556,7 @@ async function loadFinance(){
  const totalActualCosts=actualMaterialCost+additionalCosts;
  const metrics=[];
  metrics.push(financeMetric("Valoare contracte semnate",financeMoney(contractValue),effectiveContracts.length+" contract(e) active financiar, fără dublarea versiunilor"));
- metrics.push(financeMetric("Încasări efective",financeMoney(totalProjectReceipts),unlinkedReceipts>0?financeMoney(unlinkedReceipts)+" fără contract asociat":financeMoney(linkedReceipts)+" legate de contracte"));
+ metrics.push(financeMetric("Încasări efective",financeMoney(totalProjectReceipts),[unlinkedReceipts>0?financeMoney(unlinkedReceipts)+" fără contract asociat":null,receiptsOnOtherChains>0?financeMoney(receiptsOnOtherChains)+" pe versiuni nesemnate sau fără contract activ":null].filter(Boolean).join(" · ")||"Din toate plățile înregistrate pe proiect"));
  metrics.push(financeMetric("Sold contracte semnate",financeMoney(outstanding),"Valoare contractuală activă minus plățile din versiunile asociate"));
  if(canSeeCosts){
   metrics.push(financeMetric("Cost materiale planificate",financeMoney(plannedMaterialCost),"Cantitate planificată × preț planificat"));
@@ -570,7 +571,7 @@ async function loadFinance(){
  $("projectFinanceMetrics").hidden=false;
  $("projectFinanceNote").hidden=!canSeeProfit;
  if(canSeeProfit){
-  $("projectFinanceNote").textContent="Încasările sunt calculate numai din înregistrările efective din Plăți; avansul din contract este tratat ca tranșă prevăzută, nu ca bani încasați. Valoarea contractuală folosește ultima versiune semnată/în executare din fiecare lanț, astfel încât versiunile precedente nu sunt adunate din nou. Marja este estimativă și nu include impozite, cheltuieli generale sau costuri care nu au fost înregistrate.";
+  $("projectFinanceNote").textContent="Încasările sunt calculate numai din înregistrările efective din Plăți; avansul din contract este tratat ca tranșă prevăzută, nu ca bani încasați. Valoarea contractuală folosește ultima versiune semnată/în executare din fiecare lanț, astfel încât versiunile precedente nu sunt adunate din nou. Plățile fără contract sau legate de versiuni nesemnate rămân vizibile în încasările proiectului, dar nu reduc soldul contractelor semnate. Marja este estimativă și nu include impozite, cheltuieli generale sau costuri care nu au fost înregistrate.";
  }
 }
 async function associatePayment(paymentId){
