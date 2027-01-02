@@ -14,4 +14,11 @@
     auth: { storage, storageKey: STORAGE_KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   w.VALMEX_CONFIG = Object.freeze({ url: URL, storageKey: STORAGE_KEY });
+
+  // Global due-reminder alert: available on every CRM module using this shared client.
+  const reminderScript = document.createElement('script');
+  reminderScript.src = 'components/reminder-alerts.js?v=20270102-popup1';
+  reminderScript.async = true;
+  reminderScript.onerror = () => console.warn('VALMEX: reminder popup module could not be loaded.');
+  (document.head || document.documentElement).appendChild(reminderScript);
 })(window);
