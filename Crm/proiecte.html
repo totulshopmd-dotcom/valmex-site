@@ -153,6 +153,7 @@ main.wrap{width:100%;min-width:0;max-width:none!important}
 .project-card-open{display:inline-flex;margin-top:10px;color:#202631;text-decoration:none;font-size:11px;font-weight:800;border:1px solid #e3e5e8;border-radius:7px;padding:7px 9px}
 .project-card-open:hover{border-color:var(--red);color:var(--red)}
 .project-card-status-label{display:block;margin-top:10px;color:#777;font-size:10px;font-weight:700}.project-card-status{width:100%;margin-top:5px;padding:7px 8px;border:1px solid #e3e5e8;border-radius:7px;background:#fff;font-size:11px;color:#252a33}
+.project-activity{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.project-activity-chip{display:inline-flex;align-items:center;padding:4px 7px;border-radius:7px;font-size:10px;font-weight:700;line-height:1.25}.reminder-chip{background:#fff5e8;color:#995400;border:1px solid #f2dfc3}.task-chip{background:#eef5ff;color:#245a9b;border:1px solid #dce8fa}.project-activity-empty{margin-top:7px;color:#98a2b3;font-size:10px}
 .project-lane-empty{padding:15px 8px;text-align:center;color:#9299a3;font-size:11px;border:1px dashed #d5d9df;border-radius:9px}
 .project-board[hidden],#projectTableView[hidden]{display:none!important}
 @media(max-width:760px){.project-board{grid-template-columns:repeat(5,minmax(245px,82vw));margin-right:-12px;padding-right:12px}.view-switch{width:100%}.view-switch button{flex:1}}
@@ -205,6 +206,7 @@ const projectWorkTypeNames={acoperisuri:"Acoperișuri",fatade_decorative:"Fațad
 function projectWorkTypeLabel(value){return projectWorkTypeNames[value]||value||"Lucrare nespecificată"}
 const statusNames={planificare:"Planificare",in_lucru:"În lucru",finalizat:"Finalizat",suspendat:"Suspendat",anulat:"Anulat"};
 let currentUser=null,currentProfile=null,projects=[],clients=[],profiles=[];
+const projectActivityById=new Map();
 const feedback=t=>$("feedback").textContent=t;
 
 function enableDashboardCreateOnly(){
@@ -261,9 +263,32 @@ async function loadProjects(){
   if(error){$("projectRows").innerHTML='<tr><td colspan="9" class="empty">Nu s-au putut încărca proiectele.</td></tr>';feedback("Eroare la încărcare: "+error.message);return;}
   rows.push(...(data||[]));if(!data||data.length<size)break;from+=size;
  }
- projects=rows;renderProjects();feedback(`${projects.length} proiect(e) înregistrate.`);
+ projects=rows;
+ await loadProjectActivity();
+ renderProjects();feedback(`${projects.length} proiect(e) înregistrate.`);
 }
 function dateText(s){if(!s)return "—";const d=new Date(s+"T00:00:00");return d.toLocaleDateString("ro-RO");}
+async function loadProjectActivity(){
+ projectActivityById.clear();const ids=projects.map(x=>x.id).filter(Boolean);if(!ids.length)return;
+ const [r,t]=await Promise.all([
+  db.from("crm_reminders").select("id,project_id,title,due_at,status").in("project_id",ids).eq("status","pending").order("due_at",{ascending:true}),
+  db.from("tasks").select("id,project_id,quotation_id,title,due_at,status,archived_at").in("project_id",ids).is("archived_at",null)
+ ]);
+ if(r.error)console.warn("Reamintirile proiectelor nu au putut fi încărcate:",r.error);
+ if(t.error)console.warn("Sarcinile proiectelor nu au putut fi încărcate:",t.error);
+ const active=(t.data||[]).filter(x=>!["finalizata","anulata"].includes(String(x.status||"").toLowerCase()));
+ ids.forEach(id=>projectActivityById.set(id,{reminders:[],tasks:[]}));
+ (r.data||[]).forEach(x=>{const a=projectActivityById.get(x.project_id);if(a)a.reminders.push(x)});
+ active.forEach(x=>{const a=projectActivityById.get(x.project_id);if(a)a.tasks.push(x)});
+}
+function projectActivityHtml(id){
+ const a=projectActivityById.get(id)||{reminders:[],tasks:[]},r=a.reminders.length,t=a.tasks.length;
+ if(!r&&!t)return '<div class="project-activity-empty">Fără reamintiri sau sarcini active</div>';
+ const out=[];
+ if(r)out.push('<span class="project-activity-chip reminder-chip">'+r+' '+(r===1?'reamintire':'reamintiri')+'</span>');
+ if(t)out.push('<span class="project-activity-chip task-chip">'+t+' '+(t===1?'sarcină activă':'sarcini active')+'</span>');
+ return '<div class="project-activity">'+out.join('')+'</div>';
+}
 function renderProjects(){
  const q=$("search").value.trim().toLocaleLowerCase("ro"),st=$("statusFilter").value;
  const filtered=projects.filter(p=>{
@@ -280,7 +305,7 @@ function renderProjects(){
   const period=(p.estimated_start||p.estimated_end)?`${dateText(p.estimated_start)} – ${dateText(p.estimated_end)}`:"—";
   return `<tr>
 <td class="project-code-cell">${escapeHtml(p.project_code)}</td>
-<td><div class="project-title-cell">${escapeHtml(p.title)}</div><span class="project-meta">${escapeHtml(projectWorkTypeLabel(p.work_type))}</span></td>
+<td><div class="project-title-cell">${escapeHtml(p.title)}</div><span class="project-meta">${escapeHtml(projectWorkTypeLabel(p.work_type))}</span>${projectActivityHtml(p.id)}</td>
 <td><div class="project-client">${escapeHtml(c?`${c.first_name} ${c.last_name}`:"Client indisponibil")}</div><span class="project-meta">${escapeHtml(c?.client_code||"")}</span></td>
 <td class="project-address">${escapeHtml(p.address||c?.locality||"—")}</td>
 <td>${escapeHtml(m?.full_name||"—")}</td>
@@ -308,7 +333,7 @@ function renderProjectBoard(rows,canEdit){
    const c=clients.find(x=>x.id===p.client_id),m=profiles.find(x=>x.id===p.manager_id);
    return '<article class="project-card" data-project-card="'+escapeHtml(p.id)+'" draggable="'+canEdit+'">'+
     '<div class="project-card-code">'+escapeHtml(p.project_code||"Fără cod")+'</div>'+
-    '<div class="project-card-title">'+escapeHtml(p.title||"Proiect fără denumire")+'</div>'+
+    '<div class="project-card-title">'+escapeHtml(p.title||"Proiect fără denumire")+'</div>'+projectActivityHtml(p.id)+
     '<div class="project-card-client">'+escapeHtml(c?c.first_name+" "+c.last_name:"Client indisponibil")+'</div>'+
     '<div class="project-card-meta"><span>'+escapeHtml(projectWorkTypeLabel(p.work_type))+'</span><span>'+escapeHtml(m?.full_name||"Fără responsabil")+'</span></div>'+
     (canEdit?'<label class="project-card-status-label">Mută în etapă<select class="project-card-status" data-card-status="'+escapeHtml(p.id)+'" aria-label="Schimbă etapa proiectului">'+PROJECT_STAGES.map(([v,n])=>'<option value="'+v+'"'+(v===p.status?' selected':'')+'>'+n+'</option>').join("")+'</select></label>':'')+
@@ -459,6 +484,8 @@ async function setupProjectLiveSync(){
  projectLiveChannel=db.channel("valmex-projects-live-"+user.id)
   .on("postgres_changes",{event:"*",schema:"public",table:"projects"},scheduleProjectLiveRefresh)
   .on("postgres_changes",{event:"*",schema:"public",table:"clients"},scheduleProjectLiveRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"crm_reminders"},scheduleProjectLiveRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"tasks"},scheduleProjectLiveRefresh)
   .subscribe();
 }
 if(storage){initialize().then(setupProjectLiveSync).catch(error=>feedback("Inițializarea sincronizării a eșuat: "+error.message));}

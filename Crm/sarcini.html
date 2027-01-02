@@ -377,7 +377,7 @@ body.calendar-full-mode{overflow:hidden!important;background:#eef1f5!important}b
 <div class="tablebox"><table><thead><tr><th>Sarcină</th><th>Proiect / client</th><th>Responsabil</th><th>Programare / termen</th><th>Prioritate</th><th>Status</th><th>Acțiuni</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Se încarcă sarcinile…</td></tr></tbody></table></div><div class="task-cards" id="taskCards" aria-live="polite"><div class="task-card-empty">Se încarcă sarcinile…</div></div></div></section>
 <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 </main>
-<div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="modalhead"><h2 id="formTitle">Sarcină nouă</h2><button class="btn" id="close" type="button">Închide</button></div><form id="form"><input type="hidden" id="taskId"><div class="grid">
+<div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="modalhead"><h2 id="formTitle">Sarcină nouă</h2><button class="btn" id="close" type="button">Închide</button></div><form id="form"><input type="hidden" id="taskId"><input type="hidden" id="quotationId"><div class="grid">
 <div class="field full"><label for="title">Titlu sarcină *</label><input id="title" maxlength="250" required placeholder="Ex.: Verificare măsurători acoperiș"></div>
 <div class="field full"><label for="desc">Descriere</label><textarea id="desc" rows="3" placeholder="Detalii, materiale, informații necesare…"></textarea></div>
 <div class="field"><label for="activityType">Tip activitate</label><select id="activityType">
@@ -434,6 +434,7 @@ if(!store){location.replace("index.html");throw new Error("Sesiunea CRM nu a fos
 const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storage:store,storageKey:SK,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,profile,tasks=[],profiles=[],projects=[],clients=[],quotes=[],calendarOffers=[],reminders=[],interventions=[],manager=false,canManageTasks=false,canViewAllTasks=false;let taskCommentCounts=new Map(),participantSelection=new Set();
+let requestedQuotationId=null,requestedQuotation=null;
 let activeView="calendar",archiveView=false,calendarMode="month",selectedCalendarDate=(()=>{const value=window.__valmexSelectedCalendarDate;if(/^\d{4}-\d{2}-\d{2}$/.test(value||"")){const parsed=new Date(value+"T00:00:00");if(!Number.isNaN(parsed.getTime()))return parsed;}return new Date();})(),calendarFullMode=false,calendarTypeFilter="all",calendarSearch="";
 let calendarUiReady=false,calendarUiLastError="";
 function calendarUiDiagnostic(error,source){
@@ -587,7 +588,7 @@ async function init(){
    withTimeout(db.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),"Încărcarea utilizatorilor CRM"),
    withTimeout(pages("projects","id,project_code,title,client_id,status,deleted_at,estimated_start,estimated_end,address,manager_id"),"Încărcarea proiectelor"),
    withTimeout(pages("clients","id,client_code,first_name,last_name,locality,deleted_at",[["is",["deleted_at",null]]]),"Încărcarea clienților"),
-   withTimeout(pages("tasks","id,project_id,client_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,participant_ids,recurrence_series_id,recurrence_index,recurrence_rule,archived_at,archived_by,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
+   withTimeout(pages("tasks","id,project_id,client_id,quotation_id,title,description,activity_type,starts_at,duration_minutes,location,checklist,participant_ids,recurrence_series_id,recurrence_index,recurrence_rule,archived_at,archived_by,assigned_to,created_by,due_at,priority,status,created_at"),"Încărcarea sarcinilor")
   ]);
   if(profilesResult.error)throw profilesResult.error;
   profiles=profilesResult.data||[];
@@ -639,8 +640,10 @@ async function init(){
     else msg("Sarcina nu este disponibilă pentru acest cont.");
    }else if(["create","new"].includes(params.get("action"))){
     if(canManageTasks){
-     enableDashboardCreateOnly();openTask();
-     const requestedDate=params.get("date"),requestedProject=params.get("project_id"),requestedClient=params.get("client_id");
+     enableDashboardCreateOnly();
+     const requestedDate=params.get("date"),requestedProject=params.get("project_id"),requestedClient=params.get("client_id"),requestedQuote=params.get("quotation_id");
+     if(requestedQuote){const {data:quote,error:quoteError}=await db.from("quotations").select("id,client_id,project_id,is_current,deleted_at").eq("id",requestedQuote).maybeSingle();if(quoteError)throw quoteError;if(!quote||quote.deleted_at||quote.is_current===false)throw new Error("Oferta indisponibilă sau versiune istorică. Creează sarcina din oferta actuală.");requestedQuotationId=quote.id;requestedQuotation=quote;}
+     openTask();requestedQuotationId=null;requestedQuotation=null;
      if(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)){$("starts").value=requestedDate+"T09:00";selectedCalendarDate=parseDateKey(requestedDate);window.__valmexSelectedCalendarDate=dateKey(selectedCalendarDate);}
      if(requestedProject&&activeProjectIds.has(requestedProject)){
       const linkedProject=projects.find(item=>item.id===requestedProject);
@@ -768,7 +771,7 @@ function renderTaskList(list){
  $("rows").innerHTML=list.map(t=>{
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
   const late=t.due_at&&new Date(t.due_at)<new Date()&&!isClosedTask(t),canEdit=canEditTask(t),commentCount=taskCommentCounts.get(t.id)||0;
-  const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):(t.project_id?"Proiect arhivat sau fără acces":"—"));
+  const relation=t.quotation_id?"Ofertă asociată":(p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):(t.project_id?"Proiect arhivat sau fără acces":"—")));
   const participantsLabel=profiles.filter(person=>taskParticipantIds(t).includes(person.id)).map(person=>person.full_name||"Utilizator CRM").join(", ")||"—";
   const start=t.starts_at?calendarText(new Date(t.starts_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
   const due=t.due_at?calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
@@ -777,7 +780,7 @@ function renderTaskList(list){
  $("taskCards").innerHTML=list.map(t=>{
   const p=projects.find(x=>x.id===t.project_id),c=clients.find(x=>x.id===t.client_id),a=profiles.find(x=>x.id===t.assigned_to);
   const late=t.due_at&&new Date(t.due_at)<new Date()&&!isClosedTask(t),canEdit=canEditTask(t);
-  const relation=p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):"—");
+  const relation=t.quotation_id?"Ofertă asociată":(p?p.project_code+" · "+p.title:(c?[c.first_name,c.last_name].filter(Boolean).join(" "):"—"));
   const participantsLabel=profiles.filter(person=>taskParticipantIds(t).includes(person.id)).map(person=>person.full_name||"Utilizator CRM").join(", ")||"—";
   const start=t.starts_at?calendarText(new Date(t.starts_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Nespecificat";
   const due=t.due_at?calendarText(new Date(t.due_at),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Fără termen";
@@ -1410,12 +1413,12 @@ async function openTaskComments(task){
 function openTask(t=null){
  if(!canManageTasks&&!t){msg("Contul nu are permisiune de creare a sarcinilor.");return}
  if(t&&!canEditTask(t)){msg("Nu ai permisiunea de a edita această sarcină.");return}
- $("form").reset();$("taskId").value=t?.id||"";$("formTitle").textContent=t?"Editează activitatea":"Activitate nouă";
+ $("form").reset();$("taskId").value=t?.id||"";$("quotationId").value=t?.quotation_id||requestedQuotationId||"";$("formTitle").textContent=t?"Editează activitatea":"Activitate nouă";
  $("title").value=t?.title||"";$("desc").value=t?.description||"";
  $("activityType").value=t?.activity_type||"task";
- const relatedProject=projects.find(x=>x.id===(t?.project_id||""));
- $("client").value=t?.client_id||relatedProject?.client_id||"";
- renderTaskProjectOptions(t?.project_id||"");
+ const relatedProject=projects.find(x=>x.id===(t?.project_id||requestedQuotation?.project_id||""));
+ $("client").value=t?.client_id||relatedProject?.client_id||requestedQuotation?.client_id||"";
+ renderTaskProjectOptions(t?.project_id||requestedQuotation?.project_id||"");
  $("assigned").value=t?.assigned_to||"";
  $("participantSearch").value="";
  participantSelection=new Set(taskParticipantIds(t));
@@ -1491,6 +1494,7 @@ async function saveTask(e){
   return {id:old?.id||"step-"+(index+1),text,done:!!old?.done,completed_at:old?.completed_at||null};
  });
  const payload={
+  quotation_id:$("quotationId").value||null,
   title:$("title").value.trim(),
   description:$("desc").value.trim()||null,
   activity_type:$("activityType").value||"task",

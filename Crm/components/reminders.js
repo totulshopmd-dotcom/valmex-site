@@ -323,7 +323,7 @@
    const state=completed?'Efectuată':cancelled?'Anulată':r.notification_sent?'Notificare trimisă':'În așteptare';
    const stateColor=completed?'#16804b':cancelled?'#778292':r.notification_sent?'#16804b':'#98630a';
    const actions=!completed&&!cancelled
-    ?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" id="vmx-opened-reminder-complete" style="min-height:36px;padding:7px 12px;border:1px solid #b9dfc7;border-radius:8px;background:#effaf3;color:#176b3e;font-size:11px;font-weight:800">✓ Efectuată</button><button type="button" id="vmx-opened-reminder-cancel" style="min-height:36px;padding:7px 12px;border:1px solid #e2e6eb;border-radius:8px;background:#fff;color:#667085;font-size:11px;font-weight:800">Anulează</button></div>'
+    ?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" id="vmx-opened-reminder-complete" style="min-height:36px;padding:7px 12px;border:1px solid #b9dfc7;border-radius:8px;background:#effaf3;color:#176b3e;font-size:11px;font-weight:800">✓ Marchează ca rezolvată</button><button type="button" id="vmx-opened-reminder-cancel" style="min-height:36px;padding:7px 12px;border:1px solid #e2e6eb;border-radius:8px;background:#fff;color:#667085;font-size:11px;font-weight:800">Anulează</button></div>'
     :'';
    panel.innerHTML='<button type="button" class="modal-close" aria-label="Închide reamintirea" title="Închide" id="vmx-opened-reminder-close" style="position:absolute;right:10px;top:10px;width:36px;height:36px;cursor:pointer;font-size:21px">×</button><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#e30613;text-transform:uppercase">'+esc(reminderKindLabel(r))+'</div><div style="font-weight:800;font-size:16px;margin:4px 0 6px;padding-right:20px">'+esc(r.title||'Reamintire VALMEX')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.message||'')+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:12px;color:#667085;margin-top:9px"><span>'+esc(due)+'</span><b style="color:'+stateColor+'">· '+esc(state)+'</b></div><div id="vmx-opened-reminder-error" role="status" style="min-height:0;margin-top:5px;color:#b42318;font-size:11px"></div>'+actions;
    panel.querySelector('#vmx-opened-reminder-close').addEventListener('click',()=>{
@@ -348,7 +348,13 @@
      return;
     }
     r.status=status;
-    if(status==='completed')r.completed_at=now;
+    if(status==='completed'){
+     r.completed_at=now;
+     w.dispatchEvent(new CustomEvent('valmex:reminders-updated',{detail:{id:r.id,status:status}}));
+     panel.remove();
+     try{const u=new URL(location.href);u.searchParams.delete('crm_reminder');history.replaceState({},'',u.pathname+u.search+u.hash)}catch{}
+     return;
+    }
     w.dispatchEvent(new CustomEvent('valmex:reminders-updated',{detail:{id:r.id,status:status}}));
     renderPanel();
    };
