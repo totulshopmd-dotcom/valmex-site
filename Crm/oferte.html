@@ -1691,6 +1691,7 @@ loadChatIntakes();
   .on('postgres_changes',{event:'*',schema:'public',table:'quotation_items'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'clients'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'projects'},scheduleOffersLiveRefresh)
+  .on('postgres_changes',{event:'*',schema:'public',table:'tasks'},scheduleOffersLiveRefresh)
   .on('postgres_changes',{event:'*',schema:'public',table:'quotation_refusals'},scheduleOffersLiveRefresh)
   .subscribe();
  const quoteParam=new URLSearchParams(location.search).get('quote');if(quoteParam){const target=document.querySelector('[data-quote-id="'+quoteParam+'"]');if(target){await markOfferViewed(quoteParam);target.scrollIntoView({behavior:'smooth',block:'start'});target.style.borderColor='#e30613';target.style.boxShadow='0 0 0 3px rgba(227,6,19,.12)';}}
