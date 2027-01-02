@@ -243,6 +243,22 @@
   const {error}=await db.from('crm_reminders').update({status,completed_at:status==='completed'?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',id);
   if(error){modal.querySelector('#vmx-reminder-error').textContent='Actualizarea a eșuat: '+error.message;return}w.dispatchEvent(new CustomEvent('valmex:reminders-updated',{detail:{id:id,status:status}}));await loadExisting();
  }
+ async function completeReminder(reminderId){
+  if(!reminderId||!db||!userId)throw new Error('Modulul de reamintiri nu este disponibil.');
+  const now=new Date().toISOString();
+  const {data,error}=await db.from('crm_reminders')
+   .update({status:'completed',completed_at:now,updated_at:now})
+   .eq('id',reminderId).eq('status','pending').select('id').maybeSingle();
+  if(error)throw error;
+  if(!data){
+   const {data:current,error:readError}=await db.from('crm_reminders').select('status').eq('id',reminderId).maybeSingle();
+   if(readError)throw readError;
+   if(current?.status!=='completed')throw new Error('Reamintirea nu mai este activă sau nu poate fi modificată.');
+  }
+  w.dispatchEvent(new CustomEvent('valmex:reminders-updated',{detail:{id:reminderId,status:'completed'}}));
+  if(modal&&activeContext)await loadExisting();
+  return true;
+ }
  function close(){if(modal)modal.style.display='none';activeContext=null}
  function reminderKindLabel(row){
   const map={client:'Client',offer:'Ofertă',quotation:'Ofertă',project:'Proiect',form:'Formular',employee:'Angajat',task:'Sarcină',general:'Calendar'};
@@ -381,5 +397,5 @@
   if(openedId)showOpenedReminder(openedId).catch(err=>console.warn('Nu s-a putut afișa reamintirea deschisă:',err));
   return true;
  }
- w.VALMEX_REMINDERS=Object.freeze({init,open,showReminder:showOpenedReminder});
+ w.VALMEX_REMINDERS=Object.freeze({init,open,showReminder:showOpenedReminder,completeReminder});
 })(window,document);
