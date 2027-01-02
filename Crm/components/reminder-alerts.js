@@ -116,8 +116,32 @@
       return;
     }
     rows = data || [];
-    const completedIds = new Set(rows.map(row => row.id));
-    // Prune stale local states only for rows no longer pending when the current row is known.
+    const quoteIds = [...new Set(rows.map(row => row.quotation_id).filter(Boolean))];
+    const projectIds = [...new Set(rows.map(row => row.project_id).filter(Boolean))];
+    const clientIds = new Set(rows.map(row => row.client_id).filter(Boolean));
+    const [quotesResult, projectsResult] = await Promise.all([
+      quoteIds.length ? DB.from('quotations').select('id,quotation_code,client_id').in('id', quoteIds) : Promise.resolve({data:[],error:null}),
+      projectIds.length ? DB.from('projects').select('id,project_code,client_id').in('id', projectIds) : Promise.resolve({data:[],error:null})
+    ]);
+    const quotes = new Map((quotesResult.data || []).map(item => [item.id,item]));
+    const projects = new Map((projectsResult.data || []).map(item => [item.id,item]));
+    quotes.forEach(item => { if (item.client_id) clientIds.add(item.client_id); });
+    projects.forEach(item => { if (item.client_id) clientIds.add(item.client_id); });
+    const clientsResult = clientIds.size
+      ? await DB.from('clients').select('id,first_name,last_name,client_code').in('id',[...clientIds])
+      : {data:[],error:null};
+    const clients = new Map((clientsResult.data || []).map(item => [item.id,item]));
+    rows = rows.map(row => {
+      const quote = quotes.get(row.quotation_id);
+      const project = projects.get(row.project_id);
+      const client = clients.get(row.client_id || quote?.client_id || project?.client_id);
+      return {
+        ...row,
+        client_name: client ? [client.first_name,client.last_name].filter(Boolean).join(' ').trim() || client.client_code || '' : '',
+        quotation_code: quote?.quotation_code || '',
+        project_code: project?.project_code || ''
+      };
+    });
     render();
   }
   function onReminderUpdate(event) {
