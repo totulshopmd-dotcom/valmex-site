@@ -7,7 +7,7 @@
   const PREFIX = 'valmex:reminder-alert:v1:';
   const SNOOZE_MS = 30 * 60 * 1000;
   const POLL_MS = 15000;
-  let userId = null, panel = null, rows = [], busy = false, timer = null, channel = null;
+  let userId = null, isAdmin = false, panel = null, rows = [], busy = false, timer = null, channel = null;
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -105,13 +105,12 @@
   async function refresh() {
     if (!userId || d.hidden) return;
     const now = new Date().toISOString();
-    const { data, error } = await DB.from('crm_reminders')
+    let query = DB.from('crm_reminders')
       .select('id,title,message,due_at,status,entity_type,entity_id,source_type,target_url,quotation_id,project_id,client_id,assigned_to,created_by')
       .eq('status','pending')
-      .lte('due_at', now)
-      .or('assigned_to.eq.' + userId + ',created_by.eq.' + userId)
-      .order('due_at',{ascending:true})
-      .limit(50);
+      .lte('due_at', now);
+    if (!isAdmin) query = query.or('assigned_to.eq.' + userId + ',created_by.eq.' + userId);
+    const { data, error } = await query.order('due_at',{ascending:true}).limit(50);
     if (error) {
       console.warn('VALMEX reminder popup: nu s-au putut încărca reamintirile.', error);
       return;
@@ -135,6 +134,8 @@
     const { data, error } = await DB.auth.getUser();
     if (error || !data?.user) return false;
     userId = data.user.id;
+    const { data: profile } = await DB.from('profiles').select('role').eq('id', userId).maybeSingle();
+    isAdmin = ['admin','administrator'].includes(String(profile?.role || '').toLowerCase());
     await refresh();
     if (timer) w.clearInterval(timer);
     timer = w.setInterval(() => refresh().catch(() => {}), POLL_MS);
