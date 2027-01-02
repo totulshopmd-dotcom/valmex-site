@@ -381,5 +381,5 @@
   if(openedId)showOpenedReminder(openedId).catch(err=>console.warn('Nu s-a putut afișa reamintirea deschisă:',err));
   return true;
  }
- w.VALMEX_REMINDERS=Object.freeze({init,open});
+ w.VALMEX_REMINDERS=Object.freeze({init,open,showReminder:showOpenedReminder});
 })(window,document);
