@@ -50,7 +50,7 @@
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-labelledby', 'vmx-due-reminder-title');
     panel.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(3px);font:14px/1.5 Arial,sans-serif';
-    panel.innerHTML = '<article style="position:relative;width:min(480px,100%);max-height:90vh;overflow:auto;background:#fff;color:#202938;border:1px solid #e7eaf0;border-radius:17px;padding:23px;box-shadow:0 24px 70px #0f172a44"><button type="button" data-snooze aria-label="Amână reamintirea cu 30 de minute" title="Amână 30 de minute" style="position:absolute;right:13px;top:13px;width:36px;height:36px;border:1px solid #e5e7eb;border-radius:50%;background:#f8fafc;color:#344054;font-size:23px;line-height:1;cursor:pointer">×</button><div style="font-size:11px;font-weight:800;letter-spacing:.09em;color:#e30613">VALMEX CRM · REAMINTIRE</div><div id="vmx-due-reminder-counter" style="margin-top:7px;color:#8a94a3;font-size:11px"></div><h2 id="vmx-due-reminder-title" style="margin:8px 42px 8px 0;font-size:20px;line-height:1.3"></h2><div id="vmx-due-reminder-message" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#475467"></div><div id="vmx-due-reminder-meta" style="margin-top:14px;padding:10px 12px;border-radius:9px;background:#f6f7f9;color:#667085;font-size:12px"></div><button type="button" data-open style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:45px;margin-top:17px;border:0;border-radius:10px;background:#e30613;color:#fff;font-weight:800;cursor:pointer">Vezi reamintirea <span aria-hidden="true">→</span></button><div style="margin-top:9px;text-align:center;color:#98a2b3;font-size:11px">X amână notificarea cu 30 de minute.</div></article>';
+    panel.innerHTML = '<article style="position:relative;width:min(480px,100%);max-height:90vh;overflow:auto;background:#fff;color:#202938;border:1px solid #e7eaf0;border-radius:17px;padding:23px;box-shadow:0 24px 70px #0f172a44"><button type="button" data-snooze aria-label="Amână reamintirea cu 30 de minute" title="Amână 30 de minute" style="position:absolute;right:13px;top:13px;width:36px;height:36px;border:1px solid #e5e7eb;border-radius:50%;background:#f8fafc;color:#344054;font-size:23px;line-height:1;cursor:pointer">×</button><div style="font-size:11px;font-weight:800;letter-spacing:.09em;color:#e30613">VALMEX CRM · REAMINTIRE</div><div id="vmx-due-reminder-counter" style="margin-top:7px;color:#8a94a3;font-size:11px"></div><h2 id="vmx-due-reminder-title" style="margin:8px 42px 8px 0;font-size:20px;line-height:1.3"></h2><div id="vmx-due-reminder-message" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#475467"></div><div id="vmx-due-reminder-meta" style="margin-top:14px;padding:10px 12px;border-radius:9px;background:#f6f7f9;color:#667085;font-size:12px"></div><button type="button" data-open style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:45px;margin-top:17px;border:0;border-radius:10px;background:#e30613;color:#fff;font-weight:800;cursor:pointer">Vezi reamintirea <span aria-hidden="true">→</span></button><div style="margin-top:9px;text-align:center;color:#98a2b3;font-size:11px">Dacă deschizi reamintirea fără să o marchezi ca rezolvată, aceasta revine în 30 de minute. X amână la fel.</div></article>';
     d.body.appendChild(panel);
     panel.addEventListener('click', event => {
       if (event.target === panel || event.target.closest('[data-snooze]')) snoozeCurrent();
@@ -64,7 +64,7 @@
       const state = readState(row.id);
       const due = new Date(row.due_at).getTime();
       return Number.isFinite(due) && due <= now && Number(state.snoozedUntil || 0) <= now &&
-        Number(state.openedUntil || 0) <= now && row.status === 'pending';
+        Number(state.snoozedUntil || 0) <= now && row.status === 'pending';
     }).sort((a,b) => new Date(a.due_at) - new Date(b.due_at));
   }
   let currentId = null;
@@ -99,7 +99,7 @@
     if (!currentId) return;
     const row = rows.find(item => item.id === currentId);
     if (!row) return;
-    writeState(currentId, { openedUntil: Date.now() + SNOOZE_MS });
+    writeState(currentId, { snoozedUntil: Date.now() + SNOOZE_MS });
     w.location.href = targetFor(row);
   }
   async function refresh() {
